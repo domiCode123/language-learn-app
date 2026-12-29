@@ -2,6 +2,8 @@
 
 ## Regeln
 - Offline-first PWA (`11` Dateien) · keine Frameworks/Backend/Konten · rein IndexedDB (`nihongo_db`) · Auto-Backup max. 1×/Tag + Erinnerungs-Checker · `_alt/` unverändert.
+- **GitHub Pages (Public Repo):** Live unter `https://domicode123.github.io/language-learn-app/` (Auto-Deploy via `.github/workflows/deploy-pages.yml`).
+- **Datenschutz / Sicherheit:** **NIE** persönliche Daten, Passwörter, API-Keys, Tokens oder andere Secrets in die App oder ins Repository hinzufügen – alles ist öffentlich einsehbar!
 - **Kanji:** A1/A2 ohne · B1 optional · B2 mit Kanji.
 - **Sprache:** strikt `DE -> JP <- EN` (kein `DE <-> EN`).
 

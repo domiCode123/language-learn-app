@@ -44,5 +44,8 @@ powershell -ExecutionPolicy Bypass -File .\start-local.ps1 -TestMode  # lokales 
 python test_app.py                                                    # Automatisierte Python + Playwright E2E-Testsuite
 ```
 
-## Git-Repository
-- **Remote (`origin`):** https://github.com/domiCode123/language-learn-app.git (Branch `main`, SHA-256)
+## Git-Repository & GitHub Pages
+- **Remote (`origin`):** https://github.com/domiCode123/language-learn-app.git (Branch `main`, SHA-256, **Public**)
+- **Live-URL (GitHub Pages):** https://domicode123.github.io/language-learn-app/
+- **Auto-Deployment:** [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) baut `dist/` (via `build-dist.ps1`, inkl. `.nojekyll`) bei jedem Push auf `main` und veröffentlicht die App automatisch auf GitHub Pages.
+- **Wichtig (Öffentliches Repo):** Niemals persönliche Daten, Passwörter, API-Keys, Tokens oder `.env`-Dateien in die App oder ins Repository aufnehmen! Alles in diesem Repo und im ausgelieferten Frontend-Code ist öffentlich einsehbar.
