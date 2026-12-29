@@ -25,7 +25,7 @@ Leichtgewichtige, framework-freie **Progressive Web App (PWA)** für Android (in
 10. `icon-192.png`
 11. `icon-512.png`
 
-## Deployment-Paket erstellen (ohne `_alt/`, Testmodus, Tests & Doku)
+## Deployment-Paket erstellen (ohne Testmodus, Tests & Doku)
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-dist.ps1
 ```
@@ -43,4 +43,6 @@ powershell -ExecutionPolicy Bypass -File .\start-local.ps1            # http://l
 powershell -ExecutionPolicy Bypass -File .\start-local.ps1 -TestMode  # lokales Testpanel (dev-test.js, nicht in dist/)
 python test_app.py                                                    # Automatisierte Python + Playwright E2E-Testsuite
 ```
-*(Hinweis: Der Ordner `_alt/` enthält nur ältere Sicherungen und bleibt unverändert.)*
+
+## Git-Repository
+- **Remote (`origin`):** https://github.com/domiCode123/language-learn-app.git (Branch `main`, SHA-256)
