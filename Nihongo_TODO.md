@@ -8,8 +8,8 @@
 - **Sprache:** strikt `DE -> JP <- EN` (kein `DE <-> EN`).
 
 ## Stand
-- [x] **Stufen 1–27 erledigt:** Modularisiert (17 PWA-Dateien), 5.479 Einträge / 125 Themen, 100 % Offline-EN (`DE -> JP <- EN`), alle Praxis-, Game- & Personalisierungs-Features (Details siehe [README.md](README.md)).
-- **Build:** `sw.js` = `nihongo-pwa-v60` · `dist/` aktuell (17 Dateien) · `test_app.py`: **118/118 OK**.
+- [x] **Stufen 1–35 erledigt:** Modularisiert (17 PWA-Dateien), 5.479 Einträge / 125 Themen, 100 % Offline-EN (`DE -> JP <- EN`), globale Stufen-Steuerung (`A1–B2`), schlanke Startseite mit Heute-Mix (3/5/10 Min.) & Kompakt-Modus, globale Schnellsuche (`🔍`), Praxis-Hub (20 Tools in 4 Gruppen, Kombi-Reiter, Favoriten/Zuletzt genutzt/Filter), Üben-Tab in 2 Reitern & Mehr-Tab in 3 Gruppen mit Filter (Details siehe [README.md](README.md)).
+- **Build:** `sw.js` = `nihongo-pwa-v67` · `dist/` aktuell (17 Dateien) · `test_app.py`: **140/140 OK**.
 
 ## Offen
 *(Aktuell keine offenen Punkte.)*

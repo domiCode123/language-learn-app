@@ -32,8 +32,8 @@ function renderBackupReminderHtml(){
   :L(`Dein letztes manuelles Backup ist ${info.days} Tage her. Zeit für eine frische Sicherung!`,`Your last manual backup was ${info.days} days ago. Time for a fresh backup!`);
  return `<section id="backupRemindBanner" class="card" style="border:1.5px solid var(--accent)"><div class="ib-head"><b style="font-size:15px">${L('💾 Backup-Erinnerung','💾 Backup Reminder')}</b><button id="backupRemindSnooze" type="button" class="ib-x" aria-label="${L('Später erinnern','Remind later')}">×</button></div><p class="muted" style="margin:4px 0 10px;font-size:13.5px">${msg}</p><div class="row" style="gap:8px"><button id="backupRemindNow" type="button" class="btn" style="flex:1">${L('💾 Jetzt sichern','💾 Back up now')}</button><button id="backupRemindLater" type="button" class="btn secondary">${L('Später (3 T.)','Later (3d)')}</button></div></section>`;
 }
-function applyImportedData(data){if(!data||typeof data!=='object'||!Number.isFinite(data.xp)||!data.done||typeof data.done!=='object'||!data.miss||typeof data.miss!=='object')throw Error('Ungültiger Spielstand');const next={...structuredClone(defaults),...data,xp:Math.max(0,Math.floor(data.xp)),done:{},miss:{}};for(const u of units){const words=new Set(u.items.map(x=>x[0]));next.done[u.id]=Array.isArray(data.done[u.id])?[...new Set(data.done[u.id].filter(w=>words.has(w)))]:[]}for(const [k,n] of Object.entries(data.miss||{}))if(findItem(k)&&Number.isInteger(n)&&n>0)next.miss[k]=Math.min(100,n);next.startDate=typeof data.startDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.startDate)?data.startDate:today();next.weeks=data.weeks&&typeof data.weeks==='object'?data.weeks:{};next.journal=data.journal&&typeof data.journal==='object'?data.journal:{};next.lessonDone=data.lessonDone&&typeof data.lessonDone==='object'?data.lessonDone:{};next.readDone=data.readDone&&typeof data.readDone==='object'?data.readDone:{};next.reviewSchedule=data.reviewSchedule&&typeof data.reviewSchedule==='object'?data.reviewSchedule:{};next.examResults=data.examResults&&typeof data.examResults==='object'?data.examResults:{};next.examDetails=data.examDetails&&typeof data.examDetails==='object'?data.examDetails:{};next.examWriting=data.examWriting&&typeof data.examWriting==='object'?data.examWriting:{};next.dialogDone=data.dialogDone&&typeof data.dialogDone==='object'?data.dialogDone:{};next.listenDone=data.listenDone&&typeof data.listenDone==='object'?data.listenDone:{};next.writingDone=data.writingDone&&typeof data.writingDone==='object'?data.writingDone:{};next.journalMeta=data.journalMeta&&typeof data.journalMeta==='object'?data.journalMeta:{};next.dailyGoal=[10,20,30,50].includes(data.dailyGoal)?data.dailyGoal:20;next.dailyLog=data.dailyLog&&typeof data.dailyLog==='object'?data.dailyLog:{};next.weekActivity=data.weekActivity&&typeof data.weekActivity==='object'?data.weekActivity:{};next.weekBonus=data.weekBonus&&typeof data.weekBonus==='object'?data.weekBonus:{};next.adaptiveDifficulty=data.adaptiveDifficulty!==false;next.recentResults=Array.isArray(data.recentResults)?data.recentResults.slice(-20).map(Boolean):[];next.bookmarks={};for(const [k,v] of Object.entries(data.bookmarks||{}))if(v&&findItem(k))next.bookmarks[k]=true;next.voiceURI=typeof data.voiceURI==='string'?data.voiceURI:'';next.autoBackupOnLeave=data.autoBackupOnLeave===true;next.lastBackupAt=typeof data.lastBackupAt==='string'?data.lastBackupAt:'';next.lastAutoBackupDay=typeof data.lastAutoBackupDay==='string'?data.lastAutoBackupDay:'';next.lastManualBackupAt=typeof data.lastManualBackupAt==='string'?data.lastManualBackupAt:'';next.backupRemindDays=[0,7,14,30].includes(Number(data.backupRemindDays))?Number(data.backupRemindDays):14;next.backupRemindSnoozeUntil=typeof data.backupRemindSnoozeUntil==='string'?data.backupRemindSnoozeUntil:'';next.customWords=Array.isArray(data.customWords)?data.customWords.filter(w=>w&&typeof w.jp==='string'&&typeof w.de==='string'&&w.jp.trim()&&w.de.trim()).slice(0,2000).map(w=>({id:typeof w.id==='string'?w.id:'cw_'+Math.random().toString(36).slice(2,9),jp:w.jp.trim(),de:w.de.trim(),rom:typeof w.rom==='string'?w.rom.trim():'',deck:typeof w.deck==='string'&&w.deck.trim()?w.deck.trim():'Allgemein'})):[];next.vocabOverrides={};if(data.vocabOverrides&&typeof data.vocabOverrides==='object'){for(const [k,v] of Object.entries(data.vocabOverrides)){if(!v||typeof v!=='object'||!findItem(k))continue;const o={};if(typeof v.de==='string'&&v.de.trim())o.de=v.de.trim().slice(0,200);if(typeof v.en==='string'&&v.en.trim())o.en=v.en.trim().slice(0,200);if(typeof v.rom==='string'&&v.rom.trim())o.rom=v.rom.trim().slice(0,120);if(o.de||o.en||o.rom){o.updatedAt=typeof v.updatedAt==='string'?v.updatedAt:'';next.vocabOverrides[k]=o}}}next.streakFreezeWeek=typeof data.streakFreezeWeek==='string'?data.streakFreezeWeek:'';next.imeEnabled=!!data.imeEnabled;next.blitzBest=data.blitzBest&&typeof data.blitzBest==='object'?data.blitzBest:{};next.fontScale=[1,1.15,1.3].includes(Number(data.fontScale))?Number(data.fontScale):1;next.highContrast=!!data.highContrast;next.kanjiHelp=!!data.kanjiHelp;next.uiLang=data.uiLang==='en'?'en':'de';next.tutorialSeen=!!data.tutorialSeen;next.neonUnlocked=!!data.neonUnlocked;const validThemes=['sakura','matcha','indigo','momiji','midnight','fuji','yuzu','torii'];if(next.neonUnlocked)validThemes.push('neon');const isValidHol=typeof data.colorTheme==='string'&&JP_HOLIDAYS.some(h=>h.id===data.colorTheme);next.colorTheme=validThemes.includes(data.colorTheme)||isValidHol?data.colorTheme:'sakura';const validIcons=['default','pastelPink','sakura','matcha','lavender','sky','peach','midnight','theme','custom'];next.appIcon=validIcons.includes(data.appIcon)?data.appIcon:'default';next.appIconColor=typeof data.appIconColor==='string'&&/^#[0-9a-f]{6}$/i.test(data.appIconColor)?data.appIconColor.toLowerCase():'#f6bfca';next.seasonFx=['auto','spring','summer','autumn','winter','off'].includes(data.seasonFx)?data.seasonFx:'auto';next.easterEggs={};if(data.easterEggs&&typeof data.easterEggs==='object'){for(const [k,v] of Object.entries(data.easterEggs))if(v&&typeof k==='string')next.easterEggs[k]=true}next.holidayAppliedDay=typeof data.holidayAppliedDay==='string'?data.holidayAppliedDay:'';next.dailyQuests=data.dailyQuests&&typeof data.dailyQuests==='object'?data.dailyQuests:{};next.gamePool=['all','learned','A1','A1A2','B1','B2'].includes(data.gamePool)?data.gamePool:'all';next.gameHighs={...defaults.gameHighs};if(data.gameHighs&&typeof data.gameHighs==='object'){for(const k of Object.keys(defaults.gameHighs)){if(Number.isFinite(data.gameHighs[k]))next.gameHighs[k]=Math.max(0,Math.floor(data.gameHighs[k]))}}next.installDismissed=!!data.installDismissed;next.soundFx=data.soundFx!==false;next.haptics=data.haptics!==false;next.scenarioDone=data.scenarioDone&&typeof data.scenarioDone==='object'?data.scenarioDone:{};next.customDecks=Array.isArray(data.customDecks)?data.customDecks.filter(d=>d&&typeof d.id==='string'&&typeof d.name==='string'&&d.name.trim()).slice(0,50).map(d=>({id:d.id,name:d.name.trim().slice(0,40),keys:Array.isArray(d.keys)?[...new Set(d.keys.filter(k=>typeof k==='string'&&k.length>0&&k.length<120))].slice(0,500):[]})):[];next.confusions={};if(data.confusions&&typeof data.confusions==='object'){let _cn=0;for(const [k,v] of Object.entries(data.confusions)){if(_cn>=200)break;if(typeof k==='string'&&k.includes('|')&&Number.isInteger(v)&&v>0){next.confusions[k]=Math.min(999,v);_cn++}}}next.studyPlans={};if(data.studyPlans&&typeof data.studyPlans==='object'){for(const [pid,pv] of Object.entries(data.studyPlans)){if(typeof pid==='string'&&pv&&typeof pv==='object'){next.studyPlans[pid]={startedAt:typeof pv.startedAt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(pv.startedAt)?pv.startedAt:today(),doneDays:Array.isArray(pv.doneDays)?[...new Set(pv.doneDays.filter(n=>Number.isInteger(n)&&n>=1&&n<=60))]:[]}}}}next.signsDone={};if(data.signsDone&&typeof data.signsDone==='object'){for(const [k,v] of Object.entries(data.signsDone))if(v&&typeof k==='string')next.signsDone[k]=true}next.total=Number.isFinite(data.total)?Math.max(0,Math.floor(data.total)):0;next.correct=Number.isFinite(data.correct)?Math.max(0,Math.min(next.total,Math.floor(data.correct))):0;next.streak=Number.isFinite(data.streak)?Math.max(0,Math.floor(data.streak)):0;next.mode=['mixed','normal','reverse','listening'].includes(data.mode)?data.mode:'mixed';next.speed=[0.7,0.85,1].includes(data.speed)?data.speed:0.85;next.dark=!!data.dark;next.romaji=!!data.romaji;next.difficulty=['easy','normal','hard'].includes(data.difficulty)?data.difficulty:'normal';state=next;invalidateVocabCaches();save();render();_lastSeason='';syncSeasonFx()}
-function updateNetStatus(){const el=$('#netStatus');if(!el)return;const on=navigator.onLine!==false;el.textContent=on?'● Online':'● Offline';el.classList.toggle('offline',!on)}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function level(){return Math.floor(state.xp/100)+1}function countDone(){return Object.values(state.done).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)}function totalItems(){return units.reduce((n,u)=>n+u.items.length,0)}function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function isoWeekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil((((t-y)/86400000)+1)/7)).padStart(2,'0')}function streak(){const d=today();if(state.lastDay===d)return;const yDt=new Date();yDt.setDate(yDt.getDate()-1);const y=[yDt.getFullYear(),String(yDt.getMonth()+1).padStart(2,'0'),String(yDt.getDate()).padStart(2,'0')].join('-');const y2Dt=new Date();y2Dt.setDate(y2Dt.getDate()-2);const y2=[y2Dt.getFullYear(),String(y2Dt.getMonth()+1).padStart(2,'0'),String(y2Dt.getDate()).padStart(2,'0')].join('-');const wk=isoWeekKey();if(state.lastDay===y){state.streak=(state.streak||0)+1}else if(state.lastDay===y2&&state.streak>0&&state.streakFreezeWeek!==wk){state.streakFreezeWeek=wk;state.streak=(state.streak||0)+1}else{state.streak=1}state.lastDay=d}function rand(a){return [...a].sort(()=>Math.random()-.5)}function progress(n,d){return `<div class="progress"><div style="width:${Math.min(100,Math.round(100*n/Math.max(d,1)))}%"></div></div>`}function startGrammarPractice(){const order=rand(grammarNotes.map((_,i)=>i)).slice(0,Math.min(10,grammarNotes.length));grammarPractice={order,pos:0,correct:0,selected:null,options:null};renderGrammarPractice()}
+function applyImportedData(data){if(!data||typeof data!=='object'||!Number.isFinite(data.xp)||!data.done||typeof data.done!=='object'||!data.miss||typeof data.miss!=='object')throw Error('Ungültiger Spielstand');const next={...structuredClone(defaults),...data,xp:Math.max(0,Math.floor(data.xp)),done:{},miss:{}};for(const u of units){const words=new Set(u.items.map(x=>x[0]));next.done[u.id]=Array.isArray(data.done[u.id])?[...new Set(data.done[u.id].filter(w=>words.has(w)))]:[]}for(const [k,n] of Object.entries(data.miss||{}))if(findItem(k)&&Number.isInteger(n)&&n>0)next.miss[k]=Math.min(100,n);next.startDate=typeof data.startDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.startDate)?data.startDate:today();next.weeks=data.weeks&&typeof data.weeks==='object'?data.weeks:{};next.journal=data.journal&&typeof data.journal==='object'?data.journal:{};next.lessonDone=data.lessonDone&&typeof data.lessonDone==='object'?data.lessonDone:{};next.readDone=data.readDone&&typeof data.readDone==='object'?data.readDone:{};next.reviewSchedule=data.reviewSchedule&&typeof data.reviewSchedule==='object'?data.reviewSchedule:{};next.examResults=data.examResults&&typeof data.examResults==='object'?data.examResults:{};next.examDetails=data.examDetails&&typeof data.examDetails==='object'?data.examDetails:{};next.examWriting=data.examWriting&&typeof data.examWriting==='object'?data.examWriting:{};next.dialogDone=data.dialogDone&&typeof data.dialogDone==='object'?data.dialogDone:{};next.listenDone=data.listenDone&&typeof data.listenDone==='object'?data.listenDone:{};next.writingDone=data.writingDone&&typeof data.writingDone==='object'?data.writingDone:{};next.journalMeta=data.journalMeta&&typeof data.journalMeta==='object'?data.journalMeta:{};next.dailyGoal=[10,20,30,50].includes(data.dailyGoal)?data.dailyGoal:20;next.dailyLog=data.dailyLog&&typeof data.dailyLog==='object'?data.dailyLog:{};next.weekActivity=data.weekActivity&&typeof data.weekActivity==='object'?data.weekActivity:{};next.weekBonus=data.weekBonus&&typeof data.weekBonus==='object'?data.weekBonus:{};next.adaptiveDifficulty=data.adaptiveDifficulty!==false;next.recentResults=Array.isArray(data.recentResults)?data.recentResults.slice(-20).map(Boolean):[];next.bookmarks={};for(const [k,v] of Object.entries(data.bookmarks||{}))if(v&&findItem(k))next.bookmarks[k]=true;next.voiceURI=typeof data.voiceURI==='string'?data.voiceURI:'';next.autoBackupOnLeave=data.autoBackupOnLeave===true;next.lastBackupAt=typeof data.lastBackupAt==='string'?data.lastBackupAt:'';next.lastAutoBackupDay=typeof data.lastAutoBackupDay==='string'?data.lastAutoBackupDay:'';next.lastManualBackupAt=typeof data.lastManualBackupAt==='string'?data.lastManualBackupAt:'';next.backupRemindDays=[0,7,14,30].includes(Number(data.backupRemindDays))?Number(data.backupRemindDays):14;next.backupRemindSnoozeUntil=typeof data.backupRemindSnoozeUntil==='string'?data.backupRemindSnoozeUntil:'';next.customWords=Array.isArray(data.customWords)?data.customWords.filter(w=>w&&typeof w.jp==='string'&&typeof w.de==='string'&&w.jp.trim()&&w.de.trim()).slice(0,2000).map(w=>({id:typeof w.id==='string'?w.id:'cw_'+Math.random().toString(36).slice(2,9),jp:w.jp.trim(),de:w.de.trim(),rom:typeof w.rom==='string'?w.rom.trim():'',deck:typeof w.deck==='string'&&w.deck.trim()?w.deck.trim():'Allgemein'})):[];next.vocabOverrides={};if(data.vocabOverrides&&typeof data.vocabOverrides==='object'){for(const [k,v] of Object.entries(data.vocabOverrides)){if(!v||typeof v!=='object'||!findItem(k))continue;const o={};if(typeof v.de==='string'&&v.de.trim())o.de=v.de.trim().slice(0,200);if(typeof v.en==='string'&&v.en.trim())o.en=v.en.trim().slice(0,200);if(typeof v.rom==='string'&&v.rom.trim())o.rom=v.rom.trim().slice(0,120);if(o.de||o.en||o.rom){o.updatedAt=typeof v.updatedAt==='string'?v.updatedAt:'';next.vocabOverrides[k]=o}}}next.streakFreezeWeek=typeof data.streakFreezeWeek==='string'?data.streakFreezeWeek:'';next.imeEnabled=!!data.imeEnabled;next.blitzBest=data.blitzBest&&typeof data.blitzBest==='object'?data.blitzBest:{};next.fontScale=[1,1.15,1.3].includes(Number(data.fontScale))?Number(data.fontScale):1;next.highContrast=!!data.highContrast;next.kanjiHelp=!!data.kanjiHelp;next.uiLang=data.uiLang==='en'?'en':'de';next.enabledLevels=(()=>{const r=data.enabledLevels&&typeof data.enabledLevels==='object'?data.enabledLevels:{};const m={A1:r.A1!==false,A2:r.A2!==false,B1:r.B1!==false,B2:r.B2!==false};return(!m.A1&&!m.A2&&!m.B1&&!m.B2)?{A1:true,A2:true,B1:true,B2:true}:m})();next.tutorialSeen=!!data.tutorialSeen;next.neonUnlocked=!!data.neonUnlocked;const validThemes=['sakura','matcha','indigo','momiji','midnight','fuji','yuzu','torii'];if(next.neonUnlocked)validThemes.push('neon');const isValidHol=typeof data.colorTheme==='string'&&JP_HOLIDAYS.some(h=>h.id===data.colorTheme);next.colorTheme=validThemes.includes(data.colorTheme)||isValidHol?data.colorTheme:'sakura';const validIcons=['default','pastelPink','sakura','matcha','lavender','sky','peach','midnight','theme','custom'];next.appIcon=validIcons.includes(data.appIcon)?data.appIcon:'default';next.appIconColor=typeof data.appIconColor==='string'&&/^#[0-9a-f]{6}$/i.test(data.appIconColor)?data.appIconColor.toLowerCase():'#f6bfca';next.seasonFx=['auto','spring','summer','autumn','winter','off'].includes(data.seasonFx)?data.seasonFx:'auto';next.easterEggs={};if(data.easterEggs&&typeof data.easterEggs==='object'){for(const [k,v] of Object.entries(data.easterEggs))if(v&&typeof k==='string')next.easterEggs[k]=true}next.holidayAppliedDay=typeof data.holidayAppliedDay==='string'?data.holidayAppliedDay:'';next.dailyQuests=data.dailyQuests&&typeof data.dailyQuests==='object'?data.dailyQuests:{};next.gamePool=['all','learned','A1','A1A2','B1','B2'].includes(data.gamePool)?data.gamePool:'all';next.gameHighs={...defaults.gameHighs};if(data.gameHighs&&typeof data.gameHighs==='object'){for(const k of Object.keys(defaults.gameHighs)){if(Number.isFinite(data.gameHighs[k]))next.gameHighs[k]=Math.max(0,Math.floor(data.gameHighs[k]))}}next.installDismissed=!!data.installDismissed;next.soundFx=data.soundFx!==false;next.haptics=data.haptics!==false;next.scenarioDone=data.scenarioDone&&typeof data.scenarioDone==='object'?data.scenarioDone:{};next.customDecks=Array.isArray(data.customDecks)?data.customDecks.filter(d=>d&&typeof d.id==='string'&&typeof d.name==='string'&&d.name.trim()).slice(0,50).map(d=>({id:d.id,name:d.name.trim().slice(0,40),keys:Array.isArray(d.keys)?[...new Set(d.keys.filter(k=>typeof k==='string'&&k.length>0&&k.length<120))].slice(0,500):[]})):[];next.confusions={};if(data.confusions&&typeof data.confusions==='object'){let _cn=0;for(const [k,v] of Object.entries(data.confusions)){if(_cn>=200)break;if(typeof k==='string'&&k.includes('|')&&Number.isInteger(v)&&v>0){next.confusions[k]=Math.min(999,v);_cn++}}}next.studyPlans={};if(data.studyPlans&&typeof data.studyPlans==='object'){for(const [pid,pv] of Object.entries(data.studyPlans)){if(typeof pid==='string'&&pv&&typeof pv==='object'){next.studyPlans[pid]={startedAt:typeof pv.startedAt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(pv.startedAt)?pv.startedAt:today(),doneDays:Array.isArray(pv.doneDays)?[...new Set(pv.doneDays.filter(n=>Number.isInteger(n)&&n>=1&&n<=60))]:[]}}}}next.signsDone={};if(data.signsDone&&typeof data.signsDone==='object'){for(const [k,v] of Object.entries(data.signsDone))if(v&&typeof k==='string')next.signsDone[k]=true}next.simDone={};if(data.simDone&&typeof data.simDone==='object'){for(const [k,v] of Object.entries(data.simDone))if(v&&typeof k==='string')next.simDone[k]=true}next.flickBest=Number.isFinite(data.flickBest)?Math.max(0,Math.floor(data.flickBest)):0;next.vacationMode=!!data.vacationMode;next.vacationSince=typeof data.vacationSince==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.vacationSince)?data.vacationSince:'';next.catchupLimit=[0,10,20,30].includes(Number(data.catchupLimit))?Number(data.catchupLimit):0;next.focusSessions=Number.isFinite(data.focusSessions)?Math.max(0,Math.floor(data.focusSessions)):0;next.homeCompact=!!data.homeCompact;next.practiceFavs=Array.isArray(data.practiceFavs)?[...new Set(data.practiceFavs.filter(x=>typeof x==='string'&&x.length>0&&x.length<32))].slice(0,25):[];next.practiceRecent=Array.isArray(data.practiceRecent)?[...new Set(data.practiceRecent.filter(x=>typeof x==='string'&&x.length>0&&x.length<32))].slice(0,6):[];next.practiceCollapsed={};if(data.practiceCollapsed&&typeof data.practiceCollapsed==='object'){for(const [k,v] of Object.entries(data.practiceCollapsed))if(v&&typeof k==='string'&&k.length<32)next.practiceCollapsed[k]=true}next.total=Number.isFinite(data.total)?Math.max(0,Math.floor(data.total)):0;next.correct=Number.isFinite(data.correct)?Math.max(0,Math.min(next.total,Math.floor(data.correct))):0;next.streak=Number.isFinite(data.streak)?Math.max(0,Math.floor(data.streak)):0;next.mode=['mixed','normal','reverse','listening'].includes(data.mode)?data.mode:'mixed';next.speed=[0.7,0.85,1].includes(data.speed)?data.speed:0.85;next.dark=!!data.dark;next.romaji=!!data.romaji;next.difficulty=['easy','normal','hard'].includes(data.difficulty)?data.difficulty:'normal';state=next;invalidateVocabCaches();save();render();_lastSeason='';syncSeasonFx()}
+function updateNetStatus(){const el=$('#netStatus');if(!el)return;const on=navigator.onLine!==false;el.textContent=on?'● Online':'● Offline';el.classList.toggle('offline',!on)}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function level(){return Math.floor(state.xp/100)+1}function countDone(){let n=0;for(const u of units){const doneSet=new Set(state.done[u.id]||[]);if(!doneSet.size)continue;for(const i of enabledItemIndices(u))if(doneSet.has(u.items[i][0]))n++}return n}function totalItems(){return units.reduce((n,u)=>n+enabledItemIndices(u).length,0)}function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function isoWeekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil((((t-y)/86400000)+1)/7)).padStart(2,'0')}function streak(){const d=today();if(state.lastDay===d)return;const yDt=new Date();yDt.setDate(yDt.getDate()-1);const y=[yDt.getFullYear(),String(yDt.getMonth()+1).padStart(2,'0'),String(yDt.getDate()).padStart(2,'0')].join('-');const y2Dt=new Date();y2Dt.setDate(y2Dt.getDate()-2);const y2=[y2Dt.getFullYear(),String(y2Dt.getMonth()+1).padStart(2,'0'),String(y2Dt.getDate()).padStart(2,'0')].join('-');const wk=isoWeekKey();if(state.lastDay===y){state.streak=(state.streak||0)+1}else if(state.lastDay===y2&&state.streak>0&&state.streakFreezeWeek!==wk){state.streakFreezeWeek=wk;state.streak=(state.streak||0)+1}else{state.streak=1}state.lastDay=d}function rand(a){return [...a].sort(()=>Math.random()-.5)}function progress(n,d){return `<div class="progress"><div style="width:${Math.min(100,Math.round(100*n/Math.max(d,1)))}%"></div></div>`}function startGrammarPractice(){const order=rand(grammarNotes.map((_,i)=>i)).slice(0,Math.min(10,grammarNotes.length));grammarPractice={order,pos:0,correct:0,selected:null,options:null};renderGrammarPractice()}
 function renderGrammarPractice(){const p=grammarPractice;if(!p)return;if(p.pos>=p.order.length){view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${L('🧩 Grammatik-Übung abgeschlossen','🧩 Grammar practice complete')}</span><div style="font-size:48px;margin:14px">${p.correct>=Math.ceil(p.order.length*.8)?'🏆':'💪'}</div><h2>${p.correct} ${L('von','of')} ${p.order.length} ${L('richtig','correct')}</h2><p>${p.correct>=Math.ceil(p.order.length*.8)?L('Sehr gut! Du erkennst die Regeln sicher.','Great job! You recognize the rules well.'):L('Wiederhole die Regeln und versuche es noch einmal.','Review the rules and try again.')}</p><button id="grammarAgain" class="btn wide">${L('Neue Runde','New round')}</button><button id="grammarBack" class="btn secondary wide" style="margin-top:10px">${L('Zur Grammatikübersicht','Back to grammar')}</button></section>`;$('#grammarAgain').onclick=startGrammarPractice;$('#grammarBack').onclick=()=>{grammarPractice=null;render()};return}const index=p.order[p.pos],g=grammarEntry(index);if(!p.options){const distractors=rand(grammarNotes.map((x,i)=>({x,i})).filter(x=>x.i!==index));p.options=rand([index,...distractors.slice(0,3).map(x=>x.i)])}view.innerHTML=`<section class="card"><div class="row"><span class="pill">${L('🧩 Grammatik erkennen','🧩 Spot the grammar')}</span><span class="muted">${L('Frage','Question')} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}<p class="muted" style="text-align:center">${L('Welche Regel beschreibt den Beispielsatz?','Which rule matches the example sentence?')}</p><div class="question" lang="ja">${esc(g[2])}</div><div class="answers">${p.options.map(i=>`<button data-grammar-choice="${i}" class="answer ${p.selected!==null?(i===index?'correct':i===p.selected?'wrong':''):''}" ${p.selected!==null?'disabled':''}>${esc(grammarEntry(i)[0])}</button>`).join('')}</div>${p.selected!==null?`<div class="feedback"><b>${p.selected===index?L('✅ Richtig!','✅ Correct!'):L('💡 Gemeint ist: ','💡 Answer: ')+esc(g[0])}</b><br>${esc(g[1])}<br><small>${esc(g[3])}</small></div><button id="grammarNext" class="btn wide">${p.pos===p.order.length-1?L('Ergebnis ansehen','See result'):L('Weiter →','Next →')}</button>`:''}<button id="grammarExit" class="btn secondary wide" style="margin-top:10px">${L('Übung beenden','Exit practice')}</button></section>`;view.querySelectorAll('[data-grammar-choice]').forEach(b=>b.onclick=()=>{if(p.selected!==null)return;p.selected=Number(b.dataset.grammarChoice);if(p.selected===index)p.correct++;renderGrammarPractice()});if($('#grammarNext'))$('#grammarNext').onclick=()=>{p.pos++;p.selected=null;p.options=null;renderGrammarPractice()};$('#grammarExit').onclick=()=>{grammarPractice=null;render()}}
 const sentenceExercises=[
 {level:'A1',prompt:'Ich trinke Wasser.',promptEn:'I drink water.',parts:['わたしは','みずを','のみます。']},
@@ -214,13 +214,14 @@ function renderShadowingPractice(){
  const backFn=()=>{stopMic();revokeShadowUrl(p);shadowingPractice=null;if(tab==='shadowing')tab='practice';render()};
  if(p.pos>=p.order.length){
   stopMic();
-  view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">🗣️ Shadowing abgeschlossen</span><div style="font-size:48px;margin:14px">${p.good>=Math.ceil(p.order.length*0.75)?'🏆':'💪'}</div><h2>${p.good} von ${p.order.length} Sätzen sicher nachgesprochen</h2><p>Sprich jeden Satz klar und im gleichen Rhythmus wie das Original nach.</p><button id="shadowAgain" class="btn wide">Neue Runde</button><button id="shadowBack" class="btn secondary wide" style="margin-top:10px">${tab==='shadowing'?'← Zur Praxis':'Zur Grammatikübersicht'}</button></section>`;
+  view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${L('🗣️ Shadowing abgeschlossen','🗣️ Shadowing complete')}</span><div style="font-size:48px;margin:14px">${p.good>=Math.ceil(p.order.length*0.75)?'🏆':'💪'}</div><h2>${L(`${p.good} von ${p.order.length} Sätzen sicher nachgesprochen`,`${p.good} of ${p.order.length} sentences repeated confidently`)}</h2><p>${L('Sprich jeden Satz klar und im gleichen Rhythmus wie das Original nach.','Repeat each sentence clearly and in the same rhythm as the original.')}</p><button id="shadowAgain" class="btn wide">${L('Neue Runde','New round')}</button><button id="shadowBack" class="btn secondary wide" style="margin-top:10px">${tab==='shadowing'?L('← Zur Praxis','← Back to Practice'):L('Zur Grammatikübersicht','Back to Grammar')}</button></section>`;
   $('#shadowAgain').onclick=()=>startShadowingPractice(p.level);
   $('#shadowBack').onclick=backFn;
   return;
  }
- const g=grammarNotes[p.order[p.pos]],Rec=speechRecCtor();
- view.innerHTML=`${tab==='shadowing'?subBackBtn('practice','Praxis'):''}<section class="card"><div class="row"><span class="pill">🎙️ Shadowing-Studio</span><span class="muted">Satz ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}<p class="muted" style="text-align:center">Original anhören, eigene Stimme lokal aufnehmen (nur im RAM) &amp; im A/B-Vergleich gegenhören.</p><div class="feedback" style="text-align:center"><b>${esc(g[3])}</b></div><div class="row" style="gap:8px;margin:8px 0"><button id="shadowPlay" type="button" class="btn" style="flex:1">🔊 Original</button><button id="shadowSlow" type="button" class="btn secondary" style="flex:1">🐢 Langsam</button></div>${p.played?`<div class="question" lang="ja" style="font-size:clamp(20px,6vw,30px)">${esc(g[2])}</div>`:''}<button id="shadowRecBtn" type="button" class="btn ${p.isRecording?'danger':'secondary'} wide" style="margin-top:8px">${p.isRecording?'⏹ Aufnahme stoppen':'🎙️ Eigene Stimme aufnehmen'}</button>${p.recErr?`<div class="feedback" role="alert">${esc(p.recErr)}</div>`:''}${p.recUrl?`<div class="feedback" style="margin-top:10px"><small class="muted">Deine Aufnahme (nur lokal im Arbeitsspeicher):</small><audio id="shadowAudio" controls src="${p.recUrl}" style="width:100%;margin-top:6px"></audio><button id="shadowAB" type="button" class="btn secondary wide" style="margin-top:8px">🔁 A/B-Vergleich (Original → Du)</button></div>`:''}${p.played&&p.selected===null&&Rec?`<button id="shadowMic" type="button" class="btn secondary wide" style="margin-top:8px">${p.micActive?'⏹ Erkennung stoppen':'🗣️ Aussprache-Text prüfen (optional)'}</button>`:''}${p.micError?`<div class="feedback" role="alert">${esc(p.micError)}</div>`:''}${p.micText?`<div class="feedback" role="status">${p.micMatch?`✅ Gut erkannt: „${esc(p.micText)}“`:`🎤 Erkannt: „${esc(p.micText)}“ – vergleiche mit dem Satz oben und bewerte selbst.`}</div>`:''}${p.selected!==null?`<div class="feedback">${p.selected?'✅ Als sicher markiert. +10 XP':'🔁 Für mehr Übung markiert.'}</div><button id="shadowNext" class="btn wide">${p.pos===p.order.length-1?'Ergebnis ansehen':'Nächster Satz →'}</button>`:p.played?'<div class="answers" style="margin-top:10px"><button id="shadowGood" class="answer">Ich habe sicher nachgesprochen</button><button id="shadowAgainOnce" class="answer">Noch einmal üben</button></div>':''}<button id="shadowExit" class="btn secondary wide" style="margin-top:10px">Übung beenden</button></section>`;
+ const g=grammarEntry(p.order[p.pos]),Rec=speechRecCtor();
+ view.innerHTML=`${tab==='shadowing'?subBackBtn('practice','Praxis')+subModeBar([['shadowing',L('🎙️ Shadowing','🎙️ Shadowing')],['speechCheck',L('🎤 Sprach-Check','🎤 Speech Check')]],'shadowing'):''}<section class="card"><div class="row"><span class="pill">${L('🎙️ Shadowing-Studio','🎙️ Shadowing Studio')}</span><span class="muted">${L('Satz','Sentence')} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}<p class="muted" style="text-align:center">${L('Original anhören, eigene Stimme lokal aufnehmen (nur im RAM) &amp; im A/B-Vergleich gegenhören.','Listen to the original, record your voice locally (RAM only) &amp; compare A/B.')}</p><div class="feedback" style="text-align:center"><b>${esc(g[3])}</b></div><div class="row" style="gap:8px;margin:8px 0"><button id="shadowPlay" type="button" class="btn" style="flex:1">🔊 Original</button><button id="shadowSlow" type="button" class="btn secondary" style="flex:1">${L('🐢 Langsam','🐢 Slow')}</button></div>${p.played?`<div class="question" lang="ja" style="font-size:clamp(20px,6vw,30px)">${esc(g[2])}</div>`:''}<button id="shadowRecBtn" type="button" class="btn ${p.isRecording?'danger':'secondary'} wide" style="margin-top:8px">${p.isRecording?L('⏹ Aufnahme stoppen','⏹ Stop recording'):L('🎙️ Eigene Stimme aufnehmen','🎙️ Record your voice')}</button>${p.recErr?`<div class="feedback" role="alert">${esc(p.recErr)}</div>`:''}${p.recUrl?`<div class="feedback" style="margin-top:10px"><small class="muted">${L('Deine Aufnahme (nur lokal im Arbeitsspeicher):','Your recording (local RAM only):')}</small><audio id="shadowAudio" controls src="${p.recUrl}" style="width:100%;margin-top:6px"></audio><button id="shadowAB" type="button" class="btn secondary wide" style="margin-top:8px">${L('🔁 A/B-Vergleich (Original → Du)','🔁 A/B Compare (Original → You)')}</button></div>`:''}${p.played&&p.selected===null&&Rec?`<button id="shadowMic" type="button" class="btn secondary wide" style="margin-top:8px">${p.micActive?L('⏹ Erkennung stoppen','⏹ Stop recognition'):L('🗣️ Aussprache-Text prüfen (optional)','🗣️ Check spoken text (optional)')}</button>`:''}${p.micError?`<div class="feedback" role="alert">${esc(p.micError)}</div>`:''}${p.micText?`<div class="feedback" role="status">${p.micMatch?L(`✅ Gut erkannt: „${esc(p.micText)}“`,`✅ Recognized well: “${esc(p.micText)}”`):L(`🎤 Erkannt: „${esc(p.micText)}“ – vergleiche mit dem Satz oben und bewerte selbst.`,`🎤 Heard: “${esc(p.micText)}” — compare with the sentence above and rate yourself.`)}</div>`:''}${p.selected!==null?`<div class="feedback">${p.selected?L('✅ Als sicher markiert. +10 XP','✅ Marked as confident. +10 XP'):L('🔁 Für mehr Übung markiert.','🔁 Marked for more practice.')}</div><button id="shadowNext" class="btn wide">${p.pos===p.order.length-1?L('Ergebnis ansehen','See result'):L('Nächster Satz →','Next sentence →')}</button>`:p.played?`<div class="answers" style="margin-top:10px"><button id="shadowGood" class="answer">${L('Ich habe sicher nachgesprochen','I repeated it confidently')}</button><button id="shadowAgainOnce" class="answer">${L('Noch einmal üben','Practice again')}</button></div>`:''}<button id="shadowExit" class="btn secondary wide" style="margin-top:10px">${L('Übung beenden','Exit practice')}</button></section>`;
+ bindSubModeBar(()=>{revokeShadowUrl(p);shadowingPractice=null});
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopMic();revokeShadowUrl(p);shadowingPractice=null;tab=b.dataset.hubBack;render()});
  $('#shadowPlay').onclick=()=>{speakJapanese(g[2]);if(!p.played){p.played=true;renderShadowingPractice()}};
  $('#shadowSlow').onclick=()=>{speakJapanese(g[2],0.7);if(!p.played){p.played=true;renderShadowingPractice()}};
@@ -925,7 +926,6 @@ const STROKE_GUIDES={
 };
 let _kanjiFamIdx=null,kanjiFamQuery='',kanjiFamSelected='',kanjiQuizState=null;
 let commuterRunning=false,commuterTimer=null,commuterSource='A1',commuterPos=0,commuterPause=1600,commuterList=[];
-let sprintState=null;
 
 function canvasItems(){
  if(canvasCat==='hira')return units.find(u=>u.id==='hira').items.map(x=>[x[0],x[2]]);
@@ -1147,34 +1147,80 @@ function renderCommuter(){
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopCommuter();tab=b.dataset.hubBack;render()});
 }
 
-function startQuickSprint(){
+// Geführter "Heute-Mix" (3 / 5 / 10 Min.)
+let todayMixState=null;
+function startTodayMix(minutes=5){
+ const cfg=minutes===3?{vocab:2,grammar:1,listen:1,scenario:1,bonus:20}:minutes===10?{vocab:5,grammar:4,listen:3,scenario:2,bonus:60}:{vocab:3,grammar:2,listen:2,scenario:1,bonus:35};
  const steps=[];
- const due=dueKeys().map(findItem).filter(Boolean);
- const vocabPool=due.length>=5?rand(due).slice(0,5):rand(dictIndex()).slice(0,5).map(x=>({unit:x.u,index:x.i}));
- for(const p of vocabPool){
-  const it=p.unit.items[p.index],mDe=wordMeaning(p.unit,p.index),mRom=wordRomaji(p.unit,p.index),pool=[...new Set(p.unit.items.map((x,ix)=>wordMeaning(p.unit,ix)).filter(x=>x!==mDe))];
-  steps.push({kind:'Wortschatz',prompt:it[0],sub:'Was bedeutet dieses Wort?',answer:mDe,options:rand([mDe,...rand(pool).slice(0,3)]),audio:it[0],note:`${it[0]} · ${mRom}`});
+ // Phase 1: Wortschatz (SRS-fällig -> Problemwörter -> aktivierte Vokabeln)
+ const vKeys=[];
+ const pushUnique=k=>{if(k&&!vKeys.includes(k)&&findItem(k))vKeys.push(k)};
+ rand(dueKeys()).forEach(pushUnique);
+ rand(problemKeys()).forEach(pushUnique);
+ if(vKeys.length<cfg.vocab){
+  const enPool=[];
+  for(const u of enabledUnits()){
+   if(u.id==='hira'||u.id==='kata')continue;
+   for(const ix of enabledItemIndices(u))enPool.push(itemId(u,ix));
+  }
+  rand(enPool).slice(0,cfg.vocab*3).forEach(pushUnique);
  }
- const pt=PARTICLE_TASKS[Math.floor(Math.random()*PARTICLE_TASKS.length)];
- steps.push({kind:'Partikel',prompt:pt[1],sub:'Welche Partikel passt?',answer:pt[2],options:rand(pt[3]),audio:pt[1].replace('［　］',pt[2]),note:pt[4]});
- const lt=listeningTasks[Math.floor(Math.random()*listeningTasks.length)];
- steps.push({kind:'Hören',prompt:'🎧 '+lt[2],sub:lt[5],answer:lt[6][lt[7]],options:rand(lt[6]),audio:lt[3],note:lt[4]});
- sprintState={items:steps,pos:0,score:0,selected:null,awarded:false};
- renderSprint();
+ for(const key of vKeys.slice(0,cfg.vocab)){
+  const p=findItem(key);if(!p)continue;
+  const it=p.unit.items[p.index],mDe=wordMeaning(p.unit,p.index),mRom=wordRomaji(p.unit,p.index);
+  const pool=[...new Set(p.unit.items.map((x,ix)=>wordMeaning(p.unit,ix)).filter(x=>x!==mDe))];
+  if(pool.length<3)for(const ou of enabledUnits().slice(0,5))for(const ox of ou.items.slice(0,3)){const mv=wordMeaning(ou,ou.items.indexOf(ox));if(mv&&mv!==mDe&&!pool.includes(mv))pool.push(mv)}
+  steps.push({phase:'vocab',kind:L('Wortschatz','Vocab'),srsKey:key,prompt:it[0],sub:L('Was bedeutet dieses Wort?','What does this word mean?'),answer:mDe,options:rand([mDe,...rand(pool).slice(0,3)]),audio:it[0],note:`${it[0]} · ${mRom}`});
+ }
+ // Phase 2: Grammatik & Partikeln
+ const gList=grammarNotes.map((_,i)=>i);
+ const useParticles=Math.min(Math.ceil(cfg.grammar/2),PARTICLE_TASKS.length);
+ for(const pt of rand(PARTICLE_TASKS).slice(0,useParticles)){
+  steps.push({phase:'grammar',kind:L('Partikel','Particle'),prompt:pt[1],sub:L('Welche Partikel passt?','Which particle fits?'),answer:pt[2],options:rand(pt[3]),audio:pt[1].replace('［　］',pt[2]),note:pt[4]});
+ }
+ const remG=Math.max(0,cfg.grammar-useParticles);
+ for(const gi of rand(gList).slice(0,remG)){
+  const g=grammarEntry(gi);
+  const ds=rand(gList.filter(x=>x!==gi)).slice(0,3).map(x=>grammarEntry(x)[0]);
+  steps.push({phase:'grammar',kind:L('Grammatik','Grammar'),prompt:g[2],sub:L('Welche Regel passt zu diesem Satz?','Which grammar rule fits?'),answer:g[0],options:rand([g[0],...ds]),audio:g[2],note:`${g[1]} ${g[3]}`});
+ }
+ // Phase 3: Hören
+ for(const lt of rand(listeningTasks).slice(0,Math.min(cfg.listen,listeningTasks.length))){
+  const tr=isEn()&&typeof listeningEn==='function'?listeningEn(lt):null;
+  const opts=tr?tr[1]:lt[6],ans=opts[lt[7]];
+  steps.push({phase:'listen',kind:L('Hören','Listening'),prompt:'🎧 '+(tr?tr[0]:lt[2]),sub:tr?tr[2]:lt[5],answer:ans,options:rand(opts),audio:lt[3],note:tr?tr[3]:lt[4]});
+ }
+ // Phase 4: Alltagsszenario
+ const scPool=MINI_SCENARIOS.filter(sc=>isLevelEnabled(sc.level));
+ const pickedSc=rand(scPool.length?scPool:MINI_SCENARIOS).slice(0,cfg.scenario);
+ for(const sc of pickedSc){
+  const sen=typeof scenarioEn==='function'?scenarioEn(sc):null;
+  const sIdx=Math.floor(Math.random()*sc.steps.length);
+  const st=sc.steps[sIdx];
+  const ans=st.opts[st.ok];
+  const stDe=sen&&sen.steps&&sen.steps[sIdx]?sen.steps[sIdx].de:st.de;
+  steps.push({phase:'scenario',kind:L('Alltag','Everyday'),prompt:st.npc,sub:`${sc.icon} ${isEn()&&sen?sen.title:sc.title} · ${stDe}`,answer:ans,options:rand(st.opts),audio:st.npc,note:st.reply});
+ }
+ todayMixState={minutes,bonus:cfg.bonus,items:steps,pos:0,score:0,phaseStats:{},selected:null,awarded:false};
+ renderTodayMix();
 }
-function renderSprint(){
- const s=sprintState;if(!s)return;
+function renderTodayMix(){
+ const s=todayMixState;if(!s)return;
  if(s.pos>=s.items.length){
-  if(!s.awarded){s.awarded=true;state.xp+=25;recordActivity('answers',0,25);streak();save()}
-  view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">⚡ 5-Minuten-Sprint</span><div style="font-size:48px;margin:12px">🏁</div><h2>${s.score}/${s.items.length} richtig!</h2><p>Sprint-Bonus: <b>+25 XP</b></p><button id="spHome" class="btn wide">Zur Startseite</button></section>`;
-  $('#spHome').onclick=()=>{sprintState=null;tab='home';render()};return;
+  if(!s.awarded){s.awarded=true;state.xp+=s.bonus;recordActivity('answers',0,s.bonus);streak();save()}
+  const phaseLbl={vocab:L('📚 Wortschatz','📚 Vocab'),grammar:L('🧩 Grammatik','🧩 Grammar'),listen:L('🎧 Hören','🎧 Listening'),scenario:L('🛒 Alltag','🛒 Everyday')};
+  const summaryRows=Object.entries(s.phaseStats).map(([ph,st])=>`<div class="mix-sum-row"><span>${phaseLbl[ph]||ph}</span><b>${st.ok}/${st.total}</b></div>`).join('');
+  view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">🎯 ${L('Heute-Mix','Today’s Mix')} · ${s.minutes} ${L('Min.','min')}</span><div style="font-size:48px;margin:12px">${s.score>=Math.ceil(s.items.length*.75)?'🏆':'🌸'}</div><h2>${s.score}/${s.items.length} ${L('richtig!','correct!')}</h2><p>${L('Mix-Bonus:','Mix bonus:')} <b>+${s.bonus} XP</b></p><div class="mix-sum">${summaryRows}</div><button id="mixHome" class="btn wide" style="margin-top:12px">${L('Zur Startseite','Back to Home')}</button><button id="mixAgain" class="btn secondary wide" style="margin-top:8px">${L('🔁 Neuen Mix starten','🔁 Start another mix')}</button></section>`;
+  $('#mixHome').onclick=()=>{todayMixState=null;tab='home';render()};
+  $('#mixAgain').onclick=()=>startTodayMix(s.minutes);
+  return;
  }
  const it=s.items[s.pos],ok=s.selected===it.answer;
- view.innerHTML=`<section class="card"><div class="row"><span class="pill">⚡ Sprint · ${esc(it.kind)}</span><span class="muted">${s.pos+1}/${s.items.length}</span></div>${progress(s.pos,s.items.length)}<p class="muted" style="text-align:center">${esc(it.sub)}</p><div class="question" lang="ja" style="font-size:clamp(22px,6vw,30px)">${esc(it.prompt)}</div><div style="text-align:center;margin-bottom:8px"><button id="speak" type="button" class="btn secondary">🔊 Anhören</button></div><div class="answers">${it.options.map((opt,i)=>`<button class="answer ${s.selected!==null?(opt===it.answer?'correct':opt===s.selected?'wrong':''):''}" data-sp-ans="${i}" ${s.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${s.selected!==null?`<div class="feedback" role="status">${ok?'✅ Richtig! +10 XP':'💡 Richtig wäre: '+esc(it.answer)}<br><small>${esc(it.note)}</small></div><button id="sprintNext" class="btn wide">${s.pos===s.items.length-1?'Ergebnis ansehen':'Weiter →'}</button>`:''}<button id="spExit" class="btn secondary wide" style="margin-top:10px">Sprint beenden</button></section>`;
+ view.innerHTML=`<section class="card"><div class="row"><span class="pill">🎯 ${L('Heute-Mix','Today’s Mix')} · ${esc(it.kind)}</span><span class="muted">${s.pos+1}/${s.items.length}</span></div>${progress(s.pos,s.items.length)}<p class="muted" style="text-align:center">${esc(it.sub)}</p><div class="question" lang="ja" style="font-size:clamp(21px,5.6vw,28px)">${esc(it.prompt)}</div><div style="text-align:center;margin-bottom:8px"><button id="speak" type="button" class="btn secondary">🔊 ${L('Anhören','Listen')}</button></div><div class="answers">${it.options.map((opt,i)=>`<button class="answer ${s.selected!==null?(opt===it.answer?'correct':opt===s.selected?'wrong':''):''}" data-mix-ans="${i}" ${s.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${s.selected!==null?`<div class="feedback" role="status">${ok?L('✅ Richtig! +10 XP','✅ Correct! +10 XP'):L('💡 Richtig wäre: ','💡 Answer: ')+esc(it.answer)}<br><small>${esc(it.note)}</small></div><button id="mixNext" class="btn wide">${s.pos===s.items.length-1?L('Ergebnis ansehen','See result'):L('Weiter →','Next →')}</button>`:''}<button id="mixExit" class="btn secondary wide" style="margin-top:10px">${L('Mix beenden','Exit mix')}</button></section>`;
  $('#speak').onclick=()=>speakJapanese(it.audio);
- view.querySelectorAll('[data-sp-ans]').forEach(b=>b.onclick=()=>{if(s.selected!==null)return;s.selected=it.options[Number(b.dataset.spAns)];state.total++;if(s.selected===it.answer){state.correct++;state.xp+=10;s.score++;recordActivity('answers',1,10)}else recordActivity('answers',1,0);streak();save();renderSprint()});
- if($('#sprintNext'))$('#sprintNext').onclick=()=>{s.pos++;s.selected=null;renderSprint()};
- $('#spExit').onclick=()=>{sprintState=null;render()};
+ view.querySelectorAll('[data-mix-ans]').forEach(b=>b.onclick=()=>{if(s.selected!==null)return;s.selected=it.options[Number(b.dataset.mixAns)];state.total++;const right=s.selected===it.answer;if(!s.phaseStats[it.phase])s.phaseStats[it.phase]={ok:0,total:0};s.phaseStats[it.phase].total++;if(right){state.correct++;state.xp+=10;s.score++;s.phaseStats[it.phase].ok++;recordActivity('answers',1,10)}else recordActivity('answers',1,0);if(it.srsKey&&typeof updateReview==='function')updateReview(it.srsKey,right);streak();save();renderTodayMix()});
+ if($('#mixNext'))$('#mixNext').onclick=()=>{s.pos++;s.selected=null;renderTodayMix()};
+ $('#mixExit').onclick=()=>{todayMixState=null;render()};
 }
 // === Stufe 8 Paket 3: Eigene Vokabeln & CSV/Anki (57–58), Gesten & Shortcuts (59), ICS (60) ===
 let customDeckFilter='',customQuizState=null;
@@ -1322,13 +1368,17 @@ function renderCustom(){
  const decks=[...new Set(state.customWords.map(w=>w.deck||'Allgemein'))];
  const shown=state.customWords.filter(w=>!customDeckFilter||w.deck===customDeckFilter);
  const cDecks=state.customDecks;
- view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card"><h2>${L('📁 Eigene Lern-Listen (Lesezeichen 2.0)','📁 Custom Decks (Bookmarks 2.0)')}</h2><p class="muted">${L('Ordne Wörterbuch-Einträge über 📁 in eigene Listen (z. B. Japan-Reise, N5, Schwierige Verben) und übe sie direkt in Karteikarten, Quiz, Mini-Games oder Pendler-Modus.','Group dictionary words via 📁 into custom decks (e.g. Japan Trip, N5, Hard Verbs) and study them in flashcards, quiz, mini-games or commuter mode.')}</p><div class="row" style="gap:8px;margin:10px 0"><input id="newDeckName" type="text" placeholder="${L('Neuer Listenname (z. B. Japan-Reise)','New deck name (e.g. Japan Trip)')}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><button id="createDeckBtn" type="button" class="btn">${L('＋ Liste','＋ Deck')}</button></div>${cDecks.length?cDecks.map(d=>{const cnt=(d.keys||[]).length;return `<div class="feedback" style="margin:8px 0;padding:10px"><div class="row" style="gap:8px"><b>📁 ${esc(d.name)} <span class="pill" style="font-size:11px;padding:1px 7px">${cnt}</span></b><button class="btn danger" style="min-height:32px;padding:4px 9px" data-dkdel="${esc(d.id)}" aria-label="${L('Liste löschen','Delete deck')}">🗑</button></div>${cnt?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-fc="${esc(d.id)}">🃏 ${L('Karten','Cards')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-qz="${esc(d.id)}">🧠 ${L('Quiz','Quiz')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-gm="${esc(d.id)}">🎮 ${L('Games','Games')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-cm="${esc(d.id)}">🎧 ${L('Pendler','Audio')}</button></div>`:`<small class="muted">${L('Noch leer – im Wörterbuch über 📁 Wörter hinzufügen.','Empty — add words in the dictionary via 📁.')}</small>`}</div>`}).join(''):`<p class="muted empty">${L('Noch keine Lern-Listen angelegt.','No custom decks yet.')}</p>`}</section><section class="card"><h2>📝 Eigene Vokabeln & Decks</h2><p class="muted">${state.customWords.length} eigene Einträge in IndexedDB & Backup. Direkt im SRS übbar.</p><div style="display:flex;flex-direction:column;gap:8px;margin:10px 0"><input id="cwJp" type="text" placeholder="Japanisch (z. B. ラーメン)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDe" type="text" placeholder="Deutsch (z. B. Ramen-Nudelsuppe)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><div class="row" style="gap:8px"><input id="cwRom" type="text" placeholder="Romaji (optional)" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDeck" type="text" placeholder="Deck (z. B. Urlaub)" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></div><button id="cwAdd" class="btn wide">＋ Wort hinzufügen</button></div>${shown.length?`<button id="customPractice" class="btn secondary wide" style="margin-bottom:10px">🔁 Eigene Wörter üben (${Math.min(10,shown.length)})</button>`:''}${decks.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['',...decks].map(dk=>`<button class="btn ${dk===customDeckFilter?'':'secondary'}" style="min-height:34px;padding:5px 10px" data-cwdeck="${esc(dk)}">${esc(dk||'Alle')}</button>`).join('')}</div>`:''}${shown.length?shown.map(w=>`<div class="feedback" style="margin:6px 0;padding:10px"><div class="row" style="gap:8px"><div style="flex:1"><b lang="ja">${esc(w.jp)}</b> <span class="pill" style="font-size:11px;padding:1px 6px">${esc(w.deck||'Allgemein')}</span><div>${esc(w.de)}</div>${w.rom?`<small class="muted">${esc(w.rom)}</small>`:''}</div><div style="display:flex;gap:5px"><button class="btn secondary" style="min-height:34px;padding:5px 9px" data-cwsay="${esc(w.jp)}" aria-label="Vorlesen">🔊</button><button class="btn danger" style="min-height:34px;padding:5px 9px" data-cwdel="${esc(w.id)}" aria-label="Löschen">🗑</button></div></div></div>`).join(''):'<p class="muted empty">Noch keine eigenen Wörter gespeichert.</p>'}</section><section class="card"><h3>📦 CSV / Anki-Export & -Import</h3><p class="muted" style="font-size:13px">Exportiere deine Listen als UTF-8 <code>.csv</code> oder Anki-<code>.tsv</code>, oder importiere vorhandene Wortlisten.</p><div class="grid"><button id="expCustomCsv" class="btn secondary">⬇ Eigene (.csv)</button><button id="expCustomTsv" class="btn secondary">⬇ Eigene (Anki .tsv)</button><button id="expBmCsv" class="btn secondary">⬇ Lesezeichen (.csv)</button><button id="expProbCsv" class="btn secondary">⬇ Problemwörter (.csv)</button></div><label class="btn secondary wide" style="margin-top:10px">⬆ CSV / TSV importieren<input id="csvImport" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" style="display:none"></label></section>`;
+ view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card"><h2>${L('📁 Eigene Lern-Listen (Lesezeichen 2.0)','📁 Custom Decks (Bookmarks 2.0)')}</h2><p class="muted">${L('Ordne Wörterbuch-Einträge über 📁 in eigene Listen (z. B. Japan-Reise, N5, Schwierige Verben) und übe sie direkt in Karteikarten, Quiz, Mini-Games oder Pendler-Modus.','Group dictionary words via 📁 into custom decks (e.g. Japan Trip, N5, Hard Verbs) and study them in flashcards, quiz, mini-games or commuter mode.')}</p><div class="row" style="gap:8px;margin:10px 0"><input id="newDeckName" type="text" placeholder="${L('Neuer Listenname (z. B. Japan-Reise)','New deck name (e.g. Japan Trip)')}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><button id="createDeckBtn" type="button" class="btn">${L('＋ Liste','＋ Deck')}</button></div>${cDecks.length?cDecks.map(d=>{const cnt=(d.keys||[]).length;return `<div class="feedback" style="margin:8px 0;padding:10px"><div class="row" style="gap:8px"><b>📁 ${esc(d.name)} <span class="pill" style="font-size:11px;padding:1px 7px">${cnt}</span></b><button class="btn danger" style="min-height:32px;padding:4px 9px" data-dkdel="${esc(d.id)}" aria-label="${L('Liste löschen','Delete deck')}">🗑</button></div>${cnt?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-fc="${esc(d.id)}">🃏 ${L('Karten','Cards')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-qz="${esc(d.id)}">🧠 ${L('Quiz','Quiz')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-gm="${esc(d.id)}">🎮 ${L('Games','Games')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-cm="${esc(d.id)}">🎧 ${L('Pendler','Audio')}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-share="${esc(d.id)}">📤 ${L('Teilen','Share')}</button></div>`:`<small class="muted">${L('Noch leer – im Wörterbuch über 📁 Wörter hinzufügen.','Empty — add words in the dictionary via 📁.')}</small>`}</div>`}).join(''):`<p class="muted empty">${L('Noch keine Lern-Listen angelegt.','No custom decks yet.')}</p>`}${deckShareCode?`<div id="deckShareBox" class="feedback" style="margin:10px 0;padding:10px"><div class="row" style="margin-bottom:6px"><b>📤 ${esc(deckShareName)}</b><button type="button" id="closeDeckShare" class="btn secondary" style="min-height:28px;padding:2px 8px;font-size:11px">✕</button></div><textarea id="deckShareOut" readonly rows="2" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:inherit;font-size:11px;font-family:monospace">${esc(deckShareCode)}</textarea><button type="button" id="deckShareCopy" class="btn secondary wide" style="margin-top:6px;min-height:34px;font-size:12px">📋 ${L('Code kopieren','Copy code')}</button>${(()=>{const qm=buildQrMatrix(deckShareCode);return qm?`<div class="qr-box" style="margin-top:8px"><div class="qr-wrap">${renderQrSvg(deckShareCode,148)}</div></div>`:''})()}</div>`:''}<div class="row" style="gap:6px;margin-top:8px"><input id="deckImpIn" type="text" placeholder="${L('Liste per NH1:-Code importieren…','Import deck via NH1: code…')}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:12px"><button type="button" id="deckImpBtn" class="btn secondary" style="min-height:36px;padding:5px 10px;font-size:12px">📥</button></div></section><section class="card"><h2>📝 Eigene Vokabeln & Decks</h2><p class="muted">${state.customWords.length} eigene Einträge in IndexedDB & Backup. Direkt im SRS übbar.</p><div style="display:flex;flex-direction:column;gap:8px;margin:10px 0"><input id="cwJp" type="text" placeholder="Japanisch (z. B. ラーメン)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDe" type="text" placeholder="Deutsch (z. B. Ramen-Nudelsuppe)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><div class="row" style="gap:8px"><input id="cwRom" type="text" placeholder="Romaji (optional)" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDeck" type="text" placeholder="Deck (z. B. Urlaub)" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></div><button id="cwAdd" class="btn wide">＋ Wort hinzufügen</button></div>${shown.length?`<button id="customPractice" class="btn secondary wide" style="margin-bottom:10px">🔁 Eigene Wörter üben (${Math.min(10,shown.length)})</button>`:''}${decks.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['',...decks].map(dk=>`<button class="btn ${dk===customDeckFilter?'':'secondary'}" style="min-height:34px;padding:5px 10px" data-cwdeck="${esc(dk)}">${esc(dk||'Alle')}</button>`).join('')}</div>`:''}${shown.length?shown.map(w=>`<div class="feedback" style="margin:6px 0;padding:10px"><div class="row" style="gap:8px"><div style="flex:1"><b lang="ja">${esc(w.jp)}</b> <span class="pill" style="font-size:11px;padding:1px 6px">${esc(w.deck||'Allgemein')}</span><div>${esc(w.de)}</div>${w.rom?`<small class="muted">${esc(w.rom)}</small>`:''}</div><div style="display:flex;gap:5px"><button class="btn secondary" style="min-height:34px;padding:5px 9px" data-cwsay="${esc(w.jp)}" aria-label="Vorlesen">🔊</button><button class="btn danger" style="min-height:34px;padding:5px 9px" data-cwdel="${esc(w.id)}" aria-label="Löschen">🗑</button></div></div></div>`).join(''):'<p class="muted empty">Noch keine eigenen Wörter gespeichert.</p>'}</section><section class="card"><h3>📦 CSV / Anki-Export & -Import</h3><p class="muted" style="font-size:13px">Exportiere deine Listen als UTF-8 <code>.csv</code> oder Anki-<code>.tsv</code>, oder importiere vorhandene Wortlisten.</p><div class="grid"><button id="expCustomCsv" class="btn secondary">⬇ Eigene (.csv)</button><button id="expCustomTsv" class="btn secondary">⬇ Eigene (Anki .tsv)</button><button id="expBmCsv" class="btn secondary">⬇ Lesezeichen (.csv)</button><button id="expProbCsv" class="btn secondary">⬇ Problemwörter (.csv)</button></div><label class="btn secondary wide" style="margin-top:10px">⬆ CSV / TSV importieren<input id="csvImport" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" style="display:none"></label></section>`;
  $('#createDeckBtn').onclick=()=>{const nm=$('#newDeckName').value;if(!nm.trim())return;createCustomDeck(nm);renderCustom()};
  view.querySelectorAll('[data-dkdel]').forEach(b=>b.onclick=()=>{deleteCustomDeck(b.dataset.dkdel);renderCustom()});
  view.querySelectorAll('[data-dk-fc]').forEach(b=>b.onclick=()=>{tab='flashcards';startFlashcards('deck:'+b.dataset.dkFc)});
  view.querySelectorAll('[data-dk-qz]').forEach(b=>b.onclick=()=>startDeckQuiz(b.dataset.dkQz));
  view.querySelectorAll('[data-dk-gm]').forEach(b=>b.onclick=()=>{state.gamePool='deck:'+b.dataset.dkGm;save();tab='games';renderGamesHub()});
  view.querySelectorAll('[data-dk-cm]').forEach(b=>b.onclick=()=>{commuterSource='deck:'+b.dataset.dkCm;commuterPos=0;tab='commuter';renderCommuter()});
+ view.querySelectorAll('[data-dk-share]').forEach(b=>b.onclick=()=>{const d=(state.customDecks||[]).find(x=>x.id===b.dataset.dkShare);if(!d)return;deckShareName=d.name;deckShareCode=encodeSingleDeckPayload(d.id);renderCustom()});
+ if($('#closeDeckShare'))$('#closeDeckShare').onclick=()=>{deckShareCode='';deckShareName='';renderCustom()};
+ if($('#deckShareCopy'))$('#deckShareCopy').onclick=()=>{const t=$('#deckShareOut');if(!t)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).catch(()=>{});showEePop(L('📋 Listen-Code kopiert!','📋 Deck code copied!'),1500)};
+ if($('#deckImpBtn'))$('#deckImpBtn').onclick=()=>{try{const p=decodeTransferPayload($('#deckImpIn').value);const res=applyTransferPayload(p);showEePop(L(`✅ +${res.addedD} Liste(n) importiert!`,`✅ +${res.addedD} deck(s) imported!`),1700);renderCustom()}catch(err){alert(L('Import fehlgeschlagen: ','Import failed: ')+err.message)}};
  $('#cwAdd').onclick=()=>{const jp=$('#cwJp').value.trim(),de=$('#cwDe').value.trim(),rom=$('#cwRom').value.trim(),deck=$('#cwDeck').value.trim()||'Allgemein';if(!jp||!de){alert('Bitte Japanisch und Deutsch ausfüllen.');return}state.customWords.push({id:'cw_'+Date.now().toString(36),jp,de,rom,deck});save();renderCustom()};
  if($('#customPractice'))$('#customPractice').onclick=startCustomPractice;
  view.querySelectorAll('[data-cwdeck]').forEach(b=>b.onclick=()=>{customDeckFilter=b.dataset.cwdeck;renderCustom()});
@@ -1637,15 +1687,106 @@ function renderTravelGuide(){
  if($('#scClose'))$('#scClose').onclick=()=>{showCardPhrase=null;renderTravelGuide()};
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{showCardPhrase=null;tab=b.dataset.hubBack;render()});
 }
-function navGroupForTab(t){if(['dialogue','reading','grammar','writing','drills','canvas','commuter','blitz','dictation','flashcards','numListen','signs','scenarios','shadowing','games','parser','practice'].includes(t))return'practice';if(['roadmap','journal','exams','settings','dict','overrides','conjugator','kanjiFam','custom','travelGuide','mediaHub','report','more'].includes(t))return'more';return t}
+function navGroupForTab(t){if(['dialogue','reading','grammar','writing','drills','canvas','commuter','blitz','dictation','flashcards','numListen','signs','scenarios','simulators','flickTrainer','register','textReader','srsCloze','focusTimer','speechCheck','shadowing','games','parser','practice'].includes(t))return'practice';if(['roadmap','journal','exams','settings','dict','overrides','conjugator','kanjiFam','kanjiRadicals','custom','travelGuide','mediaHub','report','more'].includes(t))return'more';return t}
 function subBackBtn(target,label){const enLbl=isEn()?(({Praxis:'Practice',Mehr:'More',Lernen:'Learn',Start:'Home','Üben':'Review'})[label]||label):label;return `<button class="btn secondary sub-back" data-hub-back="${target}">← ${enLbl}</button>`}
-function renderPracticeHub(){const dDone=Object.keys(state.dialogDone||{}).filter(k=>state.dialogDone[k]&&conversations[Number(k)]).length,rDone=Object.keys(state.readDone||{}).filter(k=>state.readDone[k]&&stories[Number(k)]).length,lDone=Object.keys(state.listenDone||{}).length,wDone=Object.keys(state.writingDone||{}).filter(k=>state.writingDone[k]&&writingTasks.some(t=>t.id===k)).length,scnDone=Object.keys(state.scenarioDone||{}).filter(k=>state.scenarioDone[k]).length;view.innerHTML=`<section class="card hero"><span class="pill">${L('🗣️ Praxis-Hub','🗣️ Practice Hub')}</span><h2 style="margin-top:10px">${L('Hören, Lesen, Schreiben & Sprechen','Listening, Reading, Writing & Speaking')}</h2><p class="muted">${L('Wähle deinen Trainingsbereich. Alle Inhalte sind offline verfügbar.','Choose your training area. All content works offline.')}</p></section><div class="hub-list"><button class="hub-item" data-go-tab="flashcards"><span class="hub-ico">🃏</span><span class="hub-body"><b>${L('Karteikarten (Flip & Swipe)','Flashcards (Flip & Swipe)')}</b><small>${L('Klassisches Umdrehen & Wischen mit SRS-Anbindung','Classic flip & swipe cards with SRS')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="numListen"><span class="hub-ico">💴</span><span class="hub-body"><b>${L('Zahlen-, Preis- & Zeithörtrainer','Numbers, Prices & Time Listening')}</b><small>${L('Endlos-Zufallsgenerator: Yen, große Zahlen, Uhrzeiten, Daten & Wochentage','Endless drill: Yen, big numbers, times, dates & weekdays')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="signs"><span class="hub-ico">🪧</span><span class="hub-body"><b>${L('Schilder & Speisekarten','Signs & Menus')}</b><small>${L(`Echte Katakana-Schilder, Automaten & Menüs · ${Object.keys(state.signsDone||{}).filter(k=>state.signsDone[k]).length}/${JP_SIGNS.length}`,`Real Katakana signs, vending & menus · ${Object.keys(state.signsDone||{}).filter(k=>state.signsDone[k]).length}/${JP_SIGNS.length}`)}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="scenarios"><span class="hub-ico">🛒</span><span class="hub-body"><b>${L('Alltags-Mini-Szenarien','Everyday Mini-Scenarios')}</b><small>${L(`Konbini, Ramen, Bahnhof, Café, Hotel u. v. m. · ${scnDone}/${MINI_SCENARIOS.length} gelöst`,`Konbini, ramen, station, café, hotel & more · ${scnDone}/${MINI_SCENARIOS.length} solved`)}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="shadowing"><span class="hub-ico">🎙️</span><span class="hub-body"><b>${L('Shadowing-Studio (TTS &amp; Aufnahme)','Shadowing Studio (TTS &amp; Recording)')}</b><small>${L('Original hören, eigene Stimme lokal aufnehmen &amp; A/B-Vergleich','Listen to the original, record yourself locally &amp; A/B compare')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="dialogue"><span class="hub-ico">🗣️</span><span class="hub-body"><b>${L('Dialogtraining','Dialogue Practice')}</b><small>${L(`${conversations.length} Szenen (A1–B2) · ${dDone} gemeistert`,`${conversations.length} scenes (A1–B2) · ${dDone} mastered`)}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="reading"><span class="hub-ico">📖</span><span class="hub-body"><b>${L('Lesetraining','Reading Practice')}</b><small>${L(`${stories.length} Texte mit Vokabelhilfe & Satzanalyse · ${rDone} gelöst`,`${stories.length} texts with vocab help & sentence breakdown · ${rDone} solved`)}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="writing"><span class="hub-ico">✍️</span><span class="hub-body"><b>${L('Schreibstudio','Writing Studio')}</b><small>${L(`${writingTasks.length} Aufgaben (A1–B2) mit Feedback · ${wDone} gespeichert`,`${writingTasks.length} tasks (A1–B2) with feedback · ${wDone} saved`)}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="grammar"><span class="hub-ico">🧩</span><span class="hub-body"><b>${L('Grammatik, Hören & Shadowing','Grammar, Listening & Shadowing')}</b><small>${L(`${grammarNotes.length} Regeln · Satzbau · Lückentext · ${lDone}/${listeningTasks.length} Hörtests`,`${grammarNotes.length} rules · sentence builder · cloze · ${lDone}/${listeningTasks.length} listening tests`)}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="drills"><span class="hub-ico">🎯</span><span class="hub-body"><b>${L('Spezial-Drills','Special Drills')}</b><small>${L('Konjugation · Partikeln · Zählwörter · Keigo','Conjugation · Particles · Counters · Keigo')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="canvas"><span class="hub-ico">🖌️</span><span class="hub-body"><b>${L('Zeichen-Canvas','Drawing Canvas')}</b><small>${L('Hiragana, Katakana & Kanji mit Strichreihenfolge','Hiragana, Katakana & Kanji with stroke order')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="commuter"><span class="hub-ico">🎧</span><span class="hub-body"><b>${L('Pendler-Modus (Audio-Only)','Commuter Mode (Audio-Only)')}</b><small>${L('Automatische Hörschleife für unterwegs','Automatic listening loop on the go')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="blitz"><span class="hub-ico">⚡</span><span class="hub-body"><b>${L('60-Sekunden-Blitzrunde','60-Second Blitz Round')}</b><small>${L('Reaktions-Quiz auf Zeit mit Highscore','Timed speed quiz with high score')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="dictation"><span class="hub-ico">⌨️</span><span class="hub-body"><b>${L('Hör-Diktat (mit Wort-Diff)','Listening Dictation (with Word Diff)')}</b><small>${L('Hören, tippen (mit Live-IME) & genau vergleichen','Listen, type (with live IME) & compare word by word')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="parser"><span class="hub-ico">🧩</span><span class="hub-body"><b>${L('Offline-Satz-Zerleger','Offline Sentence Parser')}</b><small>${L('Partikeln farbig erklärt &amp; Wörter antippen','Color-coded particles &amp; tap any word')}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" data-go-tab="games"><span class="hub-ico">🎮</span><span class="hub-body"><b>${L('Mini-Games (18 Spiele)','Mini-Games (18 Games)')}</b><small>${L('Shiritori · Memory · Wordle · Wort-Snake · Solo-Scrabble · Suchsel · Wabe · Verbindungen · Kreuzwort · Sushi · Bombe · Hör-Memory · Wort-Leiter u. v. m.','Shiritori · Memory · Wordle · Word Snake · Solo Scrabble · Word Search · Hive · Connections · Crossword · Sushi · Bomb · Audio Memory · Word Ladder & more')}</small></span><span class="hub-arrow">›</span></button></div>`;view.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.goTab;render()})}
+function subModeBar(items,activeId){
+ return `<div class="subtab-bar" role="tablist">${items.map(([id,lbl])=>`<button type="button" role="tab" aria-selected="${id===activeId}" class="subtab-btn${id===activeId?' active':''}" data-sub-mode="${id}">${lbl}</button>`).join('')}</div>`;
+}
+function bindSubModeBar(onSwitch){
+ view.querySelectorAll('[data-sub-mode]').forEach(b=>b.onclick=()=>{const dest=b.dataset.subMode;if(onSwitch)onSwitch();stopMic();tab=dest;render()});
+}
+const PRACTICE_GROUPS=[
+ {id:'speakListen',ico:'🎧',de:'Hören & Sprechen',en:'Listening & Speaking',ids:['dialogue','numListen','shadowing','commuter','dictation']},
+ {id:'readWrite',ico:'📖',de:'Lesen, Schreiben & Grammatik',en:'Reading, Writing & Grammar',ids:['reading','grammar','writing','canvas','parser','flickTrainer','srsCloze']},
+ {id:'everyday',ico:'🏮',de:'Alltag & Kultur',en:'Everyday & Culture',ids:['scenarios','signs','register']},
+ {id:'gamesSpeed',ico:'🎮',de:'Karten, Drills & Spiele',en:'Cards, Drills & Games',ids:['flashcards','drills','blitz','games','focusTimer']}
+];
+let practiceFilterQuery='';
+function trackPracticeRecent(id){
+ if(!id||!PRACTICE_GROUPS.some(g=>g.ids.includes(id)))return;
+ const arr=Array.isArray(state.practiceRecent)?state.practiceRecent.filter(x=>x!==id):[];
+ arr.unshift(id);state.practiceRecent=arr.slice(0,4);save();
+}
+function togglePracticeFav(id){
+ if(!id)return;
+ const arr=Array.isArray(state.practiceFavs)?[...state.practiceFavs]:[];
+ const ix=arr.indexOf(id);
+ if(ix>=0)arr.splice(ix,1);else arr.unshift(id);
+ state.practiceFavs=arr.slice(0,25);save();
+}
+function getPracticeToolsMeta(){
+ const enConvs=conversations.filter(c=>isLevelEnabled(c[0])),enStories=stories.filter(s=>isLevelEnabled(s[0])),enWriting=writingTasks.filter(t=>isLevelEnabled(t.level));
+ const dDone=Object.keys(state.dialogDone||{}).filter(k=>state.dialogDone[k]&&conversations[Number(k)]&&isLevelEnabled(conversations[Number(k)][0])).length;
+ const rDone=Object.keys(state.readDone||{}).filter(k=>state.readDone[k]&&stories[Number(k)]&&isLevelEnabled(stories[Number(k)][0])).length;
+ const lDone=Object.keys(state.listenDone||{}).length;
+ const wDone=Object.keys(state.writingDone||{}).filter(k=>state.writingDone[k]&&enWriting.some(t=>t.id===k)).length;
+ const scnDone=Object.keys(state.scenarioDone||{}).filter(k=>state.scenarioDone[k]).length;
+ const signsDone=Object.keys(state.signsDone||{}).filter(k=>state.signsDone[k]).length;
+ const simEn=REAL_SIMULATORS.filter(s=>isLevelEnabled(s.level));
+ const simDone=simEn.filter(s=>(state.simDone||{})[s.id]).length;
+ return [
+  {id:'dialogue',group:'speakListen',ico:'🗣️',title:L('Dialogtraining','Dialogue Practice'),sub:L(`${enConvs.length} Szenen (${activeLevelsLabel()}) · ${dDone} gemeistert`,`${enConvs.length} scenes (${activeLevelsLabel()}) · ${dDone} mastered`)},
+  {id:'numListen',group:'speakListen',ico:'💴',title:L('Zahlen-, Preis- & Zeithörtrainer','Numbers, Prices & Time Listening'),sub:L('Endlos-Zufallsgenerator: Yen, große Zahlen, Uhrzeiten, Daten & Wochentage','Endless drill: Yen, big numbers, times, dates & weekdays')},
+  {id:'shadowing',group:'speakListen',ico:'🎙️',title:L('Sprech-Studio (Shadowing & Mikrofon)','Speaking Studio (Shadowing & Mic)'),sub:L('Aufnehmen & A/B-Vergleich · Sprach-Check (ja-JP)','Record & A/B compare · Speech check (ja-JP)')},
+  {id:'commuter',group:'speakListen',ico:'🎧',title:L('Pendler-Modus (Audio-Only)','Commuter Mode (Audio-Only)'),sub:L('Automatische Hörschleife für unterwegs','Automatic listening loop on the go')},
+  {id:'dictation',group:'speakListen',ico:'⌨️',title:L('Hör-Diktat (mit Wort-Diff)','Listening Dictation (with Word Diff)'),sub:L('Hören, tippen (mit Live-IME) & genau vergleichen','Listen, type (with live IME) & compare word by word')},
+  {id:'reading',group:'readWrite',ico:'📖',title:L('Lesetraining','Reading Practice'),sub:L(`${enStories.length} Texte mit Vokabelhilfe & Satzanalyse · ${rDone} gelöst`,`${enStories.length} texts with vocab help & sentence breakdown · ${rDone} solved`)},
+  {id:'grammar',group:'readWrite',ico:'🧩',title:L('Grammatik, Satzbau & Hören','Grammar, Sentence Builder & Listening'),sub:L(`${grammarNotes.length} Regeln · Satzbau · Lückentext · ${lDone}/${listeningTasks.length} Hörtests`,`${grammarNotes.length} rules · sentence builder · cloze · ${lDone}/${listeningTasks.length} listening tests`)},
+  {id:'writing',group:'readWrite',ico:'✍️',title:L('Schreibstudio','Writing Studio'),sub:L(`${enWriting.length} Aufgaben (${activeLevelsLabel()}) mit Feedback · ${wDone} gespeichert`,`${enWriting.length} tasks (${activeLevelsLabel()}) with feedback · ${wDone} saved`)},
+  {id:'canvas',group:'readWrite',ico:'🖌️',title:L('Zeichen-Canvas','Drawing Canvas'),sub:L('Hiragana, Katakana & Kanji mit Strichreihenfolge','Hiragana, Katakana & Kanji with stroke order')},
+  {id:'parser',group:'readWrite',ico:'🔍',title:L('Satz-Zerleger & Text-Reader','Sentence Parser & Text Reader'),sub:L('Partikeln farbig erklärt · eigene Texte ＋ SRS','Color-coded particles · custom texts ＋ SRS')},
+  {id:'flickTrainer',group:'readWrite',ico:'📱',title:L('Kana-Flick-Tastatur-Trainer','Kana Flick Keyboard Trainer'),sub:L(`12-Tasten-Handy-Wischlayout · Serie: ${state.flickBest||0}`,`12-key phone flick layout · Best: ${state.flickBest||0}`)},
+  {id:'srsCloze',group:'readWrite',ico:'📝',title:L('Dynamischer SRS-Lückentext','Dynamic SRS Cloze'),sub:L('Fällige Wörter im Satzkontext wiederholen','Practice due words in sentence context')},
+  {id:'scenarios',group:'everyday',ico:'🛒',title:L('Alltags-Szenarien & Simulatoren','Everyday Scenarios & Simulators'),sub:L(`${scnDone}/${MINI_SCENARIOS.length} Szenarien · ${simDone}/${simEn.length} Simulatoren (${activeLevelsLabel()})`,`${scnDone}/${MINI_SCENARIOS.length} scenarios · ${simDone}/${simEn.length} simulators (${activeLevelsLabel()})`)},
+  {id:'signs',group:'everyday',ico:'🪧',title:L('Schilder & Speisekarten','Signs & Menus'),sub:L(`Echte Katakana-Schilder, Automaten & Menüs · ${signsDone}/${JP_SIGNS.length}`,`Real Katakana signs, vending & menus · ${signsDone}/${JP_SIGNS.length}`)},
+  {id:'register',group:'everyday',ico:'🎭',title:L('Register-Umschalter','Register Switcher'),sub:L('Locker (タメ口) ↔ Standard (丁寧語) ↔ Höflich (敬語)','Casual ↔ Polite ↔ Keigo + quiz')},
+  {id:'flashcards',group:'gamesSpeed',ico:'🃏',title:L('Karteikarten (Flip & Swipe)','Flashcards (Flip & Swipe)'),sub:L('Klassisches Umdrehen & Wischen mit SRS-Anbindung','Classic flip & swipe cards with SRS')},
+  {id:'drills',group:'gamesSpeed',ico:'🎯',title:L('Spezial-Drills','Special Drills'),sub:L('Konjugation · Partikeln · Zählwörter · Keigo','Conjugation · Particles · Counters · Keigo')},
+  {id:'blitz',group:'gamesSpeed',ico:'⚡',title:L('60-Sekunden-Blitzrunde','60-Second Blitz Round'),sub:L('Reaktions-Quiz auf Zeit mit Highscore','Timed speed quiz with high score')},
+  {id:'games',group:'gamesSpeed',ico:'🎮',title:L('Mini-Games (18 Spiele)','Mini-Games (18 Games)'),sub:L('Shiritori · Memory · Wordle · Wort-Snake · Solo-Scrabble · Suchsel · Wabe · Verbindungen · Kreuzwort · Sushi · Bombe · Hör-Memory · Wort-Leiter u. v. m.','Shiritori · Memory · Wordle · Word Snake · Solo Scrabble · Word Search · Hive · Connections · Crossword · Sushi · Bomb · Audio Memory · Word Ladder & more')},
+  {id:'focusTimer',group:'gamesSpeed',ico:'⏱️',title:L('Fokus-Timer & Ambient','Focus Timer & Ambient'),sub:L('Pomodoro mit Offline-Regen & Tempelglocke','Pomodoro with offline rain & temple bell')}
+ ];
+}
+function renderPracticeHub(){
+ const tools=getPracticeToolsMeta();
+ const toolMap=new Map(tools.map(t=>[t.id,t]));
+ const favIds=(Array.isArray(state.practiceFavs)?state.practiceFavs:[]).filter(id=>toolMap.has(id));
+ const recIds=(Array.isArray(state.practiceRecent)?state.practiceRecent:[]).filter(id=>toolMap.has(id)&&!favIds.includes(id));
+ const q=practiceFilterQuery.trim().toLowerCase();
+ const col=state.practiceCollapsed&&typeof state.practiceCollapsed==='object'?state.practiceCollapsed:{};
+ const allCollapsed=PRACTICE_GROUPS.every(g=>!!col[g.id]);
+ const quickHtml=(favIds.length||recIds.length)?`<section class="card prac-quick">${favIds.length?`<div class="prac-quick-lbl">⭐ ${L('Favoriten','Favorites')}</div><div class="quick-chips">${favIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}${recIds.length?`<div class="prac-quick-lbl" style="${favIds.length?'margin-top:8px':''}">🕒 ${L('Zuletzt genutzt','Recently used')}</div><div class="quick-chips">${recIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}</section>`:'';
+ const groupsHtml=PRACTICE_GROUPS.map(g=>{
+  const items=g.ids.map(id=>toolMap.get(id)).filter(t=>t&&(!q||(t.title+' '+t.sub).toLowerCase().includes(q)));
+  if(!items.length)return'';
+  const isOpen=q?true:!col[g.id];
+  return `<details class="card prac-group" data-prac-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(L(g.de,g.en))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(t=>{const fav=favIds.includes(t.id);return `<div class="hub-row"><button class="hub-item" data-go-tab="${t.id}"><span class="hub-ico">${t.ico}</span><span class="hub-body"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span><span class="hub-arrow">›</span></button><button type="button" class="hub-fav${fav?' on':''}" data-fav-tab="${t.id}" aria-pressed="${fav}" aria-label="${esc(fav?L('Aus Favoriten entfernen','Remove from favorites'):L('Als Favorit merken','Add to favorites'))}" title="${esc(L('Favorit','Favorite'))}">${fav?'⭐':'☆'}</button></div>`}).join('')}</div></details>`;
+ }).join('')||`<section class="card empty">${L('Kein Praxis-Tool gefunden.','No practice tool found.')}</section>`;
+ view.innerHTML=`<section class="card hero"><span class="pill">${L('🗣️ Praxis-Hub','🗣️ Practice Hub')} · ${tools.length} Tools</span><h2 style="margin-top:10px">${L('Hören, Lesen, Schreiben & Sprechen','Listening, Reading, Writing & Speaking')}</h2><p class="muted" style="margin-bottom:10px">${L('In 4 Gruppen sortiert. Mit ☆ oben anpinnen.','Sorted into 4 groups. Pin with ☆ to the top.')}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${L('🔍 Tool filtern (z. B. Dialog, Audio, Kanji)…','🔍 Filter tools (e.g. Dialogue, Audio, Kanji)…')}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?L('Alle auf','Expand all'):L('Alle zu','Collapse all')}</button></div></section>${quickHtml}<div id="practiceGroupsWrap">${groupsHtml}</div>`;
+ const bindItems=root=>{
+  root.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.goTab;trackPracticeRecent(dest);tab=dest;render()});
+  root.querySelectorAll('[data-quick-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.quickTab;trackPracticeRecent(dest);tab=dest;render()});
+  root.querySelectorAll('[data-fav-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePracticeFav(b.dataset.favTab);renderPracticeHub()});
+  root.querySelectorAll('details[data-prac-group]').forEach(d=>d.addEventListener('toggle',()=>{if(practiceFilterQuery.trim())return;if(!state.practiceCollapsed||typeof state.practiceCollapsed!=='object')state.practiceCollapsed={};if(d.open)delete state.practiceCollapsed[d.dataset.pracGroup];else state.practiceCollapsed[d.dataset.pracGroup]=true;save()}));
+ };
+ bindItems(view);
+ const pf=$('#practiceFilter');
+ if(pf)pf.oninput=e=>{practiceFilterQuery=e.target.value;const st=pf.selectionStart;renderPracticeHub();const nf=$('#practiceFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
+ const ta=$('#practiceToggleAll');
+ if(ta)ta.onclick=()=>{const nowAll=PRACTICE_GROUPS.every(g=>state.practiceCollapsed&&state.practiceCollapsed[g.id]);state.practiceCollapsed={};if(!nowAll)for(const g of PRACTICE_GROUPS)state.practiceCollapsed[g.id]=true;save();renderPracticeHub()};
+}
 // Punkt 101: Deterministisches "Wort des Tages"
 function wordOfTheDay(){
  const pool=[];
  for(const u of units){
   if(u.id==='hira'||u.id==='kata')continue;
-  for(let i=0;i<u.items.length;i++)pool.push({unit:u,index:i});
+  for(let i=0;i<u.items.length;i++)if(isLevelEnabled(wordLevel(u,i)))pool.push({unit:u,index:i});
+ }
+ if(!pool.length){
+  for(const u of units){
+   if(u.id==='hira'||u.id==='kata')continue;
+   for(let i=0;i<u.items.length;i++)pool.push({unit:u,index:i});
+  }
  }
  if(!pool.length)return null;
  const d=today();
@@ -2587,7 +2728,8 @@ let scnState=null;
 function renderScenarios(){
  const bindBack=()=>view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{scnState=null;tab=b.dataset.hubBack;render()});
  if(!scnState){
-  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><h2>${L('🛒 Alltags-Mini-Szenarien','🛒 Everyday Mini-Scenarios')}</h2><p class="muted">${L('Übe echte Alltagssituationen Schritt für Schritt auf reinem Kana mit Audio.','Practice real everyday situations step by step in pure Kana with audio.')}</p><div class="hub-list" style="margin-top:10px">${MINI_SCENARIOS.map((s,i)=>{const done=!!(state.scenarioDone||{})[s.id],se=scenarioEn(s);return `<button type="button" class="hub-item" data-scn-idx="${i}"><span class="hub-ico">${s.icon}</span><span class="hub-body"><b>${esc(se?se.title:s.title)} ${done?'✅':''}</b><small>${esc(levelWithJlpt(s.level))} · ${esc(se?se.desc:s.desc)} (${s.steps.length} ${L('Schritte','steps')})</small></span><span class="hub-arrow">›</span></button>`}).join('')}</div></section>`;
+  view.innerHTML=`${subBackBtn('practice','Praxis')}${subModeBar([['scenarios',L('🛒 Mini-Szenarien (15)','🛒 Scenarios (15)')],['simulators',L('🏪 Simulatoren (4)','🏪 Simulators (4)')]],'scenarios')}<section class="card"><h2>${L('🛒 Alltags-Mini-Szenarien','🛒 Everyday Mini-Scenarios')}</h2><p class="muted">${L('Übe echte Alltagssituationen Schritt für Schritt auf reinem Kana mit Audio.','Practice real everyday situations step by step in pure Kana with audio.')}</p><div class="hub-list" style="margin-top:10px">${MINI_SCENARIOS.map((s,i)=>{const done=!!(state.scenarioDone||{})[s.id],se=scenarioEn(s);return `<button type="button" class="hub-item" data-scn-idx="${i}"><span class="hub-ico">${s.icon}</span><span class="hub-body"><b>${esc(se?se.title:s.title)} ${done?'✅':''}</b><small>${esc(levelWithJlpt(s.level))} · ${esc(se?se.desc:s.desc)} (${s.steps.length} ${L('Schritte','steps')})</small></span><span class="hub-arrow">›</span></button>`}).join('')}</div></section>`;
+  bindSubModeBar(()=>{scnState=null});
   bindBack();
   view.querySelectorAll('[data-scn-idx]').forEach(b=>b.onclick=()=>{scnState={idx:Number(b.dataset.scnIdx),step:0,log:[],selected:null,order:null};renderScenarios()});
   return;
@@ -2607,4 +2749,408 @@ function renderScenarios(){
  $('#scnAbort').onclick=()=>{scnState=null;renderScenarios()};
  view.querySelectorAll('[data-scn-opt]').forEach(b=>b.onclick=()=>{if(scnState.selected!==null)return;scnState.selected=Number(b.dataset.scnOpt);playFeedback(scnState.selected===st.ok);renderScenarios()});
  if($('#scnNext'))$('#scnNext').onclick=()=>{scnState.log.push({u:false,t:st.npc},{u:true,t:st.opts[st.ok]},{u:false,t:st.reply});scnState.step++;scnState.selected=null;scnState.order=null;renderScenarios()};
+}
+
+// === Stufe 28.1: Konbini-, Restaurant- & Ticketautomat-Simulator ===
+const REAL_SIMULATORS=[
+ {id:'konbini_a1',level:'A1',ico:'🏪',titleDe:'Konbini-Kasse',titleEn:'Konbini Checkout',descDe:'Tüte, Aufwärmen, Stäbchen, Punktekarte & IC-Karte',descEn:'Bag, heating, chopsticks, point card & IC card',steps:[
+  {headDe:'SCHRITT 1 · KASSE',headEn:'STEP 1 · CHECKOUT',jp:'ふくろは いりますか。',rom:'fukuro wa irimasu ka.',goalDe:'Du brauchst keine Plastiktüte.',goalEn:'You do not need a plastic bag.',opts:['だいじょうぶです。','おねがいします。','ありがとう。'],ok:0,expDe:'„だいじょうぶです“ heißt hier höflich „Nein danke, es geht ohne“.',expEn:'“だいじょうぶです” politely means “No thanks, I’m fine without one.”'},
+  {headDe:'SCHRITT 2 · BENTO',headEn:'STEP 2 · BENTO',jp:'おべんとうは あたためますか。',rom:'obentō wa atatamemasu ka.',goalDe:'Bitte lass dein Bento aufwärmen.',goalEn:'Please have your bento heated up.',opts:['はい、おねがいします。','いいえ、けっこうです。','いくらですか。'],ok:0,expDe:'Mit „はい、おねがいします“ bittest du freundlich um das Aufwärmen.',expEn:'With “はい、おねがいします” you politely ask to have it heated.'},
+  {headDe:'SCHRITT 3 · BESTECK',headEn:'STEP 3 · CUTLERY',jp:'おはしは おつけしますか。',rom:'ohashi wa otsuke shimasu ka.',goalDe:'Bitte gib mir ein Paar Stäbchen mit.',goalEn:'Please include a pair of chopsticks.',opts:['はい、ひとくみ おねがいします。','すぷーんは いりません。','また きます。'],ok:0,expDe:'„ひとくみ“ steht für ein Paar Stäbchen.',expEn:'“ひとくみ” means one pair of chopsticks.'},
+  {headDe:'SCHRITT 4 · PUNKTKARTE',headEn:'STEP 4 · POINT CARD',jp:'ぽいんとかーどは おもちですか。',rom:'pointo kādo wa omochi desu ka.',goalDe:'Du hast keine Punktekarte.',goalEn:'You do not have a point card.',opts:['もって いません。','はい、ここに あります。','おねがいします。'],ok:0,expDe:'„もって いません“ = Ich habe keine dabei.',expEn:'“もって いません” = I do not have one.'},
+  {headDe:'SCHRITT 5 · BEZAHLEN',headEn:'STEP 5 · PAYMENT',jp:'おかいけいは 580えんです。',rom:'okaikei wa gohyakuhachijū-en desu.',goalDe:'Du bezahlst mit deiner IC-Karte (z. B. Suica).',goalEn:'You pay with your IC card (e.g. Suica).',opts:['すいかで おねがいします。','げんきんで おねがいします。','ふくろを ください。'],ok:0,expDe:'Die Zahlungsart + „で おねがいします“ versteht jede Kasse sofort.',expEn:'Payment method + “で おねがいします” is understood everywhere.'}
+ ]},
+ {id:'ticket_a2',level:'A2',ico:'🎫',titleDe:'Fahrkartenautomat',titleEn:'Train Ticket Machine',descDe:'Einzelfahrkarte, Erwachsene, Zielstation & Bargeld',descEn:'Single ticket, adult, destination & cash',steps:[
+  {headDe:'AUTOMAT · MENÜ',headEn:'MACHINE · MENU',jp:'ごようけんを おえらびください。',rom:'goyōken o oerabi kudasai.',goalDe:'Du willst eine normale Einzelfahrkarte kaufen.',goalEn:'You want to buy a regular single ticket.',opts:['きっぷを かう','あいしい かーどを ちゃーじする','りょうしゅうしょを だす'],ok:0,expDe:'„きっぷを かう“ = Einzelfahrkarte kaufen.',expEn:'“きっぷを かう” = Buy a ticket.'},
+  {headDe:'AUTOMAT · PERSONEN',headEn:'MACHINE · PASSENGERS',jp:'にんずうを おしてください。',rom:'ninzū o oshite kudasai.',goalDe:'Wähle 1 erwachsene Person.',goalEn:'Select 1 adult passenger.',opts:['おとな ひとり','こども ひとり','おとな ふたり'],ok:0,expDe:'„おとな ひとり“ = 1 Erwachsener.',expEn:'“おとな ひとり” = 1 adult.'},
+  {headDe:'AUTOMAT · TARIF',headEn:'MACHINE · FARE',jp:'しぶやまで 170えんです。',rom:'shibuya made hyakunanajū-en desu.',goalDe:'Wähle die richtige Taste für 170 Yen.',goalEn:'Press the correct button for 170 yen.',opts:['170えん','210えん','140えん'],ok:0,expDe:'Prüfe immer den Tarif auf der Karte über dem Automaten.',expEn:'Always check the fare map above the machine.'},
+  {headDe:'AUTOMAT · ZAHLUNG',headEn:'MACHINE · PAYMENT',jp:'おかねを いれて ください。',rom:'okane o irete kudasai.',goalDe:'Der Automat bittet um dein Geld – du wirfst Münzen ein.',goalEn:'The machine asks for payment — insert coins.',opts:['おかねを いれる','とりけしを おす','かいさつへ いく'],ok:0,expDe:'Danach nimmst du Fahrkarte und Wechselgeld (おつり) mit.',expEn:'Then take your ticket and change (おつり).'}
+ ]},
+ {id:'ramen_b1',level:'B1',ico:'🍜',titleDe:'Ramen-Automat & Bestellung',titleEn:'Ramen Machine & Order',descDe:'Ticket ziehen, Nudelhärte & Topping wählen',descEn:'Buy ramen ticket, noodle firmness & topping',steps:[
+  {headDe:'RAMEN · AUTOMAT',headEn:'RAMEN · MACHINE',jp:'しょうゆらーめんの けんを えらんで ください。',kanji:'{醤油|しょうゆ}らーめんの {券|けん}を {選|えら}んで ください。',rom:'shōyu rāmen no ken o erande kudasai.',goalDe:'Wähle das Ticket für Shoyu-Ramen.',goalEn:'Select the ticket for Shoyu ramen.',opts:['しょうゆらーめん','みそらーめん','しおらーめん'],ok:0,expDe:'Mit dem ausgedruckten Bon setzt du dich an den Tresen.',expEn:'Take the printed ticket and sit at the counter.'},
+  {headDe:'RAMEN · HÄRTE',headEn:'RAMEN · FIRMNESS',jp:'めんの かたさは どう なさいますか。',kanji:'{麺|めん}の {硬|かた}さは どう なさいますか。',rom:'men no katasa wa dō nasaimasu ka.',goalDe:'Du möchtest die Nudeln etwas fester.',goalEn:'You want the noodles slightly firm.',opts:['かためで おねがいします。','やわらかめで おねがいします。','ふつうで おねがいします。'],ok:0,expDe:'かため = fester, ふつう = normal, やわらかめ = weicher.',expEn:'かため = firm, ふつう = regular, やわらかめ = soft.'},
+  {headDe:'RAMEN · TOPPING',headEn:'RAMEN · TOPPING',jp:'とっぴんぐは いりますか。',kanji:'とっぴんぐは {要|い}りますか。',rom:'toppingu wa irimasu ka.',goalDe:'Bestelle ein gewürztes Ei (Ajitama) dazu.',goalEn:'Add a seasoned egg (ajitama).',opts:['あじたまを つけて ください。','のりは いりません。','おみずだけ ください。'],ok:0,expDe:'„〜を つけて ください“ heißt „bitte dazu geben“.',expEn:'“〜を つけて ください” means “please add …”.'},
+  {headDe:'RAMEN · ABSCHIED',headEn:'RAMEN · THANKS',jp:'おまちどうさまでした。どうぞ。',kanji:'お{待|ま}ちどおさまでした。どうぞ。',rom:'omachidōsama deshita. dōzo.',goalDe:'Du bist fertig und bedankst dich fürs Essen.',goalEn:'You finish eating and thank the staff for the meal.',opts:['ごちそうさまでした。','いただきます。','おねがいします。'],ok:0,expDe:'Vor dem Essen: いただきます · Nach dem Essen: ごちそうさまでした。',expEn:'Before eating: いただきます · After eating: ごちそうさまでした。'}
+ ]},
+ {id:'hotel_b2',level:'B2',ico:'🏨',titleDe:'Hotel Check-in & Schalter',titleEn:'Hotel Check-in & Desk',descDe:'Reservierung, Gepäckaufbewahrung, Frühstück & Quittung',descEn:'Reservation, luggage storage, breakfast & receipt',steps:[
+  {headDe:'CHECK-IN · BEGRÜSSUNG',headEn:'CHECK-IN · GREETING',jp:'ご予約のお名前をうかがえますか。',kanji:'ご{予約|よやく}のお{名前|なまえ}をうかがえますか。',rom:'goyoyaku no onamae o ukagaemasu ka.',goalDe:'Du meldest dich höflich zum Check-in an.',goalEn:'You politely announce you are checking in.',opts:['よやくしている たなかです。ちぇっくいんを おねがいします。','いま から かえります。','へやの かぎを なくしました。'],ok:0,expDe:'Im Business-Umfeld reicht Name + „ちぇっくいんを おねがいします“ völlig.',expEn:'Name + “ちぇっくいんを おねがいします” is polite and natural.'},
+  {headDe:'CHECK-IN · GEPÄCK',headEn:'CHECK-IN · LUGGAGE',jp:'チェックイン前ですが、いかがいたしますか。',kanji:'チェックイン{前|まえ}ですが、いかがいたしますか。',rom:'chekku-in mae desu ga, ikaga itashimasu ka.',goalDe:'Du möchtest deinen Koffer bis zum Check-in abstellen.',goalEn:'You want to leave your suitcase until check-in.',opts:['にもつを あずかって いただけますか。','あした また きます。','ちゃーじして ください。'],ok:0,expDe:'„あずかって いただけますか“ ist die höfliche Bitte fürs Aufbewahren.',expEn:'“あずかって いただけますか” politely asks to store luggage.'},
+  {headDe:'CHECK-IN · FRÜHSTÜCK',headEn:'CHECK-IN · BREAKFAST',jp:'朝食は7時から10時まででございます。',kanji:'{朝食|ちょうしょく}は7{時|じ}から10{時|じ}まででございます。',rom:'chōshoku wa shichiji kara jūji made de gozaimasu.',goalDe:'Du fragst, in welchem Stockwerk es Frühstück gibt.',goalEn:'You ask which floor breakfast is served on.',opts:['なんがいで たべられますか。','いくらですか。','いつ つきますか。'],ok:0,expDe:'„なんがい“ fragt nach dem Stockwerk.',expEn:'“なんがい” asks which floor.'},
+  {headDe:'CHECK-OUT · QUITTUNG',headEn:'CHECK-OUT · RECEIPT',jp:'ご宿泊ありがとうございました。',kanji:'ご{宿泊|しゅくはく}ありがとうございました。',rom:'goshukuhaku arigatō gozaimashita.',goalDe:'Du bittest höflich um eine Quittung.',goalEn:'You politely ask for a receipt.',opts:['りょうしゅうしょを いただけますか。','ふくろは いりません。','また よやくします。'],ok:0,expDe:'„りょうしゅうしょ“ ist die formelle Quittung.',expEn:'“りょうしゅうしょ” is a formal receipt.'}
+ ]}
+];
+let simState=null;
+function _simRubyHtml(text){
+ return esc(text).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+}
+function renderSimulators(){
+ const bindBack=()=>view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{simState=null;tab=b.dataset.hubBack;render()});
+ const list=REAL_SIMULATORS.filter(s=>isLevelEnabled(s.level));
+ if(!simState){
+  view.innerHTML=`${subBackBtn('practice','Praxis')}${subModeBar([['scenarios',L('🛒 Mini-Szenarien (15)','🛒 Scenarios (15)')],['simulators',L('🏪 Simulatoren (4)','🏪 Simulators (4)')]],'simulators')}<section class="card hero"><span class="pill">🏪 ${esc(activeLevelsLabel())}</span><h2 style="margin-top:10px">${L('Konbini-, Ticket- & Restaurant-Simulatoren','Konbini, Ticket & Restaurant Simulators')}</h2><p class="muted">${L('Realistische Alltags-Abläufe mit Audio. A1/A2 strikt ohne Kanji, B1 optional, B2 mit Kanji.','Realistic everyday flows with audio. A1/A2 strictly Kana-only, B1 optional, B2 with Kanji.')}</p></section>${list.length?`<div class="hub-list">${list.map(s=>{const done=!!(state.simDone||{})[s.id];return `<button type="button" class="hub-item" data-sim-start="${s.id}"><span class="hub-ico">${s.ico}</span><span class="hub-body"><b>${esc(isEn()?s.titleEn:s.titleDe)} ${done?'✅':''}</b><small>${esc(levelWithJlpt(s.level))} · ${esc(isEn()?s.descEn:s.descDe)} (${s.steps.length} ${L('Schritte','steps')})</small></span><span class="hub-arrow">›</span></button>`}).join('')}</div>`:`<section class="card"><p class="muted">${L('Für deine aktuell gewählten Lernstufen sind keine Simulatoren aktiv.','No simulators match your currently enabled levels.')}</p></section>`}`;
+  bindSubModeBar(()=>{simState=null});
+  bindBack();
+  view.querySelectorAll('[data-sim-start]').forEach(b=>b.onclick=()=>{simState={id:b.dataset.simStart,step:0,score:0,selected:null,order:null};renderSimulators()});
+  return;
+ }
+ const sim=REAL_SIMULATORS.find(x=>x.id===simState.id)||REAL_SIMULATORS[0];
+ if(simState.step>=sim.steps.length){
+  if(!(state.simDone||{})[sim.id]){state.simDone=state.simDone||{};state.simDone[sim.id]=true;state.xp+=15;recordActivity('dialogues',1,15);streak();save()}
+  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero" style="text-align:center"><span class="pill">${sim.ico} ${esc(isEn()?sim.titleEn:sim.titleDe)} · ${esc(levelWithJlpt(sim.level))}</span><h2>${L('🎉 Simulator geschafft!','🎉 Simulator complete!')}</h2><p><b>${simState.score}/${sim.steps.length}</b> ${L('richtig · +15 XP','correct · +15 XP')}</p><button id="simRestart" type="button" class="btn wide">${L('🔁 Nochmal spielen','🔁 Play again')}</button><button id="simListBack" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Alle Simulatoren','← All simulators')}</button></section>`;
+  bindBack();
+  $('#simRestart').onclick=()=>{simState={id:sim.id,step:0,score:0,selected:null,order:null};renderSimulators()};
+  $('#simListBack').onclick=()=>{simState=null;renderSimulators()};
+  return;
+ }
+ const st=sim.steps[simState.step];
+ if(!simState.order)simState.order=rand(st.opts.map((_,i)=>i));
+ const showKanji=(sim.level==='B2'&&st.kanji)||(sim.level==='B1'&&state.kanjiHelp&&st.kanji);
+ const jpHtml=showKanji?_simRubyHtml(st.kanji):esc(st.jp);
+ const sayText=st.jp;
+ view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><span class="pill">${sim.ico} ${esc(isEn()?sim.titleEn:sim.titleDe)} · ${esc(levelWithJlpt(sim.level))}</span><span class="muted">${simState.step+1}/${sim.steps.length}</span></div>${progress(simState.step,sim.steps.length)}<div class="sim-screen"><div class="sim-screen-head">${esc(isEn()?st.headEn:st.headDe)}</div><div class="sim-screen-jp" lang="ja">${jpHtml}</div>${state.romaji?`<div class="muted" style="font-size:12.5px">${esc(st.rom)}</div>`:''}<p style="font-size:13.5px;margin:8px 0 0"><b>🎯 ${esc(isEn()?st.goalEn:st.goalDe)}</b></p></div><div class="row" style="gap:8px;margin:8px 0"><button id="simSpeak" type="button" class="btn secondary" style="flex:1">${L('🔊 Anhören','🔊 Listen')}</button><button id="simSlow" type="button" class="btn secondary" style="flex:1">${L('🐢 Langsam','🐢 Slow')}</button></div><div class="answers">${simState.order.map(origIdx=>{const opt=st.opts[origIdx];const cls=simState.selected!==null?(origIdx===st.ok?'correct':origIdx===simState.selected?'wrong':''):'';return `<button type="button" class="answer ${cls}" data-sim-opt="${origIdx}" lang="ja"${simState.selected!==null?' disabled':''}>${esc(opt)}</button>`}).join('')}</div>${simState.selected!==null?`<div class="feedback" role="status"><b>${simState.selected===st.ok?L('✅ Richtig!','✅ Correct!'):L('💡 Passend wäre: ','💡 Best choice: ')+'<span lang="ja">'+esc(st.opts[st.ok])+'</span>'}</b><br><small>${esc(isEn()?st.expEn:st.expDe)}</small><div style="margin-top:6px"><button id="simSayReply" type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px">${L('🔊 Antwort anhören','🔊 Listen to reply')}</button></div></div><button id="simNext" type="button" class="btn wide">${simState.step===sim.steps.length-1?L('Ergebnis ansehen','See result'):L('Weiter →','Next →')}</button>`:''}<button id="simAbort" type="button" class="btn secondary wide" style="margin-top:10px">${L('← Simulatoren-Übersicht','← Simulators overview')}</button></section>`;
+ bindBack();
+ $('#simSpeak').onclick=()=>speakJapanese(sayText);
+ $('#simSlow').onclick=()=>speakJapanese(sayText,0.7);
+ $('#simAbort').onclick=()=>{simState=null;renderSimulators()};
+ if($('#simSayReply'))$('#simSayReply').onclick=()=>speakJapanese(st.opts[st.ok]);
+ view.querySelectorAll('[data-sim-opt]').forEach(b=>b.onclick=()=>{if(simState.selected!==null)return;simState.selected=Number(b.dataset.simOpt);const ok=simState.selected===st.ok;if(ok)simState.score++;playFeedback(ok);renderSimulators()});
+ if($('#simNext'))$('#simNext').onclick=()=>{simState.step++;simState.selected=null;simState.order=null;renderSimulators()};
+}
+
+// === Stufe 28.2: Kana-Flick-Tastatur-Trainer (12-Tasten-Handy-Layout) ===
+const FLICK_KEYS=[
+ {id:'a',chars:['あ','い','う','え','お'],sub:'いうえお'},
+ {id:'ka',chars:['か','き','く','け','こ'],sub:'きくけこ'},
+ {id:'sa',chars:['さ','し','す','せ','そ'],sub:'しすせそ'},
+ {id:'ta',chars:['た','ち','つ','て','と'],sub:'ちつてと'},
+ {id:'na',chars:['な','に','ぬ','ね','の'],sub:'にぬねの'},
+ {id:'ha',chars:['は','ひ','ふ','へ','ほ'],sub:'ひふへほ'},
+ {id:'ma',chars:['ま','み','む','め','も'],sub:'みむめも'},
+ {id:'ya',chars:['や','「','ゆ','」','よ'],sub:'ゆ よ'},
+ {id:'ra',chars:['ら','り','る','れ','ろ'],sub:'りるれろ'},
+ {id:'fn_dk',fn:'dakuten',label:'゛゜小',sub:'がぱっ'},
+ {id:'wa',chars:['わ','を','ん','ー','・'],sub:'をんー'},
+ {id:'fn_bs',fn:'back',label:'⌫',sub:'del'}
+];
+const _FLICK_CYCLE={
+ 'か':'が','が':'か','き':'ぎ','ぎ':'き','く':'ぐ','ぐ':'く','け':'げ','げ':'け','こ':'ご','ご':'こ',
+ 'さ':'ざ','ざ':'さ','し':'じ','じ':'し','す':'ず','ず':'す','せ':'ぜ','ぜ':'せ','そ':'ぞ','ぞ':'そ',
+ 'た':'だ','だ':'た','ち':'ぢ','ぢ':'ち','つ':'っ','っ':'づ','づ':'つ','て':'で','で':'て','と':'ど','ど':'と',
+ 'は':'ば','ば':'ぱ','ぱ':'は','ひ':'び','び':'ぴ','ぴ':'ひ','ふ':'ぶ','ぶ':'ぷ','ぷ':'ふ','へ':'べ','べ':'ぺ','ぺ':'へ','ほ':'ぼ','ぼ':'ぽ','ぽ':'ほ',
+ 'や':'ゃ','ゃ':'や','ゆ':'ゅ','ゅ':'ゆ','よ':'ょ','ょ':'よ',
+ 'あ':'ぁ','ぁ':'あ','い':'ぃ','ぃ':'い','う':'ぅ','ぅ':'う','え':'ぇ','ぇ':'え','お':'ぉ','ぉ':'お'
+};
+const _FLICK_DIR_ARROW=['●','←','↑','→','↓'];
+let flickState=null;
+function _pickFlickWord(){
+ const pool=kanaWordPool('',false).filter(w=>/^[ぁ-んー]{2,5}$/.test(w.jp));
+ const fallback=[{jp:'ねこ',de:'Katze',rom:'neko'},{jp:'いぬ',de:'Hund',rom:'inu'},{jp:'みず',de:'Wasser',rom:'mizu'},{jp:'りんご',de:'Apfel',rom:'ringo'},{jp:'さくら',de:'Kirschblüte',rom:'sakura'}];
+ const src=pool.length?pool:fallback;
+ return src[Math.floor(Math.random()*src.length)];
+}
+function _flickHintFor(ch){
+ if(!ch)return'';
+ for(const k of FLICK_KEYS){
+  if(!k.chars)continue;
+  const idx=k.chars.indexOf(ch);
+  if(idx>=0)return`${k.chars[0]} → ${_FLICK_DIR_ARROW[idx]} (${ch})`;
+ }
+ for(const [base,cyc] of Object.entries(_FLICK_CYCLE)){
+  if(cyc===ch){
+   const k=FLICK_KEYS.find(x=>x.chars&&x.chars.includes(base));
+   if(k)return`${k.chars[0]} → ${_FLICK_DIR_ARROW[k.chars.indexOf(base)]} (${base}) + ゛゜小`;
+  }
+ }
+ return ch;
+}
+function _ensureFlickState(){
+ if(!flickState)flickState={mode:'word',input:'',target:_pickFlickWord(),activeKey:'a',streak:0,showHint:false,solvedMsg:''};
+ return flickState;
+}
+function renderFlickTrainer(){
+ const fs=_ensureFlickState();
+ const activeK=FLICK_KEYS.find(k=>k.id===fs.activeKey&&k.chars)||FLICK_KEYS[0];
+ const targetJp=fs.mode==='word'&&fs.target?fs.target.jp:'';
+ const nextCh=targetJp&&fs.input.length<targetJp.length?targetJp[fs.input.length]:'';
+ const hintStr=fs.showHint&&nextCh?_flickHintFor(nextCh):'';
+ const compass=(activeK&&activeK.chars)?activeK.chars:['','','','',''];
+ view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><span class="pill">⌨️ ${L('12-Tasten-Flick','12-Key Flick')}</span><span class="pill">🔥 ${fs.streak} · 🏆 ${state.flickBest||0}</span></div><h2 style="margin-top:10px">${L('Kana-Flick-Tastatur-Trainer','Kana Flick Keyboard Trainer')}</h2><div style="display:flex;gap:8px;margin:8px 0"><button type="button" class="btn ${fs.mode==='word'?'':'secondary'}" style="flex:1;min-height:36px" data-flick-mode="word">${L('🎯 Wort-Training','🎯 Word Drill')}</button><button type="button" class="btn ${fs.mode==='free'?'':'secondary'}" style="flex:1;min-height:36px" data-flick-mode="free">${L('✍️ Frei tippen','✍️ Free Type')}</button></div>${fs.mode==='word'&&fs.target?`<div class="feedback" style="text-align:center;margin:8px 0"><b style="font-size:18px">${esc(fs.target.de)}</b><br><small class="muted">${targetJp.length} ${L('Zeichen','chars')}${state.romaji&&fs.target.rom?' · '+esc(fs.target.rom):''}</small>${hintStr?`<div style="margin-top:6px;font-weight:700;color:var(--accent)">💡 ${esc(hintStr)}</div>`:''}<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button id="flickSpeak" type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px">${L('🔊 Anhören','🔊 Listen')}</button><button id="flickHintBtn" type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px">${L('💡 Tipp','💡 Hint')}</button><button id="flickSkip" type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px">${L('⏭ Überspringen','⏭ Skip')}</button></div></div>`:''}${fs.solvedMsg?`<div class="feedback" style="text-align:center;border:1px solid var(--accent)">${esc(fs.solvedMsg)}</div>`:''}<div id="flickInput" class="flick-display" lang="ja">${fs.input?esc(fs.input):`<span class="muted" style="font-size:14px">${L('Tippe oder wische eine Taste…','Tap or flick a key…')}</span>`}</div><div id="flickCompass" class="flick-compass" aria-hidden="true"><span></span><span>${esc(compass[2])}</span><span></span><span>${esc(compass[1])}</span><span class="fc-mid">${esc(compass[0])}</span><span>${esc(compass[3])}</span><span></span><span>${esc(compass[4])}</span><span></span></div><div id="flickRowBar" class="flick-row-bar">${compass.map(ch=>`<button type="button" data-flick-pick="${esc(ch)}" lang="ja">${esc(ch)}</button>`).join('')}</div><div id="flickPad" class="flick-grid">${FLICK_KEYS.map(k=>{if(k.fn==='dakuten')return`<button type="button" id="flickDakuten" class="flick-key fk-fn" data-flick-fn="dakuten"><span>${k.label}</span><small>${k.sub}</small></button>`;if(k.fn==='back')return`<button type="button" id="flickBack" class="flick-key fk-fn" data-flick-fn="back"><span>${k.label}</span><small>${k.sub}</small></button>`;return`<button type="button" class="flick-key${fs.activeKey===k.id?' fk-active':''}" data-flick-key="${k.id}" lang="ja"><span>${k.chars[0]}</span><small>${k.sub}</small></button>`}).join('')}</div></section>`;
+ view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{flickState=null;tab=b.dataset.hubBack;render()});
+ view.querySelectorAll('[data-flick-mode]').forEach(b=>b.onclick=()=>{fs.mode=b.dataset.flickMode;fs.input='';fs.showHint=false;fs.solvedMsg='';if(fs.mode==='word'&&!fs.target)fs.target=_pickFlickWord();renderFlickTrainer()});
+ if($('#flickSpeak'))$('#flickSpeak').onclick=()=>speakJapanese(targetJp);
+ if($('#flickHintBtn'))$('#flickHintBtn').onclick=()=>{fs.showHint=!fs.showHint;renderFlickTrainer()};
+ if($('#flickSkip'))$('#flickSkip').onclick=()=>{fs.target=_pickFlickWord();fs.input='';fs.showHint=false;fs.solvedMsg='';renderFlickTrainer()};
+ const pushChar=(ch,keyId)=>{
+  if(keyId)fs.activeKey=keyId;
+  fs.input+=ch;fs.solvedMsg='';
+  if(fs.mode==='word'&&fs.target&&fs.input===fs.target.jp){
+   playFeedback(true);state.xp+=5;fs.streak++;if(fs.streak>(state.flickBest||0))state.flickBest=fs.streak;
+   recordActivity('answers',1,5);streak();save();
+   fs.solvedMsg=L(`✅ ${fs.target.jp} (${fs.target.de}) +5 XP!`,`✅ ${fs.target.jp} (${fs.target.de}) +5 XP!`);
+   fs.target=_pickFlickWord();fs.input='';fs.showHint=false;
+  }
+  renderFlickTrainer();
+ };
+ view.querySelectorAll('[data-flick-pick]').forEach(b=>b.onclick=()=>pushChar(b.dataset.flickPick,fs.activeKey));
+ if($('#flickDakuten'))$('#flickDakuten').onclick=()=>{
+  if(!fs.input)return;
+  const arr=[...fs.input],last=arr[arr.length-1],nxt=_FLICK_CYCLE[last];
+  if(nxt){arr[arr.length-1]=nxt;fs.input=arr.join('');if(fs.mode==='word'&&fs.target&&fs.input===fs.target.jp){playFeedback(true);state.xp+=5;fs.streak++;if(fs.streak>(state.flickBest||0))state.flickBest=fs.streak;recordActivity('answers',1,5);streak();save();fs.solvedMsg=L(`✅ ${fs.target.jp} (${fs.target.de}) +5 XP!`,`✅ ${fs.target.jp} (${fs.target.de}) +5 XP!`);fs.target=_pickFlickWord();fs.input='';fs.showHint=false;}renderFlickTrainer()}
+ };
+ if($('#flickBack'))$('#flickBack').onclick=()=>{if(!fs.input)return;const arr=[...fs.input];arr.pop();fs.input=arr.join('');renderFlickTrainer()};
+ view.querySelectorAll('[data-flick-key]').forEach(btn=>{
+  let sx=0,sy=0,down=false;
+  btn.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;down=true;btn.setPointerCapture&&btn.setPointerCapture(e.pointerId)});
+  btn.addEventListener('pointerup',e=>{
+   if(!down)return;down=false;
+   const dx=e.clientX-sx,dy=e.clientY-sy,k=FLICK_KEYS.find(x=>x.id===btn.dataset.flickKey);
+   if(!k||!k.chars)return;
+   let dir=0;
+   if(Math.max(Math.abs(dx),Math.abs(dy))>=18){
+    if(Math.abs(dx)>Math.abs(dy))dir=dx<0?1:3;
+    else dir=dy<0?2:4;
+   }
+   pushChar(k.chars[dir]||k.chars[0],k.id);
+  });
+  btn.addEventListener('pointercancel',()=>{down=false});
+ });
+}
+
+let deckShareCode='',deckShareName='';
+
+// === Stufe 29.1: Register-Umschalter (Locker ↔ Standard ↔ Höflich) ===
+const REGISTER_SETS=[
+ {id:'r1',level:'A1',de:'Danke',en:'Thank you',casual:'ありがとう',polite:'ありがとうございます',keigo:'まことにありがとうございます',noteDe:'Standard hängt „ございます“ an; sehr höflich ergänzt „まことに“.',noteEn:'Polite adds “ございます”; formal adds “まことに”.'},
+ {id:'r2',level:'A1',de:'Entschuldigung',en:'Excuse me / Sorry',casual:'ごめん',polite:'すみません',keigo:'もうしわけございません',noteDe:'Unter Freunden „ごめん“, im Alltag „すみません“, geschäftlich „もうしわけございません“.',noteEn:'Friends: “ごめん”, everyday: “すみません”, business: “もうしわけございません”.'},
+ {id:'r3',level:'A1',de:'Einen Moment bitte',en:'One moment please',casual:'ちょっとまって',polite:'ちょっとまってください',keigo:'しょうしょうおまちください',noteDe:'„しょうしょう“ + „おまちください“ ist die typische Schalter-Form.',noteEn:'“しょうしょう” + “おまちください” is standard service language.'},
+ {id:'r4',level:'A2',de:'Ich verstehe',en:'I understand',casual:'わかった',polite:'わかりました',keigo:'かしこまりました',noteDe:'Im Service hört man fast immer „かしこまりました“.',noteEn:'Staff almost always use “かしこまりました”.'},
+ {id:'r5',level:'A2',de:'Ich gehe jetzt',en:'I am going now',casual:'いくよ',polite:'いきます',keigo:'まいります',noteDe:'„まいります“ ist die bescheidene (Kenjōgo) Form von いく.',noteEn:'“まいります” is the humble form of いく.'},
+ {id:'r6',level:'A2',de:'Ich esse',en:'I eat',casual:'たべる',polite:'たべます',keigo:'いただきます',noteDe:'Bescheidene Form: „いただきます“.',noteEn:'Humble form: “いただきます”.'},
+ {id:'r7',level:'B1',de:'Ich weiß nicht',en:'I do not know',casual:'しらない',polite:'しりません',keigo:'ぞんじません',noteDe:'„ぞんじる“ ist die höfliche Entsprechung zu しる.',noteEn:'“ぞんじる” is the humble verb for knowing.'},
+ {id:'r8',level:'B1',de:'Kommen Sie bitte her',en:'Please come here',casual:'きて',polite:'きてください',keigo:'おこしください',noteDe:'„おこしください“ wird bei Einladungen & Geschäften genutzt.',noteEn:'“おこしください” is used in invitations & shops.'},
+ {id:'r9',level:'B1',de:'Ich habe es gesehen',en:'I saw it',casual:'みた',polite:'みました',keigo:'はいけんしました',noteDe:'„はいけんする“ ist die bescheidene Form von みる.',noteEn:'“はいけんする” is the humble form of seeing.'},
+ {id:'r10',level:'B2',de:'Schau dir das an',en:'Look at this',casual:'これみて',polite:'これをみてください',keigo:'こちらをごらんください',noteDe:'Respektvoll (Sonkeigo): „ごらんください“ + „こちら“.',noteEn:'Honorific: “ごらんください” + “こちら”.'},
+ {id:'r11',level:'B2',de:'Bitte bestätigen Sie',en:'Please confirm',casual:'かくにんして',polite:'かくにんしてください',keigo:'ごかくにんいただけますでしょうか',noteDe:'Sehr höfliche Bitte mit „ご〜いただけますでしょうか“.',noteEn:'Formal request pattern: “ご〜いただけますでしょうか”.'},
+ {id:'r12',level:'B2',de:'Ich sage es dir morgen',en:'I will tell you tomorrow',casual:'あしたいうね',polite:'あしたつたえます',keigo:'あしたもうしあげます',noteDe:'„もうしあげる“ ist die gehobene bescheidene Form von いう.',noteEn:'“もうしあげる” is the formal humble form of saying.'}
+];
+let registerState=null;
+function renderRegister(){
+ const list=REGISTER_SETS.filter(r=>isLevelEnabled(r.level));
+ if(!registerState)registerState={mode:'compare',idx:0,qIdx:0,score:0,selected:null,opts:null,dir:'up'};
+ const rs=registerState;
+ if(!list.length){
+  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><p class="muted">${L('Für die aktuellen Lernstufen sind keine Register-Sätze aktiv.','No register sentences match your enabled levels.')}</p></section>`;
+  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{registerState=null;tab=b.dataset.hubBack;render()});return;
+ }
+ if(rs.idx>=list.length)rs.idx=0;
+ if(rs.qIdx>=list.length)rs.qIdx=0;
+ const head=`${subBackBtn('practice','Praxis')}<section class="card hero"><span class="pill">🎭 ${esc(activeLevelsLabel())}</span><h2 style="margin-top:10px">${L('Register-Umschalter','Register Switcher')}</h2><p class="muted">${L('Vergleiche Locker (タメ口), Standard (丁寧語) und Höflich (敬語) – oder übe im Umformungs-Quiz.','Compare Casual, Polite, and Keigo — or practice in the transform quiz.')}</p><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ${rs.mode==='compare'?'':'secondary'}" style="flex:1;min-height:36px" data-reg-mode="compare">${L('📊 Vergleich','📊 Compare')}</button><button type="button" class="btn ${rs.mode==='quiz'?'':'secondary'}" style="flex:1;min-height:36px" data-reg-mode="quiz">${L('🧠 Quiz','🧠 Quiz')}</button></div></section>`;
+ if(rs.mode==='compare'){
+  const cur=list[rs.idx];
+  view.innerHTML=`${head}<section class="card"><div class="row"><span class="pill">${esc(levelWithJlpt(cur.level))}</span><span class="muted">${rs.idx+1}/${list.length}</span></div><h3 style="margin:8px 0 4px">${esc(isEn()?cur.en:cur.de)}</h3><div class="reg-row"><span class="reg-badge">${L('Locker · タメ口','Casual · タメ口')}</span><div class="row"><b lang="ja">${esc(cur.casual)}</b><button type="button" class="btn secondary" style="min-height:32px;padding:3px 9px" data-reg-say="${esc(cur.casual)}">🔊</button></div></div><div class="reg-row"><span class="reg-badge">${L('Standard · 丁寧語','Polite · 丁寧語')}</span><div class="row"><b lang="ja">${esc(cur.polite)}</b><button type="button" class="btn secondary" style="min-height:32px;padding:3px 9px" data-reg-say="${esc(cur.polite)}">🔊</button></div></div><div class="reg-row"><span class="reg-badge">${L('Höflich · 敬語','Formal · 敬語')}</span><div class="row"><b lang="ja">${esc(cur.keigo)}</b><button type="button" class="btn secondary" style="min-height:32px;padding:3px 9px" data-reg-say="${esc(cur.keigo)}">🔊</button></div></div><p class="muted" style="font-size:12.5px;margin:10px 0">💡 ${esc(isEn()?cur.noteEn:cur.noteDe)}</p><div class="row" style="gap:8px"><button id="regPrev" type="button" class="btn secondary" style="flex:1">← ${L('Zurück','Prev')}</button><button id="regNext" type="button" class="btn" style="flex:1">${L('Weiter →','Next →')}</button></div></section>`;
+  view.querySelectorAll('[data-reg-say]').forEach(b=>b.onclick=()=>speakJapanese(b.dataset.regSay));
+  $('#regPrev').onclick=()=>{rs.idx=(rs.idx-1+list.length)%list.length;renderRegister()};
+  $('#regNext').onclick=()=>{rs.idx=(rs.idx+1)%list.length;renderRegister()};
+ }else{
+  const cur=list[rs.qIdx];
+  const promptJp=rs.dir==='up'?cur.casual:cur.keigo;
+  const answer=rs.dir==='up'?cur.keigo:cur.casual;
+  const askLbl=rs.dir==='up'?L('Sag das höflicher (敬語):','Make this more formal (Keigo):'):L('Sag das lockerer (タメ口):','Make this more casual:');
+  if(!rs.opts){
+   const dist=rand(list.filter(x=>x.id!==cur.id).map(x=>rs.dir==='up'?x.keigo:x.casual)).slice(0,2);
+   rs.opts=rand([answer,...dist]);
+  }
+  view.innerHTML=`${head}<section class="card"><div class="row"><span class="pill">${esc(levelWithJlpt(cur.level))} · 🏆 ${rs.score}</span><span class="muted">${rs.qIdx+1}/${list.length}</span></div><p class="muted" style="margin:8px 0 4px">${askLbl}</p><div class="feedback" style="text-align:center"><b lang="ja" style="font-size:21px">${esc(promptJp)}</b><br><small class="muted">${esc(isEn()?cur.en:cur.de)}</small></div><div class="answers">${rs.opts.map((opt,i)=>{const cls=rs.selected!==null?(opt===answer?'correct':opt===rs.selected?'wrong':''):'';return `<button type="button" class="answer ${cls}" data-reg-opt="${i}" lang="ja"${rs.selected!==null?' disabled':''}>${esc(opt)}</button>`}).join('')}</div>${rs.selected!==null?`<div class="feedback" role="status">${rs.selected===answer?L('✅ Richtig! +10 XP','✅ Correct! +10 XP'):L('💡 Richtig wäre: ','💡 Answer: ')+'<span lang="ja">'+esc(answer)+'</span>'}<br><small>${esc(isEn()?cur.noteEn:cur.noteDe)}</small></div><button id="regQNext" type="button" class="btn wide">${L('Nächster Satz →','Next sentence →')}</button>`:''}</section>`;
+  view.querySelectorAll('[data-reg-opt]').forEach(b=>b.onclick=()=>{if(rs.selected!==null)return;rs.selected=rs.opts[Number(b.dataset.regOpt)];const ok=rs.selected===answer;if(ok){rs.score++;state.xp+=10;recordActivity('answers',1,10)}else recordActivity('answers',1,0);playFeedback(ok);streak();save();renderRegister()});
+  if($('#regQNext'))$('#regQNext').onclick=()=>{rs.qIdx=(rs.qIdx+1)%list.length;rs.dir=rs.dir==='up'?'down':'up';rs.selected=null;rs.opts=null;renderRegister()};
+ }
+ view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{registerState=null;tab=b.dataset.hubBack;render()});
+ view.querySelectorAll('[data-reg-mode]').forEach(b=>b.onclick=()=>{rs.mode=b.dataset.regMode;rs.selected=null;rs.opts=null;renderRegister()});
+}
+
+// === Stufe 29.3: Kanji-Radikal-Baukasten (nur B1/B2) ===
+const KANJI_RADICALS=[
+ {r:'氵',nameDe:'Wasser',nameEn:'Water',items:[['海','うみ','Meer','sea','氵+毎'],['洗','あらう','waschen','wash','氵+先'],['泳','およぐ','schwimmen','swim','氵+永'],['清','きよい','klar','clear','氵+青']]},
+ {r:'言',nameDe:'Sprache',nameEn:'Speech',items:[['話','はなす','sprechen','speak','言+舌'],['語','ご','Sprache','language','言+吾'],['読','よむ','lesen','read','言+売'],['記','しるす','notieren','record','言+己']]},
+ {r:'心',nameDe:'Herz',nameEn:'Heart',items:[['思','おもう','denken','think','田+心'],['急','いそぐ','eilen','hurry','刍+心'],['忘','わすれる','vergessen','forget','亡+心'],['息','いき','Atem','breath','自+心']]},
+ {r:'木',nameDe:'Baum',nameEn:'Tree',items:[['休','やすむ','ausruhen','rest','亻+木'],['林','はやし','Wäldchen','grove','木+木'],['森','もり','Wald','forest','木+木+木'],['校','こう','Schule','school','木+交']]},
+ {r:'日',nameDe:'Sonne / Tag',nameEn:'Sun / Day',items:[['明','あかるい','hell','bright','日+月'],['時','とき','Zeit','time','日+寺'],['晴','はれる','sonnig','sunny','日+青'],['曜','よう','Wochentag','weekday','日+翟']]},
+ {r:'口',nameDe:'Mund',nameEn:'Mouth',items:[['味','あじ','Geschmack','taste','口+未'],['鳴','なく','rufen/zwitschern','chirp','口+鳥'],['吸','すう','einatmen','inhale','口+及'],['呼','よぶ','rufen','call','口+乎']]},
+ {r:'女',nameDe:'Frau',nameEn:'Woman',items:[['好','すき','mögen','like','女+子'],['妹','いもうと','jüngere Schwester','younger sister','女+未'],['姉','あね','ältere Schwester','older sister','女+市'],['始','はじめる','beginnen','start','女+台']]},
+ {r:'金',nameDe:'Metall / Geld',nameEn:'Metal / Gold',items:[['銀','ぎん','Silber','silver','金+艮'],['鉄','てつ','Eisen','iron','金+失'],['鐘','かね','Glocke','bell','金+童'],['釣','つる','angeln','fish','金+勺']]}
+];
+const RADICAL_COMBOS=[
+ {parts:'日 ＋ 月',ans:'明',kana:'あかるい',de:'hell',en:'bright',wrong:['林','休','語']},
+ {parts:'木 ＋ 木',ans:'林',kana:'はやし',de:'Wäldchen',en:'grove',wrong:['森','明','好']},
+ {parts:'人 ＋ 木',ans:'休',kana:'やすむ',de:'ausruhen',en:'rest',wrong:['体','林','思']},
+ {parts:'女 ＋ 子',ans:'好',kana:'すき',de:'mögen',en:'like',wrong:['妹','明','鳴']},
+ {parts:'口 ＋ 鳥',ans:'鳴',kana:'なく',de:'zwitschern',en:'chirp',wrong:['味','話','清']},
+ {parts:'氵 ＋ 青',ans:'清',kana:'きよい',de:'klar',en:'clear',wrong:['海','晴','洗']},
+ {parts:'言 ＋ 舌',ans:'話',kana:'はなす',de:'sprechen',en:'speak',wrong:['語','読','記']},
+ {parts:'田 ＋ 心',ans:'思',kana:'おもう',de:'denken',en:'think',wrong:['息','忘','男']}
+];
+let radState=null;
+function renderKanjiRadicals(){
+ const bindBack=()=>view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{radState=null;tab=b.dataset.hubBack;render()});
+ if(!isLevelEnabled('B1')&&!isLevelEnabled('B2')){
+  view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card hero"><span class="pill">部 ${L('Nur B1/B2','B1/B2 only')}</span><h2 style="margin-top:10px">${L('Kanji-Radikal-Baukasten','Kanji Radical Builder')}</h2><p class="muted">${L('A1 &amp; A2 bleiben strikt ohne Kanji. Aktiviere B1 oder B2 in den Einstellungen, um den Radikal-Baukasten zu nutzen.','A1 &amp; A2 remain strictly Kana-only. Enable B1 or B2 in Settings to use the radical builder.')}</p><button id="radGoSettings" type="button" class="btn secondary wide">${L('⚙️ Stufen in Einstellungen anpassen','⚙️ Adjust levels in Settings')}</button></section>`;
+  bindBack();$('#radGoSettings').onclick=()=>{tab='settings';render()};return;
+ }
+ if(!radState)radState={mode:'explore',sel:'氵',qIdx:0,score:0,selected:null,opts:null};
+ const rs=radState;
+ const head=`${subBackBtn('more','Mehr')}<section class="card hero"><span class="pill">部 B1 / B2</span><h2 style="margin-top:10px">${L('Kanji-Radikal-Baukasten','Kanji Radical Builder')}</h2><p class="muted">${L('Erkunde Bausteine (Radikale) oder kombiniere sie im Mini-Game zum passenden Kanji.','Explore building blocks (radicals) or combine them into the right Kanji.')}</p><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ${rs.mode==='explore'?'':'secondary'}" style="flex:1;min-height:36px" data-rad-mode="explore">${L('🔍 Bausteine','🔍 Explorer')}</button><button type="button" class="btn ${rs.mode==='game'?'':'secondary'}" style="flex:1;min-height:36px" data-rad-mode="game">${L('🧩 Kombinier-Spiel','🧩 Combine Game')}</button></div></section>`;
+ if(rs.mode==='explore'){
+  const cur=KANJI_RADICALS.find(x=>x.r===rs.sel)||KANJI_RADICALS[0];
+  view.innerHTML=`${head}<section class="card"><div class="rad-grid">${KANJI_RADICALS.map(x=>`<button type="button" class="rad-chip${x.r===cur.r?' active':''}" data-rad-pick="${x.r}" lang="ja"><span>${x.r}</span><small>${esc(isEn()?x.nameEn:x.nameDe)}</small></button>`).join('')}</div><h3 style="margin:10px 0 6px">${cur.r} · ${esc(isEn()?cur.nameEn:cur.nameDe)}</h3><div class="grid">${cur.items.map(([k,kana,de,en,parts])=>`<div class="feedback" style="margin:0;padding:10px;text-align:center"><b lang="ja" style="font-size:28px">${k}</b><br><small class="muted" lang="ja">${kana}</small><br><b style="font-size:13px">${esc(isEn()?en:de)}</b><br><small class="muted">${esc(parts)}</small></div>`).join('')}</div></section>`;
+  view.querySelectorAll('[data-rad-pick]').forEach(b=>b.onclick=()=>{rs.sel=b.dataset.radPick;renderKanjiRadicals()});
+ }else{
+  const c=RADICAL_COMBOS[rs.qIdx%RADICAL_COMBOS.length];
+  if(!rs.opts)rs.opts=rand([c.ans,...c.wrong]);
+  view.innerHTML=`${head}<section class="card"><div class="row"><span class="pill">🧩 ${L('Kombinieren','Combine')}</span><span class="muted">🏆 ${rs.score}</span></div><div class="feedback" style="text-align:center;margin:10px 0"><div lang="ja" style="font-size:32px;font-weight:800">${esc(c.parts)}</div><small class="muted">${esc(isEn()?c.en:c.de)} (${esc(c.kana)})</small></div><div class="answers">${rs.opts.map((opt,i)=>{const cls=rs.selected!==null?(opt===c.ans?'correct':opt===rs.selected?'wrong':''):'';return `<button type="button" class="answer ${cls}" data-rad-opt="${i}" lang="ja" style="font-size:26px"${rs.selected!==null?' disabled':''}>${esc(opt)}</button>`}).join('')}</div>${rs.selected!==null?`<div class="feedback" role="status">${rs.selected===c.ans?L('✅ Richtig! +10 XP','✅ Correct! +10 XP'):L('💡 Richtig wäre: ','💡 Answer: ')+esc(c.ans)}</div><button id="radNext" type="button" class="btn wide">${L('Nächste Aufgabe →','Next →')}</button>`:''}</section>`;
+  view.querySelectorAll('[data-rad-opt]').forEach(b=>b.onclick=()=>{if(rs.selected!==null)return;rs.selected=rs.opts[Number(b.dataset.radOpt)];const ok=rs.selected===c.ans;if(ok){rs.score++;state.xp+=10;recordActivity('answers',1,10)}else recordActivity('answers',1,0);playFeedback(ok);streak();save();renderKanjiRadicals()});
+  if($('#radNext'))$('#radNext').onclick=()=>{rs.qIdx=(rs.qIdx+1)%RADICAL_COMBOS.length;rs.selected=null;rs.opts=null;renderKanjiRadicals()};
+ }
+ bindBack();
+ view.querySelectorAll('[data-rad-mode]').forEach(b=>b.onclick=()=>{rs.mode=b.dataset.radMode;rs.selected=null;rs.opts=null;renderKanjiRadicals()});
+}
+
+// === Stufe 30.1: Dynamischer SRS-Lückentext ===
+let srsClozeState=null;
+function _buildSrsClozePool(){
+ const due=dueKeys().filter(k=>exampleMap.has(k));
+ const picks=[];
+ const pushKey=k=>{const fi=findItem(k),ex=exampleMap.get(k);if(!fi||!ex)return;if(!isLevelEnabled(wordLevel(fi.unit,fi.index)))return;const w=fi.unit.items[fi.index][0];if(!ex[0].includes(w))return;picks.push({key:k,word:w,de:wordMeaning(fi.unit,fi.index),sent:ex[0],tr:ex[1],unit:fi.unit,idx:fi.index})};
+ for(const k of due)pushKey(k);
+ if(picks.length<5){
+  for(const k of exampleMap.keys()){if(picks.length>=15)break;if(picks.some(p=>p.key===k))continue;pushKey(k)}
+ }
+ return rand(picks).slice(0,10);
+}
+function renderSrsCloze(){
+ if(!srsClozeState)srsClozeState={items:_buildSrsClozePool(),pos:0,score:0,selected:null,opts:null};
+ const sc=srsClozeState;
+ const bindBack=()=>view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{srsClozeState=null;tab=b.dataset.hubBack;render()});
+ if(!sc.items.length){
+  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><p class="muted">${L('Keine passenden Beispielsätze für die aktuellen Lernstufen gefunden.','No matching example sentences for the enabled levels.')}</p></section>`;
+  bindBack();return;
+ }
+ if(sc.pos>=sc.items.length){
+  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero" style="text-align:center"><h2>${L('🎉 Lückentext geschafft!','🎉 Cloze complete!')}</h2><p><b>${sc.score}/${sc.items.length}</b> ${L('richtig','correct')}</p><button id="sczAgain" type="button" class="btn wide">${L('🔁 Neue Runde','🔁 New round')}</button><button id="sczBack" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zurück','← Back')}</button></section>`;
+  bindBack();$('#sczAgain').onclick=()=>{srsClozeState=null;renderSrsCloze()};$('#sczBack').onclick=()=>{srsClozeState=null;tab='review';render()};return;
+ }
+ const cur=sc.items[sc.pos];
+ if(!sc.opts){
+  const dist=rand(cur.unit.items.map(it=>it[0]).filter(x=>x!==cur.word)).slice(0,3);
+  sc.opts=rand([cur.word,...dist]);
+ }
+ const blanked=cur.sent.replace(cur.word,'＿＿＿');
+ view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><span class="pill">🧩 ${L('SRS-Lückentext','SRS Cloze')}</span><span class="muted">${sc.pos+1}/${sc.items.length}</span></div>${progress(sc.pos,sc.items.length)}<div class="feedback" style="text-align:center;margin:10px 0"><div lang="ja" style="font-size:20px;line-height:1.7;font-weight:700">${esc(sc.selected!==null?cur.sent:blanked)}</div><small class="muted">${esc(cur.tr)}</small></div><button id="sczSpeak" type="button" class="btn secondary wide" style="margin-bottom:8px">🔊 ${L('Satz anhören','Listen to sentence')}</button><div class="answers">${sc.opts.map((opt,i)=>{const cls=sc.selected!==null?(opt===cur.word?'correct':opt===sc.selected?'wrong':''):'';return `<button type="button" class="answer ${cls}" data-scz-opt="${i}" lang="ja"${sc.selected!==null?' disabled':''}>${esc(opt)}</button>`}).join('')}</div>${sc.selected!==null?`<div class="feedback" role="status">${sc.selected===cur.word?L('✅ Richtig! +10 XP','✅ Correct! +10 XP'):L('💡 Richtig wäre: ','💡 Answer: ')+esc(cur.word)} (${esc(cur.de)})</div><button id="sczNext" type="button" class="btn wide">${sc.pos===sc.items.length-1?L('Ergebnis ansehen','See result'):L('Weiter →','Next →')}</button>`:''}</section>`;
+ bindBack();
+ $('#sczSpeak').onclick=()=>speakJapanese(cur.sent);
+ view.querySelectorAll('[data-scz-opt]').forEach(b=>b.onclick=()=>{if(sc.selected!==null)return;sc.selected=sc.opts[Number(b.dataset.sczOpt)];const ok=sc.selected===cur.word;if(ok){sc.score++;state.xp+=10}scheduleReview(cur.key,ok);recordActivity('answers',1,ok?10:0);playFeedback(ok);streak();save();renderSrsCloze()});
+ if($('#sczNext'))$('#sczNext').onclick=()=>{sc.pos++;sc.selected=null;sc.opts=null;renderSrsCloze()};
+}
+
+// === Stufe 31.2: Fokus-Timer (Pomodoro) mit Offline-Ambient-Sound ===
+let focusState=null,focusInterval=null,_ambientNodes=null;
+function stopFocusAudio(){
+ if(!_ambientNodes)return;
+ try{_ambientNodes.src&&_ambientNodes.src.stop()}catch{}
+ try{_ambientNodes.gain&&_ambientNodes.gain.disconnect()}catch{}
+ _ambientNodes=null;
+}
+function startFocusAudio(kind){
+ stopFocusAudio();
+ if(!kind||kind==='off')return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!_audioCtx)_audioCtx=new AC();
+  if(_audioCtx.state==='suspended')_audioCtx.resume().catch(()=>{});
+  const len=_audioCtx.sampleRate*2,buf=_audioCtx.createBuffer(1,len,_audioCtx.sampleRate),data=buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==='brown'){last=(last+0.02*w)/1.02;data[i]=last*2.5}else{data[i]=w*0.5}}
+  const src=_audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+  const flt=_audioCtx.createBiquadFilter();flt.type=kind==='rain'?'bandpass':'lowpass';flt.frequency.value=kind==='rain'?1100:380;
+  const gain=_audioCtx.createGain();gain.gain.value=kind==='rain'?0.08:0.12;
+  src.connect(flt);flt.connect(gain);gain.connect(_audioCtx.destination);src.start();
+  _ambientNodes={src,gain};
+ }catch{}
+}
+function playTempleBell(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!_audioCtx)_audioCtx=new AC();
+  if(_audioCtx.state==='suspended')_audioCtx.resume().catch(()=>{});
+  const t0=_audioCtx.currentTime;
+  [220,440,659.25].forEach((f,idx)=>{const o=_audioCtx.createOscillator(),g=_audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(idx===0?0.09:0.035,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+2.2/(idx+1));o.connect(g);g.connect(_audioCtx.destination);o.start(t0);o.stop(t0+2.3)});
+ }catch{}
+}
+function stopFocusTimer(){if(focusInterval){clearInterval(focusInterval);focusInterval=null}if(focusState)focusState.running=false;stopFocusAudio()}
+function renderFocusTimer(){
+ if(!focusState)focusState={preset:15,sec:15*60,running:false,ambient:'off'};
+ const fs=focusState;
+ view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero"><span class="pill">⏱️ ${L('Fokus-Timer','Focus Timer')} · ${state.focusSessions||0} ${L('Sessions','sessions')}</span><h2 style="margin-top:10px">${L('Pomodoro mit Ambient-Sound','Pomodoro with Ambient Sound')}</h2><p class="muted">${L('100 % offline per Web Audio API – ohne externe Audiodateien.','100% offline via Web Audio API — no external audio files.')}</p></section><section class="card"><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">${[[5,'5 Min'],[15,'15 Min'],[25,'25 Min']].map(([m,lbl])=>`<button type="button" class="btn ${fs.preset===m?'':'secondary'}" style="min-height:36px;padding:4px 12px" data-ft-preset="${m}">${lbl}</button>`).join('')}</div><div id="ftClock" class="ft-clock">${formatMMSS(fs.sec)}</div><div class="row" style="gap:8px;margin-bottom:10px"><button id="ftStart" type="button" class="btn" style="flex:1">${fs.running?L('⏸ Pause','⏸ Pause'):L('▶ Start','▶ Start')}</button><button id="ftReset" type="button" class="btn secondary">${L('↺ Reset','↺ Reset')}</button></div><label>${L('Hintergrundklang (Web Audio)','Ambient sound (Web Audio)')}<br><select id="ftAmbient"><option value="off">${L('Aus','Off')}</option><option value="rain">${L('🌧️ Sanfter Regen','🌧️ Gentle rain')}</option><option value="brown">${L('☕ Ruhiges Rauschen','☕ Soft brown noise')}</option></select></label><button id="ftBellTest" type="button" class="btn secondary wide" style="margin-top:8px">🔔 ${L('Tempelglocke testen','Test temple bell')}</button></section>`;
+ $('#ftAmbient').value=fs.ambient||'off';
+ view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopFocusTimer();tab=b.dataset.hubBack;render()});
+ view.querySelectorAll('[data-ft-preset]').forEach(b=>b.onclick=()=>{stopFocusTimer();fs.preset=Number(b.dataset.ftPreset);fs.sec=fs.preset*60;renderFocusTimer()});
+ $('#ftAmbient').onchange=e=>{fs.ambient=e.target.value;if(fs.running)startFocusAudio(fs.ambient);else if(fs.ambient==='off')stopFocusAudio()};
+ $('#ftBellTest').onclick=()=>playTempleBell();
+ $('#ftReset').onclick=()=>{stopFocusTimer();fs.sec=fs.preset*60;renderFocusTimer()};
+ $('#ftStart').onclick=()=>{
+  if(fs.running){if(focusInterval){clearInterval(focusInterval);focusInterval=null}fs.running=false;stopFocusAudio();renderFocusTimer();return}
+  fs.running=true;if(fs.ambient!=='off')startFocusAudio(fs.ambient);
+  focusInterval=setInterval(()=>{
+   fs.sec=Math.max(0,fs.sec-1);const cl=$('#ftClock');if(cl)cl.textContent=formatMMSS(fs.sec);
+   if(fs.sec===0){stopFocusTimer();playTempleBell();state.focusSessions=(state.focusSessions||0)+1;state.xp+=15;save();showEePop(L('🔔 Fokus-Runde geschafft! +15 XP','🔔 Focus session done! +15 XP'),2200);renderFocusTimer()}
+  },1000);
+  renderFocusTimer();
+ };
+}
+
+// === Stufe 31.3: Sprach-Check per Mikrofon (SpeechRecognition ja-JP + Diff) ===
+const SPEECH_PROMPTS=[
+ {level:'A1',jp:'おはようございます',de:'Guten Morgen',en:'Good morning'},
+ {level:'A1',jp:'みずをください',de:'Wasser bitte',en:'Water please'},
+ {level:'A1',jp:'えきはどこですか',de:'Wo ist der Bahnhof?',en:'Where is the station?'},
+ {level:'A2',jp:'あしたえいがをみます',de:'Morgen schaue ich einen Film',en:'Tomorrow I will watch a movie'},
+ {level:'A2',jp:'にほんごをべんきょうしています',de:'Ich lerne Japanisch',en:'I am studying Japanese'},
+ {level:'B1',jp:'てつだっていただけますか',de:'Könnten Sie mir helfen?',en:'Could you help me?'},
+ {level:'B1',jp:'やくそくをわすれてしまいました',de:'Ich habe die Verabredung vergessen',en:'I forgot the appointment'},
+ {level:'B2',jp:'ごかくにんをおねがいいたします',de:'Bitte bestätigen Sie es',en:'Please confirm it'}
+];
+let speechCheckState=null;
+function _cleanJaDiff(s){return String(s||'').replace(/[\s。、！？「」・.,!?]/g,'')}
+function _computeJaDiff(target,actual){
+ const t=[..._cleanJaDiff(target)],a=[..._cleanJaDiff(actual)];
+ let hits=0;
+ const html=t.map((ch,i)=>{const ok=a[i]===ch;if(ok)hits++;return`<span class="${ok?'sc-ch-ok':'sc-ch-bad'}">${esc(ch)}</span>`}).join('');
+ return{pct:t.length?Math.round(100*hits/t.length):0,html};
+}
+function renderSpeechCheck(){
+ const pool=SPEECH_PROMPTS.filter(p=>isLevelEnabled(p.level));
+ const list=pool.length?pool:SPEECH_PROMPTS;
+ if(!speechCheckState)speechCheckState={idx:0,heard:'',diff:null,listening:false,err:''};
+ const sc=speechCheckState;
+ if(sc.idx>=list.length)sc.idx=0;
+ const cur=list[sc.idx];
+ const hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ view.innerHTML=`${subBackBtn('practice','Praxis')}${subModeBar([['shadowing',L('🎙️ Shadowing','🎙️ Shadowing')],['speechCheck',L('🎤 Sprach-Check','🎤 Speech Check')]],'speechCheck')}<section class="card hero"><span class="pill">🎤 ${esc(levelWithJlpt(cur.level))}</span><h2 style="margin-top:10px">${L('Sprach-Check (ja-JP)','Speech Check (ja-JP)')}</h2><p class="muted">${L('Sprich die japanische Übersetzung ein und vergleiche direkt per Diff mit der Musterlösung.','Speak the Japanese translation and compare it via diff against the model answer.')}</p></section><section class="card"><div class="feedback" style="text-align:center"><b style="font-size:19px">${esc(isEn()?cur.en:cur.de)}</b><br><small class="muted">${esc(cur.jp.length)} ${L('Zeichen','chars')}</small></div><div class="row" style="gap:8px;margin:8px 0"><button id="scMicBtn" type="button" class="btn" style="flex:1"${hasSR?'':' disabled'}>${sc.listening?L('🔴 Hört zu…','🔴 Listening…'):L('🎤 Jetzt sprechen','🎤 Speak now')}</button><button id="scSpeakModel" type="button" class="btn secondary">🔊 ${L('Vorbild','Model')}</button></div>${hasSR?'':`<p class="muted" style="font-size:12.5px">${L('Dein Browser unterstützt keine integrierte Spracherkennung (SpeechRecognition). Nutze das Textfeld unten oder das Shadowing-Studio.','Your browser does not support built-in SpeechRecognition. Use the text box below or the Shadowing Studio.')}</p>`}${sc.err?`<p class="muted" style="font-size:12.5px;color:#b91c1c">${esc(sc.err)}</p>`:''}<div class="row" style="gap:6px;margin-top:8px"><input id="scManualIn" type="text" lang="ja" value="${esc(sc.heard)}" placeholder="${L('Oder Japanisch eintippen…','Or type Japanese…')}" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:14px"><button id="scCheckBtn" type="button" class="btn secondary">${L('Prüfen','Check')}</button></div>${sc.diff?`<div id="scDiff" class="feedback" style="margin-top:10px"><b>${L('Übereinstimmung','Match')}: ${sc.diff.pct} %</b><div class="sc-diff" lang="ja">${sc.diff.html}</div><small class="muted">${L('Erkannt / Eingabe:','Heard / Input:')} <span lang="ja">${esc(sc.heard||'—')}</span></small></div>`:''}<div class="row" style="gap:8px;margin-top:10px"><button id="scNextBtn" type="button" class="btn secondary" style="flex:1">${L('Nächster Satz →','Next →')}</button><button id="scFallbackShadow" type="button" class="btn secondary" style="flex:1">🎙️ ${L('Shadowing-Studio','Shadowing')}</button></div></section>`;
+ bindSubModeBar(()=>{speechCheckState=null});
+ view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{speechCheckState=null;tab=b.dataset.hubBack;render()});
+ $('#scSpeakModel').onclick=()=>speakJapanese(cur.jp);
+ $('#scFallbackShadow').onclick=()=>{speechCheckState=null;tab='shadowing';render()};
+ $('#scNextBtn').onclick=()=>{sc.idx=(sc.idx+1)%list.length;sc.heard='';sc.diff=null;sc.err='';renderSpeechCheck()};
+ const runCheck=txt=>{sc.heard=txt;sc.diff=_computeJaDiff(cur.jp,txt);if(sc.diff.pct>=70){state.xp+=10;recordActivity('answers',1,10);playFeedback(true);streak();save()}else{playFeedback(false)}renderSpeechCheck()};
+ $('#scCheckBtn').onclick=()=>runCheck($('#scManualIn').value);
+ if($('#scMicBtn')&&hasSR)$('#scMicBtn').onclick=()=>{
+  try{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   const rec=new SR();rec.lang='ja-JP';rec.interimResults=false;rec.maxAlternatives=1;
+   sc.listening=true;sc.err='';renderSpeechCheck();
+   rec.onresult=e=>{sc.listening=false;runCheck((e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'')};
+   rec.onerror=e=>{sc.listening=false;sc.err=L('Erkennung fehlgeschlagen: ','Recognition failed: ')+(e.error||'error');renderSpeechCheck()};
+   rec.onend=()=>{if(sc.listening){sc.listening=false;renderSpeechCheck()}};
+   rec.start();
+  }catch(err){sc.listening=false;sc.err=String(err.message||err);renderSpeechCheck()}
+ };
 }

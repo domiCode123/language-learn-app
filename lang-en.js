@@ -91,12 +91,13 @@ window.NIHONGO_EN = {
       points: [
         ['🎯', 'Daily goal (10–50 answers)', 'Shows live how many answers remain today, plus today’s XP and due reviews.'],
         ['🛡️', 'Streak freeze', '1 rest day per week automatically protects your study streak if you miss a day.'],
-        ['⚡', '5-minute sprint', 'Mixed quick round with +25 bonus XP at the end.'],
+        ['🎯', 'Today’s Mix (3 / 5 / 10 min)', 'Guided session combining due SRS words, problem words, grammar, listening & everyday scenarios — with bonus XP & summary.'],
+        ['✨', 'Compact home mode', 'Fold Word/Fact of the Day & the learning path with one tap so daily goals stay right at the top.'],
         ['🌸', 'Word of the day', 'A new word matching your level every day — with audio and 1-tap bookmarking.'],
         ['🗓️', 'Daily 3 mini-quests', '3 rotating bite-sized quests every day (+15 XP each, all 3 = +25 bonus XP). Tap to jump straight there.'],
         ['💡', 'Fact of the day', 'An interesting culture or language fact about a real vocab word — with audio, bookmarking, and shuffle.']
       ],
-      tip: 'Start each day with the 5-minute sprint or your due reviews to keep your streak effortless.',
+      tip: 'Start each day with Today’s Mix (3 min) or your due reviews to keep your streak effortless.',
       goLabel: 'Go to Home →'
     },
     {
@@ -120,7 +121,7 @@ window.NIHONGO_EN = {
         ['🃏', 'Flip & swipe flashcards', 'Tap to flip, swipe left = Again, swipe right = Good. Choose due cards, bookmarks, or A1–B2.'],
         ['🔁', 'Smart SRS (SM-2)', 'Tracks how confident you are for each word and brings it back right before you forget.'],
         ['🎯', 'Problem words & weakness radar', 'Highlights your 3 weakest topics and launches a focused round on demand.'],
-        ['📊', '12-week heatmap, Shinkansen map & 12 badges', 'Visualizes daily consistency, tracks your rail journey across Japan, and detects confused word pairs.']
+        ['📊', '2 tabs: Practice now & Stats', '“Practice now” holds SRS, problem words & radars — “Stats & Journey” holds the heatmap, Shinkansen map, JLPT compass & 12 badges.']
       ],
       tip: 'Use “Due as Flashcards” in the Review tab for quick sessions — every rating updates your SRS directly.',
       goLabel: 'Open Flashcards →'
@@ -134,7 +135,10 @@ window.NIHONGO_EN = {
         ['💬', '110 dialogues (A1–B2)', 'Everyday conversations with line-by-line audio, translations, and comprehension questions.'],
         ['🎧', '12 listening tests & Shadowing Studio', 'Listen, pick the right answer, and record yourself locally for A/B comparison.'],
         ['🚇', 'Commuter Mode 2.0 (Audio Loop)', 'Hands-free audio loop with Bluetooth/lock-screen controls (MediaSession) — ideal on the go.'],
-        ['🎤', 'Karaoke read-along', 'Highlights each line live while reading dialogues & stories aloud — with pause, stop & 0.7×–1.0× speed.']
+        ['🎤', 'Karaoke read-along', 'Highlights each line live while reading dialogues & stories aloud — with pause, stop & 0.7×–1.0× speed.'],
+        ['🏪', 'Simulators & Kana Flick Trainer', 'Interactive Konbini, ticket machine, ramen & hotel simulators plus a 12-key Japanese flick keyboard trainer.'],
+        ['✨', 'Register, Reader, SRS Cloze & Focus', 'Compare casual/polite/keigo registers, read custom texts with 1-tap + SRS, practice SRS cloze sentences, radical builder (B1/B2), JLPT compass, vacation pause, share decks via NH1:/QR, Pomodoro focus timer & mic speech check.'],
+        ['⭐', '4 groups, favorites & filter', 'All 20 practice tools (incl. combo tabs) organized into 4 groups — pin favorites with ☆, see recently used on top & filter live.']
       ],
       tip: 'Set speech speed to 0.7× (Slow) in Settings if dialogues feel too fast at first.',
       goLabel: 'Open Practice →'
@@ -214,7 +218,8 @@ window.NIHONGO_EN = {
         ['📦', '100% local in IndexedDB', 'No account, no tracking, no cloud required — the app runs completely offline.'],
         ['💾', 'Auto-backup, reminder & snapshot', 'Optional auto-backup on leave (off by default, max. 1×/day) plus a local IndexedDB snapshot, and a reminder for manual backups.'],
         ['📲', 'App install & 📷 offline QR', 'Add Nihongo to your home screen (iPhone & Android) or scan the offline QR code on mobile.'],
-        ['🎨', 'Themes, app icon, language & shortcuts', 'On-the-fly DE/EN switch in the header, customizable app icon (incl. pastel pink #f6bfca, color picker & PNG download), 8 Japanese color themes + 10 holiday themes, seasonal effects, dark mode, high contrast, font scale, sound/haptics, .ics reminder & keys 1–6 / Space / Enter / Esc.']
+        ['🎨', 'Themes, app icon, language & shortcuts', 'On-the-fly DE/EN switch & global quick search (🔍 / key /) in the header, customizable app icon (incl. pastel pink #f6bfca, color picker & PNG download), 8 Japanese color themes + 10 holiday themes, seasonal effects, dark mode, high contrast, font scale, sound/haptics, .ics reminder & keys 1–6 / Space / Enter / Esc.'],
+        ['🎯', 'Active study levels (A1–B2)', 'Show or hide A1, A2, B1, and B2 in Settings anytime — your saved progress is never deleted.']
       ],
       tip: 'After big study sessions, tap “Back up now” once manually — especially on iOS Safari.',
       goLabel: 'Open Settings →'

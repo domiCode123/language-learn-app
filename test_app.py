@@ -78,8 +78,8 @@ class ReusableTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
-def start_server() -> tuple[ReusableTCPServer, str]:
-    handler = functools.partial(QuietHandler, directory=str(ROOT))
+def start_server(directory: Path = ROOT) -> tuple[ReusableTCPServer, str]:
+    handler = functools.partial(QuietHandler, directory=str(directory))
     server = ReusableTCPServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -468,14 +468,14 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         # --- Stufe 8 E2E-Tests (Punkte 49–60) ---
         print("\n--- Stufe 8 E2E-Tests (49-60) ---", flush=True)
 
-        # 56: 5-Minuten-Sprint & 60: Streak-Schutz-Anzeige auf Startseite
+        # Heute-Mix & Shortcut '1' & 60: Streak-Schutz-Anzeige auf Startseite
         page.click('nav.nav button[data-tab="home"]')
         home_txt = page.inner_text("#view")
         check("Streak-Schutz auf Startseite sichtbar (60)", "Streak-Schutz" in home_txt)
-        page.click("#quickSprint")
-        page.wait_for_selector("[data-sp-ans]")
+        page.click('button[data-mix-min="3"]')
+        page.wait_for_selector("[data-mix-ans]")
         page.keyboard.press("1")  # 59: Tastatur-Shortcut '1'
-        check("5-Minuten-Sprint & Shortcut '1' funktionieren (56/59)", page.locator("#sprintNext").count() > 0)
+        check("Heute-Mix & Shortcut '1' funktionieren (56/59)", page.locator("#mixNext").count() > 0)
         page.keyboard.press("Escape")
 
         # 49–52: Spezial-Drills
@@ -620,8 +620,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
         # 69 & 70: 12-Wochen-Heatmap & Schwächen-Radar
         page.click('nav.nav button[data-tab="review"]')
-        hm_cells = page.locator(".hm-cell").count()
         radar_ok = page.locator("#focusWeakBtn").count() == 1
+        page.click('button[data-review-tab="stats"]')
+        hm_cells = page.locator(".hm-cell").count()
+        page.click('button[data-review-tab="practice"]')
         check("12-Wochen-Heatmap (84 Tage) & Schwaechen-Radar (69/70)", hm_cells == 84 and radar_ok, f"cells={hm_cells}")
 
         # 71: Schriftgröße, Hochkontrast & Farb-Theme
@@ -1114,8 +1116,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.fill("#dictSearch", "にじ")
         rainbow_ok = page.locator(".ee-rainbow").count() == 1 and page.locator(".ee-rainbow-arc").count() == 1
         page.click('nav.nav button[data-tab="review"]')
+        page.click('button[data-review-tab="stats"]')
         rev_txt = page.inner_text("#view")
         secret_badge_ok = "Geheimnisse" in rev_txt
+        page.click('button[data-review-tab="practice"]')
         ee_idb = read_idb_state(page).get("easterEggs", {})
         ee_sw = overflow_px()
         check(
@@ -1396,7 +1400,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.click('nav.nav button[data-tab="practice"]')
         en_pr = page.inner_text("#view")
         page.click('nav.nav button[data-tab="review"]')
+        page.click('button[data-review-tab="practice"]')
         en_rv = page.inner_text("#view")
+        page.click('button[data-review-tab="stats"]')
+        en_rv += "\n" + page.inner_text("#view")
+        page.click('button[data-review-tab="practice"]')
         page.click('nav.nav button[data-tab="more"]')
         page.click('[data-go-tab="settings"]')
         en_st = page.inner_text("#view")
@@ -1500,6 +1508,135 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 px_overflows.append(f"{tab_name}:{sw}px")
         check("Google Pixel 10 Viewport (412x915) ohne Overflow", not px_overflows, str(px_overflows) if px_overflows else "0px")
 
+        # --- Check A: Daten- & Kanji-Integritaet auf allen Runtime-Daten ---
+        data_audit = page.evaluate(
+            """() => {
+                const kanjiRe = /[\u4e00-\u9fff]/;
+                const unitIds = new Set();
+                let dupUnitIds = 0;
+                let dupItems = 0;
+                let totalEntries = 0;
+                const a12UnitKanji = [];
+                for (const u of (typeof units !== 'undefined' ? units : [])) {
+                    if (unitIds.has(u.id)) dupUnitIds++;
+                    unitIds.add(u.id);
+                    const seen = new Set();
+                    for (const it of (u.items || [])) {
+                        totalEntries++;
+                        const jp = String(it[0] || '');
+                        if (seen.has(jp)) dupItems++;
+                        seen.add(jp);
+                        if ((u.level === 'A1' || u.level === 'A2') && kanjiRe.test(jp)) {
+                            a12UnitKanji.push(u.id + ':' + jp);
+                        }
+                    }
+                }
+                const a12StoryKanji = [];
+                for (const st of (typeof stories !== 'undefined' ? stories : [])) {
+                    const lv = st[0];
+                    const title = String(st[1] || '');
+                    const body = String(st[2] || '');
+                    if ((lv === 'A1' || lv === 'A2') && (kanjiRe.test(title) || kanjiRe.test(body))) {
+                        a12StoryKanji.push(lv + ':' + title);
+                    }
+                }
+                const enVocabCount = Object.keys(window.NIHONGO_EN_VOCAB || {}).length;
+                return { totalEntries, dupUnitIds, dupItems, a12UnitKanji, a12StoryKanji, enVocabCount };
+            }"""
+        )
+        check(
+            "Daten-Integritaet (0 Kanji in A1/A2 Vokabeln & Lesetexten, 0 Duplikate, EN-Lexikon)",
+            data_audit["dupUnitIds"] == 0
+            and data_audit["dupItems"] == 0
+            and len(data_audit["a12UnitKanji"]) == 0
+            and len(data_audit["a12StoryKanji"]) == 0
+            and data_audit["totalEntries"] >= 5000
+            and data_audit["enVocabCount"] >= 5000,
+            f"entries={data_audit['totalEntries']}, dupU={data_audit['dupUnitIds']}, dupI={data_audit['dupItems']}, "
+            f"a12UK={len(data_audit['a12UnitKanji'])}, a12SK={len(data_audit['a12StoryKanji'])}, enV={data_audit['enVocabCount']}",
+        )
+
+        # --- Check B: SRS-Logik (SM-2) Verifikation ---
+        srs_audit = page.evaluate(
+            """() => {
+                const k = '__srs_test__';
+                state.reviewSchedule = state.reviewSchedule || {};
+                delete state.reviewSchedule[k];
+                scheduleReview(k, true);
+                scheduleReview(k, true);
+                scheduleReview(k, true);
+                const after3 = { ...state.reviewSchedule[k] };
+                scheduleReview(k, false);
+                const afterFail = { ...state.reviewSchedule[k] };
+                delete state.reviewSchedule[k];
+                return { after3, afterFail };
+            }"""
+        )
+        srs_ok = (
+            srs_audit["after3"]["step"] == 3
+            and srs_audit["after3"]["interval"] > 3
+            and srs_audit["after3"]["ease"] > 2.2
+            and srs_audit["afterFail"]["interval"] == 1
+            and srs_audit["afterFail"]["lapses"] == 1
+            and srs_audit["afterFail"]["step"] < 3
+        )
+        check(
+            "SRS-Logik (SM-2 Intervall waechst bei richtig & faellt bei falsch zurueck)",
+            srs_ok,
+            f"after3={srs_audit['after3']}, afterFail={srs_audit['afterFail']}",
+        )
+
+        # --- Check C: Negativ-Tests (kaputtes Backup-JSON & ungueltiger NH1:-Code) ---
+        page.click('nav.nav button[data-tab="more"]')
+        page.click('button[data-go-tab="settings"]')
+        page.wait_for_selector("#trIn")
+        pe_before = len(page_errors)
+        page.fill("#trIn", "NH1:ungueltig!!!")
+        page.click("#trImp")
+        page.wait_for_timeout(150)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as bad_tmp:
+            bad_tmp.write("{kaputt")
+            bad_path = bad_tmp.name
+        try:
+            page.set_input_files("#import", bad_path)
+            page.wait_for_timeout(200)
+        finally:
+            try:
+                os.unlink(bad_path)
+            except OSError:
+                pass
+        idb_after_bad = read_idb_state(page)
+        check(
+            "Negativ-Tests (ungueltiger NH1:-Code & kaputtes JSON crashen nicht)",
+            len(page_errors) == pe_before and bool(idb_after_bad) and page.locator("#view").count() == 1,
+            f"new_page_errors={len(page_errors) - pe_before}, has_idb={bool(idb_after_bad)}",
+        )
+
+        # --- Check D: Desktop-Viewport (1280x800) & voller 5-Fragen-Quiz-Durchlauf ---
+        page.set_viewport_size({"width": 1280, "height": 800})
+        dk_overflows = []
+        for tab_name in ["home", "learn", "practice", "review", "more"]:
+            page.click(f'nav.nav button[data-tab="{tab_name}"]')
+            sw = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            if sw > 1:
+                dk_overflows.append(f"{tab_name}:{sw}px")
+        before_total = (read_idb_state(page) or {}).get("total", 0)
+        page.evaluate("() => start(units[0])")
+        for _ in range(5):
+            page.wait_for_selector('[data-answer="0"]')
+            page.click('[data-answer="0"]')
+            page.wait_for_selector("#next")
+            page.click("#next")
+        page.wait_for_selector("#finish")
+        page.click("#finish")
+        page.wait_for_timeout(300)
+        after_total = (read_idb_state(page) or {}).get("total", 0)
+        check(
+            "Desktop-Viewport (1280x800) ohne Overflow & voller 5-Fragen-Quiz-Durchlauf",
+            not dk_overflows and after_total >= before_total + 5,
+            f"overflows={dk_overflows or '0px'}, total={before_total}->{after_total}",
+        )
+
         context.close()
         browser.close()
 
@@ -1601,10 +1738,14 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
             # 8) & 9) Verwechslungs-Radar & Shinkansen-Reisekarte
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('review')")
+            if tp.locator('button[data-review-tab="practice"]').count():
+                tp.click('button[data-review-tab="practice"]')
+            conf_ok = tp.locator("#confusionRadarCard").count() == 1 and tp.locator("#confusionDrillBtn").count() == 1
+            tp.click('button[data-review-tab="stats"]')
             shink_ok = tp.locator("#shinkansenCard svg [data-shink-st]").count() == 10
             tp.locator("#shinkansenCard svg [data-shink-st='4']").click()
             shink_info_ok = "Kyoto" in tp.inner_text("#shinkInfo")
-            conf_ok = tp.locator("#confusionRadarCard").count() == 1 and tp.locator("#confusionDrillBtn").count() == 1
+            tp.click('button[data-review-tab="practice"]')
             check("Feature 8: Verwechslungs-Radar & Duell-Button", conf_ok)
             check("Feature 9: Shinkansen-Reisekarte (SVG & Klick)", shink_ok and shink_info_ok, f"stations={shink_ok}, kyoto={shink_info_ok}")
 
@@ -1615,19 +1756,441 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tr_ok = tr_code.startswith("NH1:") and tp.locator("#trImp").count() == 1
             check("Feature 10: Offline-Geräte-Transfer (NH1:-Code)", tr_ok, f"len={len(tr_code)}")
 
+            # Stufe 32: Globale Stufen-Steuerung (A1/A2/B1/B2 ein-/ausschalten)
+            tp.click('[data-level-preset="a1a2"]')
+            tp.wait_for_timeout(120)
+            lv_idb = tp.evaluate("() => window.__NIHONGO_DEV__.getState().enabledLevels")
+            lv_ok_idb = lv_idb == {"A1": True, "A2": True, "B1": False, "B2": False}
+            lv_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            lv_en_ok = "Active Study Levels" in tp.inner_text("#levelToggleBox")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('home')")
+            lv_pill = tp.inner_text("#homeActiveLevelsPill") if tp.locator("#homeActiveLevelsPill").count() else ""
+            m_lv_tot = re.search(r"(\d+)\s*/\s*(\d+)", tp.inner_text("#view"))
+            lv_tot = int(m_lv_tot.group(2)) if m_lv_tot else 9999
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('learn')")
+            lv_no_b = tp.locator('[data-level="B1"]').count() == 0 and tp.locator('[data-level="B2"]').count() == 0 and tp.locator('details[data-cat="advanced"]').count() == 0
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('exams')")
+            lv_ex = tp.locator("button[data-exam]").count()
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('games')")
+            lv_gm = tp.locator('[data-gpool="B1"]').count() == 0 and tp.locator('[data-gpool="B2"]').count() == 0
+            # Schutz gegen 0 aktive Stufen
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click('[data-toggle-level="A2"]')
+            tp.wait_for_timeout(60)
+            tp.click('[data-toggle-level="A1"]')
+            tp.wait_for_timeout(60)
+            lv_guard = tp.evaluate("() => window.__NIHONGO_DEV__.getState().enabledLevels.A1 === true && window.__NIHONGO_DEV__.getState().enabledLevels.A2 === false")
+            # Alles wieder aktivieren
+            tp.click('[data-level-preset="all"]')
+            tp.wait_for_timeout(120)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('home')")
+            m_all_tot = re.search(r"(\d+)\s*/\s*(\d+)", tp.inner_text("#view"))
+            all_tot = int(m_all_tot.group(2)) if m_all_tot else 0
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('exams')")
+            all_ex = tp.locator("button[data-exam]").count()
+            check(
+                "Stufe 32: Globale Stufen-Steuerung (A1/A2/B1/B2 ein-/ausschalten)",
+                lv_ok_idb and lv_sw <= 1 and lv_en_ok and "A1 · A2" in lv_pill and lv_tot < 5479
+                and lv_no_b and lv_ex == 2 and lv_gm and lv_guard and all_tot == 5479 and all_ex == 4,
+                f"idb={lv_ok_idb}, en={lv_en_ok}, pill='{lv_pill}', tot={lv_tot}->{all_tot}, ex={lv_ex}->{all_ex}, guard={lv_guard}, overflow={lv_sw}px",
+            )
+
+            # Stufe 28a: Konbini-, Ticket- & Restaurant-Simulatoren
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('simulators')")
+            sim_all_cnt = tp.locator("[data-sim-start]").count()
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            sim_en_ok = "Konbini Checkout" in tp.inner_text("#view")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            tp.click('[data-sim-start="konbini_a1"]')
+            sim_prompt = tp.inner_text(".sim-screen-jp")
+            sim_no_kanji = not bool(KANJI_RE.search(sim_prompt))
+            sim_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            for _ in range(5):
+                tp.click('[data-sim-opt="0"]')
+                tp.wait_for_selector("#simNext")
+                tp.click("#simNext")
+            sim_done = tp.evaluate("() => !!window.__NIHONGO_DEV__.getState().simDone?.konbini_a1")
+            tp.click("#simListBack")
+            # A1/A2-Filter prüfen
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click('[data-level-preset="a1a2"]')
+            tp.wait_for_timeout(80)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('simulators')")
+            sim_a12_cnt = tp.locator("[data-sim-start]").count()
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click('[data-level-preset="all"]')
+            tp.wait_for_timeout(80)
+            check(
+                "Stufe 28a: Konbini-, Ticket- & Restaurant-Simulatoren (A1-B2, 0 Kanji A1, EN)",
+                sim_all_cnt == 4 and sim_en_ok and sim_no_kanji and sim_done and sim_a12_cnt == 2 and sim_sw <= 1,
+                f"cnt={sim_all_cnt}, a12={sim_a12_cnt}, en={sim_en_ok}, no_kanji={sim_no_kanji}, done={sim_done}, overflow={sim_sw}px",
+            )
+
+            # Stufe 28b: Kana-Flick-Tastatur-Trainer
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('flickTrainer')")
+            fl_keys = tp.locator("#flickPad .flick-key").count()
+            fl_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            fl_en_ok = "Kana Flick Keyboard Trainer" in tp.inner_text("#view")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            tp.click('[data-flick-mode="free"]')
+            tp.click('[data-flick-key="ka"]')
+            tp.click("#flickDakuten")
+            fl_ga = tp.inner_text("#flickInput")
+            tp.click("#flickBack")
+            fl_after_bs = tp.inner_text("#flickInput")
+            check(
+                "Stufe 28b: Kana-Flick-Tastatur-Trainer (12 Tasten, Dakuten, Backspace, EN)",
+                fl_keys == 12 and fl_sw <= 1 and fl_en_ok and "が" in fl_ga and "が" not in fl_after_bs,
+                f"keys={fl_keys}, en={fl_en_ok}, ga='{fl_ga}', overflow={fl_sw}px",
+            )
+
+            # Stufe 29a: Register-Umschalter
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('register')")
+            reg_rows = tp.locator(".reg-row").count()
+            reg_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click('[data-reg-mode="quiz"]')
+            tp.locator("[data-reg-opt]").first.click()
+            reg_q_ok = tp.locator("#regQNext").count() == 1
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            reg_en_ok = "Register Switcher" in tp.inner_text("#view")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            check(
+                "Stufe 29a: Register-Umschalter (3 Stufen, Quiz, EN, 0px Overflow)",
+                reg_rows == 3 and reg_q_ok and reg_en_ok and reg_sw <= 1,
+                f"rows={reg_rows}, quiz={reg_q_ok}, en={reg_en_ok}, overflow={reg_sw}px",
+            )
+
+            # Stufe 29b: Eigenen Text lesen & lernen (Reader)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('textReader')")
+            cw_r0 = tp.evaluate("() => (window.__NIHONGO_DEV__.getState().customWords||[]).length")
+            tp.locator(".tok-chip.tok-word").first.click()
+            tp.wait_for_selector("#trMineBtn")
+            tp.click("#trMineBtn")
+            cw_r1 = tp.evaluate("() => (window.__NIHONGO_DEV__.getState().customWords||[]).length")
+            tr_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            tr_en_ok = "Read & Learn Your Own Text" in tp.inner_text("#view")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            check(
+                "Stufe 29b: Text-Reader (Tokens, + SRS, EN, 0px Overflow)",
+                cw_r1 == cw_r0 + 1 and tr_en_ok and tr_sw <= 1,
+                f"cw={cw_r0}->{cw_r1}, en={tr_en_ok}, overflow={tr_sw}px",
+            )
+
+            # Stufe 29c: Kanji-Radikal-Baukasten (nur B1/B2)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('kanjiRadicals')")
+            rad_chips = tp.locator(".rad-chip").count()
+            tp.click('[data-rad-mode="game"]')
+            tp.locator("[data-rad-opt]").first.click()
+            rad_q_ok = tp.locator("#radNext").count() == 1
+            rad_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click('[data-level-preset="a1a2"]')
+            tp.wait_for_timeout(60)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('kanjiRadicals')")
+            rad_guard = tp.locator("#radGoSettings").count() == 1
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click('[data-level-preset="all"]')
+            tp.wait_for_timeout(60)
+            check(
+                "Stufe 29c: Kanji-Radikal-Baukasten (Explorer, Spiel, A1/A2-Schutz)",
+                rad_chips == 8 and rad_q_ok and rad_guard and rad_sw <= 1,
+                f"chips={rad_chips}, game={rad_q_ok}, guard={rad_guard}, overflow={rad_sw}px",
+            )
+
+            # Stufe 30a: Dynamischer SRS-Lückentext
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('srsCloze')")
+            scz_opts = tp.locator("[data-scz-opt]").count()
+            scz_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.locator("[data-scz-opt]").first.click()
+            scz_next = tp.locator("#sczNext").count() == 1
+            check(
+                "Stufe 30a: Dynamischer SRS-Lückentext (4 Optionen, SRS-Buchung, 0px)",
+                scz_opts == 4 and scz_next and scz_sw <= 1,
+                f"opts={scz_opts}, next={scz_next}, overflow={scz_sw}px",
+            )
+
+            # Stufe 30b & 30c: SRS-Vorhersage, Urlaubs-Modus & JLPT-Kompass
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('review')")
+            if tp.locator('button[data-review-tab="practice"]').count():
+                tp.click('button[data-review-tab="practice"]')
+            fc_ok = tp.locator("#srsForecastCard").count() == 1 and tp.locator("#vacationToggle").count() == 1
+            tp.check("#vacationToggle")
+            tp.wait_for_timeout(80)
+            vac_on = tp.evaluate("() => !!window.__NIHONGO_DEV__.getState().vacationMode")
+            tp.uncheck("#vacationToggle")
+            tp.wait_for_timeout(80)
+            vac_off = tp.evaluate("() => !window.__NIHONGO_DEV__.getState().vacationMode")
+            tp.click('button[data-review-tab="stats"]')
+            jlpt_ok = tp.locator("#jlptCompassCard").count() == 1 and tp.locator("#jlptNextStepBtn").count() == 1
+            rv_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click('button[data-review-tab="practice"]')
+            check(
+                "Stufe 30b/c: SRS-Vorhersage, Urlaubs-Modus & JLPT-Kompass",
+                fc_ok and jlpt_ok and vac_on and vac_off and rv_sw <= 1,
+                f"fc={fc_ok}, jlpt={jlpt_ok}, vac={vac_on}/{vac_off}, overflow={rv_sw}px",
+            )
+
+            # Stufe 31a: Einzelnes Deck teilen (NH1: / QR)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('custom')")
+            tp.evaluate("() => { const d=(window.__NIHONGO_DEV__.getState().customDecks||[])[0]; if(d&&(!d.keys||!d.keys.length))d.keys=['words:ねこ']; }")
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('custom')")
+            dk_share_ok = False
+            if tp.locator("[data-dk-share]").count() > 0:
+                tp.locator("[data-dk-share]").first.click()
+                ds_code = tp.input_value("#deckShareOut") if tp.locator("#deckShareOut").count() else ""
+                dk_share_ok = ds_code.startswith("NH1:") and tp.locator("#deckShareBox svg").count() >= 1
+            check("Stufe 31a: Einzelne Lern-Liste teilen (NH1: & QR-SVG)", dk_share_ok)
+
+            # Stufe 31b: Fokus-Timer (Pomodoro) mit Ambient-Sound
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('focusTimer')")
+            tp.click('[data-ft-preset="5"]')
+            ft_clk = tp.inner_text("#ftClock")
+            tp.select_option("#ftAmbient", "rain")
+            tp.click("#ftStart")
+            tp.wait_for_timeout(100)
+            ft_pause_btn = tp.inner_text("#ftStart")
+            tp.click("#ftStart")
+            ft_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 31b: Fokus-Timer (Preset, Start/Pause, Ambient, 0px Overflow)",
+                "05:00" in ft_clk and ("Pause" in ft_pause_btn) and ft_sw <= 1,
+                f"clk={ft_clk}, btn={ft_pause_btn}, overflow={ft_sw}px",
+            )
+
+            # Stufe 31c: Sprach-Check (Diff & Fallback aufs Shadowing-Studio)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('speechCheck')")
+            tp.fill("#scManualIn", "おはようございます")
+            tp.click("#scCheckBtn")
+            sc_diff_txt = tp.inner_text("#scDiff") if tp.locator("#scDiff").count() else ""
+            sc_fb_ok = tp.locator("#scFallbackShadow").count() == 1
+            sc_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 31c: Sprach-Check (Diff 100%, Fallback Shadowing, 0px)",
+                "100 %" in sc_diff_txt and sc_fb_ok and sc_sw <= 1,
+                f"fb={sc_fb_ok}, overflow={sc_sw}px",
+            )
+
+            # Stufe 33a: Globale Schnellsuche (Header-Button, Suche, Navigation, Escape)
+            tp.click("#openSearch")
+            tp.wait_for_selector("#globalSearchModal")
+            tp.fill("#globalSearchInput", "Konjugator")
+            gs_txt = tp.inner_text("#gsResults")
+            gs_found = "Konjugator" in gs_txt
+            tp.fill("#globalSearchInput", "ねこ")
+            gs_vocab_ok = "ねこ" in tp.inner_text("#gsResults")
+            tp.keyboard.press("Escape")
+            gs_closed = tp.locator("#globalSearchModal").count() == 0
+            tp.click("#openSearch")
+            tp.fill("#globalSearchInput", "Konjugator")
+            tp.locator('#gsResults [data-gs-tab="conjugator"]').first.click()
+            gs_nav_ok = "Konjugator" in tp.inner_text("#view")
+            check(
+                "Stufe 33a: Globale Schnellsuche (Tool + Vokabel + Escape + Navigation)",
+                gs_found and gs_vocab_ok and gs_closed and gs_nav_ok,
+                f"found={gs_found}, vocab={gs_vocab_ok}, closed={gs_closed}, nav={gs_nav_ok}",
+            )
+
+            # Stufe 33b: Startseite Kompakt-Modus & Persistenz
+            tp.click('nav.nav button[data-tab="home"]')
+            tp.click("#homeCompactToggle")
+            tp.wait_for_timeout(120)
+            hc_folded = tp.locator("#homeExtraDetails").count() == 1 and not tp.locator("#homeExtraDetails").evaluate("el => el.open")
+            hc_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click("#homeCompactToggle")
+            tp.wait_for_timeout(100)
+            hc_restored = tp.locator("#homeExtraDetails").count() == 0
+            check(
+                "Stufe 33b: Kompakt-Startseite (Ein-/Ausklappen + 0px Overflow)",
+                hc_folded and hc_restored and hc_sw <= 1,
+                f"folded={hc_folded}, restored={hc_restored}, overflow={hc_sw}px",
+            )
+
+            # Stufe 33c: Praxis-Hub Gruppierung, Favoriten, Zuletzt genutzt & Filter
+            tp.click('nav.nav button[data-tab="practice"]')
+            grp_count = tp.locator("details[data-prac-group]").count()
+            grp_open = tp.locator("details[data-prac-group][open]").count()
+            tp.click('button[data-fav-tab="dialogue"]')
+            tp.wait_for_timeout(100)
+            fav_chip = tp.locator('.prac-quick [data-quick-tab="dialogue"]').count() == 1
+            tp.click('button[data-go-tab="flashcards"]')
+            tp.wait_for_timeout(100)
+            tp.click('nav.nav button[data-tab="practice"]')
+            rec_chip = tp.locator('.prac-quick [data-quick-tab="flashcards"]').count() == 1
+            tp.fill("#practiceFilter", "Flick")
+            tp.wait_for_timeout(100)
+            filt_ok = tp.locator('button[data-go-tab="flickTrainer"]').count() == 1 and tp.locator('button[data-go-tab="games"]').count() == 0
+            tp.fill("#practiceFilter", "")
+            tp.click('button[data-fav-tab="dialogue"]')
+            ph_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 33c: Praxis-Hub (4 Gruppen, Favorit, Zuletzt genutzt, Filter, 0px)",
+                grp_count == 4 and grp_open == 4 and fav_chip and rec_chip and filt_ok and ph_sw <= 1,
+                f"grps={grp_open}/{grp_count}, fav={fav_chip}, rec={rec_chip}, filt={filt_ok}, overflow={ph_sw}px",
+            )
+
+            # Stufe 33d: Gefuehrter Heute-Mix (3 Min = 5 Schritte)
+            tp.click('nav.nav button[data-tab="home"]')
+            tp.click('button[data-mix-min="3"]')
+            tp.wait_for_selector("[data-mix-ans]")
+            mix_steps = 0
+            for _ in range(8):
+                if tp.locator("#mixHome").count() > 0:
+                    break
+                tp.locator("[data-mix-ans]").first.click()
+                tp.wait_for_selector("#mixNext")
+                tp.click("#mixNext")
+                mix_steps += 1
+            mix_done = tp.locator("#mixHome").count() == 1 and mix_steps == 5
+            if tp.locator("#mixHome").count() > 0:
+                tp.click("#mixHome")
+            check(
+                "Stufe 33d: Gefuehrter Heute-Mix (3 Min, 5 Schritte, Ergebnis)",
+                mix_done,
+                f"steps={mix_steps}, done={mix_done}",
+            )
+
+            # Stufe 34: UX-Bereinigung (Hero schlank, Review 2 Reiter, Mehr 3 Gruppen, Sub-Mode-Bars, 0px)
+            tp.click('nav.nav button[data-tab="home"]')
+            lean_hero_ok = tp.locator("#goPractice").count() == 0 and tp.locator("#goRoad").count() == 0
+            goal_before_wotd = tp.evaluate("() => { const dg = document.getElementById('homeDailyGoalCard'); const wd = document.getElementById('wotdCard'); return !!dg && (!wd || (dg.compareDocumentPosition(wd) & 4) !== 0); }")
+            tp.click('nav.nav button[data-tab="more"]')
+            more_grps = tp.locator("details[data-more-group]").count()
+            no_dup_ft = tp.locator('#view button[data-go-tab="focusTimer"]').count() == 0
+            tp.click('nav.nav button[data-tab="practice"]')
+            prac_count = tp.locator("#practiceGroupsWrap button[data-go-tab]").count()
+            tp.click('button[data-go-tab="scenarios"]')
+            sm_scn_ok = tp.locator('button[data-sub-mode="simulators"]').count() == 1
+            tp.click('button[data-sub-mode="simulators"]')
+            sm_sim_ok = "Simulatoren" in tp.inner_text("#view")
+            tp.click('nav.nav button[data-tab="practice"]')
+            tp.click('button[data-go-tab="parser"]')
+            sm_par_ok = tp.locator('button[data-sub-mode="textReader"]').count() == 1
+            tp.click('button[data-sub-mode="textReader"]')
+            sm_tr_ok = "Text-Reader" in tp.inner_text("#view")
+            tp.click('nav.nav button[data-tab="practice"]')
+            tp.click('button[data-go-tab="shadowing"]')
+            sm_sh_ok = tp.locator('button[data-sub-mode="speechCheck"]').count() == 1
+            tp.click('button[data-sub-mode="speechCheck"]')
+            sm_sc_ok = "Sprach-Check" in tp.inner_text("#view")
+            ux_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 34: UX-Bereinigung (Hero, 20 Tools, Sub-Modes, Mehr 3 Gruppen, 0px)",
+                lean_hero_ok and goal_before_wotd and more_grps == 3 and no_dup_ft and prac_count == 20
+                and sm_scn_ok and sm_sim_ok and sm_par_ok and sm_tr_ok and sm_sh_ok and sm_sc_ok and ux_sw <= 1,
+                f"hero={lean_hero_ok}, order={goal_before_wotd}, more={more_grps}, dupFT={not no_dup_ft}, prac={prac_count}, sub={sm_scn_ok}/{sm_sim_ok}/{sm_par_ok}/{sm_tr_ok}/{sm_sh_ok}/{sm_sc_ok}, overflow={ux_sw}px",
+            )
+
+            # Stufe 35: Finale Polierpunkte (DE/EN Parser & Shadowing, Toggle-All Lernen/Mehr, Filter Mehr)
+            tp.click('nav.nav button[data-tab="learn"]')
+            lt_ok = tp.locator("#learnToggleAll").count() == 1
+            tp.click("#learnToggleAll")
+            tp.click('nav.nav button[data-tab="more"]')
+            mt_ok = tp.locator("#moreToggleAll").count() == 1 and tp.locator("#moreFilter").count() == 1
+            tp.fill("#moreFilter", "Backup")
+            mf_ok = tp.locator('#view button[data-go-tab="settings"]').count() == 1 and tp.locator('#view button[data-go-tab="exams"]').count() == 0
+            tp.fill("#moreFilter", "")
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            tp.click('nav.nav button[data-tab="practice"]')
+            tp.click('button[data-go-tab="parser"]')
+            p_en = tp.inner_text("#view")
+            p_en_ok = "Understand sentences offline" in p_en and "Parse" in p_en and "Zerlegen" not in p_en
+            tp.click('nav.nav button[data-tab="practice"]')
+            tp.click('button[data-go-tab="shadowing"]')
+            sh_en = tp.inner_text("#view")
+            sh_en_ok = "Shadowing Studio" in sh_en and "Record your voice" in sh_en and "Eigene Stimme aufnehmen" not in sh_en
+            tp.click("#langToggle")
+            tp.wait_for_timeout(80)
+            st35_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 35: Finale Polierpunkte (DE/EN Parser+Shadowing, Lernen/Mehr Controls, 0px)",
+                lt_ok and mt_ok and mf_ok and p_en_ok and sh_en_ok and st35_sw <= 1,
+                f"lt={lt_ok}, mt={mt_ok}, mf={mf_ok}, pEn={p_en_ok}, shEn={sh_en_ok}, overflow={st35_sw}px",
+            )
+
             tc.close()
         finally:
             tm_ctx.close()
 
 
+def run_dist_smoke_test(dist_url: str) -> None:
+    print("\n=== Teil 3: dist/-Browser-Smoke-Test (Produktions-Build) ===", flush=True)
+    from playwright.sync_api import sync_playwright
+
+    dist_console_errors: list[str] = []
+    dist_page_errors: list[str] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="msedge", headless=True)
+        try:
+            ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            page = ctx.new_page()
+            page.set_default_timeout(15000)
+            page.on("console", lambda msg: dist_console_errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda err: dist_page_errors.append(str(err)))
+            page.goto(dist_url + "?test=1", wait_until="networkidle")
+            page.wait_for_selector("#view .hero")
+            home_text = page.inner_text("#view")
+            m_total = re.search(r"(\d+)\s*/\s*(\d+)", home_text)
+            dist_total = int(m_total.group(2)) if m_total else 0
+            no_dev = page.evaluate("() => typeof window.__NIHONGO_DEV__ === 'undefined'") and page.locator("#devTestToggle").count() == 0
+            overflows = []
+            for tab_name in ["home", "learn", "practice", "review", "more"]:
+                page.click(f'nav.nav button[data-tab="{tab_name}"]')
+                sw = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                if sw > 1:
+                    overflows.append(f"{tab_name}:{sw}px")
+            page.click("#langToggle")
+            page.wait_for_timeout(100)
+            en_ok = page.inner_text("#langToggle").strip() == "EN"
+            page.click("#langToggle")
+            page.wait_for_timeout(100)
+            de_ok = page.inner_text("#langToggle").strip() == "DE"
+            check(
+                "dist/ Smoke-Test (ohne Dev-Hooks, >=5000 Eintraege, 5 Tabs, DE/EN, 0 Fehler)",
+                dist_total >= 5000 and no_dev and not overflows and en_ok and de_ok
+                and len(dist_console_errors) == 0 and len(dist_page_errors) == 0,
+                f"total={dist_total}, no_dev={no_dev}, overflows={overflows or '0px'}, "
+                f"lang={en_ok}/{de_ok}, console={len(dist_console_errors)}, pageerr={len(dist_page_errors)}",
+            )
+            ctx.close()
+        finally:
+            browser.close()
+
+
 def main() -> int:
     cache_name = run_static_checks()
-    server, url = start_server()
+    server, url = start_server(ROOT)
+    dist_dir = ROOT / "dist"
+    dist_server = None
+    dist_url = None
+    if dist_dir.is_dir():
+        dist_server, dist_url = start_server(dist_dir)
     try:
         run_browser_tests(url, cache_name)
+        if dist_url:
+            run_dist_smoke_test(dist_url)
+        else:
+            check("dist/ Verzeichnis vorhanden fuer Smoke-Test", False, str(dist_dir))
     finally:
         server.shutdown()
         server.server_close()
+        if dist_server:
+            dist_server.shutdown()
+            dist_server.server_close()
 
     passed = sum(1 for ok, _, _ in results if ok)
     failed = len(results) - passed
