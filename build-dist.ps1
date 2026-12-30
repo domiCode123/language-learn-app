@@ -42,7 +42,13 @@ foreach ($f in $files) {
   }
 }
 
-Write-Host "Fertig! $($files.Count) PWA-Dateien in: $dist" -ForegroundColor Green
+$iconsSrc = Join-Path $root 'icons'
+if (-not (Test-Path $iconsSrc)) {
+  throw "Fehlender Icon-Ordner: icons"
+}
+Copy-Item -Path $iconsSrc -Destination (Join-Path $dist 'icons') -Recurse -Force
+
+Write-Host "Fertig! $($files.Count) PWA-Dateien + icons/ in: $dist" -ForegroundColor Green
 Get-ChildItem $dist | Select-Object Name, Length | Format-Table -AutoSize
 Write-Host "Naechster Schritt (HTTPS-Deployment):"
 Write-Host "  - Schnellste Option (30 Sek.): Den Ordner 'dist' auf https://app.netlify.com/drop ziehen."

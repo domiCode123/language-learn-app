@@ -105,6 +105,31 @@ def run_static_checks() -> str | None:
     except Exception as exc:
         check("manifest.webmanifest gueltiges JSON & Icons vorhanden", False, str(exc))
 
+    preset_ids = ["pastelPink", "sakura", "matcha", "lavender", "sky", "peach", "midnight"]
+    preset_errors: list[str] = []
+    for pid in preset_ids:
+        pm_path = ROOT / "icons" / f"manifest-{pid}.webmanifest"
+        if not pm_path.is_file():
+            preset_errors.append(f"fehlt: {pm_path.name}")
+            continue
+        try:
+            pm = json.loads(pm_path.read_text(encoding="utf-8"))
+            if pm.get("start_url") != "../" or pm.get("scope") != "../":
+                preset_errors.append(f"{pid}: start_url/scope ungueltig")
+            for ic in pm.get("icons", []):
+                ic_rel = ic.get("src", "").lstrip("./")
+                if not (ROOT / "icons" / ic_rel).is_file():
+                    preset_errors.append(f"{pid}: fehlt {ic_rel}")
+            if not (ROOT / "icons" / f"icon-{pid}-180.png").is_file():
+                preset_errors.append(f"{pid}: fehlt icon-{pid}-180.png")
+        except Exception as exc:
+            preset_errors.append(f"{pid}: {exc}")
+    check(
+        "Preset-Manifeste & statische Icons (icons/) vollstaendig",
+        not preset_errors,
+        f"{len(preset_ids)} Presets" + (f", Fehler: {preset_errors}" if preset_errors else ""),
+    )
+
     sw_text = (ROOT / "sw.js").read_text(encoding="utf-8")
     m_cache = re.search(r"CACHE_NAME\s*=\s*['\"]([^'\"]+)['\"]", sw_text)
     cache_name = m_cache.group(1) if m_cache else None
@@ -670,7 +695,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.select_option("#fontScale", "1")
         page.uncheck("#highContrast")
 
-        # App-Icon-Auswahl (Pastell-Rosa #f6bfca, dynamisches SVG/Apple-Icon & PNG-Download)
+        # App-Icon-Auswahl (Pastell-Rosa #f6bfca, statisches Preset-Manifest & Apple-Icon, Custom-HEX-Hinweis & PNG-Download)
         page.click('[data-pick-icon="pastelPink"]')
         page.wait_for_timeout(200)
         ic_info = page.evaluate(
@@ -678,6 +703,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 hasHdrSvg: !!document.querySelector('header .logo svg'),
                 fav: (document.querySelector('link[rel="icon"]') || {}).getAttribute ? document.querySelector('link[rel="icon"]').getAttribute('href') : '',
                 apple: (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : '',
+                manifest: (document.querySelector('link[rel="manifest"]') || {}).getAttribute ? document.querySelector('link[rel="manifest"]').getAttribute('href') : '',
                 overflow: document.documentElement.scrollWidth - window.innerWidth
             })"""
         )
@@ -686,15 +712,32 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             page.click("#downloadAppIcon")
         ic_dl_name = ic_dl.value.suggested_filename
         check(
-            "App-Icon-Picker (Pastell-Rosa #f6bfca, SVG, iOS-Icon & PNG-Download)",
+            "App-Icon-Picker (Pastell-Rosa #f6bfca, statisches Manifest, iOS-Icon & PNG-Download)",
             ic_info["hasHdrSvg"]
             and "f6bfca" in (ic_info["fav"] or "").lower()
-            and (ic_info["apple"] or "").startswith("data:image/png;base64,")
+            and ic_info["apple"] == "./icons/icon-pastelPink-180.png"
+            and ic_info["manifest"] == "./icons/manifest-pastelPink.webmanifest"
             and ic_info["overflow"] <= 1
             and bool(idb_ic)
             and idb_ic.get("appIcon") == "pastelPink"
             and ic_dl_name.endswith(".png"),
-            f"svg={ic_info['hasHdrSvg']}, apple_png={(ic_info['apple'] or '').startswith('data:image/png;base64,')}, overflow={ic_info['overflow']}px, dl={ic_dl_name}",
+            f"svg={ic_info['hasHdrSvg']}, apple={ic_info['apple']}, manifest={ic_info['manifest']}, overflow={ic_info['overflow']}px, dl={ic_dl_name}",
+        )
+        page.click('[data-pick-icon="custom"]')
+        page.wait_for_timeout(150)
+        custom_info = page.evaluate(
+            """() => ({
+                hintVisible: !!document.querySelector('#appIconCustomHint') && getComputedStyle(document.querySelector('#appIconCustomHint')).display !== 'none',
+                apple: (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : '',
+                manifest: (document.querySelector('link[rel="manifest"]') || {}).getAttribute ? document.querySelector('link[rel="manifest"]').getAttribute('href') : ''
+            })"""
+        )
+        check(
+            "App-Icon-Picker Custom-HEX (Hinweis sichtbar & Fallback auf Data-PNG/Default-Manifest)",
+            custom_info["hintVisible"]
+            and (custom_info["apple"] or "").startswith("data:image/png;base64,")
+            and custom_info["manifest"] == "./manifest.webmanifest",
+            f"hintVisible={custom_info['hintVisible']}, manifest={custom_info['manifest']}",
         )
         page.click('[data-pick-icon="default"]')
         page.wait_for_timeout(150)
