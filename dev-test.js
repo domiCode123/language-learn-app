@@ -71,6 +71,8 @@
       <button type="button" class="dt-b" data-dev-theme="neon">🏮 Neon Tokyo</button>
       <button type="button" class="dt-b" id="devDark">🌙 Dark</button>
       <button type="button" class="dt-b" id="devHc">◐ Kontrast</button>
+      <button type="button" class="dt-b" id="devIconPink">🌸 Pastell-Icon</button>
+      <button type="button" class="dt-b" id="devIconDef">↺ Std-Icon</button>
     </div>
 
     <h3>🥚 Easter Eggs triggern</h3>
@@ -107,6 +109,10 @@
       <button type="button" class="dt-b" data-dev-tab="home">🏠 Start</button>
       <button type="button" class="dt-b" data-dev-tab="learn">📚 Lernen</button>
       <button type="button" class="dt-b" data-dev-tab="games">🎮 Games</button>
+      <button type="button" class="dt-b" data-dev-tab="scenarios">🛒 Szenarien</button>
+      <button type="button" class="dt-b" data-dev-tab="travelGuide">🧭 Sprachführer</button>
+      <button type="button" class="dt-b" data-dev-tab="conjugator">📐 Konjugator</button>
+      <button type="button" class="dt-b" data-dev-tab="signs">🪧 Schilder</button>
       <button type="button" class="dt-b" data-dev-tab="dict">🔎 Wörterbuch</button>
       <button type="button" class="dt-b" data-dev-tab="overrides">✏️ Korrekturen</button>
       <button type="button" class="dt-b" data-dev-tab="review">🏅 Erfolge</button>
@@ -134,6 +140,8 @@
   panel.querySelectorAll('[data-dev-theme]').forEach(b => b.onclick = () => api.setTheme(b.dataset.devTheme));
   panel.querySelector('#devDark').onclick = () => { const s = api.getState(); s.dark = !s.dark; api.save(); api.render(); };
   panel.querySelector('#devHc').onclick = () => { const s = api.getState(); s.highContrast = !s.highContrast; api.save(); api.render(); };
+  panel.querySelector('#devIconPink').onclick = () => { const s = api.getState(); s.appIcon = 'pastelPink'; api.save(); api.render(); };
+  panel.querySelector('#devIconDef').onclick = () => { const s = api.getState(); s.appIcon = 'default'; api.save(); api.render(); };
   panel.querySelector('#devManeki').onclick = () => { api.showEePop('🐱 <span>にゃー！Maneki-Neko bringt Glück!</span>'); api.triggerConfetti('sakura'); api.unlockEasterEgg('maneki', '🐱 Winkekatze (Test)!', 25); };
   panel.querySelector('#devRabbit').onclick = () => { api.showMoonRabbit(); api.unlockEasterEgg('rabbit', '🐇 Mondkaninchen (Test)!'); };
   panel.querySelector('#devNeon').onclick = () => { api.setTheme('neon'); api.triggerConfetti('firework'); api.unlockEasterEgg('neon', '🏮 Neon Tokyo freigeschaltet!'); };

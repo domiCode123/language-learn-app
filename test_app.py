@@ -28,10 +28,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PWA_FILES = [
     "index.html",
+    "styles.css",
     "lang-en.js",
     "en-vocab.js",
     "en-content1.js",
     "en-content2.js",
+    "data-core.js",
+    "data-vocab.js",
+    "app-practice.js",
+    "app-games.js",
+    "app-ui.js",
     "manifest.webmanifest",
     "sw.js",
     "icon.svg",
@@ -39,7 +45,6 @@ PWA_FILES = [
     "icon-192.png",
     "icon-512.png",
 ]
-ALT_BACKUP = ROOT / "_alt" / "Nihongo_2026-12-28.html"
 KANJI_RE = re.compile(r"[\u4e00-\u9fff]")
 BACKUP_NAME_RE = re.compile(r"^nihongo-backup-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.json$")
 
@@ -90,7 +95,6 @@ def run_static_checks() -> str | None:
         not missing,
         f"{len(PWA_FILES) - len(missing)}/{len(PWA_FILES)}" + (f", fehlen: {missing}" if missing else ""),
     )
-    check("Archiv-Backup _alt/Nihongo_2026-12-28.html vorhanden", ALT_BACKUP.is_file(), ALT_BACKUP.name)
 
     manifest_path = ROOT / "manifest.webmanifest"
     try:
@@ -118,7 +122,10 @@ def run_static_checks() -> str | None:
     else:
         check("sw.js ASSETS alle vorhanden", False, "ASSETS-Array nicht gefunden")
 
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    html = "\n".join(
+        (ROOT / fn).read_text(encoding="utf-8")
+        for fn in ("index.html", "data-core.js", "data-vocab.js", "app-practice.js", "app-games.js", "app-ui.js")
+    )
     legacy_hits = len(re.findall(r"\b(localStorage|OLD_KEY|nihongo_v1|applyRenames|RENAMED)\b|function\s+migrate\s*\(", html))
     check("Keine Altlasten (localStorage/OLD_KEY/migrate/RENAMED) in index.html", legacy_hits == 0, f"{legacy_hits} Treffer")
 
@@ -154,7 +161,9 @@ def run_static_checks() -> str | None:
     # Dist-Bereinigung: kein Testmodus im Build
     dist_dev_exists = (ROOT / "dist" / "dev-test.js").exists()
     dist_idx = (ROOT / "dist" / "index.html").read_text(encoding="utf-8") if (ROOT / "dist" / "index.html").exists() else ""
-    dist_clean = (not dist_dev_exists) and ("DEV_TEST_START" not in dist_idx) and ("__NIHONGO_DEV__" not in dist_idx) and ("dev-test.js" not in dist_idx)
+    dist_ui = (ROOT / "dist" / "app-ui.js").read_text(encoding="utf-8") if (ROOT / "dist" / "app-ui.js").exists() else ""
+    dist_src = dist_idx + "\n" + dist_ui
+    dist_clean = (not dist_dev_exists) and ("DEV_TEST_START" not in dist_src) and ("__NIHONGO_DEV__" not in dist_src) and ("dev-test.js" not in dist_src)
     check("dist/ enthaelt keinen Testmodus (dev-test.js & Hooks entfernt)", dist_clean, f"dev_file={dist_dev_exists}")
 
     return cache_name
@@ -415,11 +424,25 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             except OSError:
                 pass
 
-        # --- 1x/Tag Auto-Backup beim Verlassen (echtes pagehide-Event) ---
+        # --- 1x/Tag Auto-Backup beim Verlassen (Standard: aus, echtes pagehide-Event) ---
         downloads_seen = []
         page.on("download", lambda d: downloads_seen.append(d.suggested_filename))
 
-        # 1. Änderung (Theme umschalten) -> pagehide -> genau 1 Download erwartet
+        # Standardmäßig deaktiviert: kein Download bei pagehide
+        auto_default_off = not page.is_checked("#autoBackup")
+        page.click("#theme")
+        page.wait_for_timeout(150)
+        page.evaluate("() => window.dispatchEvent(new Event('pagehide'))")
+        page.wait_for_timeout(300)
+        zero_when_off = len(downloads_seen) == 0
+        check(
+            "Auto-Backup beim Verlassen ist standardmaessig deaktiviert",
+            auto_default_off and zero_when_off,
+            f"checked={not auto_default_off}, downloads={downloads_seen}",
+        )
+
+        # Aktivieren & 1. Änderung (Theme umschalten) -> pagehide -> genau 1 Download erwartet
+        page.check("#autoBackup")
         page.click("#theme")
         page.wait_for_timeout(150)
         page.evaluate("() => window.dispatchEvent(new Event('pagehide'))")
@@ -434,6 +457,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(400)
         second_count = len(downloads_seen)
         idb_now = read_idb_state(page)
+        page.uncheck("#autoBackup")
 
         check(
             "Auto-Backup beim Verlassen max. 1x pro Tag (Snapshot aktiv)",
@@ -622,6 +646,35 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.select_option("#colorTheme", "sakura")
         page.select_option("#fontScale", "1")
         page.uncheck("#highContrast")
+
+        # App-Icon-Auswahl (Pastell-Rosa #f6bfca, dynamisches SVG/Apple-Icon & PNG-Download)
+        page.click('[data-pick-icon="pastelPink"]')
+        page.wait_for_timeout(200)
+        ic_info = page.evaluate(
+            """() => ({
+                hasHdrSvg: !!document.querySelector('header .logo svg'),
+                fav: (document.querySelector('link[rel="icon"]') || {}).getAttribute ? document.querySelector('link[rel="icon"]').getAttribute('href') : '',
+                apple: (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : '',
+                overflow: document.documentElement.scrollWidth - window.innerWidth
+            })"""
+        )
+        idb_ic = read_idb_state(page)
+        with page.expect_download() as ic_dl:
+            page.click("#downloadAppIcon")
+        ic_dl_name = ic_dl.value.suggested_filename
+        check(
+            "App-Icon-Picker (Pastell-Rosa #f6bfca, SVG, iOS-Icon & PNG-Download)",
+            ic_info["hasHdrSvg"]
+            and "f6bfca" in (ic_info["fav"] or "").lower()
+            and (ic_info["apple"] or "").startswith("data:image/png;base64,")
+            and ic_info["overflow"] <= 1
+            and bool(idb_ic)
+            and idb_ic.get("appIcon") == "pastelPink"
+            and ic_dl_name.endswith(".png"),
+            f"svg={ic_info['hasHdrSvg']}, apple_png={(ic_info['apple'] or '').startswith('data:image/png;base64,')}, overflow={ic_info['overflow']}px, dl={ic_dl_name}",
+        )
+        page.click('[data-pick-icon="default"]')
+        page.wait_for_timeout(150)
 
         # 72: Druckbarer Lernbericht
         page.click("#openReportSet")
@@ -1257,8 +1310,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(80)
         check(
             "EN-Vokabeln & Themen 100% Abdeckung (Stufe 23)",
-            cov["uCount"] == 121
-            and cov["vCount"] >= 5267
+            cov["uCount"] == 125
+            and cov["vCount"] >= 5387
             and "cat" in cov["neko"].lower()
             and "ねこ" in dict_en_txt
             and "Basics & Language" in learn_en_txt,
@@ -1291,7 +1344,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(80)
         check(
             "EN-Grammatik, Szenarien & Dialoge 100% Abdeckung (Stufe 24)",
-            c1["g"] == 200 and c1["s"] == 5 and c1["d"] == 110
+            c1["g"] == 200 and c1["s"] == 15 and c1["d"] == 110
             and "Everyday Mini-Scenarios" in scn_en_txt
             and "Dialogue Practice" in dlg_en_txt
             and "Grammar Guide" in grm_en_txt,
@@ -1495,6 +1548,73 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             hc_ok = bool(tb) and tb["y"] < 844
             tm_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             check("Lokaler Testmodus (?test=1, Rare-Effekt, Feiertag & Kontrast)", rare_ok and hol_ok and hc_ok and tm_sw <= 1, f"rare={rare_ok}, hol={hol_ok}, hc={hc_ok}, overflow={tm_sw}px")
+
+            # --- 10 Neue Features E2E ---
+            tp.click("#devClose")
+            # 1) Zahlen-Hörtrainer (big & weekday)
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('numListen')")
+            tp.click('[data-nl-mode="big"]')
+            nl_big_ok = "まん" in tp.inner_text("#view")
+            tp.click('[data-nl-mode="weekday"]')
+            nl_wd_ok = tp.locator("#nlInput").count() == 1
+            check("Feature 1: Zahlen-Trainer (Große Zahlen & Wochentage)", nl_big_ok and nl_wd_ok, f"big={nl_big_ok}, wd={nl_wd_ok}")
+
+            # 2) Sentence Mining (+ SRS) im Sprachführer
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('travelGuide')")
+            cw_before = tp.evaluate("() => (window.__NIHONGO_DEV__.getState().customWords||[]).length")
+            tp.locator("[data-mine-jp]").first.click()
+            cw_after = tp.evaluate("() => (window.__NIHONGO_DEV__.getState().customWords||[]).length")
+            check("Feature 2: Sentence Mining (+ SRS) speichert Satz", cw_after == cw_before + 1, f"before={cw_before}, after={cw_after}")
+
+            # 3) Verb- & Adjektiv-Konjugator
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('conjugator')")
+            cj_txt = tp.inner_text("#view")
+            cj_ok = all(f in cj_txt for f in ["たべます", "たべて", "たべない", "たべよう"])
+            check("Feature 3: Verb-Konjugator (たべる)", cj_ok)
+
+            # 4) Japanische Schilder & Speisekarten
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('signs')")
+            tp.click("#sgVert")
+            sg_vert_ok = tp.locator(".jp-sign-card.jp-sign-vert").count() == 1
+            tp.locator("[data-sg-ans]").first.click()
+            sg_next_ok = tp.locator("#sgNext").count() == 1
+            check("Feature 4: Schilder & Speisekarten (Vertikal & Quiz)", sg_vert_ok and sg_next_ok, f"vert={sg_vert_ok}, next={sg_next_ok}")
+
+            # 5) Pendler-Modus 2.0
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('commuter')")
+            cm_ok = tp.locator("#cmPat").count() == 1 and tp.locator("#cmSrc option[value='mined']").count() == 1
+            tp.select_option("#cmPat", "classic")
+            check("Feature 5: Pendler-Modus 2.0 (Pattern & Mined)", cm_ok)
+
+            # 6) Eigene Lern-Listen / Decks
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('custom')")
+            tp.fill("#newDeckName", "Japan-Reise")
+            tp.click("#createDeckBtn")
+            dk_ok = "Japan-Reise" in tp.inner_text("#view") and tp.evaluate("() => (window.__NIHONGO_DEV__.getState().customDecks||[]).length") >= 1
+            check("Feature 6: Eigene Lern-Listen / Decks anlegen", dk_ok)
+
+            # 7) Geführte Lernpläne
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('roadmap')")
+            tp.locator("[data-sp-done]").first.click()
+            sp_ok = tp.locator("#studyPlansCard").count() == 1 and tp.evaluate("() => (window.__NIHONGO_DEV__.getState().studyPlans.travel14?.doneDays||[]).includes(1)")
+            check("Feature 7: Geführte Lernpläne (Tag 1 abhaken)", sp_ok)
+
+            # 8) & 9) Verwechslungs-Radar & Shinkansen-Reisekarte
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('review')")
+            shink_ok = tp.locator("#shinkansenCard svg [data-shink-st]").count() == 10
+            tp.locator("#shinkansenCard svg [data-shink-st='4']").click()
+            shink_info_ok = "Kyoto" in tp.inner_text("#shinkInfo")
+            conf_ok = tp.locator("#confusionRadarCard").count() == 1 and tp.locator("#confusionDrillBtn").count() == 1
+            check("Feature 8: Verwechslungs-Radar & Duell-Button", conf_ok)
+            check("Feature 9: Shinkansen-Reisekarte (SVG & Klick)", shink_ok and shink_info_ok, f"stations={shink_ok}, kyoto={shink_info_ok}")
+
+            # 10) Offline-Geräte-Transfer per Code/QR
+            tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click("#trGen")
+            tr_code = tp.input_value("#trOut")
+            tr_ok = tr_code.startswith("NH1:") and tp.locator("#trImp").count() == 1
+            check("Feature 10: Offline-Geräte-Transfer (NH1:-Code)", tr_ok, f"len={len(tr_code)}")
+
             tc.close()
         finally:
             tm_ctx.close()

@@ -3,27 +3,33 @@
 Leichtgewichtige, framework-freie **Progressive Web App (PWA)** für Android (inkl. Pixel 10), iOS und Desktop – 100 % lokal, ohne Backend und ohne Konto.
 
 ## Enthaltene Inhalte & Funktionen
-- **5.359 eindeutige Einträge in 121 Themen** (0 Duplikate, in **8 aufklappbaren Oberkategorien** + Live-Themensuche), mit festen IDs, Beispielsätzen (A1), durchsuchbarem **Wörterbuch** (inkl. Wort-Fakten), **Lesezeichen** und **Korrigierten Übersetzungen (`✏️` direkt am Wort + Verwaltungsansicht)**
-- **Englisch-Support (`DE -> JP <- EN`):** dauerhafter 1-Tipp On-the-fly `DE`/`EN`-Schalter im Header (100 % Offline-EN-Abdeckung für UI, 121 Themen, 5.359 Vokabeln, 200 Grammatikregeln, 5 Szenarien, 110 Dialoge, 204 Lesetexte, 16 Schreibaufgaben, 12 Hörtests & App-Tour)
+- **5.479 eindeutige Einträge in 125 Themen** (0 Duplikate, inkl. 4 eigenen Satz-Lektionen mit 120 Alltagssätzen, in **8 aufklappbaren Oberkategorien** + Live-Themensuche), mit festen IDs, Beispielsätzen (A1), durchsuchbarem **Wörterbuch** (inkl. Wort-Fakten), **Lesezeichen** und **Korrigierten Übersetzungen (`✏️` direkt am Wort + Verwaltungsansicht)**
+- **Englisch-Support (`DE -> JP <- EN`):** dauerhafter 1-Tipp On-the-fly `DE`/`EN`-Schalter im Header (100 % Offline-EN-Abdeckung für UI, 125 Themen, 5.479 Vokabeln/Sätze, 200 Grammatikregeln, 120 Satzbau-Übungen, 120 Sprachführer-Sätze, 15 Szenarien, 110 Dialoge, 204 Lesetexte, 16 Schreibaufgaben, 12 Hörtests & App-Tour)
 - **Kanji-Regel:** A1 & A2 komplett ohne Kanji, B1 mit abschaltbarer Kanji-Hilfe (`B1_KANJI`), B2 mit Kanji (`B2_KANJI`)
-- **Praxis & Mini-Games:** **200 Grammatikregeln** (Satzbau-Baukasten, Lückentext, Tippen & Hörtests), **110 Dialoge (A1–B2)**, **204 Lesetexte**, **5 Alltags-Mini-Szenarien**, **16 Schreibaufgaben**, **Shadowing-Studio (TTS & lokale Aufnahme)**, **Karaoke-Mitlese-Modus**, **Offline-Satz-Zerleger**, **Karteikarten (Flip & Swipe)**, **18 Offline-Mini-Games** (mit zentralem Wortschatz-Filter), **YouTube & YouTube Music Hub**, **8 Spezial-Drills** (Konjugation, Partikeln, Zählwörter, Keigo, Transitiv/Intransitiv, Onomatopoesie, Pitch-Accent, Kana-Verwechslung/Lautlängen), **Zeichen-Canvas (mit Strichreihenfolge)**, Kanji-Wortfamilien & Eselsbrücken, Pendler-Modus, 5-Minuten-Sprint, 60s-Blitzrunde, Hör-Diktat mit Diff, Reise-Sprachführer & Zeigekarte
-- **Motivation & Langzeitlernen:** SM-2-ähnliches SRS, Tagesziele, **Tägliche 3 Mini-Quests**, **Wort des Tages**, **Fakt des Tages (482 kuratierte Fakten)**, 12+1 Abzeichen, 12-Wochen-Heatmap, Schwächen-Radar, Streak-Schutz, `.ics`-Erinnerung, druckbarer Lernbericht, Lernjournal, eigene Vokabeln & CSV/Anki-Export/-Import sowie eine **10-Kapitel-App-Tour**
-- **Design & Barrierefreiheit:** Dark Mode, Hochkontrast, **8 japanische Farb-Themes** + **10 exklusive japanische Feiertags-Themes** + **saisonale Hintergrund-Effekte** + **visuelle Easter Eggs**, anpassbare Schriftgröße, Live-Romaji→Hiragana-IME, Sound-Effekte/Haptik, Wisch-Gesten & Tastatur-Shortcuts
+- **Praxis & Mini-Games:** **200 Grammatikregeln** (**120 Satzbau- & Lückentext-Übungen**, Tippen & Hörtests), **110 Dialoge (A1–B2)**, **204 Lesetexte**, **15 Alltags-Mini-Szenarien**, **120 Alltags- & Reise-Sprachführer-Sätze (12 Kategorien + Zeigekarte + Sentence Mining `＋ SRS`)**, **36 japanische Schilder & Speisekarten (horizontal & vertikal)**, **16 Schreibaufgaben**, **Shadowing-Studio (TTS & lokale Aufnahme)**, **Karaoke-Mitlese-Modus**, **Offline-Satz-Zerleger**, **Verb- & Adjektiv-Konjugator (Formen-Rechner)**, **Karteikarten (Flip & Swipe)**, **18 Offline-Mini-Games** (mit zentralem Wortschatz-Filter inkl. eigener Lern-Listen), **YouTube & YouTube Music Hub**, **8 Spezial-Drills** (Konjugation, Partikeln, Zählwörter, Keigo, Transitiv/Intransitiv, Onomatopoesie, Pitch-Accent, Kana-Verwechslung/Lautlängen), **Zeichen-Canvas (mit Strichreihenfolge)**, Kanji-Wortfamilien & Eselsbrücken, **Pendler-Modus 2.0 (Audio-Loop mit MediaSession)**, **Zahlen-, Preis-, Große-Zahlen-(`まん`), Zeit-, Datums- & Wochentag-Hörtrainer**, 5-Minuten-Sprint, 60s-Blitzrunde, Hör-Diktat mit Diff
+- **Motivation & Langzeitlernen:** SM-2-ähnliches SRS, Tagesziele, **Tägliche 3 Mini-Quests**, **Wort des Tages**, **Fakt des Tages (482 kuratierte Fakten)**, **Shinkansen-Reisekarte (SVG)**, **Verwechslungs-Radar & Duell**, **3 geführte Lernpläne („Roter Faden“)**, **eigene Lern-Listen/Decks (Lesezeichen 2.0)**, 12+1 Abzeichen, 12-Wochen-Heatmap, Schwächen-Radar, Streak-Schutz, `.ics`-Erinnerung, druckbarer Lernbericht, Lernjournal, eigene Vokabeln & CSV/Anki-Export/-Import, **Offline-Geräte-Transfer per Code/QR (`NH1:`)** sowie eine **10-Kapitel-App-Tour**
+- **Design & Barrierefreiheit:** Dark Mode, Hochkontrast, **änderbares App-Icon** (10 Vorlagen inkl. Pastell-Rosa `#f6bfca`, freie Farbwahl & 512×512 PNG-Download), **8 japanische Farb-Themes** + **10 exklusive japanische Feiertags-Themes** + **saisonale Hintergrund-Effekte** + **visuelle Easter Eggs**, anpassbare Schriftgröße, Live-Romaji→Hiragana-IME, Sound-Effekte/Haptik, Wisch-Gesten & Tastatur-Shortcuts
 - **4-teilige Prüfungen (A1–B2 / JLPT N5–N2)** inkl. optionalem 15-Min-Timer
-- **Speicher & Backup:** rein **IndexedDB** (`nihongo_db`, ohne `localStorage`), `navigator.storage.persist()`, automatisches Backup beim Verlassen (max. 1×/Tag + lokaler Snapshot), manuelles Sichern/Teilen/Importieren & **Backup-Erinnerungs-Checker** (7/14/30 Tage oder Aus)
+- **Speicher & Backup:** rein **IndexedDB** (`nihongo_db`, ohne `localStorage`), `navigator.storage.persist()`, automatisches Backup beim Verlassen (optional, standardmäßig aus, max. 1×/Tag + lokaler Snapshot), manuelles Sichern/Teilen/Importieren & **Backup-Erinnerungs-Checker** (7/14/30 Tage oder Aus)
 
-## PWA-Dateien (11 Dateien für das Deployment)
-1. `index.html`
-2. `lang-en.js`
-3. `en-vocab.js`
-4. `en-content1.js`
-5. `en-content2.js`
-6. `manifest.webmanifest`
-7. `sw.js`
-8. `icon.svg`
-9. `icon-180.png` (iOS Home-Bildschirm / Apple Touch Icon)
-10. `icon-192.png`
-11. `icon-512.png`
+## PWA-Dateien (17 Dateien für das Deployment)
+1. `index.html` (schlankes HTML-Grundgerüst)
+2. `styles.css` (Layout, Themes & Animationen)
+3. `lang-en.js`
+4. `en-vocab.js`
+5. `en-content1.js`
+6. `en-content2.js`
+7. `data-core.js` (Kerndaten, Dialoge, Texte, Grammatik & Lernpläne)
+8. `data-vocab.js` (Wortschatz-Packs, Kanji-Hilfen & Satzbau)
+9. `app-practice.js` (IndexedDB, Drills, Konjugator, Sprachführer, Schilder, Szenarien, Pendler)
+10. `app-games.js` (18 Mini-Games & Wortschatz-Filter)
+11. `app-ui.js` (UI, Verwechslungs-Radar, Shinkansen-Karte, Transfer, Themes, App-Icon & `initApp()`)
+12. `manifest.webmanifest`
+13. `sw.js`
+14. `icon.svg`
+15. `icon-180.png` (iOS Home-Bildschirm / Apple Touch Icon)
+16. `icon-192.png`
+17. `icon-512.png`
 
 ## Deployment-Paket erstellen (ohne Testmodus, Tests & Doku)
 ```powershell

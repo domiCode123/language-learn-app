@@ -104,7 +104,7 @@ window.NIHONGO_EN = {
       title: 'Lessons, Kanji Rules & Dictionary',
       intro: 'In the Learn tab you find the full structured vocabulary — neatly organized by level and topic.',
       points: [
-        ['📚', '5,359 entries in 121 topics', 'Grouped into 8 expandable categories — including everyday life, travel, food, anime & gaming.'],
+        ['📚', '5,479 entries in 125 topics', 'Grouped into 8 expandable categories — including 4 sentence lessons (120 everyday sentences), travel, food, anime & gaming.'],
         ['🈶', 'Clear Kanji rule', 'A1 & A2 are strictly without Kanji. B1 Kanji help is optional, and B2 displays Kanji.'],
         ['🔍', 'Topic search & level chips', 'Filter directly by A1/N5 to B2/N2 or search topics like “Travel” or “Anime”.'],
         ['🔎', 'Dictionary, ⭐ bookmarks & ✏️ edits', 'Look up words fast (with vocab facts), manage your bookmark list, and fix any translation permanently via ✏️.']
@@ -120,7 +120,7 @@ window.NIHONGO_EN = {
         ['🃏', 'Flip & swipe flashcards', 'Tap to flip, swipe left = Again, swipe right = Good. Choose due cards, bookmarks, or A1–B2.'],
         ['🔁', 'Smart SRS (SM-2)', 'Tracks how confident you are for each word and brings it back right before you forget.'],
         ['🎯', 'Problem words & weakness radar', 'Highlights your 3 weakest topics and launches a focused round on demand.'],
-        ['📊', '12-week heatmap & 12 badges', 'Visualizes daily consistency and rewards milestones.']
+        ['📊', '12-week heatmap, Shinkansen map & 12 badges', 'Visualizes daily consistency, tracks your rail journey across Japan, and detects confused word pairs.']
       ],
       tip: 'Use “Due as Flashcards” in the Review tab for quick sessions — every rating updates your SRS directly.',
       goLabel: 'Open Flashcards →'
@@ -130,10 +130,10 @@ window.NIHONGO_EN = {
       title: 'Dialogues, Scenarios & Listening',
       intro: 'Practice real Japanese in everyday situations — with audio playback, chat roleplay, and an on-the-go mode.',
       points: [
-        ['🛒', '5 interactive mini-scenarios', 'Konbini, ramen, train station, café & hotel as pure-Kana chat roleplays with instant feedback.'],
+        ['🛒', '15 interactive mini-scenarios', 'Konbini, ramen, station, café, hotel, pharmacy, izakaya, post office & more as pure-Kana chat roleplays with instant feedback.'],
         ['💬', '110 dialogues (A1–B2)', 'Everyday conversations with line-by-line audio, translations, and comprehension questions.'],
         ['🎧', '12 listening tests & Shadowing Studio', 'Listen, pick the right answer, and record yourself locally for A/B comparison.'],
-        ['🚇', 'Commuter mode (audio-only)', 'Automatic audio loop without looking at the screen — ideal for bus, train, or walks.'],
+        ['🚇', 'Commuter Mode 2.0 (Audio Loop)', 'Hands-free audio loop with Bluetooth/lock-screen controls (MediaSession) — ideal on the go.'],
         ['🎤', 'Karaoke read-along', 'Highlights each line live while reading dialogues & stories aloud — with pause, stop & 0.7×–1.0× speed.']
       ],
       tip: 'Set speech speed to 0.7× (Slow) in Settings if dialogues feel too fast at first.',
@@ -142,9 +142,10 @@ window.NIHONGO_EN = {
     {
       badge: '🎧 Listening, Speed & Games',
       title: 'Number Trainer, 60s Blitz, Dictation & Games',
-      intro: 'Sharpen your ear for prices & times — or play a quick round with your 5,359 words.',
+      intro: 'Sharpen your ear for prices & times — or play a quick round with your 5,479 entries.',
       points: [
-        ['💴', 'Numbers, prices & time trainer', 'Endless generator for yen prices, clock times & dates including sound changes like さんびゃく or よじ.'],
+        ['💴', 'Numbers, prices, time & weekday trainer', 'Endless drill for yen prices, big numbers (まん), clock times, dates & weekdays with sound changes.'],
+        ['🪧', 'Signs & menus', '36 authentic Katakana signs, vending machines & menus — switchable between horizontal & vertical.'],
         ['⚡', '60-second Blitz & Dictation', 'Timed reaction quiz plus audio dictation with character diff view and live IME.'],
         ['🎮', '18 offline mini-games', 'Shiritori, Memory, Word Fall, T/F, Match-5, Sakura, Scramble, Kana Wordle, Word Snake, Solo Scrabble, Word Search, Kana Bee, Connections, Mini Crossword, Sushi Conveyor, Syllable Bomb, Audio Memory & Word Ladder — with pool filter & local highscores.'],
         ['🔤', 'Live Romaji → Hiragana (IME)', 'Type “ohayou” in Latin letters and the app converts it live to おはよう.']
@@ -159,7 +160,7 @@ window.NIHONGO_EN = {
       points: [
         ['📖', '204 reading texts', 'With vocabulary help, sentence breakdown, and comprehension questions from A1 to B2.'],
         ['✍️', 'Writing Studio (16 tasks)', 'Write short Japanese texts with rule-based feedback and optional sample answers.'],
-        ['🧩', '200 grammar rules & sentence builder', 'Searchable reference plus sentence builder (A1–B2), fill-in-the-blanks, and typing tasks.'],
+        ['🧩', '200 grammar rules & 120 sentence tasks', 'Searchable reference plus 120 sentence builder & fill-in-the-blank tasks (A1–B2), and typing tasks.'],
         ['🎯', '8 special drills', 'Conjugation with level filter, particles, counters, keigo, transitive/intransitive, onomatopoeia, pitch accent guide & kana confusion/length pairs.'],
         ['🧩', 'Offline sentence parser', 'Color-codes particles like は/が/を/に with short explanations and makes known words tappable.']
       ],
@@ -197,7 +198,7 @@ window.NIHONGO_EN = {
       title: 'Travel Guide, YouTube & CSV/Anki',
       intro: 'Great on the road, for immersion via video/music, and flexible for your own vocabulary lists.',
       points: [
-        ['🧭', 'Travel guide & show-card', 'Ready phrases for restaurants, stations, hotels & emergencies including a fullscreen show-card (100% offline).'],
+        ['🧭', 'Everyday & travel guide (120 phrases)', 'Ready phrases in 12 categories for restaurants, stations, hotels, cafés, smalltalk, work & emergencies including a fullscreen show-card (100% offline).'],
         ['📺', 'YouTube & YouTube Music', 'Curated channels, podcasts & songs for A1–B2 plus 1-click search right inside topics and dictionary entries.'],
         ['📝', 'Custom vocabulary', 'Add missing words or favorite phrases — they go straight into your quizzes & SRS.'],
         ['📤', 'CSV/Anki export & import', 'Export your list as CSV or import existing vocab decks in seconds.']
@@ -211,9 +212,9 @@ window.NIHONGO_EN = {
       intro: 'All data belongs to you and stays on your device. Customize look, audio, language, and backups in Settings.',
       points: [
         ['📦', '100% local in IndexedDB', 'No account, no tracking, no cloud required — the app runs completely offline.'],
-        ['💾', 'Auto-backup, reminder & snapshot', 'Creates a JSON backup file max. 1×/day on leave plus a local IndexedDB snapshot, and reminds you when it has been a while since your last manual backup.'],
+        ['💾', 'Auto-backup, reminder & snapshot', 'Optional auto-backup on leave (off by default, max. 1×/day) plus a local IndexedDB snapshot, and a reminder for manual backups.'],
         ['📲', 'App install & 📷 offline QR', 'Add Nihongo to your home screen (iPhone & Android) or scan the offline QR code on mobile.'],
-        ['🎨', 'Themes, language & shortcuts', 'On-the-fly DE/EN switch in the header, 8 Japanese color themes, exclusive Japanese holiday themes, seasonal effects, dark mode, high contrast, font scale, sound/haptics, .ics reminder & keys 1–6 / Space / Enter / Esc.']
+        ['🎨', 'Themes, app icon, language & shortcuts', 'On-the-fly DE/EN switch in the header, customizable app icon (incl. pastel pink #f6bfca, color picker & PNG download), 8 Japanese color themes + 10 holiday themes, seasonal effects, dark mode, high contrast, font scale, sound/haptics, .ics reminder & keys 1–6 / Space / Enter / Esc.']
       ],
       tip: 'After big study sessions, tap “Back up now” once manually — especially on iOS Safari.',
       goLabel: 'Open Settings →'

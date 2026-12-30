@@ -1,13 +1,19 @@
-﻿# Erzeugt einen sauberen dist/-Ordner mit genau den 7 PWA-Dateien für Netlify Drop / GitHub Pages / Cloudflare Pages.
+﻿# Erzeugt einen sauberen dist/-Ordner mit den 17 PWA-Dateien für Netlify Drop / GitHub Pages / Cloudflare Pages.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dist = Join-Path $root 'dist'
 $files = @(
   'index.html',
+  'styles.css',
   'lang-en.js',
   'en-vocab.js',
   'en-content1.js',
   'en-content2.js',
+  'data-core.js',
+  'data-vocab.js',
+  'app-practice.js',
+  'app-games.js',
+  'app-ui.js',
   'manifest.webmanifest',
   'sw.js',
   'icon.svg',
@@ -26,7 +32,7 @@ foreach ($f in $files) {
   if (-not (Test-Path $src)) {
     throw "Fehlende PWA-Datei: $f"
   }
-  if ($f -eq 'index.html') {
+  if ($f -eq 'index.html' -or $f -eq 'app-ui.js') {
     $raw = [System.IO.File]::ReadAllText($src, [System.Text.Encoding]::UTF8)
     $clean = [regex]::Replace($raw, '/\*DEV_TEST_START\*/[\s\S]*?/\*DEV_TEST_END\*/\r?\n?', '')
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
