@@ -253,12 +253,31 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(overflow_issues) if overflow_issues else "OK",
         )
 
-        # --- Praxis-Hub & Zähler prüfen ---
+        # --- Praxis-Hub & Zähler dynamisch prüfen ---
         page.click('nav.nav button[data-tab="practice"]')
         practice_txt = page.inner_text("#view")
+        prac_counts = page.evaluate(
+            """() => ({
+                dlg: conversations.length,
+                st: stories.length,
+                wr: writingTasks.length,
+                gr: grammarNotes.length,
+                li: listeningTasks.length
+            })"""
+        )
         check(
-            "Praxis-Hub zeigt 110 Dialoge, 204 Texte, 16 Aufgaben, 200 Regeln, 12 Hoertests",
-            all(s in practice_txt for s in ("110 Szenen", "204 Texte", "16 Aufgaben", "200 Regeln", "/12 Hörtests")),
+            "Praxis-Hub zeigt korrekte Live-Zaehler (Dialoge, Texte, Aufgaben, Regeln, Hoertests)",
+            all(
+                s in practice_txt
+                for s in (
+                    f"{prac_counts['dlg']} Szenen",
+                    f"{prac_counts['st']} Texte",
+                    f"{prac_counts['wr']} Aufgaben",
+                    f"{prac_counts['gr']} Regeln",
+                    f"/{prac_counts['li']} Hörtests",
+                )
+            ),
+            str(prac_counts),
         )
 
         # Dialogtraining öffnen & ersten Schritt beantworten
@@ -298,8 +317,9 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         check("Hoerverstaendnis-Aufgabe beantwortbar", page.locator("#lcNext, #lcExit").count() > 0)
         page.click("#lcExit")
 
-        # Shadowing starten
-        page.click("#shadowStart")
+        # Shadowing starten (im Praxis-Hub)
+        page.click('nav.nav button[data-tab="practice"]')
+        page.click('button[data-go-tab="shadowing"]')
         page.wait_for_selector("#shadowPlay")
         check("Shadowing-Uebung startet", True)
         page.click("#shadowExit")
@@ -591,9 +611,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         mnem_count = page.locator("[data-kf]").count()
         check("Kanji-Eselsbruecken-Filter funktioniert (64)", mnem_count > 0, f"{mnem_count} Kanji")
 
-        # 66: 60-Sekunden-Blitzrunde
+        # 66: 60-Sekunden-Blitzrunde (jetzt in Mini-Games -> Tempo & Arcade)
         page.click('nav.nav button[data-tab="practice"]')
-        page.click('button[data-go-tab="blitz"]')
+        page.click('button[data-go-tab="games"]')
+        page.click("#goBlitz")
         page.click("#bzStart")
         page.wait_for_selector("#bzTime")
         page.locator("[data-bzans]").first.click()
@@ -641,7 +662,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         momiji_ok = page.evaluate("() => document.body.dataset.theme") == "momiji"
         check(
             "Themes, Schriftgroesse & Hochkontrast (71)",
-            ui_state["theme"] == "matcha" and ui_state["hc"] and bool(idb_ui) and idb_ui.get("colorTheme") == "matcha" and sw_cnt == 8 and momiji_ok,
+            ui_state["theme"] == "matcha" and ui_state["hc"] and bool(idb_ui) and idb_ui.get("colorTheme") == "matcha" and sw_cnt == 9 and momiji_ok,
             f"{ui_state}, swatches={sw_cnt}, momiji={momiji_ok}",
         )
         # Wieder auf Standard zurücksetzen für sauberen Offline-Test
@@ -678,15 +699,19 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.click('[data-pick-icon="default"]')
         page.wait_for_timeout(150)
 
-        # 72: Druckbarer Lernbericht
-        page.click("#openReportSet")
+        # 72: Druckbarer Lernbericht (im Üben-Tab -> Statistik & Reise)
+        page.click('nav.nav button[data-tab="review"]')
+        page.click('button[data-review-tab="stats"]')
+        page.click("#openReport")
         check("Druckbarer Lernbericht oeffnet (72)", page.locator("#printReportBtn").count() == 1)
 
         # --- Stufe 15 E2E-Tests (Punkte 97–104) ---
         print("\n--- Stufe 15 E2E-Tests (97-104) ---", flush=True)
 
-        # 101: Wort des Tages auf der Startseite
+        # 101: Wort des Tages auf der Startseite (im Kompakt-Modus aufklappen)
         page.click('nav.nav button[data-tab="home"]')
+        if page.locator("#homeExtraDetails").count() and not page.locator("#homeExtraDetails").evaluate("el => el.open"):
+            page.click("#homeExtraDetails > summary")
         wotd_ok = page.locator("#wotdCard").count() == 1 and page.locator("#wotdBm").count() == 1
         if wotd_ok:
             before_bm = page.locator("#wotdBm").get_attribute("aria-pressed")
@@ -695,9 +720,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             wotd_ok = before_bm != after_bm
         check("Wort des Tages & 1-Tipp Merken (101)", wotd_ok)
 
-        # 97: Klassischer Karteikarten-Modus (Flip & SRS)
-        page.click('nav.nav button[data-tab="practice"]')
-        page.click('button[data-go-tab="flashcards"]')
+        # 97: Klassischer Karteikarten-Modus (Flip & SRS im Üben-Tab)
+        page.click('nav.nav button[data-tab="review"]')
+        page.click('button[data-review-tab="practice"]')
+        page.click("#reviewCardsStart")
         page.wait_for_selector("#fcCard")
         page.click("#fcFlip")
         flipped_ok = page.locator("#fcCard.flipped").count() == 1
@@ -766,6 +792,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector('[data-go-tab="drills"]')
         page.click('[data-go-tab="drills"]')
         page.wait_for_selector("#drillConj")
+        if page.locator('details[data-drill-ref="pitch"]').count() and not page.locator('details[data-drill-ref="pitch"]').evaluate("d => d.open"):
+            page.click('details[data-drill-ref="pitch"] > summary')
         guide_ok = "Heiban" in page.inner_text("#view") and "Atamadaka" in page.inner_text("#view") and "Nakadaka" in page.inner_text("#view") and "Odaka" in page.inner_text("#view")
         page.click("#drillConj")
         page.wait_for_selector('[data-conj-mode="a1a2"]')
@@ -1066,13 +1094,20 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
         # Stufe 20: Fakt des Tages & Saisonale Effekte
         page.click('nav.nav button[data-tab="home"]')
+        if page.locator("#homeExtraDetails").count() and not page.locator("#homeExtraDetails").evaluate("el => el.open"):
+            page.click("#homeExtraDetails > summary")
         page.wait_for_selector("#factOfDayCard")
+        fact_total = page.evaluate("() => VOCAB_FACTS.length")
         fact_before = page.inner_text("#factOfDayCard")
-        fact_has_total = "/482" in fact_before
+        fact_has_total = f"/{fact_total}" in fact_before
         page.click("#factNext")
         fact_after = page.inner_text("#factOfDayCard")
         fact_sw = overflow_px()
-        check("Fakt des Tages (Startseite, 482 Fakten & Blaettern)", fact_has_total and fact_before != fact_after and fact_sw <= 1, f"has482={fact_has_total}, changed={fact_before != fact_after}, overflow={fact_sw}px")
+        check(
+            "Fakt des Tages (Startseite, dynamische Anzahl & Blaettern)",
+            fact_total > 0 and fact_has_total and fact_before != fact_after and fact_sw <= 1,
+            f"total={fact_total}, hasTotal={fact_has_total}, changed={fact_before != fact_after}, overflow={fact_sw}px",
+        )
 
         page.click('nav.nav button[data-tab="more"]')
         page.wait_for_selector('[data-go-tab="settings"]')
@@ -1246,11 +1281,14 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         lt_after = page.inner_text("#langToggle").strip()
         html_lang = page.evaluate("() => document.documentElement.lang")
         nav_txt_en = page.inner_text("nav.nav")
+        if page.locator("#homeExtraDetails").count() and not page.locator("#homeExtraDetails").evaluate("el => el.open"):
+            page.click("#homeExtraDetails > summary")
         fact_txt_en = page.inner_text("#factOfDayCard")
         en_home_sw = overflow_px()
-        page.click('nav.nav button[data-tab="practice"]')
-        page.wait_for_selector('[data-go-tab="flashcards"]')
-        page.click('[data-go-tab="flashcards"]')
+        page.click('nav.nav button[data-tab="review"]')
+        page.click('button[data-review-tab="practice"]')
+        page.wait_for_selector("#reviewCardsStart")
+        page.click("#reviewCardsStart")
         page.wait_for_selector("#fcCard .question")
         fc_jp_before = page.inner_text("#fcCard .question").strip()
         page.click("#langToggle")
@@ -1295,7 +1333,24 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             """() => {
                 const eu = window.NIHONGO_EN_UNITS || {};
                 const ev = window.NIHONGO_EN_VOCAB || {};
-                return { uCount: Object.keys(eu).length, vCount: Object.keys(ev).length, neko: ev['ねこ'] || '' };
+                const nonKana = units.filter(u => u.id !== 'hira' && u.id !== 'kata')
+                    .reduce((n, u) => n + u.items.length, 0);
+                let missing = 0;
+                for (const u of units) {
+                    if (u.id === 'hira' || u.id === 'kata') continue;
+                    u.items.forEach((x, i) => {
+                        const f = typeof factByJp === 'function' && factByJp(x[0]);
+                        if (!ev[itemId(u, i)] && !ev[x[0]] && !(f && f[3])) missing++;
+                    });
+                }
+                return {
+                    uCount: Object.keys(eu).length,
+                    uTotal: units.length,
+                    vCount: Object.keys(ev).length,
+                    nonKana,
+                    missing,
+                    neko: ev['ねこ'] || ''
+                };
             }"""
         )
         page.click("#langToggle")  # back to EN
@@ -1314,20 +1369,23 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(80)
         check(
             "EN-Vokabeln & Themen 100% Abdeckung (Stufe 23)",
-            cov["uCount"] == 125
-            and cov["vCount"] >= 5387
+            cov["uCount"] == cov["uTotal"]
+            and cov["missing"] == 0
             and "cat" in cov["neko"].lower()
             and "ねこ" in dict_en_txt
             and "Basics & Language" in learn_en_txt,
-            f"units={cov['uCount']}, vocab={cov['vCount']}, neko={cov['neko']}",
+            f"units={cov['uCount']}/{cov['uTotal']}, vocab={cov['vCount']}, missing={cov['missing']}, neko={cov['neko']}",
         )
 
         # Stufe 24: EN-Grammatik, Szenarien & Dialoge 100% Abdeckung
         c1 = page.evaluate(
             """() => ({
                 g: (window.NIHONGO_EN_GRAMMAR || []).length,
+                gTot: grammarNotes.length,
                 s: Object.keys(window.NIHONGO_EN_SCENARIOS || {}).length,
-                d: (window.NIHONGO_EN_DIALOGUES || []).length
+                sTot: MINI_SCENARIOS.length,
+                d: (window.NIHONGO_EN_DIALOGUES || []).length,
+                dTot: conversations.length
             })"""
         )
         page.click("#langToggle")  # EN
@@ -1348,19 +1406,22 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(80)
         check(
             "EN-Grammatik, Szenarien & Dialoge 100% Abdeckung (Stufe 24)",
-            c1["g"] == 200 and c1["s"] == 15 and c1["d"] == 110
+            c1["g"] == c1["gTot"] and c1["s"] == c1["sTot"] and c1["d"] == c1["dTot"]
             and "Everyday Mini-Scenarios" in scn_en_txt
             and "Dialogue Practice" in dlg_en_txt
             and "Grammar Guide" in grm_en_txt,
-            f"g={c1['g']}, s={c1['s']}, d={c1['d']}",
+            f"g={c1['g']}/{c1['gTot']}, s={c1['s']}/{c1['sTot']}, d={c1['d']}/{c1['dTot']}",
         )
 
         # Stufe 25: EN-Lesetexte, Schreibstudio & Hoertests 100% Abdeckung
         c2 = page.evaluate(
             """() => ({
                 st: (window.NIHONGO_EN_STORIES || []).length,
+                stTot: stories.length,
                 wr: Object.keys(window.NIHONGO_EN_WRITING || {}).length,
-                li: Object.keys(window.NIHONGO_EN_LISTENING || {}).length
+                wrTot: writingTasks.length,
+                li: Object.keys(window.NIHONGO_EN_LISTENING || {}).length,
+                liTot: listeningTasks.length
             })"""
         )
         page.click("#langToggle")  # EN
@@ -1386,12 +1447,12 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(80)
         check(
             "EN-Lesetexte, Schreibstudio & Hoertests 100% Abdeckung (Stufe 25)",
-            c2["st"] == 204 and c2["wr"] == 16 and c2["li"] == 12
+            c2["st"] == c2["stTot"] and c2["wr"] == c2["wrTot"] and c2["li"] == c2["liTot"]
             and "Reading Practice" in read_en_list
             and "Mari" in read_en_story
             and "Writing Studio" in wr_en_txt
             and "Listen to the short clip" in lc_en_txt,
-            f"st={c2['st']}, wr={c2['wr']}, li={c2['li']}",
+            f"st={c2['st']}/{c2['stTot']}, wr={c2['wr']}/{c2['wrTot']}, li={c2['li']}/{c2['liTot']}",
         )
 
         # EN-UI Vollstaendigkeit (5 nachgezogene UI-Bloecke)
@@ -1422,7 +1483,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_timeout(80)
         check(
             "EN-UI Vollstaendigkeit (Praxis, Ueben, Einstellungen, Korrekturen, Quiz)",
-            "Practice Hub" in en_pr and "Flashcards (Flip & Swipe)" in en_pr and "Praxis-Hub" not in en_pr
+            "Practice Hub" in en_pr and "Special Drills" in en_pr and "Praxis-Hub" not in en_pr
             and "Review (SRS)" in en_rv and "7-Day Activity" in en_rv and "12-Week Activity Heatmap" in en_rv and "Weakness Radar" in en_rv and "Wiederholen (SRS)" not in en_rv
             and "Install as App (PWA)" in en_st and "Japanese → English" in en_st and "Storage & Backup" in en_st and "Speicher & Backup" not in en_st
             and "Edited Translations" in en_ov and "Korrigierte Übersetzungen" not in en_ov
@@ -1686,6 +1747,39 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tm_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             check("Lokaler Testmodus (?test=1, Rare-Effekt, Feiertag & Kontrast)", rare_ok and hol_ok and hc_ok and tm_sw <= 1, f"rare={rare_ok}, hol={hol_ok}, hc={hc_ok}, overflow={tm_sw}px")
 
+            # Feiertags-Rückkehr & Tägliches Zufalls-Theme
+            theme_res = tp.evaluate("""() => {
+                const api = window.__NIHONGO_DEV__;
+                const baseIds = api.getBaseThemes().map(t => t.id);
+                api.setHoliday('');
+                const s = api.getState();
+                s.neonUnlocked = false;
+                api.setTheme('matcha');
+                api.setHoliday('hol-tanabata');
+                const holFromMatcha = document.body.dataset.theme === 'hol-tanabata' && s.colorTheme === 'hol-tanabata';
+                api.setHoliday('');
+                const restoredMatcha = s.colorTheme === 'matcha' && document.body.dataset.theme === 'matcha';
+
+                api.setTheme('random');
+                const rnd1 = document.body.dataset.theme;
+                const rndValid = s.colorTheme === 'random' && rnd1 !== 'random' && rnd1 !== 'neon' && baseIds.includes(rnd1);
+                api.render();
+                const rndStable = document.body.dataset.theme === rnd1;
+
+                api.setHoliday('hol-shogatsu');
+                const holFromRnd = document.body.dataset.theme === 'hol-shogatsu' && s.preHolidayTheme === 'random';
+                api.setHoliday('');
+                const restoredRnd = s.colorTheme === 'random' && document.body.dataset.theme === rnd1;
+
+                api.setTheme('sakura');
+                return { holFromMatcha, restoredMatcha, rndValid, rndStable, holFromRnd, restoredRnd, rnd1 };
+            }""")
+            check(
+                "Feiertags-Rueckkehr & Taegliches Zufalls-Theme",
+                all(theme_res[k] for k in ("holFromMatcha", "restoredMatcha", "rndValid", "rndStable", "holFromRnd", "restoredRnd")),
+                str(theme_res),
+            )
+
             # --- 10 Neue Features E2E ---
             tp.click("#devClose")
             # 1) Zahlen-Hörtrainer (big & weekday)
@@ -1790,13 +1884,14 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('home')")
             m_all_tot = re.search(r"(\d+)\s*/\s*(\d+)", tp.inner_text("#view"))
             all_tot = int(m_all_tot.group(2)) if m_all_tot else 0
+            full_total = tp.evaluate("() => totalItems()")
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('exams')")
             all_ex = tp.locator("button[data-exam]").count()
             check(
                 "Stufe 32: Globale Stufen-Steuerung (A1/A2/B1/B2 ein-/ausschalten)",
-                lv_ok_idb and lv_sw <= 1 and lv_en_ok and "A1 · A2" in lv_pill and lv_tot < 5479
-                and lv_no_b and lv_ex == 2 and lv_gm and lv_guard and all_tot == 5479 and all_ex == 4,
-                f"idb={lv_ok_idb}, en={lv_en_ok}, pill='{lv_pill}', tot={lv_tot}->{all_tot}, ex={lv_ex}->{all_ex}, guard={lv_guard}, overflow={lv_sw}px",
+                lv_ok_idb and lv_sw <= 1 and lv_en_ok and "A1 · A2" in lv_pill and lv_tot < full_total
+                and lv_no_b and lv_ex == 2 and lv_gm and lv_guard and all_tot == full_total and all_ex == 4,
+                f"idb={lv_ok_idb}, en={lv_en_ok}, pill='{lv_pill}', tot={lv_tot}->{all_tot}, full={full_total}, ex={lv_ex}->{all_ex}, guard={lv_guard}, overflow={lv_sw}px",
             )
 
             # Stufe 28a: Konbini-, Ticket- & Restaurant-Simulatoren
@@ -1976,7 +2071,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.fill("#scManualIn", "おはようございます")
             tp.click("#scCheckBtn")
             sc_diff_txt = tp.inner_text("#scDiff") if tp.locator("#scDiff").count() else ""
-            sc_fb_ok = tp.locator("#scFallbackShadow").count() == 1
+            sc_fb_ok = tp.locator('button[data-sub-mode="shadowing"]').count() == 1 and tp.locator("#scFallbackShadow").count() == 0
             sc_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             check(
                 "Stufe 31c: Sprach-Check (Diff 100%, Fallback Shadowing, 0px)",
@@ -2004,19 +2099,20 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 f"found={gs_found}, vocab={gs_vocab_ok}, closed={gs_closed}, nav={gs_nav_ok}",
             )
 
-            # Stufe 33b: Startseite Kompakt-Modus & Persistenz
+            # Stufe 33b: Startseite Kompakt-Modus (Standard = an) & Persistenz
             tp.click('nav.nav button[data-tab="home"]')
-            tp.click("#homeCompactToggle")
-            tp.wait_for_timeout(120)
             hc_folded = tp.locator("#homeExtraDetails").count() == 1 and not tp.locator("#homeExtraDetails").evaluate("el => el.open")
             hc_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             tp.click("#homeCompactToggle")
-            tp.wait_for_timeout(100)
+            tp.wait_for_timeout(120)
             hc_restored = tp.locator("#homeExtraDetails").count() == 0
+            tp.click("#homeCompactToggle")
+            tp.wait_for_timeout(100)
+            hc_refolded = tp.locator("#homeExtraDetails").count() == 1 and not tp.locator("#homeExtraDetails").evaluate("el => el.open")
             check(
-                "Stufe 33b: Kompakt-Startseite (Ein-/Ausklappen + 0px Overflow)",
-                hc_folded and hc_restored and hc_sw <= 1,
-                f"folded={hc_folded}, restored={hc_restored}, overflow={hc_sw}px",
+                "Stufe 33b: Kompakt-Startseite (Standard aktiv, Aus-/Einklappen + 0px Overflow)",
+                hc_folded and hc_restored and hc_refolded and hc_sw <= 1,
+                f"folded={hc_folded}, restored={hc_restored}, refolded={hc_refolded}, overflow={hc_sw}px",
             )
 
             # Stufe 33c: Praxis-Hub Gruppierung, Favoriten, Zuletzt genutzt & Filter
@@ -2026,10 +2122,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.click('button[data-fav-tab="dialogue"]')
             tp.wait_for_timeout(100)
             fav_chip = tp.locator('.prac-quick [data-quick-tab="dialogue"]').count() == 1
-            tp.click('button[data-go-tab="flashcards"]')
+            tp.click('button[data-go-tab="games"]')
             tp.wait_for_timeout(100)
             tp.click('nav.nav button[data-tab="practice"]')
-            rec_chip = tp.locator('.prac-quick [data-quick-tab="flashcards"]').count() == 1
+            rec_chip = tp.locator('.prac-quick [data-quick-tab="games"]').count() == 1
             tp.fill("#practiceFilter", "Flick")
             tp.wait_for_timeout(100)
             filt_ok = tp.locator('button[data-go-tab="flickTrainer"]').count() == 1 and tp.locator('button[data-go-tab="games"]').count() == 0
@@ -2088,8 +2184,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             sm_sc_ok = "Sprach-Check" in tp.inner_text("#view")
             ux_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             check(
-                "Stufe 34: UX-Bereinigung (Hero, 20 Tools, Sub-Modes, Mehr 3 Gruppen, 0px)",
-                lean_hero_ok and goal_before_wotd and more_grps == 3 and no_dup_ft and prac_count == 20
+                "Stufe 34: UX-Bereinigung (Hero, 18 Tools, Sub-Modes, Mehr 3 Gruppen, 0px)",
+                lean_hero_ok and goal_before_wotd and more_grps == 3 and no_dup_ft and prac_count == 18
                 and sm_scn_ok and sm_sim_ok and sm_par_ok and sm_tr_ok and sm_sh_ok and sm_sc_ok and ux_sw <= 1,
                 f"hero={lean_hero_ok}, order={goal_before_wotd}, more={more_grps}, dupFT={not no_dup_ft}, prac={prac_count}, sub={sm_scn_ok}/{sm_sim_ok}/{sm_par_ok}/{sm_tr_ok}/{sm_sh_ok}/{sm_sc_ok}, overflow={ux_sw}px",
             )
@@ -2120,6 +2216,485 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 "Stufe 35: Finale Polierpunkte (DE/EN Parser+Shadowing, Lernen/Mehr Controls, 0px)",
                 lt_ok and mt_ok and mf_ok and p_en_ok and sh_en_ok and st35_sw <= 1,
                 f"lt={lt_ok}, mt={mt_ok}, mf={mf_ok}, pEn={p_en_ok}, shEn={sh_en_ok}, overflow={st35_sw}px",
+            )
+
+            # Stufe 36: bestStreak, abgelaufene Streak beim Start, Streak-Schutz & EN-Beispielsaetze
+            st36 = tp.evaluate("""() => {
+                const daysAgo = (n) => {
+                    const d = new Date();
+                    d.setDate(d.getDate() - n);
+                    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+                };
+                // 1) Abgelaufene Streak (vor 3 Tagen) -> activeStreak() === 0
+                state.streak = 7;
+                state.bestStreak = 0;
+                state.lastDay = daysAgo(3);
+                state.streakFreezeWeek = '';
+                const expiredVal = activeStreak();
+                // 2) Vor 2 Tagen mit ungenutztem Streak-Schutz -> bleibt aktiv
+                state.lastDay = daysAgo(2);
+                const freezeVal = activeStreak();
+                // 3) Import sichert bestStreak
+                applyImportedData({ ...state, streak: 4, bestStreak: 12, lastDay: daysAgo(0) });
+                const impBest = state.bestStreak;
+                // 4) Transfer-Code enthaelt bestStreak (bs)
+                const code = encodeTransferPayload('full');
+                const decoded = decodeTransferPayload(code);
+                const trOk = decoded.bs === 12 && decoded.sk === 4;
+                // 5) EN-Beispielsatz
+                const prevLang = state.uiLang;
+                state.uiLang = 'de';
+                const exDe = getExample('words:ねこ');
+                state.uiLang = 'en';
+                const exEn = getExample('words:ねこ');
+                state.uiLang = prevLang;
+                const exOk = !!(exDe && exDe[1].includes('Katze') && exEn && exEn[1] === 'There is a cat.');
+                return { expiredVal, freezeVal, impBest, trOk, exOk };
+            }""")
+            tp.click('nav.nav button[data-tab="review"]')
+            tp.click('button[data-review-tab="stats"]')
+            stats_txt = tp.inner_text("#view")
+            rec_ok = "Rekord: 12 Tage" in stats_txt
+            # Reload-Check fuer Migration & Reset beim Oeffnen
+            tp.evaluate("""() => {
+                const d = new Date(); d.setDate(d.getDate() - 4);
+                state.streak = 9;
+                state.bestStreak = 0;
+                state.lastDay = [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+                return idbSet(KEY, state);
+            }""")
+            tp.reload(wait_until="networkidle")
+            tp.wait_for_selector("#view .hero")
+            mig = tp.evaluate("() => ({ streak: state.streak, bestStreak: state.bestStreak, hero: document.querySelector('#view .hero').innerText })")
+            mig_ok = mig["streak"] == 0 and mig["bestStreak"] == 9 and "0 🔥" in mig["hero"]
+            check(
+                "Stufe 36: bestStreak, abgelaufene Streak (Migration+Reset), Freeze & EN-Beispielsaetze",
+                st36["expiredVal"] == 0 and st36["freezeVal"] == 7 and st36["impBest"] == 12
+                and st36["trOk"] and st36["exOk"] and rec_ok and mig_ok,
+                f"st36={st36}, rec={rec_ok}, mig={mig_ok}",
+            )
+
+            # Stufe 37: Wegklickbarer Erststart-Einstellungshinweis vor dem Installieren
+            tp.click('nav.nav button[data-tab="home"]')
+            tp.wait_for_selector("#homeSetupBanner")
+            sb_ov = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            tp.click("#openSetupSettings")
+            sb_set_ok = tp.locator("#appIconColor").count() == 1
+            tp.click('nav.nav button[data-tab="home"]')
+            tp.wait_for_selector("#dismissSetupHint")
+            tp.click("#dismissSetupHint")
+            sb_gone = tp.locator("#homeSetupBanner").count() == 0 and tp.evaluate("() => state.setupHintDismissed === true")
+            check(
+                "Stufe 37: Erststart-Einstellungshinweis (Start -> Einstellungen -> Wegklicken, 0px)",
+                sb_set_ok and sb_gone and sb_ov <= 1,
+                f"settings={sb_set_ok}, dismissed={sb_gone}, overflow={sb_ov}px",
+            )
+
+            # Stufe 38: Finale Fixes (EN Heute-Mix, navGroupForTab, Replay-XP, Sprach-Check, Auto-Weiter, Review-Gruppen, Tutorial Kap. 3)
+            # 1) Heute-Mix komplett im EN-Modus
+            tp.evaluate("() => { state.uiLang='en'; state.autoNext=false; syncStaticChromeLang(); startTodayMix(5); }")
+            tp.wait_for_selector("#view .answers button")
+            mix_len = tp.evaluate("() => todayMixState.items.length")
+            mix_undef = False
+            mix_bad_listen = False
+            mix_de_particle = False
+            for _ in range(mix_len):
+                info = tp.evaluate("""() => {
+                    const it = todayMixState.items[todayMixState.pos];
+                    const btns = [...document.querySelectorAll('#view .answers button')].map(b => b.textContent.trim());
+                    return {phase: it ? it.phase : '', kind: it ? it.kind : '', note: it ? it.note : '', btns, txt: document.querySelector('#view').innerText};
+                }""")
+                if "undefined" in info["txt"]:
+                    mix_undef = True
+                if info["phase"] == "listen" and any(len(b) <= 1 for b in info["btns"]):
+                    mix_bad_listen = True
+                if info["kind"] == "Particle" and any(ch in (info["note"] or "") for ch in "äöüÄÖÜß"):
+                    mix_de_particle = True
+                tp.locator("#view .answers button").first.click()
+                tp.wait_for_selector("#mixNext")
+                tp.click("#mixNext")
+            mix_done = tp.locator("#mixHome").count() == 1
+            tp.click("#mixHome")
+            tp.evaluate("() => { state.uiLang='de'; syncStaticChromeLang(); render(); }")
+            check(
+                "Stufe 38: Heute-Mix EN-Modus (kein undefined, Hoer-Antworten >1 Zeichen, Partikel-Notiz EN)",
+                mix_done and not mix_undef and not mix_bad_listen and not mix_de_particle,
+                f"done={mix_done}, undef={mix_undef}, bad_listen={mix_bad_listen}, de_particle={mix_de_particle}",
+            )
+
+            # 2) navGroupForTab Highlighting fuer flashcards, srsCloze und report -> review
+            tp.click('nav.nav button[data-tab="review"]')
+            tp.click('button[data-review-tab="practice"]')
+            tp.click("#reviewCardsStart")
+            nav_fc = "selected" in (tp.get_attribute('nav.nav button[data-tab="review"]', "class") or "")
+            tp.click('nav.nav button[data-tab="review"]')
+            tp.click("#reviewClozeStart")
+            nav_scz = "selected" in (tp.get_attribute('nav.nav button[data-tab="review"]', "class") or "")
+            tp.click('nav.nav button[data-tab="review"]')
+            tp.click('button[data-review-tab="stats"]')
+            tp.click("#openReport")
+            nav_rep = "selected" in (tp.get_attribute('nav.nav button[data-tab="review"]', "class") or "")
+            check(
+                "Stufe 38: navGroupForTab (flashcards, srsCloze, report -> review aktiv)",
+                nav_fc and nav_scz and nav_rep,
+                f"fc={nav_fc}, scz={nav_scz}, rep={nav_rep}",
+            )
+
+            # 3) Review-Tab Statistik ein-/zuklappen
+            tp.click('nav.nav button[data-tab="review"]')
+            tp.click('button[data-review-tab="stats"]')
+            tp.wait_for_selector("#reviewToggleAll")
+            tp.click("#reviewToggleAll")
+            rev_closed = tp.evaluate("() => [...document.querySelectorAll('details[data-rev-group]')].every(d => !d.open)")
+            tp.click("#reviewToggleAll")
+            rev_open = tp.evaluate("() => [...document.querySelectorAll('details[data-rev-group]')].every(d => d.open)")
+            rev_ov = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 38: Review-Statistik einklappbar (Alle zu / Alle auf, 0px)",
+                rev_closed and rev_open and rev_ov <= 1,
+                f"closed={rev_closed}, open={rev_open}, overflow={rev_ov}px",
+            )
+
+            # 4) Szenario Replay XP + Simulator Replay XP + Sprach-Check XP-Lock
+            def play_first_scenario():
+                tp.evaluate("() => { state.autoNext=false; scnState=null; tab='scenarios'; render(); }")
+                tp.wait_for_selector("[data-scn-idx]")
+                tp.locator("[data-scn-idx]").first.click()
+                while tp.locator("[data-scn-opt]").count() > 0:
+                    tp.locator("[data-scn-opt]").first.click()
+                    tp.wait_for_selector("#scnNext")
+                    tp.click("#scnNext")
+                return tp.inner_text("#view")
+
+            xp0 = tp.evaluate("() => { delete state.scenarioDone['konbini']; return state.xp; }")
+            scn_t1 = play_first_scenario()
+            xp1 = tp.evaluate("() => state.xp")
+            scn_t2 = play_first_scenario()
+            xp2 = tp.evaluate("() => state.xp")
+            scn_ok = (xp1 - xp0 == 20) and ("+20 XP" in scn_t1) and (xp2 == xp1) and ("+20 XP" not in scn_t2)
+
+            def play_first_sim():
+                tp.evaluate("() => { state.autoNext=false; simState=null; tab='simulators'; render(); }")
+                tp.wait_for_selector("[data-sim-start]")
+                tp.locator("[data-sim-start]").first.click()
+                while tp.locator("[data-sim-opt]").count() > 0:
+                    tp.locator("[data-sim-opt]").first.click()
+                    tp.wait_for_selector("#simNext")
+                    tp.click("#simNext")
+                return tp.inner_text("#view")
+
+            sxp0 = tp.evaluate("() => { delete state.simDone['konbini_a1']; return state.xp; }")
+            sim_t1 = play_first_sim()
+            sxp1 = tp.evaluate("() => state.xp")
+            sim_t2 = play_first_sim()
+            sxp2 = tp.evaluate("() => state.xp")
+            sim_ok = (sxp1 - sxp0 == 15) and ("+15 XP" in sim_t1) and (sxp2 == sxp1) and ("+15 XP" not in sim_t2)
+
+            tp.evaluate("() => { speechCheckState=null; tab='speechCheck'; render(); }")
+            tp.wait_for_selector("#scManualIn")
+            no_dup_shadow = tp.locator("#scFallbackShadow").count() == 0
+            cxp0 = tp.evaluate("() => state.xp")
+            tp.fill("#scManualIn", "おはようございます")
+            tp.click("#scCheckBtn")
+            cxp1 = tp.evaluate("() => state.xp")
+            tp.fill("#scManualIn", "おはようございます")
+            tp.click("#scCheckBtn")
+            cxp2 = tp.evaluate("() => state.xp")
+            sc_ok = no_dup_shadow and (cxp1 - cxp0 == 10) and (cxp2 == cxp1)
+            check(
+                "Stufe 38: Gamification Replay-XP & Sprach-Check XP-Lock (ohne doppelten Button)",
+                scn_ok and sim_ok and sc_ok,
+                f"scn={scn_ok} ({xp1-xp0}/{xp2-xp1}), sim={sim_ok} ({sxp1-sxp0}/{sxp2-sxp1}), speech={sc_ok} ({cxp1-cxp0}/{cxp2-cxp1}, no_dup={no_dup_shadow})",
+            )
+
+            # 5) Auto-Weiter erweitert (SRS-Lueckentext)
+            tp.evaluate("() => { state.autoNext=true; srsClozeState=null; tab='srsCloze'; render(); }")
+            tp.wait_for_selector("[data-scz-opt]")
+            ok_idx = tp.evaluate("() => srsClozeState.opts.indexOf(srsClozeState.items[0].word)")
+            tp.locator(f'[data-scz-opt="{ok_idx}"]').click()
+            tp.wait_for_timeout(1200)
+            scz_pos = tp.evaluate("() => srsClozeState ? srsClozeState.pos : -1")
+            tp.evaluate("() => { state.autoNext=false; }")
+            check("Stufe 38: Auto-Weiter in SRS-Lueckentext", scz_pos == 1, f"pos={scz_pos}")
+
+            # 6) Tutorial Kapitel 3 (DE & EN): Urlaubs-Pause unter Jetzt ueben / Practice now
+            tp.evaluate("() => { state.uiLang='de'; openTutorial(2); }")
+            tut_de = tp.inner_text("#tutorialModal")
+            tut_de_ok = "Jetzt üben" in tut_de and tut_de.find("Urlaubs-Pause") < tut_de.find("Statistik & Reise")
+            tp.evaluate("() => { state.uiLang='en'; openTutorial(2); }")
+            tut_en = tp.inner_text("#tutorialModal")
+            tut_en_ok = "Practice now" in tut_en and tut_en.find("vacation pause") < tut_en.find("Stats & Journey")
+            tp.click("#tutClose")
+            tp.evaluate("() => { state.uiLang='de'; syncStaticChromeLang(); render(); }")
+            check(
+                "Stufe 38: Tutorial Kapitel 3 Zuordnung Urlaubs-Pause (DE & EN)",
+                tut_de_ok and tut_en_ok,
+                f"de={tut_de_ok}, en={tut_en_ok}",
+            )
+
+            # === Stufe 39: Finale Audit-Regressionstests ===
+            # 1) EN-Modus: Hoer-Diktat ohne deutschen Text & kein '-Ziel' in Listen/Hubs
+            tp.evaluate("() => { state.uiLang='en'; syncStaticChromeLang(); dictIdxPos=0; dictResult=null; tab='dictation'; render(); }")
+            tp.wait_for_selector("#dictCheck")
+            tp.fill("#dictInput", "test")
+            tp.click("#dictCheck")
+            tp.wait_for_timeout(80)
+            dict_en_res = tp.inner_text("#view")
+            dict_en_ok = ("Match:" in dict_en_res) and not any(ch in dict_en_res for ch in "äöüÄÖÜß")
+            ziel_leaks = []
+            for check_tab in ("reading", "dialogue", "writing", "exams", "more"):
+                tp.evaluate(f"() => {{ readingIndex=null; conversation=null; writingId=null; exam=null; tab='{check_tab}'; render(); }}")
+                tp.wait_for_timeout(60)
+                if "-Ziel" in tp.inner_text("#view"):
+                    ziel_leaks.append(check_tab)
+            tp.evaluate("() => { state.uiLang='de'; syncStaticChromeLang(); render(); }")
+            check(
+                "Stufe 39: EN-Diktat lokalisiert & kein '-Ziel' in EN-Ansichten",
+                dict_en_ok and not ziel_leaks,
+                f"dict_en_ok={dict_en_ok}, ziel_leaks={ziel_leaks}",
+            )
+
+            # 2) Replay-Streak: Szenario-Wiederholung setzt lastDay/activeStreak ohne Doppel-XP
+            tp.evaluate("() => { state.lastDay='2000-01-01'; state.streak=3; state.scenarioDone=state.scenarioDone||{}; state.scenarioDone['konbini']=true; }")
+            rxp0 = tp.evaluate("() => state.xp")
+            play_first_scenario()
+            rinfo = tp.evaluate("() => ({ xp: state.xp, lastDay: state.lastDay, today: today(), sk: activeStreak() })")
+            check(
+                "Stufe 39: Replay haelt Streak aktuell ohne XP-Farming (Szenario)",
+                rinfo["xp"] == rxp0 and rinfo["lastDay"] == rinfo["today"] and rinfo["sk"] >= 1,
+                f"xp={rxp0}->{rinfo['xp']}, lastDay={rinfo['lastDay']}, streak={rinfo['sk']}",
+            )
+
+            # 3) Live-Sync aller 5 Toggle-All-Buttons beim manuellen Einklappen
+            toggle_sync = {}
+            for hub_tab, btn_sel, det_sel, pre_js in [
+                ("learn", "#learnToggleAll", "details.cat-group", "topicQuery='';"),
+                ("practice", "#practiceToggleAll", "details[data-prac-group]", "practiceFilterQuery='';"),
+                ("more", "#moreToggleAll", "details[data-more-group]", "moreFilterQuery='';"),
+                ("games", "#gamesToggleAll", "details[data-game-group]", "gamesFilterQuery='';"),
+                ("review", "#reviewToggleAll", "details[data-rev-group]", "window._reviewSubTab='stats';state.reviewSubTab='stats';"),
+            ]:
+                tp.evaluate(f"() => {{ {pre_js} tab='{hub_tab}'; render(); }}")
+                tp.wait_for_selector(btn_sel)
+                tp.evaluate(f"() => {{ document.querySelectorAll('{det_sel}').forEach(d => d.open = false); }}")
+                tp.wait_for_timeout(80)
+                lbl_closed = tp.inner_text(btn_sel).strip()
+                tp.evaluate(f"() => {{ document.querySelectorAll('{det_sel}').forEach(d => d.open = true); }}")
+                tp.wait_for_timeout(80)
+                lbl_open = tp.inner_text(btn_sel).strip()
+                toggle_sync[hub_tab] = (lbl_closed == "Alle auf" and lbl_open == "Alle zu")
+            check(
+                "Stufe 39: Live-Sync 'Alle auf / Alle zu' bei Einzel-Toggle in 5 Hubs",
+                all(toggle_sync.values()),
+                str(toggle_sync),
+            )
+
+            # 4) Tutorial-Updates: Kapitel 3 -> review, Kapitel 10 >= 5 Punkte
+            tut_meta = tp.evaluate("() => ({ ch3Tab: TUTORIAL_STEPS[2].tab, ch10Len: TUTORIAL_STEPS[9].points.length, ch10EnLen: window.NIHONGO_EN.tutorial[9].points.length })")
+            check(
+                "Stufe 39: Tutorial Kapitel 3 (review) & Kapitel 10 aufgeteilt",
+                tut_meta["ch3Tab"] == "review" and tut_meta["ch10Len"] >= 5 and tut_meta["ch10EnLen"] == tut_meta["ch10Len"],
+                str(tut_meta),
+            )
+
+            # === Stufe 40: Optionale UX-Optimierungen ===
+            # 1) Blitz in Mini-Games (speed) & Hoertests direkt in Praxis -> Hoeren & Sprechen
+            tp.evaluate("() => { tab='practice'; practiceFilterQuery=''; render(); }")
+            lc_direct = tp.locator('details[data-prac-group="speakListen"] button[data-go-tab="listeningComp"]').count() == 1
+            blitz_removed_prac = tp.locator('button[data-go-tab="blitz"]').count() == 0
+            tp.click('button[data-go-tab="games"]')
+            blitz_in_games = tp.locator('details[data-game-group="speed"] #goBlitz').count() == 1
+            tp.click("#goBlitz")
+            tp.wait_for_selector("#bzStart")
+            blitz_back_games = tp.locator('button[data-hub-back="games"]').count() == 1
+            tp.click('button[data-hub-back="games"]')
+            check(
+                "Stufe 40a: Blitz in Mini-Games & Hoertests in Hoeren/Sprechen",
+                lc_direct and blitz_removed_prac and blitz_in_games and blitz_back_games,
+                f"lc={lc_direct}, blitz_removed={blitz_removed_prac}, in_games={blitz_in_games}, back={blitz_back_games}",
+            )
+
+            # 2) Spezial-Drills: 3 Referenz-Karten einklappbar (standardmaessig zu)
+            tp.evaluate("() => { drillState=null; tab='drills'; render(); }")
+            drill_refs = tp.locator("details[data-drill-ref]")
+            dr_cnt = drill_refs.count()
+            dr_closed = tp.evaluate("() => [...document.querySelectorAll('details[data-drill-ref]')].every(d => !d.open)")
+            tp.locator('details[data-drill-ref="pitch"] > summary').click()
+            dr_opened = tp.locator('details[data-drill-ref="pitch"]').evaluate("d => d.open")
+            dr_ov = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 40b: Spezial-Drills Referenzen einklappbar (0px Overflow)",
+                dr_cnt == 3 and dr_closed and dr_opened and dr_ov <= 1,
+                f"cnt={dr_cnt}, closed={dr_closed}, opened={dr_opened}, overflow={dr_ov}px",
+            )
+
+            # 3) Auto-Weiter in Dialog, Lesetext & Hoerverstaendnis
+            tp.evaluate("() => { state.autoNext=true; conversation={index:0,pos:0,score:0,selected:null,order:null}; tab='dialogue'; render(); }")
+            tp.wait_for_selector("[data-dialog-answer]")
+            d_ok = tp.evaluate("() => conversation.order.findIndex(o => o.correct)")
+            tp.locator(f'[data-dialog-answer="{d_ok}"]').click()
+            tp.wait_for_timeout(1150)
+            d_pos = tp.evaluate("() => conversation ? conversation.pos : -1")
+
+            tp.evaluate("() => { readingIndex=0; readingAnswered=null; tab='reading'; render(); }")
+            tp.wait_for_selector("[data-reading]")
+            r_ok = tp.evaluate("() => stories[0][4].indexOf(stories[0][5])")
+            tp.locator(f'[data-reading="{r_ok}"]').click()
+            tp.wait_for_timeout(1150)
+            r_idx = tp.evaluate("() => readingIndex")
+
+            tp.evaluate("() => { tab='listeningComp'; startListeningComp(''); }")
+            tp.wait_for_selector("[data-lc-ans]")
+            l_ok = tp.evaluate("() => listeningComp.order[0][7]")
+            tp.locator(f'[data-lc-ans="{l_ok}"]').click()
+            tp.wait_for_timeout(1150)
+            l_pos = tp.evaluate("() => listeningComp ? listeningComp.pos : -1")
+            tp.evaluate("() => { state.autoNext=false; listeningComp=null; conversation=null; readingIndex=null; }")
+            check(
+                "Stufe 40c: Auto-Weiter in Dialog, Lesetext & Hoerverstaendnis",
+                d_pos == 1 and r_idx == 1 and l_pos == 1,
+                f"dialog_pos={d_pos}, reading_idx={r_idx}, lc_pos={l_pos}",
+            )
+
+            # === Stufe 41: Tiefen-Audit Invarianten ===
+            # 1) Generische STUDY_PLANS-Invariante: jede unit-ID existiert
+            sp_audit = tp.evaluate(
+                """() => {
+                    const ids = new Set(units.map(u => u.id));
+                    const missing = [];
+                    for (const p of STUDY_PLANS) {
+                        for (const d of p.days) {
+                            if (d.unit && !ids.has(d.unit)) missing.push(p.id + ':' + d.unit);
+                        }
+                    }
+                    activeStudyPlanId = 'travel14';
+                    tab = 'roadmap'; render();
+                    const hasNextUnitBtn = !!document.querySelector('[data-sp-unit]');
+                    return { missing, hasDay1Btn: hasNextUnitBtn };
+                }"""
+            )
+            check(
+                "Stufe 41a: Alle STUDY_PLANS unit-IDs existieren & Lektion-Button sichtbar",
+                len(sp_audit["missing"]) == 0 and sp_audit["hasDay1Btn"],
+                f"missing={sp_audit['missing']}, day1Btn={sp_audit['hasDay1Btn']}",
+            )
+
+            # 2) Persistenter Zurueck-Button nach In-View-Suche/Filter in 4 Listen
+            back_ok = {}
+            for ltab, input_sel, qval, expect_hub in [
+                ("dict", "#dictSearch", "ねこ", "more"),
+                ("reading", "#readingSearch", "あさ", "practice"),
+                ("dialogue", "#dialogSearch", "Café", "practice"),
+                ("grammar", "#grammarSearch", "から", "practice"),
+            ]:
+                tp.evaluate(f"() => {{ readingIndex=null; conversation=null; grammarPractice=null; tab='{ltab}'; render(); }}")
+                tp.wait_for_selector(input_sel)
+                tp.fill(input_sel, qval)
+                tp.wait_for_timeout(80)
+                cnt = tp.locator(f'button[data-hub-back="{expect_hub}"]').count()
+                if cnt == 1:
+                    tp.click(f'button[data-hub-back="{expect_hub}"]')
+                    tp.wait_for_timeout(60)
+                    back_ok[ltab] = tp.evaluate("() => tab") == expect_hub
+                else:
+                    back_ok[ltab] = False
+            check(
+                "Stufe 41b: Zurueck-Button bleibt nach Suche erhalten & funktioniert",
+                all(back_ok.values()),
+                str(back_ok),
+            )
+
+            # 3) Globale Suche findet Blitz & Karteikarten; Blitz/Canvas filtern A1/A2
+            tp.click("#openSearch")
+            tp.fill("#globalSearchInput", "Blitz")
+            gs_blitz = tp.locator('[data-gs-tab="blitz"]').count() == 1
+            tp.fill("#globalSearchInput", "Karteikarten")
+            gs_fc = tp.locator('[data-gs-tab="flashcards"]').count() == 1
+            tp.click("#gsClose")
+
+            tp.evaluate("() => { state.enabledLevels={A1:true,A2:true,B1:false,B2:false}; blitzCat='B2'; canvasCat='b2k'; tab='blitz'; render(); }")
+            bz_no_b = tp.locator('[data-bzcat="B1"]').count() == 0 and tp.locator('[data-bzcat="B2"]').count() == 0
+            tp.evaluate("() => { tab='canvas'; render(); }")
+            cv_no_b = tp.locator('[data-cc="b1k"]').count() == 0 and tp.locator('[data-cc="b2k"]').count() == 0
+            tp.evaluate("() => { state.enabledLevels={A1:true,A2:true,B1:true,B2:true}; canvasCat='hira'; blitzCat='A1'; }")
+            check(
+                "Stufe 41c: Globale Suche (Blitz/Karten) & A1/A2-Filter in Blitz/Canvas",
+                gs_blitz and gs_fc and bz_no_b and cv_no_b,
+                f"gs_blitz={gs_blitz}, gs_fc={gs_fc}, bz_no_b={bz_no_b}, cv_no_b={cv_no_b}",
+            )
+
+            # === Stufe 42: Design-Polierpunkte (Ueben 0-faellig & Lernen card prac-group) ===
+            tp.evaluate("() => { const bk = state.reviewSchedule; state.reviewSchedule = {}; window._reviewSubTab='practice'; state.reviewSubTab='practice'; tab='review'; render(); window._bkRS = bk; }")
+            zero_due_ok = tp.locator("#reviewStart").count() == 0 and tp.locator("#reviewMixFallback").count() == 1
+            tp.evaluate("() => { state.reviewSchedule = window._bkRS || {}; delete window._bkRS; topicQuery=''; tab='learn'; render(); }")
+            learn_styled = tp.evaluate("() => [...document.querySelectorAll('details.cat-group')].every(d => d.classList.contains('card') && d.classList.contains('prac-group'))")
+            learn_ov = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            check(
+                "Stufe 42: Ueben ohne deaktivierten 0-Button & Lernen im card prac-group Stil",
+                zero_due_ok and learn_styled and learn_ov <= 1,
+                f"zero_due_ok={zero_due_ok}, learn_styled={learn_styled}, overflow={learn_ov}px",
+            )
+
+            # === Stufe 43: Edge-Cases (renderCustom EN + Auto-Weiter, veTitle A11y) ===
+            tp.evaluate("""() => {
+                window._bkCW = state.customWords;
+                state.customWords = [{ id: 'cw_test1', jp: 'てすと', de: 'Testword', rom: 'tesuto', deck: 'Allgemein' }];
+                state.uiLang = 'en'; state.autoNext = true; customQuizState = null; customDeckFilter = '';
+                tab = 'custom'; render();
+            }""")
+            cw_en_list = tp.inner_text("#view")
+            cw_gen_ok = "General" in cw_en_list and "Allgemein" not in cw_en_list
+            tp.click("#customPractice")
+            tp.wait_for_selector("[data-cq-ans]")
+            cw_opts = tp.evaluate("() => customQuizState.options")
+            cw_ok_idx = cw_opts.index("Testword")
+            cw_no_de = not any("Katze" in o or any(ch in o for ch in "äöüÄÖÜß") for o in cw_opts)
+            tp.locator(f'[data-cq-ans="{cw_ok_idx}"]').click()
+            tp.wait_for_timeout(1150)
+            cw_auto_pos = tp.evaluate("() => customQuizState ? customQuizState.pos : -1")
+            tp.evaluate("""() => {
+                state.customWords = window._bkCW || []; delete window._bkCW;
+                customQuizState = null; state.autoNext = false; state.uiLang = 'de'; syncStaticChromeLang();
+                openVocabEditModal(itemId(units[2], 0));
+            }""")
+            ve_title_ok = tp.locator("#vocabEditModal #veTitle").count() == 1
+            tp.click("#veClose")
+            check(
+                "Stufe 43: Eigene Vokabeln EN (General, Distraktoren, Auto-Weiter) & #veTitle A11y",
+                cw_gen_ok and cw_no_de and cw_auto_pos == 1 and ve_title_ok,
+                f"gen={cw_gen_ok}, no_de={cw_no_de}, auto_pos={cw_auto_pos}, veTitle={ve_title_ok}",
+            )
+
+            # === Stufe 44: Hoer-Tools Zurueck-Navigation & enabledLevels-Filterung ===
+            tp.evaluate("() => { state.enabledLevels={A1:true,A2:true,B1:true,B2:true}; tab='listeningComp'; startListeningComp(''); }")
+            lc_has_back = tp.locator('button[data-hub-back="practice"]').count() == 1
+            tp.evaluate("() => { listeningComp.pos = listeningComp.order.length; renderListeningComp(); }")
+            lc_done_back_txt = tp.inner_text("#lcBack")
+            lc_done_back_ok = ("Zur Praxis" in lc_done_back_txt) and ("Grammatik" not in lc_done_back_txt)
+
+            tp.evaluate("() => { state.enabledLevels={A1:true,A2:true,B1:false,B2:false}; tab='listeningComp'; startListeningComp(''); }")
+            lc_no_b_chips = tp.locator('[data-lc-level="B1"]').count() == 0 and tp.locator('[data-lc-level="B2"]').count() == 0
+            lc_only_a = tp.evaluate("() => listeningComp.order.every(t => t[1] === 'A1' || t[1] === 'A2')")
+
+            tp.evaluate("() => { dictIdxPos=0; tab='dictation'; render(); }")
+            dc_only_a = tp.evaluate("() => { const dcEn=listeningTasks.filter(x=>isLevelEnabled(x[1])); return dcEn.length>0 && dcEn.every(x=>x[1]==='A1'||x[1]==='A2') && !/\\bB[12]\\b/.test(document.querySelector('#view').innerText); }")
+
+            tp.evaluate("() => { commuterSource='B2'; tab='commuter'; render(); }")
+            cm_no_b = tp.locator('#cmSrc option[value="B1"]').count() == 0 and tp.locator('#cmSrc option[value="B2"]').count() == 0
+
+            mix_only_a = tp.evaluate("""() => {
+                startTodayMix(5);
+                const lItems = todayMixState.items.filter(it => it.phase === 'listen');
+                return lItems.length > 0 && lItems.every(it => {
+                    const t = listeningTasks.find(x => x[3] === it.audio);
+                    return t && (t[1] === 'A1' || t[1] === 'A2');
+                });
+            }""")
+            tp.evaluate("() => { state.enabledLevels={A1:true,A2:true,B1:true,B2:true}; listeningComp=null; todayMixState=null; commuterSource='A1'; dictIdxPos=0; }")
+            check(
+                "Stufe 44: Hoer-Tools (Zurueck zur Praxis & A1/A2-Filter in Listening/Diktat/Pendler/Mix)",
+                lc_has_back and lc_done_back_ok and lc_no_b_chips and lc_only_a and dc_only_a and cm_no_b and mix_only_a,
+                f"back={lc_has_back}, doneBack={lc_done_back_ok}, noBChips={lc_no_b_chips}, lcOnlyA={lc_only_a}, dcOnlyA={dc_only_a}, cmNoB={cm_no_b}, mixOnlyA={mix_only_a}",
             )
 
             tc.close()

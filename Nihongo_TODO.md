@@ -8,11 +8,11 @@
 - **Sprache:** strikt `DE -> JP <- EN` (kein `DE <-> EN`).
 
 ## Stand
-- [x] **Stufen 1–35 erledigt:** Modularisiert (17 PWA-Dateien), 5.479 Einträge / 125 Themen, 100 % Offline-EN (`DE -> JP <- EN`), globale Stufen-Steuerung (`A1–B2`), schlanke Startseite mit Heute-Mix (3/5/10 Min.) & Kompakt-Modus, globale Schnellsuche (`🔍`), Praxis-Hub (20 Tools in 4 Gruppen, Kombi-Reiter, Favoriten/Zuletzt genutzt/Filter), Üben-Tab in 2 Reitern & Mehr-Tab in 3 Gruppen mit Filter (Details siehe [README.md](README.md)).
-- **Build:** `sw.js` = `nihongo-pwa-v67` · `dist/` aktuell (17 Dateien) · `test_app.py`: **140/140 OK**.
+- [x] **Stufen 1–44 abgeschlossen:** 17 PWA-Dateien, 5.479 Einträge / 125 Themen, 100 % Offline-EN (`DE -> JP <- EN`), globale Stufen-Steuerung (`A1–B2`), Kompakt-Startseite mit Heute-Mix, einheitliche Hubs (Lernen: 8 Gruppen · Praxis: 18 Tools · Mini-Games: 19 Spiele · Mehr: 3 Gruppen · Üben: 2 Reiter), Auto-Weiter & aktuelle 10-Kapitel-App-Tour (Details in [README.md](README.md)).
+- [x] **Qualitätssicherung & Build:** `sw.js` = `nihongo-pwa-v81` (`dist/` aktuell) · `test_app.py` **162/162 OK** · `check_i18n.py` **0 Funde (87 Ansichten)**.
 
 ## Offen
-*(Aktuell keine offenen Punkte.)*
+- *(keine offenen Punkte)*
 
 ## Workflow bei Änderungen
-`styles.css` / `data-*.js` / `app-*.js` ändern → **App-Tour/Tutorial prüfen** → `CACHE_NAME` in `sw.js` erhöhen → `build-dist.ps1` → `python test_app.py`.
+`styles.css` / `data-*.js` / `app-*.js` ändern → **App-Tour/Tutorial prüfen** → `CACHE_NAME` in `sw.js` erhöhen → `build-dist.ps1` → `python test_app.py` → `python check_i18n.py`.

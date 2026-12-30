@@ -69,6 +69,7 @@
     <div class="dt-grid">
       ${baseThemes.map(t => `<button type="button" class="dt-b" data-dev-theme="${t.id}">${t.ico} ${t.name}</button>`).join('')}
       <button type="button" class="dt-b" data-dev-theme="neon">🏮 Neon Tokyo</button>
+      <button type="button" class="dt-b" data-dev-theme="random">🎲 Zufall</button>
       <button type="button" class="dt-b" id="devDark">🌙 Dark</button>
       <button type="button" class="dt-b" id="devHc">◐ Kontrast</button>
       <button type="button" class="dt-b" id="devIconPink">🌸 Pastell-Icon</button>
@@ -158,6 +159,8 @@
     s.easterEggs = {};
     s.neonUnlocked = false;
     if (s.colorTheme === 'neon') s.colorTheme = 'sakura';
+    if (s.preHolidayTheme === 'neon') s.preHolidayTheme = 'sakura';
+    if (s.randomThemeId === 'neon') { s.randomThemeId = ''; s.randomThemeDay = ''; }
     api.save(); api.render();
   };
   panel.querySelector('#devXp').onclick = () => { const s = api.getState(); s.xp += 500; api.save(); api.render(); };
