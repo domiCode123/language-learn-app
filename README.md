@@ -15,10 +15,10 @@ Leichtgewichtige, framework-freie **Progressive Web App (PWA)** für Android (in
 ## PWA-Dateien (17 Dateien für das Deployment)
 1. `index.html` (schlankes HTML-Grundgerüst)
 2. `styles.css` (Layout, Themes & Animationen)
-3. `lang-en.js`
-4. `en-vocab.js`
-5. `en-content1.js`
-6. `en-content2.js`
+3. `lang-de.js` (deutscher Locale-Katalog und i18n-Laufzeit)
+4. `lang-en.js` (englischer Locale-Katalog)
+5. `en-vocab.js`
+6. `en-content1.js`
 7. `data-core.js` (Kerndaten, Dialoge, Texte, Grammatik & Lernpläne)
 8. `data-vocab.js` (Wortschatz-Packs, Kanji-Hilfen & Satzbau)
 9. `app-practice.js` (IndexedDB, Drills, Konjugator, Sprachführer, Schilder, Szenarien, Pendler)
@@ -54,6 +54,8 @@ python test_app.py                                                    # Automati
 - Die README beschreibt Produktstand, Architektur, Befehle und Release-Abläufe.
 - Neue Bugs, Audit-Befunde und offene Entwicklungsaufgaben werden als GitHub-Issues verwaltet.
 - Aktuelle Audit-Aufgaben: [Issue #1 – Offene Audit-Befunde](https://github.com/domiCode123/language-learn-app/issues/1).
+- Sichtbare Texte werden ausschließlich per `tr('key')`, `deText('key')` oder `enText('key')` aus `lang-de.js` / `lang-en.js` geladen; Inline-Textpaare und deutsche Literale im App-Code sind verboten.
+- `build-dist.ps1` führt `check_i18n.py --static` automatisch aus und bricht bei fehlenden Locale-Schlüsseln oder harten Texten ab.
 - Änderungen an `styles.css`, `data-*.js` oder `app-*.js`: App-Tour prüfen → `CACHE_NAME` in `sw.js` erhöhen → `build-dist.ps1` ausführen → `python test_app.py` → `python check_i18n.py`.
 
 ## Git-Repository & GitHub Pages

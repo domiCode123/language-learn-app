@@ -3,13 +3,11 @@
 
   python check_i18n.py              # alle drei Pruefungen
   python check_i18n.py --static     # nur Quelltext-Scan (ohne Playwright)
-  python check_i18n.py --all        # auch jede Zeile aus Datentabellen listen
 
 1) Daten:    Hat jeder Inhalt (Thema, Vokabel, Grammatik, ...) einen EN-Eintrag?
 2) Laufzeit: App im EN-Modus durchklicken und deutschen Text suchen.
-3) Quelltext: deutsche String-Literale ohne L(...)/isEn() (Kandidatenliste).
+3) Quelltext: Locale-Schluessel sind vollstaendig und sichtbarer Text muss in Katalogdateien liegen.
 
-Ausnahmen (ein Textausschnitt pro Zeile) kommen in i18n-allow.txt.
 Exit-Code 1, wenn es Funde gibt.
 """
 import functools, http.server, re, sys, threading
@@ -17,13 +15,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 JS = ["data-core.js", "data-vocab.js", "app-practice.js", "app-games.js", "app-ui.js"]
-ALLOW_FILE = ROOT / "i18n-allow.txt"
-ALLOW = [l.strip() for l in ALLOW_FILE.read_text(encoding="utf-8").splitlines()
-         if l.strip() and not l.startswith("#")] if ALLOW_FILE.exists() else []
-# Reine DE-Daten, deren EN-Fassung in en-*.js liegt (prueft Teil 1).
-COVERED = {"units", "nextPacks", "extraPacks", "milestonePacks", "advancedPacks", "everydayPacks",
-           "sentencePacks", "vocabularyPacks", "grammarNotes", "conversations", "stories",
-           "writingTasks", "listeningTasks", "MINI_SCENARIOS"}
 # Bewusst ohne "die", "was", "in", "an": auch englische Woerter.
 GERMAN = re.compile(
     r"[äöüÄÖÜß]|\b(der|das|und|nicht|ist|ein|eine|einen|mit|für|auf|zu|zum|zur|oder|bitte|kein|keine|"
@@ -33,8 +24,6 @@ GERMAN = re.compile(
 
 
 def is_german(text):
-    if any(a in text for a in ALLOW):
-        return False
     text = re.sub(r"<[^>]*>", " ", text)
     return bool(GERMAN.search(text))
 
@@ -109,43 +98,36 @@ def literals(src):
     return out
 
 
-def skip_ranges(src):
-    for m in re.finditer(r"^(?:const|let) (\w+)\s*=\s*\[", src, re.M):
-        if m.group(1) in COVERED:
-            end = re.compile(r"\]\s*;").search(src, m.end())
-            yield m.start(), end.end() if end else m.end()
-
-
-def table_of(lines, i):
-    """Name der Datentabelle, in der Zeile i steht; None = normaler Code."""
-    while i >= 0:
-        line = lines[i]
-        if re.match(r"(async )?function\b", line):
-            return None
-        m = re.match(r"(?:const|let) (\w+)", line)
-        if m:
-            return m.group(1)
-        if line.startswith(("for", "window.", "Object.", "{")):
-            return "(Vokabel-Ergänzungen)"
-        i -= 1
-    return None
-
-
 def static_check():
-    hits, tables = [], {}
+    hits, locale_refs = [], set()
+    locale_files = {
+        "de": (ROOT / "lang-de.js").read_text(encoding="utf-8-sig"),
+        "en": (ROOT / "lang-en.js").read_text(encoding="utf-8-sig"),
+    }
+    locale_keys = {
+        lang: set(re.findall(r"""['"]((?:ui|de|en|shell)\.[^'"]+)['"]""", src))
+        for lang, src in locale_files.items()
+    }
     for name in JS:
         src = (ROOT / name).read_text(encoding="utf-8-sig")
-        skip = list(skip_ranges(src))
+        if re.search(r"\bL\s*\(", src):
+            hits.append(f"{name}: veralteter Inline-i18n-Aufruf L(...)")
+        for helper, expected_langs in (("tr", ("de", "en")), ("deText", ("de",)), ("enText", ("en",))):
+            for key in re.findall(rf"""\b{helper}\(\s*['"]((?:ui|de|en|shell)\.[^'"]+)['"]""", src):
+                locale_refs.add((name, helper, key))
+                for lang in expected_langs:
+                    if key not in locale_keys[lang]:
+                        hits.append(f"{name}: {helper}({key!r}) fehlt in {lang}")
         for pos, text, ok in literals(src):
-            if ok or text in ("B1-Ziel", "B2-Ziel") or not is_german(text) or any(a <= pos < b for a, b in skip):
+            if ok or not is_german(text):
                 continue
             line = src.count("\n", 0, pos)
-            table = table_of(src.split("\n"), line)
-            if table and "--all" not in sys.argv:
-                tables[f"{name}: {table}"] = tables.get(f"{name}: {table}", 0) + 1
-            else:
-                hits.append(f"{name}:{line + 1}: {text.strip()[:90]!r}")
-    return hits, [f"{v:5}  {k}" for k, v in sorted(tables.items(), key=lambda x: -x[1])]
+            hits.append(f"{name}:{line + 1}: {text.strip()[:90]!r}")
+    for lang, required in (("de", ("shell.title",)), ("en", ("shell.title",))):
+        for key in required:
+            if key not in locale_keys[lang]:
+                hits.append(f"lang-{lang}.js: Pflichtschluessel {key!r} fehlt")
+    return hits, [f"{len(locale_refs)} gepruefte Locale-Referenzen"]
 
 
 DATA_JS = r"""() => {
@@ -300,8 +282,8 @@ def main():
         report.append(f"\n=== Nicht pruefbare Ansichten: {len(errors)} ===")
         report.extend(errors)
     hits, tables = static_check()
-    section("Quelltext-Kandidaten im Code ohne L()/isEn()", hits)
-    report.append(f"\n=== Info: deutsche Texte in Datentabellen (zaehlt nicht, Details mit --all): {len(tables)} ===")
+    section("Strukturelle i18n-Verstoesse", hits)
+    report.append(f"\n=== Locale-Referenzen: {len(tables)} ===")
     report.extend(tables)
     text = "\n".join(report)
     (ROOT / "i18n-report.txt").write_text(text, encoding="utf-8")

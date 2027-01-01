@@ -60,14 +60,14 @@ function renderShiritori(){
  const g=gameState;if(!g||g.kind!=='shiritori')return;
  const hi=gameHighs().shiritori||0;
  if(g.over){
-  if(!g.qd){g.qd=true;bumpDailyQuest('games',1);save()}view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero" style="text-align:center"><span class="pill">🔗 Shiritori (しりとり)</span><h2>${L('Runde beendet!','Round over!')}</h2><p>${esc(g.reason)}</p><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${L('Wörter','Words')}</small></div><div class="stat"><strong>${hi}</strong><small>${L('Bestwert','Best')}</small></div><div class="stat"><strong>+${g.score*5}</strong><small>XP</small></div></div><div class="scn-log">${g.chain.slice(-6).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><button id="shiriAgain" type="button" class="btn wide" style="margin-top:10px">${L('Nochmal spielen','Play again')}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+  if(!g.qd){g.qd=true;bumpDailyQuest('games',1);save()}view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">🔗 Shiritori (しりとり)</span><h2>${tr("ui.4b6292617e92")}</h2><p>${esc(g.reason)}</p><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.e436c522acd5")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div><div class="stat"><strong>+${g.score*5}</strong><small>XP</small></div></div><div class="scn-log">${g.chain.slice(-6).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><button id="shiriAgain" type="button" class="btn wide" style="margin-top:10px">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
   $('#shiriAgain').onclick=startShiritori;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
  }
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🔗 Shiritori</h2><span class="pill">✅ ${g.score} · 🏆 ${hi}</span></div><p class="muted" style="margin:4px 0 8px">${L('Wähle ein Wort, das mit','Pick a word starting with')} <b lang="ja" style="font-size:16px">「${esc(g.tail)}」</b> ${L('beginnt – und vermeide Wörter auf','— and avoid words ending in')} <b lang="ja">「ん」</b>!</p><div class="scn-log">${g.chain.slice(-5).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><div class="feedback" style="text-align:center">${L('Nächste Silbe:','Next syllable:')} <b lang="ja" style="font-size:26px">${esc(g.tail)}</b></div><div class="answers">${g.choices.map((c,i)=>`<button type="button" class="answer" data-shiri-idx="${i}"><span lang="ja" style="font-size:19px">${esc(c.jp)}</span><br><small class="muted">${esc(c.de)}</small></button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:10px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🔗 Shiritori</h2><span class="pill">✅ ${g.score} · 🏆 ${hi}</span></div><p class="muted" style="margin:4px 0 8px">${tr("ui.09effa5943dd")} <b lang="ja" style="font-size:16px">「${esc(g.tail)}」</b> ${tr("ui.f8388f926164")} <b lang="ja">「ん」</b>!</p><div class="scn-log">${g.chain.slice(-5).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><div class="feedback" style="text-align:center">${tr("ui.69598c1cc409")} <b lang="ja" style="font-size:26px">${esc(g.tail)}</b></div><div class="answers">${g.choices.map((c,i)=>`<button type="button" class="answer" data-shiri-idx="${i}"><span lang="ja" style="font-size:19px">${esc(c.jp)}</span><br><small class="muted">${esc(c.de)}</small></button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:10px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
@@ -75,17 +75,17 @@ function renderShiritori(){
   const pick=g.choices[Number(b.dataset.shiriIdx)];if(!pick)return;
   const h=shiriHead(pick.jp),t=shiriTail(pick.jp);
   if(h!==g.tail){
-   g.over=true;g.reason=L(`„${pick.jp}“ beginnt mit 「${h}」 statt 「${g.tail}」.`,`"${pick.jp}" starts with 「${h}」 instead of 「${g.tail}」.`);playFeedback(false);renderShiritori();return;
+   g.over=true;g.reason=tr("ui.d1afadde045c", [pick.jp, h, g.tail], [pick.jp, h, g.tail]);playFeedback(false);renderShiritori();return;
   }
   if(t==='ん'){
-   g.over=true;g.chain.push({who:'me',jp:pick.jp,de:pick.de});g.reason=L(`„${pick.jp}“ endet auf 「ん」 – klassisches Shiritori-Aus!`,`"${pick.jp}" ends in 「ん」 — classic Shiritori loss!`);playFeedback(false);renderShiritori();return;
+   g.over=true;g.chain.push({who:'me',jp:pick.jp,de:pick.de});g.reason=tr("ui.46e50fc5b097", [pick.jp], [pick.jp]);playFeedback(false);renderShiritori();return;
   }
   g.used.add(pick.jp);g.chain.push({who:'me',jp:pick.jp,de:pick.de});g.score++;
   state.xp+=5;recordActivity('answers',1,5);playFeedback(true);
   if(g.score>(gameHighs().shiritori||0))gameHighs().shiritori=g.score;
   streak();save();
   const replyPool=rand(kanaWordPool('').filter(w=>/^[ぁ-んァ-ヶー]{2,6}$/.test(cleanKanaForShiri(w.jp))&&!g.used.has(w.jp)&&shiriHead(w.jp)===t&&shiriTail(w.jp)!=='ん'));
-  if(!replyPool.length){g.over=true;g.reason=L('Du hast mich geschlagen – mir fällt kein passendes Wort mehr ein!','You beat me — I ran out of words!');renderShiritori();return}
+  if(!replyPool.length){g.over=true;g.reason=tr("ui.dd3a797f7d72");renderShiritori();return}
   const rep=replyPool[0];g.used.add(rep.jp);g.chain.push({who:'app',jp:rep.jp,de:rep.de});g.tail=shiriTail(rep.jp);
   g.choices=buildShiriChoices(g.tail,g.used);
   renderShiritori();
@@ -107,14 +107,14 @@ function startMemory(lvl){
 function renderMemory(){
  const g=gameState;if(!g||g.kind!=='memory')return;
  const hi=gameHighs().memory||0;
- const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${memLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mem-lvl="${l}">${l||L('Alle','All')}</button>`).join('')}</div>`;
+ const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${memLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mem-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;
  const done=g.matched.length===6;
  if(done&&!g.awarded){
   g.awarded=true;state.xp+=20;recordActivity('answers',6,20);bumpDailyQuest('games',1);
   if(!hi||g.moves<hi)gameHighs().memory=g.moves;
   streak();save();
  }
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${L('Vokabel-Memory','Vocab Memory')}</h2><span class="pill">${L('Paare','Pairs')} ${g.matched.length}/6 · ${L('Züge','Moves')} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${L(`Geschafft in ${g.moves} Zügen! +20 XP`,`Done in ${g.moves} moves! +20 XP`)}</b><br><small>${L('Bestwert:','Best:')} ${gameHighs().memory} ${L('Züge','moves')}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${L('Neues Memory','New game')}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':'de'}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${tr("ui.b73eaff2efef")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${g.matched.length}/6 · ${tr("ui.c71e9f13400a")} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.404d05693524", [g.moves], [g.moves])}</b><br><small>${tr("ui.a5308b6880e3")} ${gameHighs().memory} ${tr("ui.27a11603b815")}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.2f5de282998b")}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':'de'}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
  view.querySelectorAll('[data-mem-lvl]').forEach(b=>b.onclick=()=>startMemory(b.dataset.memLvl));
@@ -173,7 +173,7 @@ function renderFallGame(){
  const g=gameState;if(!g||g.kind!=='fall')return;
  const hi=gameHighs().fall||0;
  if(g.over){
-  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero" style="text-align:center"><span class="pill">🌧️ ${L('Wort-Fall','Word Fall')}</span><h2>Game Over!</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${L('Punkte','Points')}</small></div><div class="stat"><strong>${hi}</strong><small>${L('Bestwert','Best')}</small></div></div><button id="fallAgain" type="button" class="btn wide">${L('Nochmal spielen','Play again')}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+  view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">🌧️ ${tr("ui.f1c5dddd6298")}</span><h2>Game Over!</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.9e0f0fb73fad")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div></div><button id="fallAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
   $('#fallAgain').onclick=startFallGame;
@@ -182,7 +182,7 @@ function renderFallGame(){
  }
  const hearts='❤️'.repeat(Math.max(0,g.lives))+'🤍'.repeat(Math.max(0,3-g.lives));
  const lefts=['2%','35%','68%'];
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🌧️ ${L('Wort-Fall','Word Fall')}</h2><span class="pill">${hearts} · ${g.score} ${L('Pkt','pts')}</span></div><div class="feedback" style="text-align:center;margin:8px 0"><small class="muted">${L('Tippe auf:','Tap:')}</small><br><b style="font-size:20px">${esc(g.target.de)}</b></div><div class="fall-arena">${g.chips.map((c,i)=>`<button type="button" class="fall-chip" data-fall-idx="${i}" style="left:${lefts[c.lane]};top:${c.y}%" lang="ja">${esc(c.jp)}</button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide">${L('← Spiel beenden','← Quit game')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🌧️ ${tr("ui.f1c5dddd6298")}</h2><span class="pill">${hearts} · ${g.score} ${tr("ui.ded28389271a")}</span></div><div class="feedback" style="text-align:center;margin:8px 0"><small class="muted">${tr("ui.92549f5dd36a")}</small><br><b style="font-size:20px">${esc(g.target.de)}</b></div><div class="fall-arena">${g.chips.map((c,i)=>`<button type="button" class="fall-chip" data-fall-idx="${i}" style="left:${lefts[c.lane]};top:${c.y}%" lang="ja">${esc(c.jp)}</button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide">${tr("ui.67b01466f740")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
@@ -227,7 +227,7 @@ function renderTfSprint(){
  const g=gameState;if(!g||g.kind!=='tf')return;
  const hi=gameHighs().tf||0;
  if(g.over){
-  view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${L('Richtig/Falsch-Sprint','True/False Sprint')}</span><h2>${L('Sprint beendet!','Sprint over!')}</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${L('Punkte','Points')}</small></div><div class="stat"><strong>${hi}</strong><small>${L('Bestwert','Best')}</small></div></div><button id="tfAgain" type="button" class="btn wide">${L('Nochmal spielen','Play again')}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+  view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.d340a1c9d4e0")}</span><h2>${tr("ui.eb350fc0bccb")}</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.9e0f0fb73fad")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div></div><button id="tfAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
   $('#tfAgain').onclick=startTfSprint;
@@ -236,7 +236,7 @@ function renderTfSprint(){
  }
  const mult=Math.min(4,1+Math.floor(g.combo/3));
  const hearts='❤️'.repeat(Math.max(0,g.lives))+'🤍'.repeat(Math.max(0,3-g.lives));
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">⚡ ${L('Richtig/Falsch','True/False')}</h2><span class="pill">${hearts} · ${g.score} ${L('Pkt','pts')} · ×${mult}</span></div><div class="tf-bar"><div id="tfFill" class="tf-fill" style="width:${Math.max(0,Math.round(100*g.timeLeft/3000))}%"></div></div><div class="question" lang="ja" style="margin:18px 0 8px">${esc(g.card.jp)}</div><p style="text-align:center;font-size:21px;font-weight:700;margin:0 0 18px">= ${esc(g.card.de)}?</p><div class="grid"><button id="tfFalse" type="button" class="btn danger" style="min-height:56px;font-size:17px">${L('❌ Falsch','❌ False')}</button><button id="tfTrue" type="button" class="btn" style="min-height:56px;font-size:17px">${L('✅ Richtig','✅ True')}</button></div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:12px">${L('← Spiel beenden','← Quit game')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">⚡ ${tr("ui.a8b5ef7876ec")}</h2><span class="pill">${hearts} · ${g.score} ${tr("ui.ded28389271a")} · ×${mult}</span></div><div class="tf-bar"><div id="tfFill" class="tf-fill" style="width:${Math.max(0,Math.round(100*g.timeLeft/3000))}%"></div></div><div class="question" lang="ja" style="margin:18px 0 8px">${esc(g.card.jp)}</div><p style="text-align:center;font-size:21px;font-weight:700;margin:0 0 18px">= ${esc(g.card.de)}?</p><div class="grid"><button id="tfFalse" type="button" class="btn danger" style="min-height:56px;font-size:17px">${tr("ui.2d0c161fd166")}</button><button id="tfTrue" type="button" class="btn" style="min-height:56px;font-size:17px">${tr("ui.635df6fb82b1")}</button></div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:12px">${tr("ui.67b01466f740")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
@@ -251,11 +251,11 @@ function renderTfSprint(){
 }
 // === Stufe 17: Tägliche Mini-Quests, Kana-Drill, Satz-Zerleger, Karaoke & 4 neue Mini-Games ===
 const DAILY_QUEST_POOL=[
- {id:'ans5',metric:'answers',target:5,xp:15,ico:'✅',title:'5 Antworten lösen',tab:'review'},
+ {id:'ans5',metric:'answers',target:5,xp:15,ico:'✅',title:deText("de.ab06b2d61a8f"),tab:'review'},
  {id:'game1',metric:'games',target:1,xp:15,ico:'🎮',title:'1 Mini-Game spielen',tab:'games'},
- {id:'drill1',metric:'drills',target:1,xp:15,ico:'🎯',title:'1 Spezial-Drill üben',tab:'drills'},
- {id:'cards5',metric:'cards',target:5,xp:15,ico:'🃏',title:'5 Karteikarten üben',tab:'flashcards'},
- {id:'read1',metric:'reading',target:1,xp:15,ico:'📖',title:'1 Lesetext oder Satz-Zerleger',tab:'reading'},
+ {id:'drill1',metric:'drills',target:1,xp:15,ico:'🎯',title:deText("de.6984e694b939"),tab:'drills'},
+ {id:'cards5',metric:'cards',target:5,xp:15,ico:'🃏',title:deText("de.e1f239b992b8"),tab:'flashcards'},
+ {id:'read1',metric:'reading',target:1,xp:15,ico:'📖',title:deText("de.048054e19350"),tab:'reading'},
  {id:'dlg1',metric:'dialogue',target:1,xp:15,ico:'🗣️',title:'1 Dialog meistern',tab:'dialogue'}
 ];
 function dqHash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
@@ -263,58 +263,58 @@ function dailyQuestDefs(d){const pool=DAILY_QUEST_POOL.slice(),out=[];let h=dqHa
 function ensureDailyQuestDay(d){if(!state.dailyQuests||typeof state.dailyQuests!=='object')state.dailyQuests={};if(!state.dailyQuests[d]){state.dailyQuests[d]={progress:{},claimed:[],allClaimed:false};const ks=Object.keys(state.dailyQuests).sort();if(ks.length>14)for(const k of ks.slice(0,ks.length-14))delete state.dailyQuests[k]}return state.dailyQuests[d]}
 function todayDailyQuests(){const d=today(),rec=(state.dailyQuests||{})[d]||{progress:{},claimed:[],allClaimed:false};const items=dailyQuestDefs(d).map(q=>{const cur=Math.min(q.target,(rec.progress||{})[q.metric]||0);return{...q,cur,done:cur>=q.target}});const doneCount=items.filter(x=>x.done).length;return{day:d,items,doneCount,allDone:doneCount===items.length}}
 function bumpDailyQuest(metric,n=1){const d=today(),rec=ensureDailyQuestDay(d);rec.progress[metric]=(rec.progress[metric]||0)+n;let bonus=0,all=true;for(const q of dailyQuestDefs(d)){if((rec.progress[q.metric]||0)>=q.target){if(!rec.claimed.includes(q.id)){rec.claimed.push(q.id);state.xp+=q.xp;bonus+=q.xp}}else all=false}if(all&&!rec.allClaimed){rec.allClaimed=true;state.xp+=25;bonus+=25}if(bonus>0){state.dailyLog=state.dailyLog||{};const dl=state.dailyLog[d]||{answers:0,xp:0};dl.xp=(dl.xp||0)+bonus;state.dailyLog[d]=dl}}
-function renderDailyQuestsCardHtml(){const dq=todayDailyQuests(),enQ=(EN().quests)||{};return `<section id="dailyQuestsCard" class="card"><div class="row"><h3 style="margin:0">${L('🗓️ Tägliche Mini-Quests','🗓️ Daily Mini-Quests')}</h3><span class="pill">${dq.allDone?L('🎉 Alle erledigt','🎉 All done'):dq.doneCount+'/3'}</span></div><p class="muted" style="font-size:13px;margin:6px 0 0">${L('Je +15 XP · alle 3 geschafft = +25 Bonus-XP · jeden Tag neu.','+15 XP each · all 3 = +25 bonus XP · new every day.')}</p>${dq.items.map(q=>`<button type="button" class="quest-row${q.done?' done':''}" data-quest-tab="${q.tab}"><span>${q.ico} <b>${esc(isEn()?(enQ[q.id]||q.title):q.title)}</b></span><small class="muted" style="white-space:nowrap">${q.done?'✅':q.cur+'/'+q.target} · +${q.xp} XP</small></button>`).join('')}</section>`}
+function renderDailyQuestsCardHtml(){const dq=todayDailyQuests(),enQ=(EN().quests)||{};return `<section id="dailyQuestsCard" class="card"><div class="row"><h3 style="margin:0">${tr("ui.7728d7a39ef6")}</h3><span class="pill">${dq.allDone?tr("ui.da80e883fd5a"):dq.doneCount+'/3'}</span></div><p class="muted" style="font-size:13px;margin:6px 0 0">${tr("ui.4e120555d4ef")}</p>${dq.items.map(q=>`<button type="button" class="quest-row${q.done?' done':''}" data-quest-tab="${q.tab}"><span>${q.ico} <b>${esc(isEn()?(enQ[q.id]||q.title):q.title)}</b></span><small class="muted" style="white-space:nowrap">${q.done?'✅':q.cur+'/'+q.target} · +${q.xp} XP</small></button>`).join('')}</section>`}
 
 // Kana-Verwechslungs- & Lautlängen-Drill
 const KANA_CONF_CHARS=[
- ['h','nu','ぬ',['め','ね'],'ぬ hat unten rechts eine kleine Schlaufe – め endet offen.'],
- ['h','me','め',['ぬ','の'],'め endet offen ohne Schlaufe – ぬ hat eine Schlaufe.'],
- ['h','wa','わ',['れ','ね'],'わ endet rund, れ mit einem Haken nach außen, ね mit einer Schlaufe.'],
- ['h','re','れ',['わ','ね'],'れ endet mit einem Haken nach rechts außen.'],
- ['h','ne','ね',['れ','わ'],'ね endet mit einer kleinen Schlaufe.'],
- ['h','ru','る',['ろ','そ'],'る hat unten eine Schlaufe, ろ ist unten offen.'],
- ['h','ro','ろ',['る','ら'],'ろ ist unten offen – る hat eine Schlaufe.'],
- ['h','ha','は',['ほ','け'],'ほ hat oben einen zusätzlichen Querstrich, は nicht.'],
- ['h','ho','ほ',['は','ま'],'ほ hat oben einen zusätzlichen Querstrich.'],
- ['h','sa','さ',['ち','き'],'さ und ち sind fast spiegelverkehrt – さ öffnet sich nach links unten.'],
- ['h','chi','ち',['さ','ら'],'ち hat den Bauch nach rechts – wie eine gespiegelte さ.'],
- ['k','shi','シ',['ツ','ン'],'シ: Punkte links übereinander, langer Strich von unten nach oben.'],
- ['k','tsu','ツ',['シ','ソ'],'ツ: Punkte oben nebeneinander, langer Strich von oben nach unten.'],
- ['k','so','ソ',['ン','リ'],'ソ: Punkt oben, langer Strich von oben nach unten.'],
- ['k','n','ン',['ソ','シ'],'ン: Punkt links, langer Strich von unten nach oben.'],
- ['k','ku','ク',['ワ','ケ'],'ク hat einen kurzen schrägen Anfangsstrich, ワ einen senkrechten.'],
- ['k','wa','ワ',['ク','ウ'],'ワ beginnt mit einem senkrechten Strich, ohne Punkt oben.'],
- ['k','u','ウ',['ワ','フ'],'ウ hat oben einen kleinen Strich wie ein Hut.'],
- ['k','a','ア',['マ','ヤ'],'ア hat einen langen Strich nach unten links.'],
- ['k','ma','マ',['ア','ム'],'マ hat unten einen kurzen Strich nach rechts.'],
- ['k','chi','チ',['テ','モ'],'チ hat oben einen schrägen Strich, テ einen geraden.'],
- ['k','te','テ',['チ','ラ'],'テ hat oben einen geraden Strich.'],
- ['k','ko','コ',['ユ','ロ'],'コ ist links offen, ユ hat unten einen durchgehenden Strich.'],
- ['k','yu','ユ',['コ','エ'],'ユ hat unten einen langen durchgehenden Strich.']
+ ['h','nu','ぬ',['め','ね'],deText("de.e185d803164a")],
+ ['h','me','め',['ぬ','の'],deText("de.3efa327f90d5")],
+ ['h','wa','わ',['れ','ね'],deText("de.b0b56d01b3a9")],
+ ['h','re','れ',['わ','ね'],deText("de.8d9bb6ab245b")],
+ ['h','ne','ね',['れ','わ'],deText("de.fd416ba35701")],
+ ['h','ru','る',['ろ','そ'],deText("de.193cd3b90009")],
+ ['h','ro','ろ',['る','ら'],deText("de.a5f89b141f28")],
+ ['h','ha','は',['ほ','け'],deText("de.11eab1b96c8a")],
+ ['h','ho','ほ',['は','ま'],deText("de.df002d527a8d")],
+ ['h','sa','さ',['ち','き'],deText("de.e2f549c5837a")],
+ ['h','chi','ち',['さ','ら'],deText("de.909c9ed64bd5")],
+ ['k','shi','シ',['ツ','ン'],deText("de.07a733b26812")],
+ ['k','tsu','ツ',['シ','ソ'],deText("de.f0cb10248f77")],
+ ['k','so','ソ',['ン','リ'],deText("de.4a0782410eb8")],
+ ['k','n','ン',['ソ','シ'],deText("de.2b88b1b99d13")],
+ ['k','ku','ク',['ワ','ケ'],deText("de.c790464df141")],
+ ['k','wa','ワ',['ク','ウ'],deText("de.71cfdcf6e056")],
+ ['k','u','ウ',['ワ','フ'],deText("de.90e4e45eb9eb")],
+ ['k','a','ア',['マ','ヤ'],deText("de.4eb3b799112c")],
+ ['k','ma','マ',['ア','ム'],deText("de.4837293c2aea")],
+ ['k','chi','チ',['テ','モ'],deText("de.70904033fe90")],
+ ['k','te','テ',['チ','ラ'],deText("de.55f8cf4b7822")],
+ ['k','ko','コ',['ユ','ロ'],deText("de.faac13939c02")],
+ ['k','yu','ユ',['コ','エ'],deText("de.2e19a59264d5")]
 ];
 const KANA_LEN_PAIRS=[
  ['きて','kite','komm! (て-Form)','きって','kitte','Briefmarke'],
  ['さか','saka','Hang','さっか','sakka','Schriftsteller/in'],
- ['おと','oto','Ton / Geräusch','おっと','otto','Ehemann'],
- ['おばさん','obasan','Tante','おばあさん','obaasan','Großmutter'],
- ['おじさん','ojisan','Onkel','おじいさん','ojiisan','Großvater'],
+ ['おと','oto',deText("de.87f1c1f6e86c"),'おっと','otto','Ehemann'],
+ ['おばさん','obasan','Tante','おばあさん','obaasan',deText("de.ba7a0c7d84ff")],
+ ['おじさん','ojisan','Onkel','おじいさん','ojiisan',deText("de.ce7c396969e1")],
  ['ゆき','yuki','Schnee','ゆうき','yuuki','Mut'],
- ['びる','biru','Gebäude','びーる','biiru','Bier'],
+ ['びる','biru',deText("de.679152f3312c"),'びーる','biiru','Bier'],
  ['ここ','koko','hier','こうこう','koukou','Oberschule'],
  ['とる','toru','nehmen','とおる','tooru','durchgehen'],
  ['かれ','kare','er','かれー','karee','Curry'],
- ['ちず','chizu','Landkarte','ちーず','chiizu','Käse'],
+ ['ちず','chizu','Landkarte','ちーず','chiizu',deText("de.69e9331821c0")],
  ['しゅじん','shujin','Ehemann','しゅうじん','shuujin','Gefangene/r']
 ];
 let kanaConfMode='all';
 const KANA_CONF_NOTES_EN=['ぬ has a small loop at the bottom right – め ends open.','め ends open with no loop – ぬ has a loop.','わ ends round, れ with an outward hook, ね with a loop.','れ ends with a hook to the right.','ね ends with a small loop.','る has a loop at the bottom, ろ is open.','ろ is open at the bottom – る has a loop.','ほ has an extra horizontal stroke on top, は does not.','ほ has an extra horizontal stroke on top.','さ and ち are almost mirror images – さ opens to the lower left.','ち has its belly to the right – like a mirrored さ.','シ: dots stacked on the left, long stroke from bottom to top.','ツ: dots side by side on top, long stroke from top to bottom.','ソ: one dot on top, long stroke from top to bottom.','ン: dot on the left, long stroke from bottom to top.','ク starts with a short slanted stroke, ワ with a vertical one.','ワ starts with a vertical stroke, no dot on top.','ウ has a small stroke on top like a hat.','ア has a long stroke down to the left.','マ has a short stroke to the right at the bottom.','チ has a slanted stroke on top, テ a straight one.','テ has a straight stroke on top.','コ is open on the left, ユ has a continuous bottom stroke.','ユ has a long continuous stroke at the bottom.'];
 const KANA_LEN_EN=[['come! (te-form)','stamp'],['slope','writer'],['sound / noise','husband'],['aunt','grandmother'],['uncle','grandfather'],['snow','courage'],['building','beer'],['here','high school'],['take','pass through'],['he','curry'],['map','cheese'],['husband','prisoner']];
-function buildKanaConfTasks(mode){const out=[],en=isEn();if(mode!=='len')KANA_CONF_CHARS.forEach(([sc,rom,ans,dis,note],ci)=>out.push({tag:L('Kana-Verwechslung','Kana confusion'),sub:sc==='h'?L('Hiragana – welches Zeichen wird so gelesen?','Hiragana – which character is read like this?'):L('Katakana – welches Zeichen wird so gelesen?','Katakana – which character is read like this?'),prompt:rom,options:rand([ans,...dis]),answer:ans,audio:ans,note:en?(KANA_CONF_NOTES_EN[ci]||note):note}));if(mode!=='conf')KANA_LEN_PAIRS.forEach(([a,ra,da0,b,rb,db0],pi)=>{const da=en&&KANA_LEN_EN[pi]?KANA_LEN_EN[pi][0]:da0,db=en&&KANA_LEN_EN[pi]?KANA_LEN_EN[pi][1]:db0;const useB=Math.random()<.5,w=useB?b:a,d=useB?db:da;out.push({tag:L('Lautlänge & っ','Vowel length & っ'),sub:L('Welches Wort ist richtig? Achte auf っ und lange Vokale.','Which word is correct? Watch for っ and long vowels.'),prompt:'„'+d+'“',options:rand([a,b]),answer:w,audio:w,note:`${a} (${ra}) = ${da} · ${b} (${rb}) = ${db}`})});return out}
-function startKanaConfDrill(mode){if(typeof mode==='string')kanaConfMode=mode;const items=rand(buildKanaConfTasks(kanaConfMode)).slice(0,10);drillState={kind:'kanaConf',title:L('Kana-Verwechslung & Lautlängen','Kana Confusion & Vowel Length'),items,pos:0,score:0,selected:null};renderDrillsHub()}
-function kanaConfBarHtml(){return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">${[['all',L('Alle','All')],['conf',L('Zeichen-Verwechslung','Character confusion')],['len',L('Lautlänge & っ','Vowel length & っ')]].map(([m,l])=>`<button type="button" class="btn ${kanaConfMode===m?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-kc-mode="${m}">${esc(l)}</button>`).join('')}</div>`}
+function buildKanaConfTasks(mode){const out=[],en=isEn();if(mode!=='len')KANA_CONF_CHARS.forEach(([sc,rom,ans,dis,note],ci)=>out.push({tag:tr("ui.e52fdcfbcd29"),sub:sc==='h'?tr("ui.f6c5a58eed0e"):tr("ui.096ac67cf3a6"),prompt:rom,options:rand([ans,...dis]),answer:ans,audio:ans,note:en?(KANA_CONF_NOTES_EN[ci]||note):note}));if(mode!=='conf')KANA_LEN_PAIRS.forEach(([a,ra,da0,b,rb,db0],pi)=>{const da=en&&KANA_LEN_EN[pi]?KANA_LEN_EN[pi][0]:da0,db=en&&KANA_LEN_EN[pi]?KANA_LEN_EN[pi][1]:db0;const useB=Math.random()<.5,w=useB?b:a,d=useB?db:da;out.push({tag:tr("ui.a6c1e4090db4"),sub:tr("ui.3156b9b60168"),prompt:'„'+d+'“',options:rand([a,b]),answer:w,audio:w,note:`${a} (${ra}) = ${da} · ${b} (${rb}) = ${db}`})});return out}
+function startKanaConfDrill(mode){if(typeof mode==='string')kanaConfMode=mode;const items=rand(buildKanaConfTasks(kanaConfMode)).slice(0,10);drillState={kind:'kanaConf',title:tr("ui.8f45baa3d8a7"),items,pos:0,score:0,selected:null};renderDrillsHub()}
+function kanaConfBarHtml(){return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">${[['all',tr("ui.2ba206ff3be0")],['conf',tr("ui.29ca554a69cb")],['len',tr("ui.a6c1e4090db4")]].map(([m,l])=>`<button type="button" class="btn ${kanaConfMode===m?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-kc-mode="${m}">${esc(l)}</button>`).join('')}</div>`}
 
 // Offline-Satz-Zerleger
-const PARSER_PARTICLES={'は':'Thema-Partikel („was … betrifft“)','が':'Subjekt-Partikel (betont, wer/was)','を':'Objekt-Partikel (direktes Objekt)','に':'Ziel, Zeitpunkt oder Ort des Seins („in, an, nach“)','で':'Ort der Handlung oder Mittel („in, mit“)','へ':'Richtung („nach, zu“)','と':'„und“ / „mit“ / Zitat','から':'„von, ab“ oder „weil“','まで':'„bis“','より':'„als“ (Vergleich)','の':'Besitz / Verbindung („von“)','も':'„auch“','や':'„und (unter anderem)“','ね':'Satzende: „nicht wahr?“','よ':'Satzende: Betonung / neue Info','か':'Fragepartikel','けど':'„aber, obwohl“','ので':'„weil“ (sachlich)','のに':'„obwohl“ (Enttäuschung)','だけ':'„nur“','しか':'„nur“ (mit Verneinung)'};
+const PARSER_PARTICLES={'は':'Thema-Partikel („was … betrifft“)','が':'Subjekt-Partikel (betont, wer/was)','を':'Objekt-Partikel (direktes Objekt)','に':deText("de.c9d2f291e5c4"),'で':deText("de.b1aa96e78e46"),'へ':deText("de.37797b34d5c7"),'と':deText("de.56fa365ff786"),'から':deText("de.a9ff0b7d5fa4"),'まで':'„bis“','より':'„als“ (Vergleich)','の':deText("de.e39ee8437cde"),'も':'„auch“','や':deText("de.0d6d85973e63"),'ね':deText("de.5b7da8990da7"),'よ':deText("de.be7af67cc941"),'か':'Fragepartikel','けど':'„aber, obwohl“','ので':'„weil“ (sachlich)','のに':deText("de.82bcf8a34c8f"),'だけ':deText("de.2a67d7f8b130"),'しか':deText("de.c02ed36d9d93")};
 const PARSER_PART_KEYS=Object.keys(PARSER_PARTICLES).sort((a,b)=>b.length-a.length);
 const PARSER_PARTICLES_EN={'は':'Topic particle (“as for …”)','が':'Subject particle (emphasizes who/what)','を':'Object particle (direct object)','に':'Goal, point in time or place of existence (“in, at, to”)','で':'Place of action or means (“in, with, by”)','へ':'Direction (“to, towards”)','と':'“and” / “with” / quotation','から':'“from” or “because”','まで':'“until, up to”','より':'“than” (comparison)','の':'Possession / link (“of, ’s”)','も':'“also, too”','や':'“and (among others)”','ね':'Sentence end: “right?”','よ':'Sentence end: emphasis / new info','か':'Question particle','けど':'“but, although”','ので':'“because” (objective)','のに':'“although” (disappointment)','だけ':'“only”','しか':'“only” (with negation)'};
 function parserParticleDesc(p){return isEn()?(PARSER_PARTICLES_EN[p]||PARSER_PARTICLES[p]):PARSER_PARTICLES[p]}
@@ -327,11 +327,11 @@ function renderParser(){
  const toks=parseJapaneseSentence(parserText),sel=parserSel!==null?toks[parserSel]:null;
  const known=toks.filter(t=>t.type==='word').length,parts=toks.filter(t=>t.type==='part').length;
  let detail;
- if(sel&&sel.type==='part')detail=`<div id="parserDetail" class="feedback"><span class="pill">${L('Partikel','Particle')}</span> <b lang="ja" style="font-size:22px">${esc(sel.text)}</b><br>${esc(sel.desc)}<div style="margin-top:8px"><button id="parserDetSpeak" type="button" class="btn secondary" style="min-height:36px;padding:6px 12px">🔊 ${L('Anhören','Listen')}</button></div></div>`;
- else if(sel&&sel.type==='word'){const e=sel.entry,bm=isBookmarked(e.key);detail=`<div id="parserDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:22px">${esc(sel.text)}</b><span class="pill">${esc(levelWithJlpt(e.lvl))}</span></div>${sel.text!==e.jp?`<div lang="ja" class="muted">${esc(e.jp)}</div>`:''}${state.romaji?`<small class="muted">${esc(e.rom)}</small><br>`:''}<b>${esc(e.de)}</b><div class="row" style="gap:8px;margin-top:8px"><button id="parserDetSpeak" type="button" class="btn secondary" style="flex:1">🔊 ${L('Anhören','Listen')}</button><button id="parserDetBm" type="button" class="btn ${bm?'':'secondary'}" style="flex:1" aria-pressed="${bm}">${bm?L('⭐ Gemerkt','⭐ Saved'):L('☆ Merken','☆ Save')}</button><button id="parserDetEdit" type="button" class="btn secondary" aria-label="${L('Übersetzung korrigieren','Edit translation')}">✏️</button></div></div>`}
- else detail=`<div id="parserDetail" class="feedback muted" style="font-size:13px">${L('👆 Tippe auf ein farbiges Wort oder eine Partikel für Erklärung &amp; Aussprache.','👆 Tap a highlighted word or particle for explanation &amp; audio.')}</div>`;
+ if(sel&&sel.type==='part')detail=`<div id="parserDetail" class="feedback"><span class="pill">${tr("ui.2fca05c4cf79")}</span> <b lang="ja" style="font-size:22px">${esc(sel.text)}</b><br>${esc(sel.desc)}<div style="margin-top:8px"><button id="parserDetSpeak" type="button" class="btn secondary" style="min-height:36px;padding:6px 12px">🔊 ${tr("ui.3ac57d7532e8")}</button></div></div>`;
+ else if(sel&&sel.type==='word'){const e=sel.entry,bm=isBookmarked(e.key);detail=`<div id="parserDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:22px">${esc(sel.text)}</b><span class="pill">${esc(levelWithJlpt(e.lvl))}</span></div>${sel.text!==e.jp?`<div lang="ja" class="muted">${esc(e.jp)}</div>`:''}${state.romaji?`<small class="muted">${esc(e.rom)}</small><br>`:''}<b>${esc(e.de)}</b><div class="row" style="gap:8px;margin-top:8px"><button id="parserDetSpeak" type="button" class="btn secondary" style="flex:1">🔊 ${tr("ui.3ac57d7532e8")}</button><button id="parserDetBm" type="button" class="btn ${bm?'':'secondary'}" style="flex:1" aria-pressed="${bm}">${bm?tr("ui.58f46b238007"):tr("ui.3ce1000afc26")}</button><button id="parserDetEdit" type="button" class="btn secondary" aria-label="${tr("ui.10885ef98850")}">✏️</button></div></div>`}
+ else detail=`<div id="parserDetail" class="feedback muted" style="font-size:13px">${tr("ui.d10df8cc252b")}</div>`;
  const mini='font-size:12px;min-height:0;padding:2px 7px;cursor:default';
- view.innerHTML=`${subBackBtn('practice','Praxis')}${subModeBar([['parser',L('🔍 Satz-Zerleger','🔍 Sentence Parser')],['textReader',L('📄 Text-Reader (＋ SRS)','📄 Text Reader (＋ SRS)')]],'parser')}<section class="card hero"><span class="pill">${L('🧩 Satz-Zerleger','🧩 Sentence Parser')}</span><h2 style="margin-top:10px">${L('Sätze offline verstehen','Understand sentences offline')}</h2><p class="muted">${L(`Partikeln werden farbig erklärt, bekannte Wörter aus ${totalItems().toLocaleString('de-DE')} Einträgen sind antippbar. Konjugierte Formen werden nicht immer erkannt.`,`Particles are color-coded and known words from ${totalItems().toLocaleString('en-US')} entries are tappable. Conjugated forms may not always match.`)}</p></section><section class="card"><textarea id="parserInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(parserText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${PARSER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:5px 10px;font-size:13px" data-parser-sample="${i}">${L('Beispiel','Sample')} ${lv}</button>`).join('')}</div><button id="parserAnalyze" type="button" class="btn wide">${L('🧩 Zerlegen','🧩 Parse')}</button><div class="row" style="gap:8px;margin-top:8px"><button id="parserSpeak" type="button" class="btn secondary" style="flex:1">${L('🔊 Satz anhören','🔊 Listen')}</button><button id="parserSlow" type="button" class="btn secondary">${L('🐢 Langsam','🐢 Slow')}</button></div></section><section class="card"><div class="row"><h3 style="margin:0">${L('Ergebnis','Result')}</h3><small class="muted">${known} ${L('Wörter','words')} · ${parts} ${L('Partikeln','particles')}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):t.type==='other'?`<span class="tok-chip" style="cursor:default;opacity:.75">${esc(t.text)}</span>`:`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':'tok-word'}${parserSel===i?' active':''}" data-tok-idx="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}<p class="muted" style="font-size:12px;margin:8px 0 0"><span class="tok-chip tok-part" style="${mini}">は</span> ${L('Partikel','Particle')} · <span class="tok-chip tok-word" style="${mini}">ねこ</span> ${L('bekanntes Wort','known word')} · <span class="tok-chip" style="${mini};opacity:.75">…</span> ${L('nicht erkannt','unknown')}</p></section>`;
+ view.innerHTML=`${subBackBtn('practice')}${subModeBar([['parser',tr("ui.e9b0161ee96a")],['textReader',tr("ui.956d0d8a50d7")]],'parser')}<section class="card hero"><span class="pill">${tr("ui.12925238b4ce")}</span><h2 style="margin-top:10px">${tr("ui.275fd34fa6d4")}</h2><p class="muted">${tr("ui.d5e13766824e", [totalItems().toLocaleString('de-DE')], [totalItems().toLocaleString('en-US')])}</p></section><section class="card"><textarea id="parserInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(parserText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${PARSER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:5px 10px;font-size:13px" data-parser-sample="${i}">${tr("ui.5d8cde030988")} ${lv}</button>`).join('')}</div><button id="parserAnalyze" type="button" class="btn wide">${tr("ui.916793deccef")}</button><div class="row" style="gap:8px;margin-top:8px"><button id="parserSpeak" type="button" class="btn secondary" style="flex:1">${tr("ui.911844a24a97")}</button><button id="parserSlow" type="button" class="btn secondary">${tr("ui.b9b15b58c5ea")}</button></div></section><section class="card"><div class="row"><h3 style="margin:0">${tr("ui.1ad95289adf4")}</h3><small class="muted">${known} ${tr("ui.f616b34c54d5")} · ${parts} ${tr("ui.50316b2c83aa")}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):t.type==='other'?`<span class="tok-chip" style="cursor:default;opacity:.75">${esc(t.text)}</span>`:`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':'tok-word'}${parserSel===i?' active':''}" data-tok-idx="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}<p class="muted" style="font-size:12px;margin:8px 0 0"><span class="tok-chip tok-part" style="${mini}">は</span> ${tr("ui.2fca05c4cf79")} · <span class="tok-chip tok-word" style="${mini}">ねこ</span> ${tr("ui.65d9d2e48f53")} · <span class="tok-chip" style="${mini};opacity:.75">…</span> ${tr("ui.288a26e09765")}</p></section>`;
  bindSubModeBar();
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
  $('#parserAnalyze').onclick=()=>{parserText=($('#parserInput').value||'').trim()||PARSER_SAMPLES[0][1];parserSel=null;bumpDailyQuest('reading',1);streak();save();renderParser()};
@@ -355,16 +355,16 @@ function renderTextReader(){
  if(!textReaderText)textReaderText=READER_SAMPLES[0][1];
  const toks=parseJapaneseSentence(textReaderText),sel=textReaderSel!==null?toks[textReaderSel]:null;
  const known=toks.filter(t=>t.type==='word').length,unknown=toks.filter(t=>t.type==='other').length,parts=toks.filter(t=>t.type==='part').length;
- let detail=`<div id="trDetail" class="feedback muted" style="font-size:13px">${L('👆 Tippe auf ein Wort, um Bedeutung &amp; 1-Tipp „＋ SRS“ zu öffnen.','👆 Tap any word to see its meaning &amp; 1-tap “＋ SRS”.')}</div>`;
+ let detail=`<div id="trDetail" class="feedback muted" style="font-size:13px">${tr("ui.50c404939171")}</div>`;
  if(sel&&sel.type==='part'){
-  detail=`<div id="trDetail" class="feedback"><span class="pill">${L('Partikel','Particle')}</span> <b lang="ja" style="font-size:21px">${esc(sel.text)}</b><br>${esc(sel.desc)}<div style="margin-top:8px"><button id="trDetSpeak" type="button" class="btn secondary" style="min-height:34px;padding:4px 10px">🔊 ${L('Anhören','Listen')}</button></div></div>`;
+  detail=`<div id="trDetail" class="feedback"><span class="pill">${tr("ui.2fca05c4cf79")}</span> <b lang="ja" style="font-size:21px">${esc(sel.text)}</b><br>${esc(sel.desc)}<div style="margin-top:8px"><button id="trDetSpeak" type="button" class="btn secondary" style="min-height:34px;padding:4px 10px">🔊 ${tr("ui.3ac57d7532e8")}</button></div></div>`;
  }else if(sel&&sel.type==='word'){
   const e=sel.entry,inCw=(state.customWords||[]).some(w=>w.jp===e.jp);
-  detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${esc(levelWithJlpt(e.lvl))}</span></div>${state.romaji?`<small class="muted">${esc(e.rom)}</small><br>`:''}<b>${esc(e.de)}</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="trDetSpeak" type="button" class="btn secondary" style="min-height:36px;padding:5px 10px">🔊 ${L('Anhören','Listen')}</button><button id="trMineBtn" type="button" class="btn ${inCw?'secondary mine-btn-on':''}" style="min-height:36px;padding:5px 10px">${inCw?L('✓ Im SRS','✓ In SRS'):L('＋ SRS','＋ SRS')}</button></div></div>`;
+  detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${esc(levelWithJlpt(e.lvl))}</span></div>${state.romaji?`<small class="muted">${esc(e.rom)}</small><br>`:''}<b>${esc(e.de)}</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="trDetSpeak" type="button" class="btn secondary" style="min-height:36px;padding:5px 10px">🔊 ${tr("ui.3ac57d7532e8")}</button><button id="trMineBtn" type="button" class="btn ${inCw?'secondary mine-btn-on':''}" style="min-height:36px;padding:5px 10px">${inCw?tr("ui.759425e5542d"):tr("ui.c73ecef9dd8c")}</button></div></div>`;
  }else if(sel&&sel.type==='other'){
-  detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${L('Neu / unbekannt','New / unknown')}</span></div><div class="row" style="gap:6px;margin-top:8px"><input id="trNewMeaning" type="text" placeholder="${L('Bedeutung eingeben…','Enter meaning…')}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:13px"><button id="trMineBtn" type="button" class="btn" style="min-height:36px;padding:5px 10px">${L('＋ SRS','＋ SRS')}</button></div></div>`;
+  detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${tr("ui.a7fab1addd82")}</span></div><div class="row" style="gap:6px;margin-top:8px"><input id="trNewMeaning" type="text" placeholder="${tr("ui.34525fe06c6f")}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:13px"><button id="trMineBtn" type="button" class="btn" style="min-height:36px;padding:5px 10px">${tr("ui.c73ecef9dd8c")}</button></div></div>`;
  }
- view.innerHTML=`${subBackBtn('practice','Praxis')}${subModeBar([['parser',L('🔍 Satz-Zerleger','🔍 Sentence Parser')],['textReader',L('📄 Text-Reader (＋ SRS)','📄 Text Reader (＋ SRS)')]],'textReader')}<section class="card hero"><span class="pill">📖 ${L('Text-Reader','Text Reader')}</span><h2 style="margin-top:10px">${L('Eigenen Text lesen & lernen','Read & Learn Your Own Text')}</h2><p class="muted">${L('Füge japanischen Text ein – bekannte Wörter werden markiert und lassen sich mit 1 Tipp ins SRS übernehmen.','Paste any Japanese text — known words are highlighted and can be saved to SRS in 1 tap.')}</p></section><section class="card"><textarea id="trInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(textReaderText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${READER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12.5px" data-tr-sample="${i}">${L('Beispiel','Sample')} ${lv}</button>`).join('')}</div><button id="trAnalyzeBtn" type="button" class="btn wide">🔍 ${L('Text analysieren','Analyze text')}</button></section><section class="card"><div class="row"><h3 style="margin:0">${L('Wörter &amp; Partikeln','Words &amp; Particles')}</h3><small class="muted">${known} ${L('bekannt','known')} · ${unknown} ${L('neu','new')} · ${parts} ${L('Part.','part.')}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':t.type==='word'?'tok-word':''}${textReaderSel===i?' active':''}" data-tr-tok="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}</section>`;
+ view.innerHTML=`${subBackBtn('practice')}${subModeBar([['parser',tr("ui.e9b0161ee96a")],['textReader',tr("ui.956d0d8a50d7")]],'textReader')}<section class="card hero"><span class="pill">📖 ${tr("ui.98a542ee1a9e")}</span><h2 style="margin-top:10px">${tr("ui.3f7a07dab316")}</h2><p class="muted">${tr("ui.04fe06ce8473")}</p></section><section class="card"><textarea id="trInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(textReaderText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${READER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12.5px" data-tr-sample="${i}">${tr("ui.5d8cde030988")} ${lv}</button>`).join('')}</div><button id="trAnalyzeBtn" type="button" class="btn wide">🔍 ${tr("ui.bc63200d9148")}</button></section><section class="card"><div class="row"><h3 style="margin:0">${tr("ui.be1f9ed6ebb6")}</h3><small class="muted">${known} ${tr("ui.0125ac9cf9b2")} · ${unknown} ${tr("ui.83b4258ea1d7")} · ${parts} ${tr("ui.5d4d82029df1")}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':t.type==='word'?'tok-word':''}${textReaderSel===i?' active':''}" data-tr-tok="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}</section>`;
  bindSubModeBar();
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
  $('#trAnalyzeBtn').onclick=()=>{textReaderText=($('#trInput').value||'').trim()||READER_SAMPLES[0][1];textReaderSel=null;bumpDailyQuest('reading',1);streak();save();renderTextReader()};
@@ -374,14 +374,14 @@ function renderTextReader(){
  if($('#trMineBtn'))$('#trMineBtn').onclick=()=>{
   state.customWords=state.customWords||[];
   const jp=sel.type==='word'?sel.entry.jp:sel.text;
-  const de=sel.type==='word'?sel.entry.de:((($('#trNewMeaning')||{}).value||'').trim()||L('Eigener Eintrag','Custom entry'));
+  const de=sel.type==='word'?sel.entry.de:((($('#trNewMeaning')||{}).value||'').trim()||tr("ui.3d4fda8f0bd9"));
   const rom=sel.type==='word'?(sel.entry.rom||''):'';
   if(!state.customWords.some(w=>w.jp===jp)){
    const id='cw_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
    state.customWords.push({id,jp,de,rom,deck:'Reader'});
    scheduleReview('cw->'+id,false);
    save();
-   showEePop(L('＋ Ins SRS gespeichert!','＋ Saved to SRS!'),1500);
+   showEePop(tr("ui.2b73c63e06dd"),1500);
   }
   renderTextReader();
  };
@@ -392,7 +392,7 @@ let karaokeState=null,karaokeSeq=0,karaokeRate=0.85;
 function splitSentencesJa(text){return String(text||'').split(/(?<=[。？！])/).map(s=>s.trim()).filter(Boolean)}
 function karaokeClearTimers(ks){if(!ks)return;if(ks.timer){clearTimeout(ks.timer);ks.timer=null}if(ks.fallback){clearTimeout(ks.fallback);ks.fallback=null}}
 function stopKaraoke(){if(!karaokeState)return;karaokeClearTimers(karaokeState);karaokeState=null;try{if('speechSynthesis' in window)window.speechSynthesis.cancel()}catch{}syncKaraokeDom()}
-function karaokeLabel(scope,idle){const ks=karaokeState;if(!ks||ks.scope!==scope)return idle;return ks.paused?L('▶ Weiter','▶ Resume'):L('⏸ Pause','⏸ Pause')}
+function karaokeLabel(scope,idle){const ks=karaokeState;if(!ks||ks.scope!==scope)return idle;return ks.paused?tr("ui.f16855416869"):tr("ui.4d6d3ff71052")}
 function syncKaraokeDom(){const ks=karaokeState;view.querySelectorAll('[data-k-idx]').forEach(el=>{const sc=el.closest('[data-k-scope]');el.classList.toggle('karaoke-active',!!(ks&&sc&&sc.dataset.kScope===ks.scope&&Number(el.dataset.kIdx)===ks.idx))});view.querySelectorAll('[data-k-btn]').forEach(el=>{el.textContent=karaokeLabel(el.dataset.kBtn,el.dataset.kIdle)});view.querySelectorAll('[data-k-stop]').forEach(el=>{el.disabled=!(ks&&ks.scope===el.dataset.kStop)})}
 function karaokePlay(idx){
  const ks=karaokeState;if(!ks||ks.paused)return;
@@ -407,7 +407,7 @@ function karaokePlay(idx){
 function startKaraoke(lines,scope){stopKaraoke();if(!lines||!lines.length)return;karaokeSeq++;karaokeState={seq:karaokeSeq,scope,lines,idx:0,paused:false,rate:karaokeRate,timer:null,fallback:null};karaokePlay(0)}
 function toggleKaraokePause(){const ks=karaokeState;if(!ks)return;if(!ks.paused){ks.paused=true;karaokeClearTimers(ks);try{window.speechSynthesis.cancel()}catch{}syncKaraokeDom()}else{ks.paused=false;karaokeSeq++;ks.seq=karaokeSeq;karaokePlay(ks.idx)}}
 function karaokeLinesHtml(lines,scope,prefixFn){const ks=karaokeState;return lines.map((s,i)=>`<span class="karaoke-line${ks&&ks.scope===scope&&ks.idx===i?' karaoke-active':''}" data-k-idx="${i}">${prefixFn?prefixFn(i):''}${esc(s)}</span>`).join(prefixFn?'<br>':' ')}
-function karaokeControlsHtml(prefix,scope,idle){const ks=karaokeState,on=!!(ks&&ks.scope===scope);return `<div data-k-scope="${scope}" style="margin-top:8px"><div class="row" style="gap:8px"><button id="${prefix}KaraokeBtn" type="button" class="btn secondary" style="flex:1" data-k-btn="${scope}" data-k-idle="${esc(idle)}">${karaokeLabel(scope,idle)}</button><button id="${prefix}KaraokeStop" type="button" class="btn secondary" data-k-stop="${scope}" ${on?'':'disabled'}>${L('⏹ Stopp','⏹ Stop')}</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"><small class="muted">${L('Tempo:','Speed:')}</small>${[[0.7,L('0,7×','0.7×')],[0.85,L('0,85×','0.85×')],[1,L('1,0×','1.0×')]].map(([r,l])=>`<button type="button" class="btn ${karaokeRate===r?'':'secondary'}" style="min-height:32px;padding:4px 10px;font-size:12.5px" data-k-rate="${r}">${l}</button>`).join('')}</div></div>`}
+function karaokeControlsHtml(prefix,scope,idle){const ks=karaokeState,on=!!(ks&&ks.scope===scope);return `<div data-k-scope="${scope}" style="margin-top:8px"><div class="row" style="gap:8px"><button id="${prefix}KaraokeBtn" type="button" class="btn secondary" style="flex:1" data-k-btn="${scope}" data-k-idle="${esc(idle)}">${karaokeLabel(scope,idle)}</button><button id="${prefix}KaraokeStop" type="button" class="btn secondary" data-k-stop="${scope}" ${on?'':'disabled'}>${tr("ui.a7992c7b0434")}</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"><small class="muted">${tr("ui.d14d60503674")}</small>${[[0.7,tr("ui.49e0d43b6456")],[0.85,tr("ui.0f04b43e0c26")],[1,tr("ui.43d75b53aa3f")]].map(([r,l])=>`<button type="button" class="btn ${karaokeRate===r?'':'secondary'}" style="min-height:32px;padding:4px 10px;font-size:12.5px" data-k-rate="${r}">${l}</button>`).join('')}</div></div>`}
 function bindKaraokeControls(prefix,scope,getLines,onStart){const btn=$('#'+prefix+'KaraokeBtn');if(btn)btn.onclick=()=>{const ks=karaokeState;if(!ks||ks.scope!==scope){startKaraoke(getLines(),scope);if(onStart)onStart();else syncKaraokeDom()}else toggleKaraokePause()};const st=$('#'+prefix+'KaraokeStop');if(st)st.onclick=()=>stopKaraoke();view.querySelectorAll('[data-k-rate]').forEach(b=>b.onclick=()=>{karaokeRate=Number(b.dataset.kRate);if(karaokeState)karaokeState.rate=karaokeRate;view.querySelectorAll('[data-k-rate]').forEach(x=>x.classList.toggle('secondary',Number(x.dataset.kRate)!==karaokeRate))})}
 function dialogKaraokeLines(data){const out=[];for(const st of data[2]){out.push(st[0]);out.push(st[2][st[3]])}return out}
 function dialogKaraokeBoxHtml(data){const ks=karaokeState;if(!ks||ks.scope!=='dialog')return'';const lines=dialogKaraokeLines(data);return `<div id="dialogKaraokeBox" class="feedback" data-k-scope="dialog" lang="ja" style="font-size:15px;line-height:1.8">${karaokeLinesHtml(lines,'dialog',i=>i%2?'🙋 ':'🧑 ')}</div>`}
@@ -429,7 +429,7 @@ function renderMatch5(){
  const g=gameState;if(!g||g.kind!=='match5')return;
  const best=gameHighs().match5||0;
  const chip=(side,c)=>{const isDone=g.done.includes(c.id),sel=side==='l'?g.selL===c.id:g.selR===c.id,bad=g.bad&&g.bad[side]===c.id;return `<button type="button" class="m5-chip${isDone?' ok':''}${sel?' sel':''}${bad?' bad':''}" data-m5-side="${side}" data-m5-id="${c.id}" ${isDone?'disabled':''} ${side==='l'?'lang="ja"':''}>${esc(c.text)}</button>`};
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🔗 Match-5</h2><span class="pill">⏱ <span id="m5Time">${(g.elapsedMs/1000).toFixed(1)} s</span> · 🏆 ${best?best.toFixed(1)+' s':'—'}</span></div><p class="muted" style="margin:6px 0 0">${L('Verbinde jedes japanische Wort mit seiner Bedeutung – so schnell wie möglich.','Match each Japanese word with its meaning as fast as you can.')}</p>${g.over?`<div class="feedback" style="text-align:center"><b>🎉 ${L(`Alle 5 Paare in ${(g.elapsedMs/1000).toFixed(1)} s!`,`All 5 pairs in ${(g.elapsedMs/1000).toFixed(1)} s!`)}</b> +20 XP<br><small>${g.errors} ${L('Fehler','mistakes')} · ${L('Bestzeit:','Best:')} ${(gameHighs().match5||0).toFixed(1)} s</small></div><button id="m5Again" type="button" class="btn wide" style="margin-bottom:8px">${L('Nochmal spielen','Play again')}</button>`:''}<div class="m5-grid"><div class="m5-col">${g.left.map(c=>chip('l',c)).join('')}</div><div class="m5-col">${g.right.map(c=>chip('r',c)).join('')}</div></div><button id="gameBackHub" type="button" class="btn secondary wide">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🔗 Match-5</h2><span class="pill">⏱ <span id="m5Time">${(g.elapsedMs/1000).toFixed(1)} s</span> · 🏆 ${best?best.toFixed(1)+' s':'—'}</span></div><p class="muted" style="margin:6px 0 0">${tr("ui.f402a535fe32")}</p>${g.over?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.7ee59e0c39a1", [(g.elapsedMs/1000).toFixed(1)], [(g.elapsedMs/1000).toFixed(1)])}</b> +20 XP<br><small>${g.errors} ${tr("ui.d9ad074f8aed")} · ${tr("ui.0b4bd5b0e9d6")} ${(gameHighs().match5||0).toFixed(1)} s</small></div><button id="m5Again" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.cc80a5702510")}</button>`:''}<div class="m5-grid"><div class="m5-col">${g.left.map(c=>chip('l',c)).join('')}</div><div class="m5-col">${g.right.map(c=>chip('r',c)).join('')}</div></div><button id="gameBackHub" type="button" class="btn secondary wide">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#m5Again'))$('#m5Again').onclick=startMatch5;
  view.querySelectorAll('[data-m5-id]').forEach(b=>b.onclick=()=>{
@@ -451,13 +451,13 @@ function renderMatch5(){
  });
 }
 let sakuraStreak=0;
-function startSakura(keep){stopGames();if(!keep)sakuraStreak=0;const pool=pureHiraWords(3,5),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'さくら',de:'Kirschblüte',rom:'sakura'};gameState={kind:'sakura',word:w,target:[...w.jp],hit:[],miss:[],lives:6,keys:kanaKeys(w.jp),over:false,won:false};renderSakura()}
+function startSakura(keep){stopGames();if(!keep)sakuraStreak=0;const pool=pureHiraWords(3,5),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'};gameState={kind:'sakura',word:w,target:[...w.jp],hit:[],miss:[],lives:6,keys:kanaKeys(w.jp),over:false,won:false};renderSakura()}
 function renderSakura(){
  const g=gameState;if(!g||g.kind!=='sakura')return;
  const best=gameHighs().sakura||0;
  const petals='🌸'.repeat(Math.max(0,g.lives))+'<span style="opacity:.35">🥀</span>'.repeat(Math.max(0,6-g.lives));
  const slots=g.target.map(ch=>`<span class="wd-cell${g.hit.includes(ch)?' wd-ok':''}" style="width:44px">${g.hit.includes(ch)||g.over?esc(ch):''}</span>`).join('');
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🌸 ${L('Sakura-Wortraten','Sakura Guess')}</h2><span class="pill">🔥 ${sakuraStreak} · 🏆 ${best}</span></div><div style="text-align:center;font-size:24px;letter-spacing:2px;margin:10px 0" aria-label="${g.lives} ${L('Blütenblätter übrig','petals left')}">${petals}</div><p class="muted" style="text-align:center;margin:0 0 6px">${L('Hinweis:','Hint:')} <b>${esc(g.word.de)}</b> · ${g.target.length} ${L('Silben','syllables')}</p><div lang="ja" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0">${slots}</div>${g.over?`<div class="feedback" style="text-align:center">${g.won?`🎉 ${L('Richtig!','Correct!')} <b lang="ja">${esc(g.word.jp)}</b> = ${esc(g.word.de)} · +15 XP`:`🥀 ${L('Alle Blütenblätter sind gefallen. Lösung:','All petals fell. Answer:')} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)})`}</div><button id="sakNext" type="button" class="btn wide">${g.won?L('Nächstes Wort →','Next word →'):L('Nochmal spielen','Play again')}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>{const used=g.hit.includes(ch)||g.miss.includes(ch);return `<button type="button" class="kana-key${g.hit.includes(ch)?' wd-ok':g.miss.includes(ch)?' wd-no':''}" data-sak-ch="${ch}" ${used?'disabled':''}>${ch}</button>`}).join('')}</div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🌸 ${tr("ui.39f6eac660e5")}</h2><span class="pill">🔥 ${sakuraStreak} · 🏆 ${best}</span></div><div style="text-align:center;font-size:24px;letter-spacing:2px;margin:10px 0" aria-label="${g.lives} ${tr("ui.9165bcc5cd94")}">${petals}</div><p class="muted" style="text-align:center;margin:0 0 6px">${tr("ui.6dcb4d6d8041")} <b>${esc(g.word.de)}</b> · ${g.target.length} ${tr("ui.6e5570045f31")}</p><div lang="ja" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0">${slots}</div>${g.over?`<div class="feedback" style="text-align:center">${g.won?`🎉 ${tr("ui.7e812ca7b14d")} <b lang="ja">${esc(g.word.jp)}</b> = ${esc(g.word.de)} · +15 XP`:`🥀 ${tr("ui.de87fe998c5a")} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)})`}</div><button id="sakNext" type="button" class="btn wide">${g.won?tr("ui.28e32a2a9866"):tr("ui.cc80a5702510")}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>{const used=g.hit.includes(ch)||g.miss.includes(ch);return `<button type="button" class="kana-key${g.hit.includes(ch)?' wd-ok':g.miss.includes(ch)?' wd-no':''}" data-sak-ch="${ch}" ${used?'disabled':''}>${ch}</button>`}).join('')}</div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#sakNext'))$('#sakNext').onclick=()=>startSakura(g.won);
  view.querySelectorAll('[data-sak-ch]').forEach(b=>b.onclick=()=>{
@@ -473,7 +473,7 @@ function startAnagram(keep){stopGames();if(!keep)anagramScore=0;const pool=pureH
 function renderAnagram(){
  const g=gameState;if(!g||g.kind!=='anagram')return;
  const best=gameHighs().anagram||0;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🔀 ${L('Silben-Salat','Syllable Scramble')}</h2><span class="pill">✅ ${anagramScore} · 🏆 ${best}</span></div><p class="muted" style="margin:6px 0">${L('Ordne die Silben zum Wort für:','Arrange the syllables for:')} <b>${esc(g.word.de)}</b></p><div id="anagBuilt" lang="ja" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:54px;margin:8px 0;padding:6px;border:2px dashed var(--border);border-radius:12px">${g.built.length?g.built.map((pi,bi)=>`<button type="button" class="kana-key${g.over&&g.won?' wd-ok':g.wrong?' wd-pos':''}" style="width:46px" data-anag-rm="${bi}" ${g.over?'disabled':''}>${esc(g.pool[pi])}</button>`).join(''):`<small class="muted" style="align-self:center;text-align:center">${L('Tippe unten die Silben in der richtigen Reihenfolge an','Tap the syllables below in order')}</small>`}</div><div lang="ja" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0">${g.pool.map((ch,pi)=>`<button type="button" class="kana-key${g.built.includes(pi)?' used':''}" style="width:46px" data-anag-pick="${pi}" ${g.built.includes(pi)||g.over?'disabled':''}>${esc(ch)}</button>`).join('')}</div>${g.over?`<div class="feedback" style="text-align:center">${g.won?`🎉 ${L('Richtig!','Correct!')} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)}) · +10 XP`:`${L('Lösung:','Answer:')} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)})`}</div><button id="anagNext" type="button" class="btn wide">${L('Nächstes Wort →','Next word →')}</button>`:`${g.wrong?`<div class="feedback" style="text-align:center">💡 ${L('Noch nicht richtig – tippe Silben oben an, um sie zu entfernen.','Not quite yet — tap syllables above to remove them.')}</div>`:''}<div class="grid"><button id="anagClear" type="button" class="btn secondary">${L('↺ Leeren','↺ Clear')}</button><button id="anagGiveUp" type="button" class="btn secondary">${L('🏳️ Lösung zeigen','🏳️ Reveal')}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🔀 ${tr("ui.a1cfe2d30cc3")}</h2><span class="pill">✅ ${anagramScore} · 🏆 ${best}</span></div><p class="muted" style="margin:6px 0">${tr("ui.69a5548c216a")} <b>${esc(g.word.de)}</b></p><div id="anagBuilt" lang="ja" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:54px;margin:8px 0;padding:6px;border:2px dashed var(--border);border-radius:12px">${g.built.length?g.built.map((pi,bi)=>`<button type="button" class="kana-key${g.over&&g.won?' wd-ok':g.wrong?' wd-pos':''}" style="width:46px" data-anag-rm="${bi}" ${g.over?'disabled':''}>${esc(g.pool[pi])}</button>`).join(''):`<small class="muted" style="align-self:center;text-align:center">${tr("ui.faf8624067ed")}</small>`}</div><div lang="ja" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0">${g.pool.map((ch,pi)=>`<button type="button" class="kana-key${g.built.includes(pi)?' used':''}" style="width:46px" data-anag-pick="${pi}" ${g.built.includes(pi)||g.over?'disabled':''}>${esc(ch)}</button>`).join('')}</div>${g.over?`<div class="feedback" style="text-align:center">${g.won?`🎉 ${tr("ui.7e812ca7b14d")} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)}) · +10 XP`:`${tr("ui.bf70c4502a32")} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)})`}</div><button id="anagNext" type="button" class="btn wide">${tr("ui.28e32a2a9866")}</button>`:`${g.wrong?`<div class="feedback" style="text-align:center">💡 ${tr("ui.bcc32c0d58ad")}</div>`:''}<div class="grid"><button id="anagClear" type="button" class="btn secondary">${tr("ui.33494887945d")}</button><button id="anagGiveUp" type="button" class="btn secondary">${tr("ui.0c3d94ef12e4")}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#anagNext'))$('#anagNext').onclick=()=>startAnagram(g.won);
  if($('#anagClear'))$('#anagClear').onclick=()=>{g.built=[];g.wrong=false;renderAnagram()};
@@ -490,14 +490,14 @@ function renderAnagram(){
  });
 }
 let wordleLen=3;
-function startWordle(len){stopGames();if(len===3||len===4)wordleLen=len;const pool=pureHiraWords(wordleLen,wordleLen),w=pool[Math.floor(Math.random()*pool.length)]||(wordleLen===3?{jp:'さくら',de:'Kirschblüte',rom:'sakura'}:{jp:'ともだち',de:'Freund / Freundin',rom:'tomodachi'});gameState={kind:'wordle',word:w,target:[...w.jp],rows:[],cur:[],keys:kanaKeys(w.jp,15),hint:false,over:false,won:false};renderWordle()}
+function startWordle(len){stopGames();if(len===3||len===4)wordleLen=len;const pool=pureHiraWords(wordleLen,wordleLen),w=pool[Math.floor(Math.random()*pool.length)]||(wordleLen===3?{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'}:{jp:'ともだち',de:'Freund / Freundin',rom:'tomodachi'});gameState={kind:'wordle',word:w,target:[...w.jp],rows:[],cur:[],keys:kanaKeys(w.jp,15),hint:false,over:false,won:false};renderWordle()}
 function wordleMarks(guess,target){const res=Array(guess.length).fill('no'),left={};target.forEach((c,i)=>{if(guess[i]===c)res[i]='ok';else left[c]=(left[c]||0)+1});guess.forEach((c,i)=>{if(res[i]!=='ok'&&left[c]>0){res[i]='pos';left[c]--}});return res}
 function renderWordle(){
  const g=gameState;if(!g||g.kind!=='wordle')return;
  const wins=gameHighs().wordle||0,wLen=g.target.length,keyStat={};
  for(const r of g.rows)r.guess.forEach((c,i)=>{const m=r.marks[i],p=keyStat[c];if(m==='ok')keyStat[c]='ok';else if(m==='pos'&&p!=='ok')keyStat[c]='pos';else if(!p)keyStat[c]='no'});
  const rowsHtml=Array.from({length:6},(_,ri)=>{const r=g.rows[ri];const cells=Array.from({length:wLen},(_,ci)=>{if(r)return `<div class="wd-cell wd-${r.marks[ci]}">${esc(r.guess[ci])}</div>`;if(ri===g.rows.length&&!g.over)return `<div class="wd-cell" style="border-color:${g.cur[ci]?'var(--accent)':'var(--border)'}">${esc(g.cur[ci]||'')}</div>`;return '<div class="wd-cell"></div>'}).join('');return `<div class="wd-row" style="grid-template-columns:repeat(${wLen},1fr)">${cells}</div>`}).join('');
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🟩 ${L('Kana-Wordle','Kana Wordle')}</h2><span class="pill">🏆 ${wins} ${L('Siege','wins')}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${[3,4].map(n=>`<button type="button" class="btn ${wordleLen===n?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-wd-len="${n}">${n} ${L('Silben','syllables')}</button>`).join('')}<button id="wdHintBtn" type="button" class="btn ${g.hint?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" aria-pressed="${g.hint}">💡 ${L('Hinweis','Hint')}</button></div>${g.hint?`<p style="margin:0 0 4px;font-weight:700">💡 ${esc(g.word.de)}</p>`:''}<p class="muted" style="font-size:12.5px;margin:0">${L('🟩 richtige Stelle · 🟨 im Wort, andere Stelle · ⬜ nicht im Wort · 6 Versuche','🟩 right spot · 🟨 wrong spot · ⬜ not in word · 6 tries')}</p><div class="wd-grid" lang="ja" style="max-width:${wLen*54}px">${rowsHtml}</div>${g.over?`<div class="feedback" style="text-align:center">${g.won?`🎉 ${L(`Geschafft in ${g.rows.length}/6!`,`Solved in ${g.rows.length}/6!`)} <b lang="ja">${esc(g.word.jp)}</b> = ${esc(g.word.de)} · +25 XP`:`${L('Lösung:','Answer:')} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)}) = ${esc(g.word.de)}`}</div><button id="wdAgain" type="button" class="btn wide">${L('Neues Wort','New word')}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>`<button type="button" class="kana-key${keyStat[ch]?' wd-'+keyStat[ch]:''}" data-wd-key="${ch}">${ch}</button>`).join('')}</div><div class="grid"><button id="wdDel" type="button" class="btn secondary">${L('⌫ Löschen','⌫ Delete')}</button><button id="wdSubmit" type="button" class="btn" ${g.cur.length===wLen?'':'disabled'}>${L('✓ Prüfen','✓ Check')}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🟩 ${tr("ui.301a7204b175")}</h2><span class="pill">🏆 ${wins} ${tr("ui.e2e62418ea8d")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${[3,4].map(n=>`<button type="button" class="btn ${wordleLen===n?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-wd-len="${n}">${n} ${tr("ui.6e5570045f31")}</button>`).join('')}<button id="wdHintBtn" type="button" class="btn ${g.hint?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" aria-pressed="${g.hint}">💡 ${tr("ui.5628c32055cd")}</button></div>${g.hint?`<p style="margin:0 0 4px;font-weight:700">💡 ${esc(g.word.de)}</p>`:''}<p class="muted" style="font-size:12.5px;margin:0">${tr("ui.9d122eef515c")}</p><div class="wd-grid" lang="ja" style="max-width:${wLen*54}px">${rowsHtml}</div>${g.over?`<div class="feedback" style="text-align:center">${g.won?`🎉 ${tr("ui.8ba1b3535119", [g.rows.length], [g.rows.length])} <b lang="ja">${esc(g.word.jp)}</b> = ${esc(g.word.de)} · +25 XP`:`${tr("ui.bf70c4502a32")} <b lang="ja">${esc(g.word.jp)}</b> (${esc(g.word.rom)}) = ${esc(g.word.de)}`}</div><button id="wdAgain" type="button" class="btn wide">${tr("ui.ac2918b4a8be")}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>`<button type="button" class="kana-key${keyStat[ch]?' wd-'+keyStat[ch]:''}" data-wd-key="${ch}">${ch}</button>`).join('')}</div><div class="grid"><button id="wdDel" type="button" class="btn secondary">${tr("ui.95f918f85731")}</button><button id="wdSubmit" type="button" class="btn" ${g.cur.length===wLen?'':'disabled'}>${tr("ui.e6f1286ba315")}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  view.querySelectorAll('[data-wd-len]').forEach(b=>b.onclick=()=>startWordle(Number(b.dataset.wdLen)));
  $('#wdHintBtn').onclick=()=>{g.hint=!g.hint;renderWordle()};
@@ -567,11 +567,11 @@ function snakeTick(){
     renderSnake();
     return;
    }
-   g.msg=L(`✅ ${f.ch} richtig! +10`,`✅ ${f.ch} correct! +10`);
+   g.msg=tr("ui.ac3d8d5b61df", [f.ch], [f.ch]);
    snakeSpawnFoods(g);
   }else{
    g.body.pop();g.body.unshift({x:nx,y:ny});g.hearts--;playFeedback(false);
-   g.msg=L(`❌ Falsche Silbe! Gesucht: nächste Silbe von „${g.word.de}“`,`❌ Wrong syllable! Needed: next syllable of “${g.word.de}”`);
+   g.msg=tr("ui.d4d04da4f532", [g.word.de], [g.word.de]);
    if(g.hearts<=0){
     g.over=true;const h=gameHighs();if(g.score>(h.snake||0))h.snake=g.score;bumpDailyQuest('games',1);save();
     if(gameTimer){clearInterval(gameTimer);gameTimer=null}
@@ -585,7 +585,7 @@ function snakeTick(){
  }else{
   g.body.pop();
   if(g.body.some(s=>s.x===nx&&s.y===ny)){
-   g.over=true;g.msg=L('💥 In dich selbst gebissen!','💥 You bit yourself!');const h=gameHighs();if(g.score>(h.snake||0))h.snake=g.score;bumpDailyQuest('games',1);save();playFeedback(false);
+   g.over=true;g.msg=tr("ui.126556a5ae83");const h=gameHighs();if(g.score>(h.snake||0))h.snake=g.score;bumpDailyQuest('games',1);save();playFeedback(false);
    if(gameTimer){clearInterval(gameTimer);gameTimer=null}
    renderSnake();return;
   }
@@ -603,7 +603,7 @@ function startSnake(){
 function renderSnake(){
  const g=gameState;if(!g||g.kind!=='snake')return;
  const best=gameHighs().snake||0;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🐍 ${L('Wort-Snake','Word Snake')}</h2><span id="snHud" class="pill">❤️ ${g.hearts} · ⭐ ${g.score} · 🏆 ${best}</span></div><p style="margin:6px 0 2px;text-align:center">${L('Bilde:','Build:')} <b id="snTargetDe">${esc(g.word.de)}</b>${g.hint?` <span class="muted">(${esc(g.word.rom)} · ${esc(g.word.jp)})</span>`:''}</p><div id="snSlots" class="sn-slots" lang="ja">${snakeSlotsInnerHtml(g)}</div><div id="snMsg" class="muted" style="text-align:center;font-size:12.5px;min-height:18px;margin-bottom:4px">${esc(g.msg)}</div><div id="snakeBoard" class="sn-board" aria-label="${L('Wort-Snake Spielfeld','Word Snake board')}">${snakeBoardInnerHtml(g)}</div>${g.over?`<div class="feedback" style="text-align:center"><b>${L('Spiel vorbei!','Game over!')}</b><br>${L('Wörter:','Words:')} ${g.wordsDone} · ${L('Punkte:','Score:')} ${g.score} · ${L('Bestwert:','Best:')} ${best}</div><button id="snAgain" type="button" class="btn wide">${L('Nochmal spielen','Play again')}</button>`:`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0"><button id="snHintBtn" type="button" class="btn ${g.hint?'':'secondary'}" style="min-height:36px;padding:5px 12px;font-size:13px">💡 ${L('Hinweis','Hint')}</button><button id="snPause" type="button" class="btn secondary" style="min-height:36px;padding:5px 12px;font-size:13px">${g.paused?L('▶ Weiter','▶ Resume'):L('⏸ Pause','⏸ Pause')}</button></div><div class="sn-dpad"><span></span><button type="button" class="btn secondary" data-sn-dir="up" aria-label="${L('Hoch','Up')}">▲</button><span></span><button type="button" class="btn secondary" data-sn-dir="left" aria-label="${L('Links','Left')}">◀</button><button type="button" class="btn secondary" data-sn-dir="down" aria-label="${L('Runter','Down')}">▼</button><button type="button" class="btn secondary" data-sn-dir="right" aria-label="${L('Rechts','Right')}">▶</button></div><p class="muted" style="text-align:center;font-size:12px;margin:4px 0 0">${L('Wände gehen durch · Pfeiltasten / WASD / Wischen','Wrap-around walls · Arrows / WASD / Swipe')}</p>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🐍 ${tr("ui.9bd3af87bdff")}</h2><span id="snHud" class="pill">❤️ ${g.hearts} · ⭐ ${g.score} · 🏆 ${best}</span></div><p style="margin:6px 0 2px;text-align:center">${tr("ui.9c59b73b8fd9")} <b id="snTargetDe">${esc(g.word.de)}</b>${g.hint?` <span class="muted">(${esc(g.word.rom)} · ${esc(g.word.jp)})</span>`:''}</p><div id="snSlots" class="sn-slots" lang="ja">${snakeSlotsInnerHtml(g)}</div><div id="snMsg" class="muted" style="text-align:center;font-size:12.5px;min-height:18px;margin-bottom:4px">${esc(g.msg)}</div><div id="snakeBoard" class="sn-board" aria-label="${tr("ui.556c5748a7a8")}">${snakeBoardInnerHtml(g)}</div>${g.over?`<div class="feedback" style="text-align:center"><b>${tr("ui.57cb3424688b")}</b><br>${tr("ui.c29f6d58a101")} ${g.wordsDone} · ${tr("ui.f60e0e8d618a")} ${g.score} · ${tr("ui.a5308b6880e3")} ${best}</div><button id="snAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button>`:`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0"><button id="snHintBtn" type="button" class="btn ${g.hint?'':'secondary'}" style="min-height:36px;padding:5px 12px;font-size:13px">💡 ${tr("ui.5628c32055cd")}</button><button id="snPause" type="button" class="btn secondary" style="min-height:36px;padding:5px 12px;font-size:13px">${g.paused?tr("ui.f16855416869"):tr("ui.4d6d3ff71052")}</button></div><div class="sn-dpad"><span></span><button type="button" class="btn secondary" data-sn-dir="up" aria-label="${tr("ui.8c6f93757560")}">▲</button><span></span><button type="button" class="btn secondary" data-sn-dir="left" aria-label="${tr("ui.af9cc02113f8")}">◀</button><button type="button" class="btn secondary" data-sn-dir="down" aria-label="${tr("ui.bff07c022f5a")}">▼</button><button type="button" class="btn secondary" data-sn-dir="right" aria-label="${tr("ui.5c47e5d1aaac")}">▶</button></div><p class="muted" style="text-align:center;font-size:12px;margin:4px 0 0">${tr("ui.a6cd39ee074c")}</p>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#snAgain'))$('#snAgain').onclick=startSnake;
  if($('#snHintBtn'))$('#snHintBtn').onclick=()=>{g.hint=!g.hint;renderSnake()};
@@ -648,25 +648,25 @@ function scbBuildBag(dict){
  return rand(bag);
 }
 function validateScrabbleMove(board,placed,dict){
- if(!placed.length)return{ok:false,msg:L('Lege zuerst mindestens 1 Stein aufs Brett.','Place at least 1 tile on the board first.')};
+ if(!placed.length)return{ok:false,msg:tr("ui.d2f54da9416d")};
  const hasLocked=board.some(row=>row.some(Boolean));
  const rows=new Set(placed.map(p=>p.r)),cols=new Set(placed.map(p=>p.c));
- if(rows.size>1&&cols.size>1)return{ok:false,msg:L('Alle Steine eines Zuges müssen in einer Zeile oder Spalte liegen.','All tiles of a move must be in one row or column.')};
+ if(rows.size>1&&cols.size>1)return{ok:false,msg:tr("ui.f74e899bd62c")};
  const horiz=rows.size===1,pMap=new Map(placed.map(p=>[`${p.r},${p.c}`,p]));
  const getCell=(r,c)=>{if(r<0||r>=SCB_N||c<0||c>=SCB_N)return'';return board[r][c]||(pMap.get(`${r},${c}`)?.ch||'')};
  if(!hasLocked){
-  if(!pMap.has('3,3'))return{ok:false,msg:L('Der erste Zug muss über das Zentrum ★ gehen.','The first move must cover the center ★.')};
-  if(placed.length<2)return{ok:false,msg:L('Lege beim ersten Zug mindestens 2 Silben.','Place at least 2 syllables on your first move.')};
+  if(!pMap.has('3,3'))return{ok:false,msg:tr("ui.9e47419dd432")};
+  if(placed.length<2)return{ok:false,msg:tr("ui.ff7b20fb23dc")};
  }else{
   const touches=placed.some(p=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dr,dc])=>{const nr=p.r+dr,nc=p.c+dc;return nr>=0&&nr<SCB_N&&nc>=0&&nc<SCB_N&&!!board[nr][nc]}));
-  if(!touches)return{ok:false,msg:L('Neue Steine müssen an ein vorhandenes Wort angrenzen.','New tiles must touch an existing word.')};
+  if(!touches)return{ok:false,msg:tr("ui.1e963b5105ec")};
  }
  if(horiz){
   const r=placed[0].r,cs=placed.map(p=>p.c),minC=Math.min(...cs),maxC=Math.max(...cs);
-  for(let c=minC;c<=maxC;c++)if(!getCell(r,c))return{ok:false,msg:L('Zwischen den Steinen darf keine Lücke sein.','There must be no gap between the tiles.')};
+  for(let c=minC;c<=maxC;c++)if(!getCell(r,c))return{ok:false,msg:tr("ui.b30ee5797bd3")};
  }else{
   const c=placed[0].c,rs=placed.map(p=>p.r),minR=Math.min(...rs),maxR=Math.max(...rs);
-  for(let r=minR;r<=maxR;r++)if(!getCell(r,c))return{ok:false,msg:L('Zwischen den Steinen darf keine Lücke sein.','There must be no gap between the tiles.')};
+  for(let r=minR;r<=maxR;r++)if(!getCell(r,c))return{ok:false,msg:tr("ui.b30ee5797bd3")};
  }
  const readRun=(r,c,dr,dc)=>{
   let sr=r,sc=c;while(getCell(sr-dr,sc-dc)){sr-=dr;sc-=dc}
@@ -685,12 +685,12 @@ function validateScrabbleMove(board,placed,dict){
   addRun(readRun(placed[0].r,placed[0].c,1,0));
   for(const p of placed)addRun(readRun(p.r,p.c,0,1));
  }
- if(!words.length)return{ok:false,msg:L('Es entsteht kein Wort mit mindestens 2 Silben.','This does not form a word with at least 2 syllables.')};
+ if(!words.length)return{ok:false,msg:tr("ui.2a33ece9136b")};
  let total=0;const found=[];
  for(const cells of words){
   const str=cells.map(x=>x.ch).join('');
   const entry=dict.get(str);
-  if(!entry)return{ok:false,msg:L(`„${str}“ ist nicht im Wörterbuch.`,`“${str}” is not in the dictionary.`)};
+  if(!entry)return{ok:false,msg:tr("ui.1acf575d42a1", [str], [str])};
   let pts=0,wMul=1;
   for(const cell of cells){
    let cp=scbPts(cell.ch);
@@ -708,8 +708,8 @@ function scrabbleFindHint(g){
  const avail={};g.rack.forEach(ch=>{if(ch)avail[ch]=(avail[ch]||0)+1});
  if(!hasLocked){
   const cands=[...dict.values()].filter(w=>w.jp.length>=2&&w.jp.length<=5&&canFormWord(w.jp,avail)).sort((a,b)=>b.jp.length-a.jp.length);
-  if(cands.length)return L(`💡 Tipp: „${cands[0].jp}“ (${cands[0].de}) mittig über ★ legen!`,`💡 Tip: place “${cands[0].jp}” (${cands[0].de}) across the center ★!`);
-  return L('💡 Kein Startwort gefunden – nutze 🔄 Tauschen.','💡 No starting word found – use 🔄 Swap.');
+  if(cands.length)return tr("ui.5419b488d3c4", [cands[0].jp, cands[0].de], [cands[0].jp, cands[0].de]);
+  return tr("ui.a0942cc75c4a");
  }
  const wordsList=[...dict.values()].filter(w=>w.jp.length>=2&&w.jp.length<=5);
  for(let r=0;r<SCB_N;r++)for(let c=0;c<SCB_N;c++){
@@ -727,22 +727,22 @@ function scrabbleFindHint(g){
     }
     if(!fits||!placed.length)continue;
     const v=validateScrabbleMove(g.board,placed,dict);
-    if(v.ok)return L(`💡 Tipp: „${w.jp}“ (${w.de}) bringt +${v.pts} Pkt.!`,`💡 Tip: “${w.jp}” (${w.de}) scores +${v.pts} pts!`);
+    if(v.ok)return tr("ui.bcea232a4d6e", [w.jp, w.de, v.pts], [w.jp, w.de, v.pts]);
    }
   }
  }
- return L('💡 Kein passender Zug gefunden – probiere 🔄 Steine tauschen.','💡 No matching move found – try 🔄 swapping tiles.');
+ return tr("ui.0a2c701f68ce");
 }
 function startScrabble(){
  stopGames();
  const dict=scrabbleDict(),bag=scbBuildBag(dict);
  const starters=pureHiraWords(2,4).filter(w=>dict.has(w.jp));
  const pick3=starters.filter(w=>w.jp.length===3);
- const starter=(pick3.length?pick3:starters)[Math.floor(Math.random()*(pick3.length?pick3.length:starters.length))]||{jp:'さくら',de:'Kirschblüte',rom:'sakura'};
+ const starter=(pick3.length?pick3:starters)[Math.floor(Math.random()*(pick3.length?pick3.length:starters.length))]||{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'};
  const rack=[...starter.jp];
  for(const ch of rack){const bi=bag.indexOf(ch);if(bi>=0)bag.splice(bi,1)}
  while(rack.length<7&&bag.length)rack.push(bag.pop());
- const g={kind:'scrabble',board:Array.from({length:SCB_N},()=>Array(SCB_N).fill('')),bag,rack:rand(rack),placed:[],selRack:null,score:0,words:[],msg:L('Wähle unten einen Stein und tippe ein Feld (Start über ★).','Pick a tile below and tap a square (start across ★).'),over:false};
+ const g={kind:'scrabble',board:Array.from({length:SCB_N},()=>Array(SCB_N).fill('')),bag,rack:rand(rack),placed:[],selRack:null,score:0,words:[],msg:tr("ui.b050e1b9ce8d"),over:false};
  gameState=g;renderScrabble();
 }
 function renderScrabble(){
@@ -761,7 +761,7 @@ function renderScrabble(){
   return`<button type="button" class="scb-tile${isSel?' sel':''}${isUsed?' used':''}" data-scb-rack="${i}" lang="ja" ${isUsed||g.over?'disabled':''}>${esc(ch)}<span class="scb-pts">${scbPts(ch)}</span></button>`;
  }).join('');
  const recent=g.words.slice(-6).reverse();
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🀄 Solo-Scrabble</h2><span class="pill">⭐ ${g.score} · 🎒 ${g.bag.length} · 🏆 ${best}</span></div><div id="scbBoard" class="scb-board">${boardHtml}</div><div id="scbRack" class="scb-rack">${rackHtml}</div><div id="scbMsg" class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<div class="feedback" style="text-align:center"><b>${L('Spiel beendet!','Game over!')}</b> · ${g.words.length} ${L('Wörter','words')} · ${g.score} ${L('Punkte','pts')} · ${L('Bestwert:','Best:')} ${best}</div><button id="scbAgain" type="button" class="btn wide">${L('Neues Spiel','New game')}</button>`:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button id="scbPlay" type="button" class="btn" ${g.placed.length?'':'disabled'}>${L('✓ Zug prüfen','✓ Play word')}</button><button id="scbUndo" type="button" class="btn secondary" ${g.placed.length?'':'disabled'}>${L('↩ Zurück','↩ Undo')}</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button id="scbSwap" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px" ${g.bag.length?'':'disabled'}>${L('🔄 Tauschen','🔄 Swap')}</button><button id="scbHint" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('💡 Tipp','💡 Hint')}</button><button id="scbFinish" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('🏁 Beenden','🏁 Finish')}</button></div>`}${recent.length?`<div style="margin-top:10px;font-size:12.5px"><b>${L('Gelegte Wörter:','Played words:')}</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${recent.map(w=>`<span class="pill" lang="ja">${esc(w.jp)} · ${esc(w.de)} (+${w.pts})</span>`).join('')}</div></div>`:''}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🀄 Solo-Scrabble</h2><span class="pill">⭐ ${g.score} · 🎒 ${g.bag.length} · 🏆 ${best}</span></div><div id="scbBoard" class="scb-board">${boardHtml}</div><div id="scbRack" class="scb-rack">${rackHtml}</div><div id="scbMsg" class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<div class="feedback" style="text-align:center"><b>${tr("ui.0e667cf32bce")}</b> · ${g.words.length} ${tr("ui.f616b34c54d5")} · ${g.score} ${tr("ui.41036c1f9102")} · ${tr("ui.a5308b6880e3")} ${best}</div><button id="scbAgain" type="button" class="btn wide">${tr("ui.90b6327258cb")}</button>`:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button id="scbPlay" type="button" class="btn" ${g.placed.length?'':'disabled'}>${tr("ui.4454a902b7db")}</button><button id="scbUndo" type="button" class="btn secondary" ${g.placed.length?'':'disabled'}>${tr("ui.66dfa3301cfd")}</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button id="scbSwap" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px" ${g.bag.length?'':'disabled'}>${tr("ui.9f6565f8c54d")}</button><button id="scbHint" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.3da59540a5e9")}</button><button id="scbFinish" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.1825a2a7ece9")}</button></div>`}${recent.length?`<div style="margin-top:10px;font-size:12.5px"><b>${tr("ui.a257b6de7cfa")}</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${recent.map(w=>`<span class="pill" lang="ja">${esc(w.jp)} · ${esc(w.de)} (+${w.pts})</span>`).join('')}</div></div>`:''}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#scbAgain'))$('#scbAgain').onclick=startScrabble;
  view.querySelectorAll('[data-scb-rack]').forEach(b=>b.onclick=()=>{if(g.over)return;const i=Number(b.dataset.scbRack);g.selRack=g.selRack===i?null:i;renderScrabble()});
@@ -773,7 +773,7 @@ function renderScrabble(){
   const ch=g.rack[g.selRack];if(!ch)return;
   g.placed.push({r,c,ch,ri:g.selRack});g.selRack=null;renderScrabble();
  });
- if($('#scbUndo'))$('#scbUndo').onclick=()=>{g.placed=[];g.selRack=null;g.msg=L('Steine zurückgelegt.','Tiles returned.');renderScrabble()};
+ if($('#scbUndo'))$('#scbUndo').onclick=()=>{g.placed=[];g.selRack=null;g.msg=tr("ui.823d02afcd1a");renderScrabble()};
  if($('#scbHint'))$('#scbHint').onclick=()=>{g.msg=scrabbleFindHint(g);renderScrabble()};
  if($('#scbSwap'))$('#scbSwap').onclick=()=>{
   if(!g.bag.length)return;
@@ -782,7 +782,7 @@ function renderScrabble(){
   g.placed=[];g.selRack=null;
   const newBag=rand([...g.bag,...swap]),newRack=[];
   while(newRack.length<7&&newBag.length)newRack.push(newBag.pop());
-  g.bag=newBag;g.rack=newRack;g.msg=L(`🔄 ${swap.length} Steine neu gezogen.`,`🔄 ${swap.length} new tiles drawn.`);renderScrabble();
+  g.bag=newBag;g.rack=newRack;g.msg=tr("ui.d158788b3c4a", [swap.length], [swap.length]);renderScrabble();
  };
  if($('#scbFinish'))$('#scbFinish').onclick=()=>{
   g.over=true;g.placed=[];g.selRack=null;const h=gameHighs();if(g.score>(h.scrabble||0))h.scrabble=g.score;
@@ -795,7 +795,7 @@ function renderScrabble(){
   g.placed=[];g.selRack=null;g.score+=res.pts;g.words.push(...res.words);
   const h=gameHighs();if(g.score>(h.scrabble||0))h.scrabble=g.score;
   state.xp+=Math.min(30,res.pts);recordActivity('answers',1,Math.min(30,res.pts));bumpDailyQuest('games',1);streak();save();playFeedback(true);
-  g.msg=L(`🎉 +${res.pts} Pkt.${res.bingo?' (Bingo +15!)':''}: `,`🎉 +${res.pts} pts${res.bingo?' (Bingo +15!)':''}: `)+res.words.map(w=>`${w.jp} (${w.de})`).join(', ');
+  g.msg=tr("ui.6dd44dfe92f7", [res.pts, res.bingo?' (Bingo +15!)':''], [res.pts, res.bingo?' (Bingo +15!)':''])+res.words.map(w=>`${w.jp} (${w.de})`).join(', ');
   renderScrabble();
  };
 }
@@ -823,7 +823,7 @@ function startSuchsel(){
   if(!ok)continue;
  }
  for(let r=0;r<SU_N;r++)for(let c=0;c<SU_N;c++)if(!grid[r][c])grid[r][c]=HIRA_COMMON[Math.floor(Math.random()*HIRA_COMMON.length)];
- gameState={kind:'suchsel',grid,words:placed,sel:null,hintKey:'',msg:L('Tippe Start- und Endfeld eines Wortes an (waagerecht/senkrecht).','Tap the first and last square of a word (horizontal/vertical).'),over:false};
+ gameState={kind:'suchsel',grid,words:placed,sel:null,hintKey:'',msg:tr("ui.f4918e8d1dd4"),over:false};
  renderSuchsel();
 }
 function renderSuchsel(){
@@ -836,16 +836,16 @@ function renderSuchsel(){
   const k=`${r},${c}`,isSel=g.sel&&g.sel.r===r&&g.sel.c===c,isF=foundSet.has(k),isH=g.hintKey===k;
   gridHtml+=`<button type="button" class="su-cell${isF?' found':''}${isSel?' sel':''}${isH?' hint':''}" data-su-c="${k}" lang="ja">${esc(g.grid[r][c])}</button>`;
  }
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🔍 ${L('Kana-Suchsel','Kana Word Search')}</h2><span class="pill">✅ ${doneCount}/${g.words.length} · 🏆 ${best}</span></div><div class="su-grid">${gridHtml}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${g.words.map(w=>`<span class="pill" style="${w.found?'background:var(--ok-bg);border-color:var(--ok-border);text-decoration:line-through':''}">${w.found?`✓ ${esc(w.jp)} = `:''}${esc(w.de)}</span>`).join('')}</div>${g.over?`<button id="suAgain" type="button" class="btn wide">${L('Neues Suchsel','New puzzle')}</button>`:`<div class="grid"><button id="suHintBtn" type="button" class="btn secondary">${L('💡 Tipp','💡 Hint')}</button><button id="suNew" type="button" class="btn secondary">${L('↻ Neu','↻ New')}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🔍 ${tr("ui.79dd784e60ad")}</h2><span class="pill">✅ ${doneCount}/${g.words.length} · 🏆 ${best}</span></div><div class="su-grid">${gridHtml}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${g.words.map(w=>`<span class="pill" style="${w.found?'background:var(--ok-bg);border-color:var(--ok-border);text-decoration:line-through':''}">${w.found?`✓ ${esc(w.jp)} = `:''}${esc(w.de)}</span>`).join('')}</div>${g.over?`<button id="suAgain" type="button" class="btn wide">${tr("ui.a02f48a7a605")}</button>`:`<div class="grid"><button id="suHintBtn" type="button" class="btn secondary">${tr("ui.3da59540a5e9")}</button><button id="suNew" type="button" class="btn secondary">${tr("ui.5b20066b3d47")}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#suAgain'))$('#suAgain').onclick=startSuchsel;
  if($('#suNew'))$('#suNew').onclick=startSuchsel;
- if($('#suHintBtn'))$('#suHintBtn').onclick=()=>{const w=g.words.find(x=>!x.found);if(w){g.hintKey=`${w.sr},${w.sc}`;g.msg=L(`💡 „${w.de}“ startet bei der markierten Silbe (${g.grid[w.sr][w.sc]}).`,`💡 “${w.de}” starts at the highlighted syllable (${g.grid[w.sr][w.sc]}).`)}renderSuchsel()};
+ if($('#suHintBtn'))$('#suHintBtn').onclick=()=>{const w=g.words.find(x=>!x.found);if(w){g.hintKey=`${w.sr},${w.sc}`;g.msg=tr("ui.579be08c8ff1", [w.de, g.grid[w.sr][w.sc]], [w.de, g.grid[w.sr][w.sc]])}renderSuchsel()};
  view.querySelectorAll('[data-su-c]').forEach(b=>b.onclick=()=>{
   if(g.over)return;const [r,c]=b.dataset.suC.split(',').map(Number);
   if(!g.sel){g.sel={r,c};g.hintKey='';renderSuchsel();return}
   if(g.sel.r===r&&g.sel.c===c){g.sel=null;renderSuchsel();return}
-  if(g.sel.r!==r&&g.sel.c!==c){g.sel={r,c};g.msg=L('Nur waagerecht oder senkrecht – neue Startzelle gewählt.','Only horizontal or vertical – new start cell selected.');renderSuchsel();return}
+  if(g.sel.r!==r&&g.sel.c!==c){g.sel={r,c};g.msg=tr("ui.891db1b80aa3");renderSuchsel();return}
   const dr=Math.sign(r-g.sel.r),dc=Math.sign(c-g.sel.c);
   const line=[];let cr=g.sel.r,cc=g.sel.c;
   while(true){line.push(g.grid[cr][cc]);if(cr===r&&cc===c)break;cr+=dr;cc+=dc}
@@ -853,9 +853,9 @@ function renderSuchsel(){
   const hit=g.words.find(w=>!w.found&&(w.jp===fwd||w.jp===rev));
   g.sel=null;
   if(hit){
-   hit.found=true;playFeedback(true);g.msg=L(`🎉 Gefunden: ${hit.jp} (${hit.rom}) = ${hit.de}`,`🎉 Found: ${hit.jp} (${hit.rom}) = ${hit.de}`);
-   if(g.words.every(w=>w.found)){g.over=true;const h=gameHighs();h.suchsel=(h.suchsel||0)+1;state.xp+=25;recordActivity('answers',1,25);bumpDailyQuest('games',1);streak();save();g.msg=L('🏆 Alle 5 Wörter gefunden! +25 XP','🏆 All 5 words found! +25 XP')}
-  }else{g.msg=L(`❌ „${fwd}“ ist keines der gesuchten Wörter.`,`❌ “${fwd}” is not one of the hidden words.`);playFeedback(false)}
+   hit.found=true;playFeedback(true);g.msg=tr("ui.366608eaf4bd", [hit.jp, hit.rom, hit.de], [hit.jp, hit.rom, hit.de]);
+   if(g.words.every(w=>w.found)){g.over=true;const h=gameHighs();h.suchsel=(h.suchsel||0)+1;state.xp+=25;recordActivity('answers',1,25);bumpDailyQuest('games',1);streak();save();g.msg=tr("ui.cc8f74af9f6b")}
+  }else{g.msg=tr("ui.04c176839769", [fwd], [fwd]);playFeedback(false)}
   renderSuchsel();
  });
 }
@@ -874,27 +874,27 @@ function startWabe(){
   if(valid.length>=14)break;
  }
  if(!best)best={ctr:'あ',outer:[...'いめかさたな'],valid:allWords.filter(w=>w.jp.includes('あ')&&[...w.jp].every(c=>'あいめかさたな'.includes(c)))};
- gameState={kind:'wabe',ctr:best.ctr,outer:best.outer,valid:best.valid,found:[],cur:'',score:0,msg:L('Bilde Wörter mit der mittleren Pflicht-Silbe!','Build words using the required center syllable!')};
+ gameState={kind:'wabe',ctr:best.ctr,outer:best.outer,valid:best.valid,found:[],cur:'',score:0,msg:tr("ui.a5a53d54fe65")};
  renderWabe();
 }
 function renderWabe(){
  const g=gameState;if(!g||g.kind!=='wabe')return;
  const best=gameHighs().wabe||0,o=g.outer;
  const hexBtn=(ch,ctr=false)=>`<button type="button" class="wb-hex${ctr?' ctr':''}" data-wb-k="${esc(ch)}" lang="ja">${esc(ch)}</button>`;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🍯 ${L('Kana-Wabe','Kana Bee')}</h2><span class="pill">⭐ ${g.score} · ${g.found.length}/${g.valid.length} · 🏆 ${best}</span></div><div id="wbCur" lang="ja" style="min-height:44px;margin:8px 0;padding:8px;border:2px dashed var(--border);border-radius:12px;text-align:center;font-size:22px;font-weight:800">${g.cur?esc(g.cur):`<span class="muted" style="font-size:13px">${L('Silben antippen…','Tap syllables…')}</span>`}</div><div class="wb-hive"><div class="wb-row">${hexBtn(o[0])}${hexBtn(o[1])}</div><div class="wb-row">${hexBtn(o[2])}${hexBtn(g.ctr,true)}${hexBtn(o[3])}</div><div class="wb-row">${hexBtn(o[4])}${hexBtn(o[5])}</div></div><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button id="wbSubmit" type="button" class="btn" ${g.cur.length>=2?'':'disabled'}>${L('✓ Prüfen','✓ Check')}</button><button id="wbDel" type="button" class="btn secondary" ${g.cur?'':'disabled'}>${L('⌫ Löschen','⌫ Delete')}</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button id="wbShuf" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('🔀 Mischen','🔀 Shuffle')}</button><button id="wbHint" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('💡 Tipp','💡 Hint')}</button><button id="wbNew" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('↻ Neu','↻ New')}</button></div><div id="wbMsg" class="feedback" style="text-align:center;font-size:13px;margin:8px 0">${esc(g.msg)}</div>${g.found.length?`<div style="display:flex;flex-wrap:wrap;gap:5px">${g.found.slice().reverse().map(w=>`<span class="pill" lang="ja">${esc(w.jp)} = ${esc(w.de)}</span>`).join('')}</div>`:''}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🍯 ${tr("ui.60cd58cad957")}</h2><span class="pill">⭐ ${g.score} · ${g.found.length}/${g.valid.length} · 🏆 ${best}</span></div><div id="wbCur" lang="ja" style="min-height:44px;margin:8px 0;padding:8px;border:2px dashed var(--border);border-radius:12px;text-align:center;font-size:22px;font-weight:800">${g.cur?esc(g.cur):`<span class="muted" style="font-size:13px">${tr("ui.326ee9193389")}</span>`}</div><div class="wb-hive"><div class="wb-row">${hexBtn(o[0])}${hexBtn(o[1])}</div><div class="wb-row">${hexBtn(o[2])}${hexBtn(g.ctr,true)}${hexBtn(o[3])}</div><div class="wb-row">${hexBtn(o[4])}${hexBtn(o[5])}</div></div><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button id="wbSubmit" type="button" class="btn" ${g.cur.length>=2?'':'disabled'}>${tr("ui.e6f1286ba315")}</button><button id="wbDel" type="button" class="btn secondary" ${g.cur?'':'disabled'}>${tr("ui.95f918f85731")}</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button id="wbShuf" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.13d5e60a419e")}</button><button id="wbHint" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.3da59540a5e9")}</button><button id="wbNew" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.5b20066b3d47")}</button></div><div id="wbMsg" class="feedback" style="text-align:center;font-size:13px;margin:8px 0">${esc(g.msg)}</div>${g.found.length?`<div style="display:flex;flex-wrap:wrap;gap:5px">${g.found.slice().reverse().map(w=>`<span class="pill" lang="ja">${esc(w.jp)} = ${esc(w.de)}</span>`).join('')}</div>`:''}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  view.querySelectorAll('[data-wb-k]').forEach(b=>b.onclick=()=>{if(g.cur.length>=7)return;g.cur+=b.dataset.wbK;renderWabe()});
  if($('#wbDel'))$('#wbDel').onclick=()=>{g.cur=[...g.cur].slice(0,-1).join('');renderWabe()};
  if($('#wbShuf'))$('#wbShuf').onclick=()=>{g.outer=rand(g.outer);renderWabe()};
  if($('#wbNew'))$('#wbNew').onclick=startWabe;
- if($('#wbHint'))$('#wbHint').onclick=()=>{const w=g.valid.find(x=>!g.found.some(f=>f.jp===x.jp));g.msg=w?L(`💡 Tipp: Bedeutung „${w.de}“ (${w.jp.length} Silben, beginnt mit ${[...w.jp][0]})`,`💡 Tip: meaning “${w.de}” (${w.jp.length} syllables, starts with ${[...w.jp][0]})`):L('🏆 Du hast schon alle Wörter gefunden!','🏆 You already found all words!');renderWabe()};
+ if($('#wbHint'))$('#wbHint').onclick=()=>{const w=g.valid.find(x=>!g.found.some(f=>f.jp===x.jp));g.msg=w?tr("ui.3efb65cb046e", [w.de, w.jp.length, [...w.jp][0]], [w.de, w.jp.length, [...w.jp][0]]):tr("ui.c09752624885");renderWabe()};
  if($('#wbSubmit'))$('#wbSubmit').onclick=()=>{
   const str=g.cur;g.cur='';
-  if(!str.includes(g.ctr)){g.msg=L(`❌ Die Pflicht-Silbe „${g.ctr}“ muss vorkommen.`,`❌ The required syllable “${g.ctr}” must be used.`);playFeedback(false);renderWabe();return}
-  if(g.found.some(f=>f.jp===str)){g.msg=L(`„${str}“ hast du schon gefunden.`,`You have already found “${str}”.`);renderWabe();return}
+  if(!str.includes(g.ctr)){g.msg=tr("ui.338612d7f89d", [g.ctr], [g.ctr]);playFeedback(false);renderWabe();return}
+  if(g.found.some(f=>f.jp===str)){g.msg=tr("ui.4ea673eebbec", [str], [str]);renderWabe();return}
   const hit=g.valid.find(w=>w.jp===str);
-  if(hit){const pts=hit.jp.length*2+(hit.jp.length>=4?5:0);g.found.push(hit);g.score+=pts;const h=gameHighs();if(g.score>(h.wabe||0))h.wabe=g.score;state.xp+=10;recordActivity('answers',1,10);bumpDailyQuest('games',1);streak();save();playFeedback(true);g.msg=L(`🎉 ${hit.jp} = ${hit.de} (+${pts} Pkt.)`,`🎉 ${hit.jp} = ${hit.de} (+${pts} pts)`)}
-  else{g.msg=L(`❌ „${str}“ ist nicht im Wörterbuch.`,`❌ “${str}” is not in the dictionary.`);playFeedback(false)}
+  if(hit){const pts=hit.jp.length*2+(hit.jp.length>=4?5:0);g.found.push(hit);g.score+=pts;const h=gameHighs();if(g.score>(h.wabe||0))h.wabe=g.score;state.xp+=10;recordActivity('answers',1,10);bumpDailyQuest('games',1);streak();save();playFeedback(true);g.msg=tr("ui.6e61eae111f7", [hit.jp, hit.de, pts], [hit.jp, hit.de, pts])}
+  else{g.msg=tr("ui.bb35941c2b09", [str], [str]);playFeedback(false)}
   renderWabe();
  };
 }
@@ -923,14 +923,14 @@ function startConn(){
  };
  let groups=build(true);if(groups.length<4)groups=build(false);
  const tiles=rand(groups.flatMap(gr=>gr.items.map(it=>({jp:it.jp,de:it.de,gid:gr.id}))));
- gameState={kind:'conn',groups,tiles,sel:[],lives:4,showDe:false,msg:L('Finde 4 Gruppen à 4 thematisch passende Wörter.','Find 4 groups of 4 thematically related words.'),over:false,won:false};
+ gameState={kind:'conn',groups,tiles,sel:[],lives:4,showDe:false,msg:tr("ui.9324ab2ead53"),over:false,won:false};
  renderConn();
 }
 function renderConn(){
  const g=gameState;if(!g||g.kind!=='conn')return;
  const best=gameHighs().conn||0,solvedGroups=g.groups.filter(x=>x.solved);
  const remTiles=g.tiles.filter(t=>!g.groups[t.gid].solved);
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🟦 ${L('4×4-Verbindungen','4×4 Connections')}</h2><span class="pill">❤️ ${g.lives} · 🏆 ${best}</span></div>${solvedGroups.map(gr=>`<div class="cn-solved"><b>${esc(gr.title)}</b><div lang="ja">${gr.items.map(x=>esc(x.jp)).join(' · ')}</div></div>`).join('')}${remTiles.length?`<div class="cn-grid">${remTiles.map(t=>{const idx=g.tiles.indexOf(t),isSel=g.sel.includes(idx);return`<button type="button" class="cn-tile${isSel?' sel':''}" data-cn-i="${idx}" lang="ja"><span>${esc(t.jp)}</span>${g.showDe?`<small class="muted" style="font-size:10px;font-weight:500">${esc(t.de)}</small>`:''}</button>`}).join('')}</div>`:''}<div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<div style="margin:6px 0">${g.groups.filter(x=>!x.solved).map(gr=>`<div class="cn-solved" style="opacity:.85"><b>${esc(gr.title)}</b><div lang="ja">${gr.items.map(x=>`${esc(x.jp)} (${esc(x.de)})`).join(' · ')}</div></div>`).join('')}</div><button id="cnAgain" type="button" class="btn wide">${L('Neue Runde','New round')}</button>`:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><button id="cnSubmit" type="button" class="btn" ${g.sel.length===4?'':'disabled'}>${L('✓ Gruppe prüfen','✓ Submit group')}</button><button id="cnClear" type="button" class="btn secondary" ${g.sel.length?'':'disabled'}>${L('↺ Leeren','↺ Clear')}</button></div><button id="cnDeToggle" type="button" class="btn secondary wide" style="margin-top:6px;font-size:13px">${g.showDe?L('🙈 Bedeutung ausblenden','🙈 Hide meanings'):L('💡 Bedeutung anzeigen','💡 Show meanings')}</button>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🟦 ${tr("ui.d78e7bc066cd")}</h2><span class="pill">❤️ ${g.lives} · 🏆 ${best}</span></div>${solvedGroups.map(gr=>`<div class="cn-solved"><b>${esc(gr.title)}</b><div lang="ja">${gr.items.map(x=>esc(x.jp)).join(' · ')}</div></div>`).join('')}${remTiles.length?`<div class="cn-grid">${remTiles.map(t=>{const idx=g.tiles.indexOf(t),isSel=g.sel.includes(idx);return`<button type="button" class="cn-tile${isSel?' sel':''}" data-cn-i="${idx}" lang="ja"><span>${esc(t.jp)}</span>${g.showDe?`<small class="muted" style="font-size:10px;font-weight:500">${esc(t.de)}</small>`:''}</button>`}).join('')}</div>`:''}<div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<div style="margin:6px 0">${g.groups.filter(x=>!x.solved).map(gr=>`<div class="cn-solved" style="opacity:.85"><b>${esc(gr.title)}</b><div lang="ja">${gr.items.map(x=>`${esc(x.jp)} (${esc(x.de)})`).join(' · ')}</div></div>`).join('')}</div><button id="cnAgain" type="button" class="btn wide">${tr("ui.6bb050b2836d")}</button>`:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><button id="cnSubmit" type="button" class="btn" ${g.sel.length===4?'':'disabled'}>${tr("ui.b86e20666eb9")}</button><button id="cnClear" type="button" class="btn secondary" ${g.sel.length?'':'disabled'}>${tr("ui.33494887945d")}</button></div><button id="cnDeToggle" type="button" class="btn secondary wide" style="margin-top:6px;font-size:13px">${g.showDe?tr("ui.34654f160799"):tr("ui.93f233f75978")}</button>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#cnAgain'))$('#cnAgain').onclick=startConn;
  if($('#cnClear'))$('#cnClear').onclick=()=>{g.sel=[];renderConn()};
@@ -945,11 +945,11 @@ function renderConn(){
   const counts={};g.sel.forEach(i=>{const gid=g.tiles[i].gid;counts[gid]=(counts[gid]||0)+1});
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0],hitGid=Number(top[0]),cnt=top[1];
   if(cnt===4){
-   g.groups[hitGid].solved=true;g.sel=[];playFeedback(true);g.msg=L(`🎉 Richtig! Gruppe: ${g.groups[hitGid].title}`,`🎉 Correct! Group: ${g.groups[hitGid].title}`);
-   if(g.groups.every(x=>x.solved)){g.over=true;g.won=true;const h=gameHighs();h.conn=(h.conn||0)+1;state.xp+=30;recordActivity('answers',1,30);bumpDailyQuest('games',1);streak();save();g.msg=L('🏆 Alle 4 Verbindungen gefunden! +30 XP','🏆 All 4 connections found! +30 XP')}
+   g.groups[hitGid].solved=true;g.sel=[];playFeedback(true);g.msg=tr("ui.41cd124fdd69", [g.groups[hitGid].title], [g.groups[hitGid].title]);
+   if(g.groups.every(x=>x.solved)){g.over=true;g.won=true;const h=gameHighs();h.conn=(h.conn||0)+1;state.xp+=30;recordActivity('answers',1,30);bumpDailyQuest('games',1);streak();save();g.msg=tr("ui.792afb48ecd9")}
   }else{
-   g.lives--;g.sel=[];playFeedback(false);g.msg=cnt===3?L('🔥 Fast! 3 von 4 passen zur selben Gruppe.','🔥 Close! 3 of 4 belong to the same group.'):L('❌ Diese 4 passen noch nicht zusammen.','❌ These 4 don’t belong together yet.');
-   if(g.lives<=0){g.over=true;g.won=false;bumpDailyQuest('games',1);save();g.msg=L('Keine Versuche mehr – hier sind die Lösungen.','No tries left – here are the solutions.')}
+   g.lives--;g.sel=[];playFeedback(false);g.msg=cnt===3?tr("ui.dbd5d943eb76"):tr("ui.b0ad41a7da5e");
+   if(g.lives<=0){g.over=true;g.won=false;bumpDailyQuest('games',1);save();g.msg=tr("ui.712f21184bed")}
   }
   renderConn();
  };
@@ -1001,7 +1001,7 @@ function startCross(){
  const targetChars=[...new Set(sol.flat().filter(Boolean))];
  const keys=kanaKeys(targetChars.join(''),15);
  const first=layout.words[0];
- gameState={kind:'cross',sol,user,words:layout.words,nums,keys,sel:{r:first.r,c:first.c},checked:false,over:false,msg:L('Wähle ein Feld und tippe die passende Silbe ein.','Pick a square and type the matching syllable.')};
+ gameState={kind:'cross',sol,user,words:layout.words,nums,keys,sel:{r:first.r,c:first.c},checked:false,over:false,msg:tr("ui.1ffa6b691519")};
  renderCross();
 }
 function renderCross(){
@@ -1014,12 +1014,12 @@ function renderCross(){
   const st=g.checked&&u?(u===g.sol[r][c]?' ok':' bad'):'';
   gridHtml+=`<button type="button" class="cr-cell${isSel?' sel':''}${st}" data-cr-c="${k}" lang="ja">${g.nums[k]?`<span class="cr-num">${g.nums[k]}</span>`:''}${esc(u)}</button>`;
  }
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">✏️ ${L('Mini-Kreuzwort','Mini Crossword')}</h2><span class="pill">🏆 ${best}</span></div><div class="cr-grid">${gridHtml}</div><div style="display:grid;gap:4px;font-size:12.5px;margin:6px 0">${g.words.map(w=>`<div><b>${w.num}. ${w.dir==='h'?'→':'↓'}</b> ${esc(w.de)} <span class="muted">(${w.jp.length} ${L('Silben','syllables')})</span></div>`).join('')}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="crAgain" type="button" class="btn wide">${L('Neues Kreuzwort','New crossword')}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>`<button type="button" class="kana-key" data-cr-k="${ch}">${ch}</button>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button id="crCheck" type="button" class="btn" style="font-size:12.5px;padding:8px 4px">${L('✓ Prüfen','✓ Check')}</button><button id="crHint" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('💡 Tipp','💡 Hint')}</button><button id="crDel" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${L('⌫ Leeren','⌫ Clear')}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">✏️ ${tr("ui.c0e6b0388089")}</h2><span class="pill">🏆 ${best}</span></div><div class="cr-grid">${gridHtml}</div><div style="display:grid;gap:4px;font-size:12.5px;margin:6px 0">${g.words.map(w=>`<div><b>${w.num}. ${w.dir==='h'?'→':'↓'}</b> ${esc(w.de)} <span class="muted">(${w.jp.length} ${tr("ui.6e5570045f31")})</span></div>`).join('')}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="crAgain" type="button" class="btn wide">${tr("ui.a1ea84cf2c29")}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>`<button type="button" class="kana-key" data-cr-k="${ch}">${ch}</button>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button id="crCheck" type="button" class="btn" style="font-size:12.5px;padding:8px 4px">${tr("ui.e6f1286ba315")}</button><button id="crHint" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.3da59540a5e9")}</button><button id="crDel" type="button" class="btn secondary" style="font-size:12.5px;padding:8px 4px">${tr("ui.1216c69f3ad4")}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#crAgain'))$('#crAgain').onclick=startCross;
  view.querySelectorAll('[data-cr-c]').forEach(b=>b.onclick=()=>{if(g.over)return;const [r,c]=b.dataset.crC.split(',').map(Number);g.sel={r,c};renderCross()});
  if($('#crDel'))$('#crDel').onclick=()=>{if(!g.sel||g.over)return;g.user[g.sel.r][g.sel.c]='';g.checked=false;renderCross()};
- if($('#crHint'))$('#crHint').onclick=()=>{if(!g.sel||g.over)return;g.user[g.sel.r][g.sel.c]=g.sol[g.sel.r][g.sel.c];g.checked=false;g.msg=L('💡 Silbe eingetragen.','💡 Syllable filled in.');renderCross()};
+ if($('#crHint'))$('#crHint').onclick=()=>{if(!g.sel||g.over)return;g.user[g.sel.r][g.sel.c]=g.sol[g.sel.r][g.sel.c];g.checked=false;g.msg=tr("ui.3b7a5fcc42c8");renderCross()};
  view.querySelectorAll('[data-cr-k]').forEach(b=>b.onclick=()=>{
   if(!g.sel||g.over)return;g.user[g.sel.r][g.sel.c]=b.dataset.crK;g.checked=false;
   const active=g.words.find(w=>{const dr=w.dir==='v'?1:0,dc=w.dir==='h'?1:0;for(let i=0;i<w.jp.length;i++){if(w.r+dr*i===g.sel.r&&w.c+dc*i===g.sel.c)return true}return false});
@@ -1029,8 +1029,8 @@ function renderCross(){
  if($('#crCheck'))$('#crCheck').onclick=()=>{
   g.checked=true;let ok=true,filled=0,tot=0;
   for(let r=0;r<CR_N;r++)for(let c=0;c<CR_N;c++)if(g.sol[r][c]){tot++;if(g.user[r][c])filled++;if(g.user[r][c]!==g.sol[r][c])ok=false}
-  if(ok){g.over=true;const h=gameHighs();h.cross=(h.cross||0)+1;state.xp+=30;recordActivity('answers',1,30);bumpDailyQuest('games',1);streak();save();playFeedback(true);g.msg=L('🏆 Perfekt gelöst! +30 XP','🏆 Perfectly solved! +30 XP')}
-  else{playFeedback(false);g.msg=L(`Noch ${tot-filled>0?(tot-filled)+' Felder leer / ':''}rot markierte Felder prüfen.`,`${tot-filled>0?(tot-filled)+' squares empty / ':''}check the squares marked in red.`)}
+  if(ok){g.over=true;const h=gameHighs();h.cross=(h.cross||0)+1;state.xp+=30;recordActivity('answers',1,30);bumpDailyQuest('games',1);streak();save();playFeedback(true);g.msg=tr("ui.d30512f50de0")}
+  else{playFeedback(false);g.msg=tr("ui.9868e36aa234", [tot-filled>0?(tot-filled)+' Felder leer / ':''], [tot-filled>0?(tot-filled)+' squares empty / ':''])}
   renderCross();
  };
 }
@@ -1057,7 +1057,7 @@ function sushiTick(){
  g.plates.forEach(p=>{p.x-=speed});
  const missed=g.plates.find(p=>p.ok&&p.x<-24);
  if(missed){
-  g.hearts--;g.kombo=0;playFeedback(false);g.msg=L(`Verpasst! „${g.target.de}“ = ${g.target.jp}`,`Missed! “${g.target.de}” = ${g.target.jp}`);
+  g.hearts--;g.kombo=0;playFeedback(false);g.msg=tr("ui.70e3a0f986f2", [g.target.de, g.target.jp], [g.target.de, g.target.jp]);
   if(g.hearts<=0){g.over=true;const h=gameHighs();if(g.score>(h.sushi||0))h.sushi=g.score;bumpDailyQuest('games',1);save();clearInterval(gameTimer);gameTimer=null;renderSushi();return}
   sushiNextRound(g);
  }
@@ -1066,14 +1066,14 @@ function sushiTick(){
 }
 function startSushi(){
  stopGames();
- const g={kind:'sushi',target:{jp:'えき',de:'Bahnhof'},plates:[],hearts:3,score:0,kombo:0,paused:false,msg:L('Tippe den passenden Teller an!','Tap the matching plate!'),over:false};
+ const g={kind:'sushi',target:{jp:'えき',de:'Bahnhof'},plates:[],hearts:3,score:0,kombo:0,paused:false,msg:tr("ui.ffbf8c99b972"),over:false};
  sushiNextRound(g);gameState=g;renderSushi();
  gameTimer=setInterval(sushiTick,180);
 }
 function renderSushi(){
  const g=gameState;if(!g||g.kind!=='sushi')return;
  const best=gameHighs().sushi||0;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🍣 ${L('Sushi-Fließband','Sushi Conveyor')}</h2><span id="suHud" class="pill">❤️ ${g.hearts} · ⭐ ${g.score} · 🔥 ${g.kombo} · 🏆 ${best}</span></div><p style="text-align:center;margin:8px 0">${L('Bestellung:','Order:')} <b id="suTargetDe">${esc(g.target.de)}</b></p><div id="suBelt" class="su-belt"></div><div id="suMsg" class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<div class="feedback" style="text-align:center"><b>${L('Spiel vorbei!','Game over!')}</b> · ${L('Punkte:','Score:')} ${g.score} · ${L('Bestwert:','Best:')} ${best}</div><button id="suAgain" type="button" class="btn wide">${L('Nochmal spielen','Play again')}</button>`:`<button id="suPause" type="button" class="btn secondary wide">${g.paused?L('▶ Weiter','▶ Resume'):L('⏸ Pause','⏸ Pause')}</button>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🍣 ${tr("ui.6e9167535157")}</h2><span id="suHud" class="pill">❤️ ${g.hearts} · ⭐ ${g.score} · 🔥 ${g.kombo} · 🏆 ${best}</span></div><p style="text-align:center;margin:8px 0">${tr("ui.b7db488d7b04")} <b id="suTargetDe">${esc(g.target.de)}</b></p><div id="suBelt" class="su-belt"></div><div id="suMsg" class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<div class="feedback" style="text-align:center"><b>${tr("ui.57cb3424688b")}</b> · ${tr("ui.f60e0e8d618a")} ${g.score} · ${tr("ui.a5308b6880e3")} ${best}</div><button id="suAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button>`:`<button id="suPause" type="button" class="btn secondary wide">${g.paused?tr("ui.f16855416869"):tr("ui.4d6d3ff71052")}</button>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();sushiUpdateDom();
  if($('#suAgain'))$('#suAgain').onclick=startSushi;
  if($('#suPause'))$('#suPause').onclick=()=>{g.paused=!g.paused;renderSushi()};
@@ -1084,9 +1084,9 @@ function renderSushi(){
   if(p.ok){
    g.score+=10+g.kombo*2;g.kombo++;const h=gameHighs();if(g.score>(h.sushi||0))h.sushi=g.score;
    state.xp+=10;recordActivity('answers',1,10);bumpDailyQuest('games',1);streak();save();playFeedback(true);
-   g.msg=L(`🎉 Lecker! ${p.jp} = ${p.de}`,`🎉 Yummy! ${p.jp} = ${p.de}`);sushiNextRound(g);sushiUpdateDom();
+   g.msg=tr("ui.c79bd133d0af", [p.jp, p.de], [p.jp, p.de]);sushiNextRound(g);sushiUpdateDom();
   }else{
-   g.hearts--;g.kombo=0;playFeedback(false);g.msg=L(`❌ Falscher Teller! Das war „${p.de}“.`,`❌ Wrong plate! That was “${p.de}”.`);
+   g.hearts--;g.kombo=0;playFeedback(false);g.msg=tr("ui.107e87e8260b", [p.de], [p.de]);
    if(g.hearts<=0){g.over=true;const h=gameHighs();if(g.score>(h.sushi||0))h.sushi=g.score;bumpDailyQuest('games',1);save();if(gameTimer){clearInterval(gameTimer);gameTimer=null}renderSushi();return}
    g.plates=g.plates.filter(x=>x.id!==p.id);sushiUpdateDom();
   }
@@ -1108,18 +1108,18 @@ function bombeTick(){
  const fill=$('#bmFill'),sec=$('#bmSec');
  if(fill)fill.style.width=Math.max(0,g.timeMs/g.maxMs*100)+'%';
  if(sec)sec.textContent=(Math.max(0,g.timeMs)/1000).toFixed(1)+' s';
- if(g.timeMs<=0){g.over=true;g.msg=L('💥 Bumm! Zeit abgelaufen.','💥 Boom! Time is up.');const h=gameHighs();if(g.score>(h.bombe||0))h.bombe=g.score;bumpDailyQuest('games',1);save();playFeedback(false);clearInterval(gameTimer);gameTimer=null;renderBombe()}
+ if(g.timeMs<=0){g.over=true;g.msg=tr("ui.2e012f6a6427");const h=gameHighs();if(g.score>(h.bombe||0))h.bombe=g.score;bumpDailyQuest('games',1);save();playFeedback(false);clearInterval(gameTimer);gameTimer=null;renderBombe()}
 }
 function startBombe(){
  stopGames();
- const g={kind:'bombe',head:'あ',opts:[],score:0,maxMs:10000,timeMs:10000,msg:L('Wähle schnell ein Wort, das mit der Silbe beginnt!','Quickly pick a word that starts with the syllable!'),over:false};
+ const g={kind:'bombe',head:'あ',opts:[],score:0,maxMs:10000,timeMs:10000,msg:tr("ui.5813db872a95"),over:false};
  bombeNext(g);gameState=g;renderBombe();
  gameTimer=setInterval(bombeTick,100);
 }
 function renderBombe(){
  const g=gameState;if(!g||g.kind!=='bombe')return;
  const best=gameHighs().bombe||0;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">💣 ${L('Silben-Bombe','Syllable Bomb')}</h2><span class="pill">🔥 ${g.score} · 🏆 ${best}</span></div><div style="text-align:center;margin:8px 0"><div class="muted" style="font-size:13px">${L('Beginnt mit:','Starts with:')}</div><div lang="ja" style="font-size:44px;font-weight:900;color:var(--accent);line-height:1.1">「${esc(g.head)}」</div><div id="bmSec" style="font-weight:700;font-size:13px">${(Math.max(0,g.timeMs)/1000).toFixed(1)} s</div></div><div class="tf-bar"><div id="bmFill" class="tf-fill" style="width:${Math.max(0,g.timeMs/g.maxMs*100)}%"></div></div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="bmAgain" type="button" class="btn wide">${L('Nochmal spielen','Play again')}</button>`:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${g.opts.map((w,i)=>`<button type="button" class="btn secondary" data-bm-i="${i}" lang="ja" style="font-size:18px;font-weight:800;min-height:52px">${esc(w.jp)}</button>`).join('')}</div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">💣 ${tr("ui.42ef3c1e6343")}</h2><span class="pill">🔥 ${g.score} · 🏆 ${best}</span></div><div style="text-align:center;margin:8px 0"><div class="muted" style="font-size:13px">${tr("ui.a2518d0c54a9")}</div><div lang="ja" style="font-size:44px;font-weight:900;color:var(--accent);line-height:1.1">「${esc(g.head)}」</div><div id="bmSec" style="font-weight:700;font-size:13px">${(Math.max(0,g.timeMs)/1000).toFixed(1)} s</div></div><div class="tf-bar"><div id="bmFill" class="tf-fill" style="width:${Math.max(0,g.timeMs/g.maxMs*100)}%"></div></div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="bmAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button>`:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${g.opts.map((w,i)=>`<button type="button" class="btn secondary" data-bm-i="${i}" lang="ja" style="font-size:18px;font-weight:800;min-height:52px">${esc(w.jp)}</button>`).join('')}</div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#bmAgain'))$('#bmAgain').onclick=startBombe;
  view.querySelectorAll('[data-bm-i]').forEach(b=>b.onclick=()=>{
@@ -1128,7 +1128,7 @@ function renderBombe(){
    g.score++;const h=gameHighs();if(g.score>(h.bombe||0))h.bombe=g.score;
    state.xp+=5;recordActivity('answers',1,5);bumpDailyQuest('games',1);streak();save();playFeedback(true);
    g.msg=`✅ ${w.jp} = ${w.de}`;bombeNext(g);renderBombe();
-  }else{g.timeMs-=2000;playFeedback(false);g.msg=L(`❌ „${w.jp}“ beginnt nicht mit ${g.head}! (-2 s)`,`❌ “${w.jp}” does not start with ${g.head}! (-2 s)`);renderBombe()}
+  }else{g.timeMs-=2000;playFeedback(false);g.msg=tr("ui.e7de0cdffc25", [w.jp, g.head], [w.jp, g.head]);renderBombe()}
  });
 }
 // Spiel 17: Hör-Memory (Audio-Paare)
@@ -1136,13 +1136,13 @@ function startAudioMem(){
  stopGames();
  const pool=rand(pureHiraWords(2,5)).slice(0,6);
  const cards=rand(pool.flatMap((w,i)=>[{id:i*2,pid:i,kind:'audio',jp:w.jp,de:w.de,done:false},{id:i*2+1,pid:i,kind:'de',jp:w.jp,de:w.de,done:false}]));
- gameState={kind:'audioMem',cards,open:[],moves:0,lock:false,lastAudio:'',over:false,msg:L('Hör-Karten (🔊) spielen per Audio – finde das deutsche Paar!','Audio cards (🔊) play sound – find the matching English pair!')};
+ gameState={kind:'audioMem',cards,open:[],moves:0,lock:false,lastAudio:'',over:false,msg:tr("ui.c29594e475d9")};
  renderAudioMem();
 }
 function renderAudioMem(){
  const g=gameState;if(!g||g.kind!=='audioMem')return;
  const best=gameHighs().audioMem||0,donePairs=g.cards.filter(c=>c.done).length/2;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🎧 ${L('Hör-Memory','Audio Memory')}</h2><span class="pill">${L('Paare','Pairs')} ${donePairs}/6 · ${L('Züge','Moves')} ${g.moves} · 🏆 ${best?best+' '+L('Z.','m.'):'—'}</span></div><div class="am-grid">${g.cards.map((c,i)=>{const isOpen=g.open.includes(i)||c.done;let txt='?';if(c.done)txt=`${c.jp}<small class="muted">${c.de}</small>`;else if(isOpen)txt=c.kind==='audio'?L('🔊 Anhören','🔊 Listen'):esc(c.de);return`<button type="button" class="am-card${c.done?' ok':isOpen?' flip':''}" data-am-i="${i}" ${c.done?'disabled':''}>${txt}</button>`}).join('')}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="amAgain" type="button" class="btn wide">${L('Neues Hör-Memory','New game')}</button>`:`<button id="amReplay" type="button" class="btn secondary wide" ${g.lastAudio?'':'disabled'}>${L('🔊 Letztes Audio nochmal','🔊 Replay last audio')}</button>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🎧 ${tr("ui.2a60358e7ee5")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${donePairs}/6 · ${tr("ui.c71e9f13400a")} ${g.moves} · 🏆 ${best?best+' '+tr("ui.6b330c3f0efb"):'—'}</span></div><div class="am-grid">${g.cards.map((c,i)=>{const isOpen=g.open.includes(i)||c.done;let txt='?';if(c.done)txt=`${c.jp}<small class="muted">${c.de}</small>`;else if(isOpen)txt=c.kind==='audio'?tr("ui.ddf514d231f1"):esc(c.de);return`<button type="button" class="am-card${c.done?' ok':isOpen?' flip':''}" data-am-i="${i}" ${c.done?'disabled':''}>${txt}</button>`}).join('')}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="amAgain" type="button" class="btn wide">${tr("ui.5b6908c6badb")}</button>`:`<button id="amReplay" type="button" class="btn secondary wide" ${g.lastAudio?'':'disabled'}>${tr("ui.3469207afd27")}</button>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#amAgain'))$('#amAgain').onclick=startAudioMem;
  if($('#amReplay'))$('#amReplay').onclick=()=>{if(g.lastAudio)speakJapanese(g.lastAudio)};
@@ -1154,11 +1154,11 @@ function renderAudioMem(){
   if(g.open.length<2){renderAudioMem();return}
   g.moves++;const [i1,i2]=g.open,a=g.cards[i1],d=g.cards[i2];
   if(a.pid===d.pid&&a.kind!==d.kind){
-   a.done=true;d.done=true;g.open=[];playFeedback(true);g.msg=L(`🎉 Paar gefunden: ${a.jp} = ${a.de}`,`🎉 Pair found: ${a.jp} = ${a.de}`);
-   if(g.cards.every(x=>x.done)){g.over=true;const h=gameHighs();if(!h.audioMem||g.moves<h.audioMem)h.audioMem=g.moves;state.xp+=25;recordActivity('answers',1,25);bumpDailyQuest('games',1);streak();save();g.msg=L(`🏆 Alle 6 Paare in ${g.moves} Zügen! +25 XP`,`🏆 All 6 pairs in ${g.moves} moves! +25 XP`)}
+   a.done=true;d.done=true;g.open=[];playFeedback(true);g.msg=tr("ui.267c54dd131d", [a.jp, a.de], [a.jp, a.de]);
+   if(g.cards.every(x=>x.done)){g.over=true;const h=gameHighs();if(!h.audioMem||g.moves<h.audioMem)h.audioMem=g.moves;state.xp+=25;recordActivity('answers',1,25);bumpDailyQuest('games',1);streak();save();g.msg=tr("ui.e479b2d738b0", [g.moves], [g.moves])}
    renderAudioMem();
   }else{
-   g.lock=true;playFeedback(false);g.msg=L('Nicht passend – merk dir die Position!','No match – remember the position!');renderAudioMem();
+   g.lock=true;playFeedback(false);g.msg=tr("ui.9a54286598d4");renderAudioMem();
    setTimeout(()=>{if(gameState!==g)return;g.open=[];g.lock=false;renderAudioMem()},850);
   }
  });
@@ -1187,35 +1187,35 @@ function startLadder(){
  const pz=buildLadderPuzzle(),dict=scrabbleDict();
  const keySet=new Set(pz.path.flatMap(w=>[...w]));
  const keys=kanaKeys([...keySet].join(''),15);
- gameState={kind:'ladder',chain:[pz.start],goal:pz.goal,solution:pz.path,cur:[...pz.start.jp],selPos:0,keys,over:false,msg:L(`Ändere pro Schritt genau 1 Silbe bis „${pz.goal.de}“.`,`Change exactly 1 syllable per step until “${pz.goal.de}”.`)};
+ gameState={kind:'ladder',chain:[pz.start],goal:pz.goal,solution:pz.path,cur:[...pz.start.jp],selPos:0,keys,over:false,msg:tr("ui.0beab04b17e2", [pz.goal.de], [pz.goal.de])};
  renderLadder();
 }
 function renderLadder(){
  const g=gameState;if(!g||g.kind!=='ladder')return;
  const best=gameHighs().ladder||0;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><div class="row"><h2 style="margin:0">🪜 ${L('Wort-Leiter','Word Ladder')}</h2><span class="pill">${L('Züge','Moves')} ${g.chain.length-1} · 🏆 ${best}</span></div><p style="text-align:center;margin:6px 0">${L('Ziel:','Goal:')} <b lang="ja">${esc(g.goal.jp)}</b> <span class="muted">(${esc(g.goal.de)})</span></p><div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0">${g.chain.map(w=>`<span class="pill" lang="ja">${esc(w.jp)} (${esc(w.de)})</span>`).join('<span class="muted">→</span>')}</div><div class="ld-chain" lang="ja">${g.cur.map((ch,i)=>`<button type="button" class="ld-slot${g.selPos===i?' sel':''}" data-ld-pos="${i}">${esc(ch)}</button>`).join('')}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="ldAgain" type="button" class="btn wide">${L('Neue Wort-Leiter','New ladder')}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>`<button type="button" class="kana-key" data-ld-k="${ch}">${ch}</button>`).join('')}</div><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button id="ldHint" type="button" class="btn secondary">${L('💡 Tipp','💡 Hint')}</button><button id="ldBack" type="button" class="btn secondary" ${g.chain.length>1?'':'disabled'}>${L('↩ Schritt zurück','↩ Step back')}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${L('← Zu den Mini-Games','← Back to mini-games')}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🪜 ${tr("ui.fd7e25a97117")}</h2><span class="pill">${tr("ui.c71e9f13400a")} ${g.chain.length-1} · 🏆 ${best}</span></div><p style="text-align:center;margin:6px 0">${tr("ui.46ce0c49f12d")} <b lang="ja">${esc(g.goal.jp)}</b> <span class="muted">(${esc(g.goal.de)})</span></p><div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0">${g.chain.map(w=>`<span class="pill" lang="ja">${esc(w.jp)} (${esc(w.de)})</span>`).join('<span class="muted">→</span>')}</div><div class="ld-chain" lang="ja">${g.cur.map((ch,i)=>`<button type="button" class="ld-slot${g.selPos===i?' sel':''}" data-ld-pos="${i}">${esc(ch)}</button>`).join('')}</div><div class="feedback" style="text-align:center;font-size:13px;margin:6px 0">${esc(g.msg)}</div>${g.over?`<button id="ldAgain" type="button" class="btn wide">${tr("ui.8bb822e60847")}</button>`:`<div class="kana-kbd" lang="ja">${g.keys.map(ch=>`<button type="button" class="kana-key" data-ld-k="${ch}">${ch}</button>`).join('')}</div><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button id="ldHint" type="button" class="btn secondary">${tr("ui.3da59540a5e9")}</button><button id="ldBack" type="button" class="btn secondary" ${g.chain.length>1?'':'disabled'}>${tr("ui.8d1b3ef700c4")}</button></div>`}<button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  bindGameNav();
  if($('#ldAgain'))$('#ldAgain').onclick=startLadder;
  view.querySelectorAll('[data-ld-pos]').forEach(b=>b.onclick=()=>{g.selPos=Number(b.dataset.ldPos);renderLadder()});
  if($('#ldBack'))$('#ldBack').onclick=()=>{if(g.chain.length>1){g.chain.pop();g.cur=[...g.chain[g.chain.length-1].jp];renderLadder()}};
- if($('#ldHint'))$('#ldHint').onclick=()=>{const next=g.solution[g.chain.length]||g.goal.jp;g.msg=L(`💡 Tipp: Nächstes mögliches Wort ist „${next}“.`,`💡 Tip: the next possible word is “${next}”.`);renderLadder()};
+ if($('#ldHint'))$('#ldHint').onclick=()=>{const next=g.solution[g.chain.length]||g.goal.jp;g.msg=tr("ui.46f2fd74ec76", [next], [next]);renderLadder()};
  view.querySelectorAll('[data-ld-k]').forEach(b=>b.onclick=()=>{
   if(g.over)return;const last=g.chain[g.chain.length-1].jp,cand=[...last];cand[g.selPos]=b.dataset.ldK;const str=cand.join('');
   if(str===last)return;
   const entry=scrabbleDict().get(str);
-  if(!entry){g.msg=L(`❌ „${str}“ ist nicht im Wörterbuch.`,`❌ “${str}” is not in the dictionary.`);playFeedback(false);renderLadder();return}
-  if(g.chain.some(x=>x.jp===str)){g.msg=L(`„${str}“ war schon in der Kette.`,`“${str}” is already in the chain.`);renderLadder();return}
+  if(!entry){g.msg=tr("ui.bb35941c2b09", [str], [str]);playFeedback(false);renderLadder();return}
+  if(g.chain.some(x=>x.jp===str)){g.msg=tr("ui.b9ff279d2e34", [str], [str]);renderLadder();return}
   g.chain.push({jp:str,de:entry.de});g.cur=[...str];playFeedback(true);g.msg=`✅ ${str} = ${entry.de}`;
-  if(str===g.goal.jp){g.over=true;const h=gameHighs();h.ladder=(h.ladder||0)+1;state.xp+=25;recordActivity('answers',1,25);bumpDailyQuest('games',1);streak();save();g.msg=L(`🏆 Ziel in ${g.chain.length-1} Zügen erreicht! +25 XP`,`🏆 Goal reached in ${g.chain.length-1} moves! +25 XP`)}
+  if(str===g.goal.jp){g.over=true;const h=gameHighs();h.ladder=(h.ladder||0)+1;state.xp+=25;recordActivity('answers',1,25);bumpDailyQuest('games',1);streak();save();g.msg=tr("ui.b0b91a0356b0", [g.chain.length-1], [g.chain.length-1])}
   renderLadder();
  });
 }
 let gamesFilterQuery='';
 const GAME_GROUPS=[
- {id:'word',ico:'🔤',de:'Wort & Silben',en:'Word & Syllables',ids:['goShiri','goSakura','goAnagram','goWordle','goWabe','goLadder']},
- {id:'speed',ico:'⚡',de:'Tempo & Arcade',en:'Speed & Arcade',ids:['goBlitz','goFall','goTf','goMatch5','goSnake','goSushi','goBombe']},
- {id:'puzzle',ico:'🧩',de:'Rätsel & Brett',en:'Puzzles & Board',ids:['goScrabble','goSuchsel','goConn','goCross']},
- {id:'memory',ico:'🎧',de:'Hören & Memory',en:'Listening & Memory',ids:['goMemory','goAudioMem']}
+ {id:'word',ico:'🔤',de:deText("de.bf314cba1a03"),en:enText("en.1b20a1c0bdb6"),ids:['goShiri','goSakura','goAnagram','goWordle','goWabe','goLadder']},
+ {id:'speed',ico:'⚡',de:'Tempo & Arcade',en:enText("en.eeeda4654178"),ids:['goBlitz','goFall','goTf','goMatch5','goSnake','goSushi','goBombe']},
+ {id:'puzzle',ico:'🧩',de:deText("de.1f89bbf0e755"),en:enText("en.1dab10d6c45e"),ids:['goScrabble','goSuchsel','goConn','goCross']},
+ {id:'memory',ico:'🎧',de:deText("de.7c07f1d8191b"),en:enText("en.fe7b39e146a5"),ids:['goMemory','goAudioMem']}
 ];
 function renderGamesHub(){
  if(gameState){
@@ -1240,27 +1240,27 @@ function renderGamesHub(){
  }
  const h=gameHighs(),gp=_effectiveGamePool(),gpN=gamePoolCount(),enG=(EN().games)||{},totFmt=totalItems().toLocaleString(isEn()?'en-US':'de-DE');
  const gLbl=(id,deT,deD)=>isEn()&&enG[id]?[enG[id][0],enG[id][1]]:[deT,deD];
- const gpOpts=[['all',L('🌐 Alle','🌐 All')],['learned',L('✅ Gelernt','✅ Learned')],...(isLevelEnabled('A1')?[['A1','A1']]:[]),...((isLevelEnabled('A1')||isLevelEnabled('A2'))?[['A1A2','A1–A2']]:[]),...(isLevelEnabled('B1')?[['B1','B1']]:[]),...(isLevelEnabled('B2')?[['B2','B2']]:[]),...(state.customDecks||[]).filter(d=>d.keys&&d.keys.length).map(d=>['deck:'+d.id,'📁 '+d.name])];
+ const gpOpts=[['all',tr("ui.ef9191ac2616")],['learned',tr("ui.ae08805bac92")],...(isLevelEnabled('A1')?[['A1','A1']]:[]),...((isLevelEnabled('A1')||isLevelEnabled('A2'))?[['A1A2','A1–A2']]:[]),...(isLevelEnabled('B1')?[['B1','B1']]:[]),...(isLevelEnabled('B2')?[['B2','B2']]:[]),...(state.customDecks||[]).filter(d=>d.keys&&d.keys.length).map(d=>['deck:'+d.id,'📁 '+d.name])];
  const gCards=[
-  ['goBlitz','⚡','60-Sekunden-Blitzrunde','Reaktions-Quiz auf Zeit (60 Sek.)',`🏆 ${L('Bestwert','Best')}: ${Math.max(0,...Object.values(state.blitzBest||{}))}`],
-  ['goShiri','🔗','Shiritori (しりとり)','Wortkette gegen die App',`🏆 ${L('Bestwert','Best')}: ${h.shiritori||0}`],
-  ['goMemory','🃏','Vokabel-Memory','6 Paare (JP ↔ DE) aufdecken',`🏆 ${L('Bestwert','Best')}: ${h.memory?h.memory+' '+L('Züge','moves'):'—'}`],
-  ['goFall','🌧️','Kana-/Wort-Fall (Arcade)','Herabfallende Wörter rechtzeitig antippen',`🏆 ${L('Bestwert','Best')}: ${h.fall||0}`],
-  ['goTf','⚡','Richtig/Falsch-Sprint','3-Sekunden-Entscheidung mit Kombo',`🏆 ${L('Bestwert','Best')}: ${h.tf||0}`],
-  ['goMatch5','🔗','Match-5-Verbinden','5 Paare JP ↔ DE auf Zeit',`🏆 ${L('Bestzeit','Best')}: ${h.match5?h.match5.toFixed(1)+' s':'—'}`],
-  ['goSakura','🌸','Sakura-Wortraten','Silben erraten, bevor 6 Blütenblätter fallen',`🏆 ${L('Serie','Streak')}: ${h.sakura||0}`],
-  ['goAnagram','🔀','Silben-Salat (Anagramm)','Gemischte Silben zum Wort ordnen',`🏆 ${L('Serie','Streak')}: ${h.anagram||0}`],
-  ['goWordle','🟩','Kana-Wordle (ことば当て)','3–4-Silben-Wort in 6 Versuchen',`🏆 ${L('Siege','Wins')}: ${h.wordle||0}`],
-  ['goSnake','🐍','Wort-Snake','Silben in der richtigen Reihenfolge fressen',`🏆 ${L('Bestwert','Best')}: ${h.snake||0}`],
-  ['goScrabble','🀄','Solo-Scrabble','Kana-Wörter auf dem 7×7-Brett legen',`🏆 ${L('Bestwert','Best')}: ${h.scrabble||0}`],
-  ['goSuchsel','🔍','Kana-Suchsel (Wortsuche)','5 Wörter im 8×8-Gitter finden',`🏆 ${L('Gelöst','Solved')}: ${h.suchsel||0}`],
-  ['goWabe','🍯','Kana-Wabe (Spelling Bee)','Wörter mit Pflicht-Silbe in der Mitte',`🏆 ${L('Bestwert','Best')}: ${h.wabe||0}`],
-  ['goConn','🟦','4×4-Verbindungen','16 Wörter in 4 Themen gruppieren',`🏆 ${L('Gelöst','Solved')}: ${h.conn||0}`],
-  ['goCross','✏️','Mini-Kreuzworträtsel','6×6 automatisch aus deinem Wortschatz',`🏆 ${L('Gelöst','Solved')}: ${h.cross||0}`],
-  ['goSushi','🍣','Sushi-Fließband','Passende Teller rechtzeitig antippen',`🏆 ${L('Bestwert','Best')}: ${h.sushi||0}`],
-  ['goBombe','💣','Silben-Bombe','10-Sek.-Kettenreaktion mit Start-Silbe',`🏆 ${L('Bestwert','Best')}: ${h.bombe||0}`],
-  ['goAudioMem','🎧','Hör-Memory (Audio)','TTS-Paare ↔ Deutsch finden',`🏆 ${L('Bestwert','Best')}: ${h.audioMem?h.audioMem+' '+L('Züge','moves'):'—'}`],
-  ['goLadder','🪜','Wort-Leiter','Per 1-Silben-Wechsel ans Ziel',`🏆 ${L('Gelöst','Solved')}: ${h.ladder||0}`]
+  ['goBlitz','⚡','60-Sekunden-Blitzrunde',deText("de.9683032e1864"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${Math.max(0,...Object.values(state.blitzBest||{}))}`],
+  ['goShiri','🔗','Shiritori (しりとり)','Wortkette gegen die App',`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.shiritori||0}`],
+  ['goMemory','🃏','Vokabel-Memory','6 Paare (JP ↔ DE) aufdecken',`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.memory?h.memory+' '+tr("ui.27a11603b815"):'—'}`],
+  ['goFall','🌧️',deText("de.ed15fc798073"),deText("de.f1da3bf65d42"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.fall||0}`],
+  ['goTf','⚡',deText("de.0fc9c0c919c3"),deText("de.2ef347880dac"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.tf||0}`],
+  ['goMatch5','🔗','Match-5-Verbinden',deText("de.8c9bd1e00ba1"),`🏆 ${tr("ui.92163f3f3daa")}: ${h.match5?h.match5.toFixed(1)+' s':'—'}`],
+  ['goSakura','🌸','Sakura-Wortraten',deText("de.a9ee8c97d49f"),`🏆 ${tr("ui.c8fa11515b11")}: ${h.sakura||0}`],
+  ['goAnagram','🔀','Silben-Salat (Anagramm)',deText("de.251e5a358b36"),`🏆 ${tr("ui.c8fa11515b11")}: ${h.anagram||0}`],
+  ['goWordle','🟩','Kana-Wordle (ことば当て)',deText("de.7ca09c697eb0"),`🏆 ${tr("ui.44a3048fe1f8")}: ${h.wordle||0}`],
+  ['goSnake','🐍',deText("de.78ba780ba152"),deText("de.9c437c922410"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.snake||0}`],
+  ['goScrabble','🀄','Solo-Scrabble',deText("de.7c22468630b3"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.scrabble||0}`],
+  ['goSuchsel','🔍','Kana-Suchsel (Wortsuche)',deText("de.03ff3ea17ccf"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.suchsel||0}`],
+  ['goWabe','🍯','Kana-Wabe (Spelling Bee)',deText("de.524122c3239e"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.wabe||0}`],
+  ['goConn','🟦','4×4-Verbindungen',deText("de.38715977d38e"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.conn||0}`],
+  ['goCross','✏️',deText("de.3b60f4946072"),'6×6 automatisch aus deinem Wortschatz',`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.cross||0}`],
+  ['goSushi','🍣',deText("de.f78fa64f9eb0"),'Passende Teller rechtzeitig antippen',`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.sushi||0}`],
+  ['goBombe','💣','Silben-Bombe',deText("de.56e89b0ba06f"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.bombe||0}`],
+  ['goAudioMem','🎧',deText("de.bd6080596ecf"),'TTS-Paare ↔ Deutsch finden',`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.audioMem?h.audioMem+' '+tr("ui.27a11603b815"):'—'}`],
+  ['goLadder','🪜',deText("de.4bb0fadf74ad"),deText("de.cd13d5928203"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.ladder||0}`]
  ];
  const cardMap=new Map(gCards.map(c=>[c[0],c]));
  const q=gamesFilterQuery.trim().toLowerCase();
@@ -1270,14 +1270,14 @@ function renderGamesHub(){
   const items=g.ids.map(id=>cardMap.get(id)).filter(c=>{if(!c)return false;const [t,d]=gLbl(c[0],c[2],c[3]);return !q||(t+' '+d).toLowerCase().includes(q)});
   if(!items.length)return'';
   const isOpen=q?true:!col[g.id];
-  return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(L(g.de,g.en))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,dt,dd,hs])=>{const [t,d]=gLbl(id,dt,dd);return `<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`}).join('')}</div></details>`;
- }).join('')||`<section class="card empty">${L('Kein Mini-Game gefunden.','No mini-game found.')}</section>`;
- view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card hero"><span class="pill">🎮 Mini-Games</span><h2 style="margin-top:10px">${L('Spielerisch Japanisch üben','Practice Japanese through play')}</h2><p class="muted">${L(`19 schnelle Offline-Spiele in 4 Gruppen mit deinen ${totFmt} Einträgen &amp; lokalen Highscores in IndexedDB.`,`19 quick offline games in 4 groups with your ${totFmt} entries &amp; local highscores in IndexedDB.`)}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${L('🔍 Spiel filtern (z. B. Wordle, Memory)…','🔍 Filter games (e.g. Wordle, Memory)…')}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?L('Alle auf','Expand all'):L('Alle zu','Collapse all')}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${L('🎯 Wortschatz-Filter','🎯 Vocabulary Filter')}</b><span class="pill">${gpN} ${L('Wörter','words')}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${id}" aria-pressed="${gp===id}">${lbl}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${L('Bei zu wenig passenden Wörtern wird automatisch auf den Gesamtpool erweitert.','Automatically expands to the full pool when too few words match.')}</p>`:''}</section>${groupsHtml}`;
+  return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(localePair(g.de,g.en))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,dt,dd,hs])=>{const [t,d]=gLbl(id,dt,dd);return `<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`}).join('')}</div></details>`;
+ }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 Mini-Games</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${gpN} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${id}" aria-pressed="${gp===id}">${lbl}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section>${groupsHtml}`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
  const gf=$('#gamesFilter');if(gf)gf.oninput=e=>{gamesFilterQuery=e.target.value;const st=gf.selectionStart;renderGamesHub();const nf=$('#gamesFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
  const gta=$('#gamesToggleAll');if(gta)gta.onclick=()=>{const nowAll=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);state.gamesCollapsed={};if(!nowAll)for(const g of GAME_GROUPS)state.gamesCollapsed[g.id]=true;save();renderGamesHub()};
- view.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?L('Alle auf','Expand all'):L('Alle zu','Collapse all')}}));
+ view.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
  const bind=(id,fn)=>{const el=$('#'+id);if(el)el.onclick=fn};
  bind('goBlitz',()=>{stopGames();tab='blitz';render()});
  bind('goShiri',startShiritori);
@@ -1302,28 +1302,28 @@ function renderGamesHub(){
 function ytSearchUrl(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}
 function ytmSearchUrl(q){return 'https://music.youtube.com/search?q='+encodeURIComponent(q)}
 const MEDIA_TIPS=[
- {platform:'yt',level:'A1',cat:'Comprehensible Input',title:'Comprehensible Japanese (Beginner)',query:'Comprehensible Japanese beginner',tip:'Kurze Alltagsgeschichten mit Bildern – perfekt ohne Untertitel.',tipEn:'Short everyday stories with pictures – great without subtitles.'},
- {platform:'yt',level:'A1',cat:'Grammatik',title:'Japanese Ammo with Misa',query:'Japanese Ammo with Misa absolute beginner',tip:'Sehr klare Erklärungen zu Partikeln, Verben & Höflichkeit.',tipEn:'Very clear explanations of particles, verbs and politeness.'},
- {platform:'yt',level:'A1',cat:'Alltag',title:'JapanesePod101 Absolute Beginner',query:'JapanesePod101 absolute beginner listening',tip:'Langsame Dialoge mit praktischen Alltagssätzen.',tipEn:'Slow dialogues with practical everyday sentences.'},
- {platform:'yt',level:'A2',cat:'Sprechen',title:'Speak Japanese Naturally',query:'Speak Japanese Naturally vlog',tip:'Natürliches Reisetempo durch Japan mit Fokus auf Alltag.',tipEn:'Natural travel pace through Japan with a focus on daily life.'},
- {platform:'yt',level:'A2',cat:'Podcast',title:'Japanese with Shun',query:'Japanese with Shun podcast',tip:'Genki-naher Wortschatz und entspannte Hörgeschichten.',tipEn:'Vocabulary close to Genki and relaxed listening stories.'},
- {platform:'yt',level:'B1',cat:'Vlog & Hörverstehen',title:'Akane-teki Nihongo',query:'あかね的日本語教室',tip:'Echte Alltagssituationen (Café, Zug, Einkaufen) auf natürlichem Japanisch.',tipEn:'Real everyday situations (café, train, shopping) in natural Japanese.'},
- {platform:'yt',level:'B1',cat:'Grammatik & Nuancen',title:'Sambon Juku (三本塾)',query:'三本塾 N3',tip:'Komplett auf Japanisch erklärt – super Brücke zu B1/B2.',tipEn:'Explained entirely in Japanese – a great bridge to B1/B2.'},
- {platform:'yt',level:'B1',cat:'Podcast',title:'Bite Size Japanese',query:'Bite Size Japanese podcast',tip:'Kurze 5–10-Minuten-Folgen ideal für unterwegs.',tipEn:'Short 5–10 minute episodes, ideal on the go.'},
- {platform:'yt',level:'B2',cat:'Nachrichten',title:'ANN / TBS News Japan',query:'ANNnewsCH 日本語 ニュース',tip:'Klare Nachrichtensprache für B2-Wortschatz und Hörtempo.',tipEn:'Clear news language for B2 vocabulary and listening speed.'},
- {platform:'yt',level:'B2',cat:'Podcast',title:'YUYU no Nihongo Podcast',query:'YUYUの日本語Podcast',tip:'Längere natürliche Gespräche über Kultur, Arbeit & Alltag.',tipEn:'Longer natural conversations about culture, work and daily life.'},
- {platform:'ytm',level:'A1',cat:'Balladen & Ghibli',title:'Langsame Balladen & Studio Ghibli',titleEn:'Slow ballads & Studio Ghibli',query:'スタジオジブリ 歌 歌詞',tip:'Langsames Tempo & deutliche Aussprache – ideal zum Mitlesen.',tipEn:'Slow tempo and clear pronunciation – ideal for reading along.'},
- {platform:'ytm',level:'A1',cat:'Kinder- & Lernlieder',title:'Einfache japanische Lieder',titleEn:'Simple Japanese songs',query:'日本の童謡 歌詞',tip:'Kurze Sätze und sich wiederholende Muster bleiben schnell hängen.',tipEn:'Short sentences and repeating patterns stick quickly.'},
- {platform:'ytm',level:'A2',cat:'J-Pop',title:'Eingängiger J-Pop (Aimyon / Spitz)',titleEn:'Catchy J-Pop (Aimyon / Spitz)',query:'あいみょん スピッツ',tip:'Sehr gut verständliche Alltagstexte mit klaren Refrains.',tipEn:'Very easy to understand everyday lyrics with clear choruses.'},
- {platform:'ytm',level:'A2',cat:'City Pop',title:'City Pop Klassiker',titleEn:'City Pop classics',query:'山下達郎 松任谷由実',tip:'Entspannte Rhythmen – perfekt zum passiven Einhören.',tipEn:'Relaxed rhythms – perfect for passive listening.'},
- {platform:'ytm',level:'B1',cat:'Anime OST',title:'Anime-Openings & Endings (Aimer / RADWIMPS)',titleEn:'Anime Openings & Endings (Aimer / RADWIMPS)',query:'Aimer RADWIMPS LiSA',tip:'Viele emotionale Verben und Alltagsvokabeln im Ohrwurm-Format.',tipEn:'Lots of emotional verbs and everyday vocabulary that stays in your head.'},
- {platform:'ytm',level:'B2',cat:'J-Pop / J-Rock',title:'YOASOBI, Kenshi Yonezu & Vaundy',query:'YOASOBI 米津玄師 Vaundy',tip:'Schnelles Tempo, Umgangssprache & bildreiche Ausdrücke für B2.',tipEn:'Fast tempo, colloquial language and vivid expressions for B2.'}
+ {platform:'yt',level:'A1',cat:'Comprehensible Input',title:'Comprehensible Japanese (Beginner)',query:'Comprehensible Japanese beginner',tip:deText("de.453d3bb297f6"),tipEn:enText("en.76e9b631f17d")},
+ {platform:'yt',level:'A1',cat:'Grammatik',title:'Japanese Ammo with Misa',query:'Japanese Ammo with Misa absolute beginner',tip:deText("de.90ca7896a9b5"),tipEn:enText("en.33e46595ffda")},
+ {platform:'yt',level:'A1',cat:'Alltag',title:'JapanesePod101 Absolute Beginner',query:'JapanesePod101 absolute beginner listening',tip:deText("de.c9b1aba8ad46"),tipEn:enText("en.036beb0a9e83")},
+ {platform:'yt',level:'A2',cat:'Sprechen',title:'Speak Japanese Naturally',query:'Speak Japanese Naturally vlog',tip:deText("de.3396be926544"),tipEn:enText("en.822f4c05384d")},
+ {platform:'yt',level:'A2',cat:'Podcast',title:'Japanese with Shun',query:'Japanese with Shun podcast',tip:deText("de.9f54033657a7"),tipEn:enText("en.f5d41d18416f")},
+ {platform:'yt',level:'B1',cat:deText("de.5749707c547c"),title:'Akane-teki Nihongo',query:'あかね的日本語教室',tip:deText("de.29b2dcf81af2"),tipEn:enText("en.6e46fe1ec2b2")},
+ {platform:'yt',level:'B1',cat:'Grammatik & Nuancen',title:'Sambon Juku (三本塾)',query:'三本塾 N3',tip:deText("de.160d8fa281d9"),tipEn:enText("en.427be0018555")},
+ {platform:'yt',level:'B1',cat:'Podcast',title:'Bite Size Japanese',query:'Bite Size Japanese podcast',tip:deText("de.c5e907e7654a"),tipEn:enText("en.7d245fa15169")},
+ {platform:'yt',level:'B2',cat:'Nachrichten',title:'ANN / TBS News Japan',query:'ANNnewsCH 日本語 ニュース',tip:deText("de.f87aa40a98e5"),tipEn:enText("en.b14b4597500c")},
+ {platform:'yt',level:'B2',cat:'Podcast',title:'YUYU no Nihongo Podcast',query:'YUYUの日本語Podcast',tip:deText("de.06af5930d977"),tipEn:enText("en.960ea564db20")},
+ {platform:'ytm',level:'A1',cat:'Balladen & Ghibli',title:'Langsame Balladen & Studio Ghibli',titleEn:enText("en.20dec1d79756"),query:'スタジオジブリ 歌 歌詞',tip:deText("de.be70a3844cb6"),tipEn:enText("en.b047eef2074c")},
+ {platform:'ytm',level:'A1',cat:'Kinder- & Lernlieder',title:'Einfache japanische Lieder',titleEn:enText("en.5764c016529e"),query:'日本の童謡 歌詞',tip:deText("de.7073997c6766"),tipEn:enText("en.1c6176ce663c")},
+ {platform:'ytm',level:'A2',cat:'J-Pop',title:deText("de.3d46fcdcb1bb"),titleEn:enText("en.a279b328181d"),query:'あいみょん スピッツ',tip:deText("de.f3ef967b2790"),tipEn:enText("en.5cae21731ef5")},
+ {platform:'ytm',level:'A2',cat:'City Pop',title:'City Pop Klassiker',titleEn:enText("en.10cc449f969f"),query:'山下達郎 松任谷由実',tip:deText("de.b336a4a8bb58"),tipEn:enText("en.b280f80c0b97")},
+ {platform:'ytm',level:'B1',cat:'Anime OST',title:'Anime-Openings & Endings (Aimer / RADWIMPS)',titleEn:enText("en.970d6e5b7799"),query:'Aimer RADWIMPS LiSA',tip:deText("de.fdd156b25601"),tipEn:enText("en.cfe9045dc3c8")},
+ {platform:'ytm',level:'B2',cat:'J-Pop / J-Rock',title:'YOASOBI, Kenshi Yonezu & Vaundy',query:'YOASOBI 米津玄師 Vaundy',tip:deText("de.b7248583d396"),tipEn:enText("en.3e54b18e90a0")}
 ];
 let mediaPlat='all',mediaLvl='',mediaQuery='japanese listening practice';
-const MEDIA_CAT_EN={'Grammatik':'Grammar','Alltag':'Everyday','Sprechen':'Speaking','Vlog & Hörverstehen':'Vlog & Listening','Grammatik & Nuancen':'Grammar & Nuances','Nachrichten':'News','Balladen & Ghibli':'Ballads & Ghibli','Kinder- & Lernlieder':'Children & Study Songs'};
+const MEDIA_CAT_EN={'Grammatik':'Grammar','Alltag':'Everyday','Sprechen':'Speaking',[deText("de.5749707c547c")]:'Vlog & Listening','Grammatik & Nuancen':'Grammar & Nuances','Nachrichten':'News','Balladen & Ghibli':'Ballads & Ghibli','Kinder- & Lernlieder':'Children & Study Songs'};
 function renderMediaHub(){
  const items=MEDIA_TIPS.filter(m=>(mediaPlat==='all'||m.platform===mediaPlat)&&(!mediaLvl||m.level===mediaLvl));
- view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card hero"><span class="pill">📺 YouTube &amp; YT Music</span><h2 style="margin-top:10px">${L('Videos, Podcasts &amp; Musik','Videos, Podcasts &amp; Music')}</h2><p class="muted">${L('100 % offline-safe Empfehlungsliste ohne API oder Embeds. Antippen öffnet direkt die Suche in YouTube oder YouTube Music.','100% offline-safe curated list without API or embeds. Tap to open the search directly on YouTube or YouTube Music.')}</p></section><section class="card"><h3>🔎 ${L('Eigene 1-Klick-Suche','Custom 1-Click Search')}</h3><input id="mediaQueryInput" type="search" value="${esc(mediaQuery)}" placeholder="${L('z. B. 日本語 リスニング, YOASOBI, Ramen…','e.g. 日本語 リスニング, YOASOBI, Ramen…')}" style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:6px 0 10px"><div class="grid"><a id="mediaGoYt" class="btn secondary" href="${ytSearchUrl(mediaQuery)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">${L('▶ Auf YouTube suchen','▶ Search YouTube')}</a><a id="mediaGoYtm" class="btn secondary" href="${ytmSearchUrl(mediaQuery)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">${L('🎵 In YT Music suchen','🎵 Search YT Music')}</a></div></section><section class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${[['all',L('Alle','All')],['yt','▶ YouTube'],['ytm','🎵 YouTube Music']].map(([v,l])=>`<button type="button" class="btn ${mediaPlat===v?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mplat="${v}">${esc(l)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${mediaLvl===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mlvl="${l}">${l||L('Alle Niveaus','All levels')}</button>`).join('')}</div></section><div style="display:grid;gap:10px">${items.map(m=>`<section class="card" style="margin:0"><div class="row" style="margin-bottom:4px"><span class="pill">${m.platform==='ytm'?'🎵 YT Music':'▶ YouTube'} · ${esc(m.level)}</span><small class="muted">${esc(isEn()?(MEDIA_CAT_EN[m.cat]||m.cat):m.cat)}</small></div><h3 style="margin:6px 0 4px">${esc(L(m.title,m.titleEn))}</h3><p class="muted" style="font-size:13px;margin:0 0 10px">${esc(L(m.tip,m.tipEn))}</p><a class="btn secondary wide" href="${m.platform==='ytm'?ytmSearchUrl(m.query):ytSearchUrl(m.query)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">${m.platform==='ytm'?L('🎵 In YouTube Music öffnen ↗','🎵 Open in YouTube Music ↗'):L('▶ Auf YouTube öffnen ↗','▶ Open on YouTube ↗')}</a></section>`).join('')||`<p class="muted empty">${L('Keine Einträge für diesen Filter.','No entries for this filter.')}</p>`}</div>`;
+ view.innerHTML=`${subBackBtn('more')}<section class="card hero"><span class="pill">📺 YouTube &amp; YT Music</span><h2 style="margin-top:10px">${tr("ui.d27c8ce00a53")}</h2><p class="muted">${tr("ui.a0bffa8bea8e")}</p></section><section class="card"><h3>🔎 ${tr("ui.61da327ad0b3")}</h3><input id="mediaQueryInput" type="search" value="${esc(mediaQuery)}" placeholder="${tr("ui.7f42cf6bf67c")}" style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:6px 0 10px"><div class="grid"><a id="mediaGoYt" class="btn secondary" href="${ytSearchUrl(mediaQuery)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">${tr("ui.3745f6f1c6e2")}</a><a id="mediaGoYtm" class="btn secondary" href="${ytmSearchUrl(mediaQuery)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">${tr("ui.4e2c031cd8d4")}</a></div></section><section class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${[['all',tr("ui.2ba206ff3be0")],['yt','▶ YouTube'],['ytm','🎵 YouTube Music']].map(([v,l])=>`<button type="button" class="btn ${mediaPlat===v?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mplat="${v}">${esc(l)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${mediaLvl===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mlvl="${l}">${l||tr("ui.caa602cc09d7")}</button>`).join('')}</div></section><div style="display:grid;gap:10px">${items.map(m=>`<section class="card" style="margin:0"><div class="row" style="margin-bottom:4px"><span class="pill">${m.platform==='ytm'?'🎵 YT Music':'▶ YouTube'} · ${esc(m.level)}</span><small class="muted">${esc(isEn()?(MEDIA_CAT_EN[m.cat]||m.cat):m.cat)}</small></div><h3 style="margin:6px 0 4px">${esc(localePair(m.title,m.titleEn))}</h3><p class="muted" style="font-size:13px;margin:0 0 10px">${esc(localePair(m.tip,m.tipEn))}</p><a class="btn secondary wide" href="${m.platform==='ytm'?ytmSearchUrl(m.query):ytSearchUrl(m.query)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">${m.platform==='ytm'?tr("ui.91d531aa31c7"):tr("ui.d939ec1391bd")}</a></section>`).join('')||`<p class="muted empty">${tr("ui.a7a3c8b944d8")}</p>`}</div>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-mplat]').forEach(b=>b.onclick=()=>{mediaPlat=b.dataset.mplat;renderMediaHub()});
  view.querySelectorAll('[data-mlvl]').forEach(b=>b.onclick=()=>{mediaLvl=b.dataset.mlvl;renderMediaHub()});
@@ -1339,32 +1339,32 @@ function renderMoreHub(){
  const item=(go,ico,title,sub)=>match(title,sub)?`<button class="hub-item" data-go-tab="${go}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${title}</b><small>${sub}</small></span><span class="hub-arrow">›</span></button>`:'';
  const grp=(id,ico,title,items)=>items.length?`<details class="card prac-group" data-more-group="${id}" ${q||!col[id]?'open':''}><summary class="prac-group-sum"><span>${ico} <b>${title}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.join('')}</div></details>`:'';
  const refItems=[
-  item('dict','🔎',L('Wörterbuch & Lesezeichen','Dictionary & Bookmarks'),L(`${totalItems().toLocaleString('de-DE')} Einträge durchsuchen · ${bmCount} gemerkt`,`Search ${totalItems().toLocaleString('en-US')} entries · ${bmCount} saved`)),
-  item('conjugator','📐',L('Verb- &amp; Adjektiv-Konjugator','Verb &amp; Adjective Conjugator'),L('Formen-Rechner für ます, て, た, ない, Volitional &amp; mehr','Lookup for ます, て, た, ない, volitional &amp; more')),
-  item('travelGuide','🧭',L('Alltags- & Reise-Sprachführer','Everyday & Travel Phrasebook'),L('120 Sätze in 12 Kategorien & Zeigekarte','120 phrases in 12 categories & show-card')),
-  item('kanjiFam','漢',L('Kanji-Wortfamilien','Kanji Word Families'),L('B1/B2-Kanji vernetzt + Lesequiz','Connected B1/B2 Kanji + reading quiz')),
-  item('kanjiRadicals','部',L('Kanji-Radikal-Baukasten','Kanji Radical Builder'),L('B1/B2-Bausteine erkunden &amp; kombinieren','Explore &amp; combine B1/B2 radicals')),
-  item('custom','📝',L('Eigene Vokabeln & CSV/Anki','Custom Words & CSV/Anki'),`${(state.customWords||[]).length} ${L('eigene Einträge · Export & Import','custom entries · export & import')}`),
-  item('overrides','✏️',L('Korrigierte Übersetzungen','Edited Translations'),`${ovCount} ${L(`Anpassung${ovCount===1?'':'en'} · ändern oder zurücksetzen`,`edit${ovCount===1?'':'s'} · change or reset`)}`)
+  item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [totalItems().toLocaleString('de-DE'), bmCount], [totalItems().toLocaleString('en-US'), bmCount])),
+  item('conjugator','📐',tr("ui.adfca193c6e2"),tr("ui.f1f615d96263")),
+  item('travelGuide','🧭',tr("ui.2f3179584ad1"),tr("ui.08bf78cd622d")),
+  item('kanjiFam','漢',tr("ui.70bba5c4ff4e"),tr("ui.e996d6fecdd5")),
+  item('kanjiRadicals','部',tr("ui.6a252549b197"),tr("ui.e36ffbddde6f")),
+  item('custom','📝',tr("ui.03c77e938a15"),`${(state.customWords||[]).length} ${tr("ui.22c5a1568b9f")}`),
+  item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${tr("ui.f913df550669", [ovCount===1?'':'en'], [ovCount===1?'':'s'])}`)
  ].filter(Boolean);
  const planItems=[
-  item('roadmap','🗺️',L('Lernpfad & Wochenplan','Roadmap & Weekly Plan'),`${L('Aktuell Woche','Current week')} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),
-  item('exams','🎯',L('Prüfungen (A1–B2)','Exams (A1–B2)'),L(`4-teilige Tests mit Feedback · ${exDone} abgeschlossen`,`4-part tests with feedback · ${exDone} completed`)),
-  item('journal','📝',L('Lernjournal','Learning Journal'),L('Eigene japanische Texte lokal speichern','Save your Japanese texts locally')),
-  item('mediaHub','📺','YouTube &amp; YouTube Music',L('Kuratierte Lern-Videos, Musik nach A1–B2 &amp; 1-Klick-Suche','Curated videos, music by A1–B2 &amp; 1-click search'))
+  item('roadmap','🗺️',tr("ui.4ed415c01f42"),`${tr("ui.f4804d6f8d3f")} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),
+  item('exams','🎯',tr("ui.67df164e43f7"),tr("ui.38d336bd6127", [exDone], [exDone])),
+  item('journal','📝',tr("ui.f8a8f830d27d"),tr("ui.a0f26e6f67a1")),
+  item('mediaHub','📺','YouTube &amp; YouTube Music',tr("ui.e3f920fce422"))
  ].filter(Boolean);
- const tutTitle=L('App-Tour &amp; Feature-Guide','App Tour &amp; Feature Guide'),tutSub=L('Kurze visuelle Einführung in alle Bereiche','Short visual guide to all features');
+ const tutTitle=tr("ui.b0ff60aec4df"),tutSub=tr("ui.9d447583f7b1");
  const appItems=[
-  item('settings','💾',L('Optionen, PWA & Backup','Settings, PWA & Backup'),L('IndexedDB · Auto-Backup · Stimmen · Dark Mode','IndexedDB · Auto-Backup · Voices · Dark Mode')),
+  item('settings','💾',tr("ui.c2a8a74a264f"),tr("ui.8b56af025897")),
   match(tutTitle,tutSub)?`<button class="hub-item" id="moreTutorial" type="button"><span class="hub-ico">🎓</span><span class="hub-body"><b>${tutTitle}</b><small>${tutSub}</small></span><span class="hub-arrow">›</span></button>`:''
  ].filter(Boolean);
  const mIds=['ref','plan','app'];
  const allCol=mIds.every(id=>!!col[id]);
- const groupsHtml=grp('ref','📚',L('Nachschlagen & Wörter','Reference & Words'),refItems)+grp('plan','🗺️',L('Plan, Prüfung & Medien','Plan, Exams & Media'),planItems)+grp('app','⚙️',L('App & Daten','App & Data'),appItems)||`<section class="card empty">${L('Kein Bereich gefunden.','No section found.')}</section>`;
- view.innerHTML=`<section class="card hero"><span class="pill">${L('⚙️ Mehr','⚙️ More')}</span><h2 style="margin-top:10px">${L('Plan, Wörterbuch & App','Plan, Dictionary & App')}</h2><p class="muted" style="margin-bottom:10px">${L('Nachschlagen, Planen & App-Einstellungen – in 3 Gruppen sortiert.','Reference, planning & app settings — sorted into 3 groups.')}</p><div class="prac-toolbar"><input id="moreFilter" class="cat-search" type="search" value="${esc(moreFilterQuery)}" placeholder="${L('🔍 Bereich filtern…','🔍 Filter section…')}" style="margin:0;flex:1"><button id="moreToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCol?L('Alle auf','Expand all'):L('Alle zu','Collapse all')}</button></div></section>${groupsHtml}`;
+ const groupsHtml=grp('ref','📚',tr("ui.b82099c21611"),refItems)+grp('plan','🗺️',tr("ui.01fcd2224237"),planItems)+grp('app','⚙️',tr("ui.940a0d371b7d"),appItems)||`<section class="card empty">${tr("ui.6888fee1e287")}</section>`;
+ view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.1df8a6347620")}</span><h2 style="margin-top:10px">${tr("ui.782a78d0688e")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.eeaf73b21c3d")}</p><div class="prac-toolbar"><input id="moreFilter" class="cat-search" type="search" value="${esc(moreFilterQuery)}" placeholder="${tr("ui.f352c1ed8d03")}" style="margin:0;flex:1"><button id="moreToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCol?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${groupsHtml}`;
  const mf=$('#moreFilter');if(mf)mf.oninput=e=>{moreFilterQuery=e.target.value;const st=mf.selectionStart;renderMoreHub();const nf=$('#moreFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
  const mt=$('#moreToggleAll');if(mt)mt.onclick=()=>{const nowAll=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);state.moreCollapsed={};if(!nowAll)for(const id of mIds)state.moreCollapsed[id]=true;save();renderMoreHub()};
- view.querySelectorAll('details[data-more-group]').forEach(d=>d.addEventListener('toggle',()=>{if(moreFilterQuery.trim())return;if(!state.moreCollapsed||typeof state.moreCollapsed!=='object')state.moreCollapsed={};if(d.open)delete state.moreCollapsed[d.dataset.moreGroup];else state.moreCollapsed[d.dataset.moreGroup]=true;save();const bt=$('#moreToggleAll');if(bt){const ac=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);bt.textContent=ac?L('Alle auf','Expand all'):L('Alle zu','Collapse all')}}));
+ view.querySelectorAll('details[data-more-group]').forEach(d=>d.addEventListener('toggle',()=>{if(moreFilterQuery.trim())return;if(!state.moreCollapsed||typeof state.moreCollapsed!=='object')state.moreCollapsed={};if(d.open)delete state.moreCollapsed[d.dataset.moreGroup];else state.moreCollapsed[d.dataset.moreGroup]=true;save();const bt=$('#moreToggleAll');if(bt){const ac=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
  if($('#moreTutorial'))$('#moreTutorial').onclick=()=>openTutorial(0);
  view.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.goTab;render()});
 }

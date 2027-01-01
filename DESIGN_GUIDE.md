@@ -20,7 +20,7 @@ Wiederverwendbare Vorlage für zukünftige Web-Apps & PWAs – abgeleitet aus de
    - Zwei eng verwandte Modi (z. B. *Mini-Szenarien* & *Simulatoren*, *Analyse* & *Reader*) nicht als zwei getrennte Menüpunkte führen, sondern in **einem Eintrag mit 2-Reiter-Umschaltleiste (`.subtab-bar`)** bündeln.
    - Keine parallelen Schnellstart-Modi (besser *einen* starken „Mix“ als „Mix“ + alten „Sprint“ nebeneinander).
 4. **Reibungslose Ein- & Mehrsprachigkeit**
-   - Alle UI-Texte von Anfang an über einen zentralen Helper wie `L('Deutsch', 'English')` ausgeben – **niemals** sichtbare Labels direkt hardcoden.
+   - Alle UI-Texte aus echten DE/EN-Locale-Dateien über Schlüssel wie `tr('shell.title')` ausgeben – **niemals** sichtbare Labels direkt hardcoden oder Sprachpaare inline im Code ablegen.
    - 1-Tipp-Sprachschalter im Header aktualisiert UI & geöffnete Ansichten live ohne Seitenreload.
 
 ---

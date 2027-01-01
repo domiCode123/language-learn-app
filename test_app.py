@@ -34,10 +34,10 @@ ROOT = Path(__file__).resolve().parent
 PWA_FILES = [
     "index.html",
     "styles.css",
+    "lang-de.js",
     "lang-en.js",
     "en-vocab.js",
     "en-content1.js",
-    "en-content2.js",
     "data-core.js",
     "data-vocab.js",
     "app-practice.js",

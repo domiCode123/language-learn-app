@@ -1,14 +1,14 @@
 'use strict';
-const CACHE_NAME = 'nihongo-pwa-v94';
+const CACHE_NAME = 'nihongo-pwa-v95';
 const CACHE_PREFIX = 'nihongo-pwa-';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './lang-de.js',
   './lang-en.js',
   './en-vocab.js',
   './en-content1.js',
-  './en-content2.js',
   './data-core.js',
   './data-vocab.js',
   './app-practice.js',

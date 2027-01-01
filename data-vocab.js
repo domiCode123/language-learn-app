@@ -1,1743 +1,376 @@
 'use strict';
 const nextPacks=[
-['colors','🎨','Farben & Formen',`あかい|rot|akai;あおい|blau|aoi;しろい|weiß|shiroi;くろい|schwarz|kuroi;きいろい|gelb|kiiroi;みどり|grün|midori;むらさき|violett|murasaki;ちゃいろ|braun|chairo;はいいろ|grau|haiiro;ぴんく|rosa|pinku;おれんじ|orange|orenji;いろ|Farbe|iro;かたち|Form|katachi;まる|Kreis|maru;しかく|Viereck|shikaku;さんかく|Dreieck|sankaku;せん|Linie|sen;てん|Punkt|ten;おおきさ|Größe|ookisa;ながさ|Länge|nagasa;ふとい|dick|futoi;ほそい|dünn|hosoi;ながい|lang|nagai;みじかい|kurz|mijikai;ひろい|weit / geräumig|hiroi;せまい|eng|semai;おもい|schwer|omoi;かるい|leicht|karui;かたい|hart|katai;やわらかい|weich|yawarakai`],
-['clothing','👕','Kleidung & Mode',`しゃつ|Hemd|shatsu;てぃーしゃつ|T-Shirt|tiishatsu;ずぼん|Hose|zubon;すかーと|Rock|sukaato;どれす|Kleid|doresu;こーと|Mantel|kooto;じゃけっと|Jacke|jaketto;せーたー|Pullover|seetaa;ぼうし|Hut / Mütze|boushi;てぶくろ|Handschuhe|tebukuro;くつした|Socken|kutsushita;ねくたい|Krawatte|nekutai;べると|Gürtel|beruto;めがね|Brille|megane;うでどけい|Armbanduhr|udedokei;ゆびわ|Ring|yubiwa;ねっくれす|Halskette|nekkuresu;ぴあす|Ohrstecker / Piercing|piasu;さいふ|Geldbörse|saifu;はんかち|Taschentuch|hankachi;せいふく|Uniform|seifuku;きもの|Kimono|kimono;ゆかた|Yukata|yukata;ぬぐ|ausziehen (Kleidung)|nugu;きる|anziehen (Oberteil)|kiru;はく|anziehen (Hose / Schuhe)|haku;かぶる|aufsetzen (Hut)|kaburu;にあう|gut stehen / passen|niau;おしゃれ|modisch / stilvoll|oshare;ふぁっしょん|Mode|fasshon`],
-['transport','🚦','Verkehr & Bewegung',`どうろ|Straße (Fahrbahn)|douro;ほどう|Gehweg|hodou;こうさてん|Kreuzung|kousaten;しんごう|Ampel|shingou;おうだんほどう|Zebrastreifen|oudanhodou;はし|Brücke|hashi;とんねる|Tunnel|tonneru;ちゅうしゃじょう|Parkplatz|chuushajou;こうそくどうろ|Autobahn|kousokudouro;じゅうたい|Stau|juutai;うんてん|Fahren (Fahrzeug)|unten;うんてんしゅ|Fahrer/in|untenshu;じょうきゃく|Fahrgast|joukyaku;しゅっぱつ|Abfahrt|shuppatsu;とうちゃく|Ankunft|touchaku;のりば|Haltestelle / Einstiegsstelle|noriba;のりかえ|Umsteigen|norikae;おくれる|sich verspäten|okureru;まにあう|rechtzeitig schaffen|maniau;とおる|durchgehen / passieren|tooru;わたる|überqueren|wataru;まがる|abbiegen|magaru;すすむ|vorwärtsgehen|susumu;もどる|zurückgehen|modoru;はこぶ|transportieren|hakobu;うごく|sich bewegen|ugoku;とぶ|fliegen / springen|tobu;およぐ|schwimmen|oyogu;のぼる|hinaufsteigen|noboru;くだる|hinuntergehen|kudaru`],
-['hobbies','🎸','Hobbys & Sport',`しゅみ|Hobby|shumi;すぽーつ|Sport|supootsu;さっかー|Fußball|sakkaa;やきゅう|Baseball|yakyuu;てにす|Tennis|tenisu;ばすけっとぼーる|Basketball|basukettobooru;ばれーぼーる|Volleyball|bareebooru;たっきゅう|Tischtennis|takkyuu;すいえい|Schwimmen (Sport)|suiei;じょぎんぐ|Joggen|jogingu;さんぽ|Spaziergang|sanpo;とざん|Bergsteigen|tozan;きゃんぷ|Camping|kyanpu;つり|Angeln|tsuri;だんす|Tanz|dansu;うた|Lied|uta;うたう|singen|utau;ひく|ein Instrument spielen|hiku;ぎたー|Gitarre|gitaa;ぴあの|Klavier|piano;どらむ|Schlagzeug|doramu;え|Bild / Zeichnung|e;えをかく|zeichnen|e o kaku;しょうせつ|Roman|shousetsu;まんが|Manga|manga;あにめ|Anime|anime;げーむ|Spiel|geemu;しょうぎ|Shogi|shougi;ご|Go (Brettspiel)|go;しゃしんさつえい|Fotografie|shashin satsuei`],
-['shopping','🛒','Einkaufen & Geld',`ねだん|Preis|nedan;かかく|Preis (formell)|kakaku;しょうひん|Ware / Produkt|shouhin;ひんしつ|Qualität|hinshitsu;ざいこ|Lagerbestand|zaiko;うりば|Verkaufsabteilung|uriba;れじ|Kasse|reji;れしーと|Kassenbon|reshiito;りょうしゅうしょ|Quittung|ryoushuusho;おつり|Wechselgeld|otsuri;げんきん|Bargeld|genkin;くれじっとかーど|Kreditkarte|kurejitto kaado;しはらい|Bezahlung|shiharai;わりびき|Rabatt|waribiki;せーる|Sale / Sonderangebot|seeru;ちゅうもん|Bestellung|chuumon;はいたつ|Lieferung|haitatsu;そうりょう|Versandkosten|souryou;へんぴん|Rückgabe (Ware)|henpin;こうかん|Umtausch|koukan;うりきれ|ausverkauft|urikire;むりょう|kostenlos|muryou;ゆうりょう|kostenpflichtig|yuuryou;ごうけい|Gesamtsumme|goukei;しょうひぜい|Verbrauchssteuer|shouhizei;かう|kaufen|kau;うる|verkaufen|uru;はらう|bezahlen|harau;えらぶ|auswählen|erabu;ためす|ausprobieren|tamesu`],
-['time2','⏰','Zeit & Häufigkeit',`じかん|Zeit / Stunde|jikan;ふん|Minute|fun;びょう|Sekunde|byou;はん|halb (Uhrzeit)|han;ごぜん|vormittags|gozen;ごご|nachmittags|gogo;しょうご|Mittag (12 Uhr)|shougo;まよなか|Mitternacht|mayonaka;まいあさ|jeden Morgen|maiasa;まいばん|jeden Abend|maiban;まいしゅう|jede Woche|maishuu;まいつき|jeden Monat|maitsuki;まいとし|jedes Jahr|maitoshi;こんしゅう|diese Woche|konshuu;らいしゅう|nächste Woche|raishuu;せんしゅう|letzte Woche|senshuu;こんげつ|dieser Monat|kongetsu;らいげつ|nächster Monat|raigetsu;せんげつ|letzter Monat|sengetsu;ことし|dieses Jahr|kotoshi;らいねん|nächstes Jahr|rainen;きょねん|letztes Jahr|kyonen;いつも|immer|itsumo;よく|oft|yoku;ときどき|manchmal|tokidoki;たまに|gelegentlich|tama ni;ほとんど|fast / größtenteils|hotondo;ぜんぜん|überhaupt nicht|zenzen;すぐ|sofort|sugu;あとで|später|ato de`],
-['verbs2','⚡','Weitere Verben',`あつめる|sammeln|atsumeru;すてる|wegwerfen|suteru;ひろう|aufheben|hirou;さがす|suchen|sagasu;みつける|finden|mitsukeru;なくす|verlieren (Gegenstand)|nakusu;なおす|reparieren|naosu;こわす|kaputtmachen|kowasu;こわれる|kaputtgehen|kowareru;はじめる|anfangen|hajimeru;おわる|enden|owaru;つづける|fortsetzen|tsuzukeru;やめる|aufhören|yameru;ふえる|zunehmen|fueru;へる|abnehmen|heru;かえる|ändern|kaeru;かわる|sich verändern|kawaru;ふやす|vermehren|fuyasu;へらす|reduzieren|herasu;そだてる|aufziehen / züchten|sodateru;そだつ|aufwachsen|sodatsu;うまれる|geboren werden|umareru;しぬ|sterben|shinu;いきる|leben|ikiru;まける|verlieren (Wettkampf)|makeru;かつ|gewinnen|katsu;はじめて|zum ersten Mal|hajimete;たしかめる|bestätigen / überprüfen|tashikameru;きづく|bemerken|kizuku;つたえる|mitteilen|tsutaeru`],
-['adverbs','🔀','Adverbien & Verbindungen',`とても|sehr|totemo;かなり|ziemlich|kanari;すごく|sehr (umgangssprachlich)|sugoku;もっと|mehr|motto;いちばん|am meisten|ichiban;すこし|ein bisschen|sukoshi;ちょっと|ein wenig (umgangssprachlich)|chotto;たくさん|viel|takusan;いっぱい|voll / sehr viel|ippai;だいたい|ungefähr|daitai;おそらく|vermutlich|osoraku;きっと|bestimmt|kitto;ぜったいに|auf jeden Fall|zettai ni;もし|falls|moshi;もしも|falls (betont)|moshimo;だから|deshalb|dakara;それで|und so / daraufhin|sorede;しかし|jedoch|shikashi;でも|aber|demo;そして|und dann|soshite;それから|danach|sorekara;また|wieder / auch|mata;さらに|darüber hinaus|sarani;それに|außerdem|soreni;ところで|übrigens|tokorode;まず|zuerst|mazu;つぎに|als Nächstes|tsugi ni;さいごに|zum Schluss|saigo ni;とくに|besonders|toku ni;じつは|in Wirklichkeit|jitsu wa`],
-['school2','🎒','Schule & Universität',`しょうがっこう|Grundschule|shougakkou;ちゅうがっこう|Mittelschule|chuugakkou;こうこう|Oberschule|koukou;だいがく|Universität|daigaku;だいがくせい|Student/in|daigakusei;せいと|Schüler/in|seito;きょうし|Lehrer/in (Beruf)|kyoushi;こうちょう|Schulleiter/in|kouchou;きょうしつ|Klassenzimmer|kyoushitsu;こうどう|Aula|koudou;たいいくかん|Sporthalle|taiikukan;しょくどう|Mensa / Kantine|shokudou;こくご|Muttersprache (Schulfach)|kokugo;すうがく|Mathematik|suugaku;りか|Naturwissenschaften (Schulfach)|rika;しゃかいか|Gesellschaftskunde|shakaika;おんがくか|Musikzweig (Fachrichtung)|ongakuka;びじゅつ|Bildende Kunst|bijutsu;たいいく|Sportunterricht|taiiku;せいせき|Noten / Leistung|seiseki;てんすう|Punktzahl|tensuu;ごうかく|Bestehen einer Prüfung|goukaku;ふごうかく|Nichtbestehen|fugoukaku;よしゅう|Vorbereitung auf Unterricht|yoshuu;ふくしゅう|Wiederholung des Lernstoffs|fukushuu;あんき|Auswendiglernen|anki;さくぶん|Aufsatz|sakubun;はっぴょう|Präsentation|happyou;ろんぶん|wissenschaftliche Arbeit|ronbun;せんこう|Studienfach|senkou`],
-['geography','🗺️','Geografie & Orte',`くに|Land|kuni;ちいき|Region|chiiki;とどうふけん|Präfekturen Japans|todoufuken;けん|Präfektur|ken;し|Stadt (Verwaltung)|shi;むら|Dorf|mura;いなか|ländliche Gegend|inaka;とかい|Großstadt|tokai;しゅと|Hauptstadt|shuto;こっきょう|Landesgrenze|kokkyou;たいりく|Kontinent|tairiku;はんとう|Halbinsel|hantou;かいがん|Küste|kaigan;みなと|Hafen|minato;たき|Wasserfall|taki;たに|Tal|tani;おか|Hügel|oka;へいや|Ebene|heiya;さばく|Wüste|sabaku;どうくつ|Höhle|doukutsu;おんせん|heiße Quelle|onsen;じしん|Erdbeben|jishin;ふんか|Vulkanausbruch|funka;かざん|Vulkan|kazan;しまぐに|Inselstaat|shimaguni;きた|Norden|kita;みなみ|Süden|minami;ひがし|Osten|higashi;にし|Westen|nishi;ちゅうおう|Zentrum|chuuou`]
+['colors','🎨','Farben & Formen',deText("de.a77202bdb3e2")],
+['clothing','👕','Kleidung & Mode',deText("de.9222cd713792")],
+['transport','🚦','Verkehr & Bewegung',deText("de.1b17d4e9f278")],
+['hobbies','🎸','Hobbys & Sport',deText("de.d0fc03db04f6")],
+['shopping','🛒','Einkaufen & Geld',deText("de.7990c24380f2")],
+['time2','⏰',deText("de.a0507e55868d"),deText("de.288e70dd0fdf")],
+['verbs2','⚡','Weitere Verben',deText("de.c9bc9c00de18")],
+['adverbs','🔀','Adverbien & Verbindungen',deText("de.fc4db282f04a")],
+['school2','🎒',deText("de.56de22b15cec"),deText("de.34b66679c201")],
+['geography','🗺️','Geografie & Orte',deText("de.67db4bd00e5f")]
 ];
-for(const [id,icon,title,raw] of nextPacks){units.push({id,icon,title,desc:'Zusätzlicher Wortschatz',items:raw.split(';').map(x=>x.split('|'))})}
+for(const [id,icon,title,raw] of nextPacks){units.push({id,icon,title,desc:deText("de.10de6c8861df"),items:raw.split(';').map(x=>x.split('|'))})}
 
 const extraPacks=[
-['weekdays','📆','Wochentage & Kalender',`げつようび|Montag|getsuyoubi;かようび|Dienstag|kayoubi;すいようび|Mittwoch|suiyoubi;もくようび|Donnerstag|mokuyoubi;きんようび|Freitag|kinyoubi;どようび|Samstag|doyoubi;にちようび|Sonntag|nichiyoubi;しゅうまつ|Wochenende|shuumatsu;へいじつ|Werktag|heijitsu;きゅうじつ|freier Tag|kyuujitsu;しゅくじつ|Feiertag|shukujitsu;たんじょうび|Geburtstag|tanjoubi;きねんび|Jahrestag|kinenbi;ひづけ|Datum|hizuke;こよみ|Kalender|koyomi;よていひょう|Terminplan|yoteihyou;いちにち|ein Tag|ichinichi;ふつか|zwei Tage / zweiter Tag|futsuka;みっか|drei Tage / dritter Tag|mikka;よっか|vier Tage / vierter Tag|yokka;いつか|fünf Tage / fünfter Tag|itsuka;むいか|sechs Tage / sechster Tag|muika;なのか|sieben Tage / siebter Tag|nanoka;ようか|acht Tage / achter Tag|youka;ここのか|neun Tage / neunter Tag|kokonoka;とおか|zehn Tage / zehnter Tag|tooka;はつか|zwanzigster Tag|hatsuka;ついたち|erster Tag des Monats|tsuitachi;つき|Monat / Mond|tsuki;ねん|Jahr|nen`],
-['quantities','🔢','Mengen & Zähler',`ひとつ|ein Stück|hitotsu;ふたつ|zwei Stück|futatsu;みっつ|drei Stück|mittsu;よっつ|vier Stück|yottsu;いつつ|fünf Stück|itsutsu;むっつ|sechs Stück|muttsu;ななつ|sieben Stück|nanatsu;やっつ|acht Stück|yattsu;ここのつ|neun Stück|kokonotsu;とお|zehn Stück|too;ひとり|eine Person|hitori;ふたり|zwei Personen|futari;さんにん|drei Personen|sannin;よにん|vier Personen|yonin;ごにん|fünf Personen|gonin;いっぽん|ein langes Objekt|ippon;にほん|zwei lange Objekte|nihon;さんぼん|drei lange Objekte|sanbon;いちまい|ein flaches Objekt|ichimai;にまい|zwei flache Objekte|nimai;さんまい|drei flache Objekte|sanmai;いっさつ|ein Buch (Zähler)|issatsu;にさつ|zwei Bücher (Zähler)|nisatsu;さんさつ|drei Bücher (Zähler)|sansatsu;いっぴき|ein kleines Tier|ippiki;にひき|zwei kleine Tiere|nihiki;さんびき|drei kleine Tiere|sanbiki;はんぶん|Hälfte|hanbun;ぜんぶ|alles|zenbu;いちぶ|ein Teil|ichibu`],
-['kitchen2','🥕','Weitere Lebensmittel',`じゃがいも|Kartoffel|jagaimo;にんじん|Karotte|ninjin;たまねぎ|Zwiebel|tamanegi;きゃべつ|Kohl|kyabetsu;れたす|Salat|retasu;とまと|Tomate|tomato;きゅうり|Gurke|kyuuri;なす|Aubergine|nasu;ぴーまん|Paprika (grün)|piiman;かぼちゃ|Kürbis|kabocha;だいこん|Rettich|daikon;ほうれんそう|Spinat|hourensou;きのこ|Pilz|kinoko;いちご|Erdbeere|ichigo;ぶどう|Trauben|budou;ばなな|Banane|banana;もも|Pfirsich|momo;なし|Birne (japanisch)|nashi;すいか|Wassermelone|suika;めろん|Melone|meron;れもん|Zitrone|remon;ぱん|Brot|pan;ばたー|Butter|bataa;ちーず|Käse|chiizu;よーぐると|Joghurt|yooguruto;はちみつ|Honig|hachimitsu;じゃむ|Marmelade|jamu;こしょう|Pfeffer|koshou;す|Essig|su;あぶら|Öl|abura`],
-['cooking','🍳','Kochen & Küche',`やく|braten / backen|yaku;にる|kochen / schmoren|niru;ゆでる|in Wasser kochen|yuderu;むす|dämpfen|musu;あげる|frittieren|ageru;いためる|anbraten|itameru;きる|schneiden|kiru;まぜる|mischen|mazeru;そそぐ|eingießen|sosogu;あたためる|erwärmen|atatameru;さます|abkühlen lassen|samasu;こげる|anbrennen|kogeru;あじ|Geschmack|aji;におい|Geruch|nioi;しょっかん|Konsistenz im Mund|shokkan;ざいりょう|Zutat|zairyou;ぶんりょう|Menge (Rezept)|bunryou;れしぴ|Rezept|reshipi;したごしらえ|Vorbereitung der Zutaten|shitagoshirae;もりつけ|Anrichten von Speisen|moritsuke;なま|roh|nama;しんせん|frisch|shinsen;くさる|verderben|kusaru;しょうみきげん|Mindesthaltbarkeitsdatum|shoumikigen;ほぞんする|aufbewahren|hozon suru;れいとう|Einfrieren|reitou;かいとう|Auftauen|kaitou;あじみ|Probieren (Geschmack)|ajimi;おかわり|Nachschlag|okawari;たべのこし|Essensreste|tabenokoshi`],
-['jobs','🧑‍💼','Berufe',`かいしゃいん|Firmenangestellte/r|kaishain;こうむいん|Beamte/r|koumuin;けいさつかん|Polizist/in|keisatsukan;しょうぼうし|Feuerwehrkraft|shouboushi;べんごし|Anwalt / Anwältin|bengoshi;さいばんかん|Richter/in|saibankan;ぎんこういん|Bankangestellte/r|ginkouin;てんいん|Verkäufer/in|tenin;りょうりにん|Koch / Köchin|ryourinin;うんてんしゅ|Fahrer/in|untenshu;ぱいろっと|Pilot/in|pairotto;きゃくしつじょうむいん|Flugbegleiter/in|kyakushitsu joumuin;えんじにあ|Ingenieur/in|enjinia;ぷろぐらまー|Programmierer/in|puroguramaa;でざいなー|Designer/in|dezainaa;けんちくか|Architekt/in|kenchikuka;のうか|Landwirt/in|nouka;りょうし|Fischer/in|ryoushi;さっか|Schriftsteller/in|sakka;きしゃ|Journalist/in|kisha;ほんやくか|Übersetzer/in|honyakuka;つうやく|Dolmetscher/in|tsuuyaku;かしゅ|Sänger/in|kashu;はいゆう|Schauspieler/in|haiyuu;がか|Maler/in|gaka;おんがくか|Musiker/in|ongakuka;せんしゅ|Sportler/in|senshu;かんとく|Trainer/in / Regisseur/in|kantoku;しゃちょう|Firmenchef/in|shachou;けいえいしゃ|Unternehmer/in|keieisha`],
-['office','📎','Büro & Organisation',`じむしょ|Büro|jimusho;うけつけ|Empfang|uketsuke;かいぎしつ|Besprechungsraum|kaigishitsu;せき|Sitzplatz|seki;しょるい|Dokumente|shorui;けいやく|Vertrag|keiyaku;みつもり|Kostenvoranschlag|mitsumori;せいきゅうしょ|Rechnung (Dokument)|seikyuusho;りょうしゅう|Zahlungseingang / Erhalt|ryoushuu;きゅうりょう|Gehalt|kyuuryou;ざんぎょう|Überstunden|zangyou;しゅっきん|Arbeitsantritt|shukkin;たいきん|Feierabend (Arbeit verlassen)|taikin;きゅうけい|Pause|kyuukei;ゆうきゅう|bezahlter Urlaub|yuukyuu;めんせつ|Vorstellungsgespräch|mensetsu;りれきしょ|Lebenslauf|rirekisho;さいよう|Einstellung / Rekrutierung|saiyou;たいしょく|Ausscheiden aus Firma|taishoku;てんしょく|Jobwechsel|tenshoku;ぶしょ|Abteilung|busho;たんとう|Zuständigkeit|tantou;ぎょうむ|Arbeitsaufgabe|gyoumu;こうりつ|Effizienz|kouritsu;せいか|Arbeitsergebnis|seika;きげん|Frist / Termin|kigen;しゅうせい|Korrektur|shuusei;かくにん|Bestätigung|kakunin;しょうにん|Genehmigung|shounin;ていしゅつ|Einreichen|teishutsu`],
-['emotions2','❤️','Weitere Gefühle',`まんぞく|Zufriedenheit|manzoku;ふまん|Unzufriedenheit|fuman;こうふん|Aufregung|koufun;かんどう|Rührung|kandou;しつぼう|Enttäuschung|shitsubou;こうかい|Reue|koukai;ほこり|Stolz|hokori;じしん|Selbstvertrauen|jishin;ゆうき|Mut|yuuki;おそれ|Furcht|osore;いらいら|Gereiztheit|iraira;わくわく|gespannte Vorfreude|wakuwaku;どきどき|Herzklopfen|dokidoki;ほっとする|erleichtert sein|hotto suru;おちつく|sich beruhigen|ochitsuku;なやむ|sich Sorgen machen|nayamu;あきらめる|aufgeben|akirameru;がんばる|sich anstrengen|ganbaru;たえる|aushalten|taeru;こらえる|ertragen / zurückhalten|koraeru;あこがれる|bewundern / sich sehnen|akogareru;うらやましい|neidisch|urayamashii;ねたむ|beneiden|netamu;おそれる|fürchten|osoreru;きたい|Erwartung|kitai;ねがい|Wunsch|negai;いのり|Gebet / Bitte|inori;あい|Liebe|ai;にくしみ|Hass|nikushimi;よろこび|Freude|yorokobi`],
-['environment2','♻️','Umwelt & Nachhaltigkeit',`ごみ|Müll|gomi;ごみばこ|Mülleimer|gomibako;ぶんべつ|Mülltrennung|bunbetsu;りさいくる|Recycling|risaikuru;さいりよう|Wiederverwendung|sairiyou;おせん|Verschmutzung|osen;たいき|Atmosphäre|taiki;すいしつ|Wasserqualität|suishitsu;ちきゅう|Erde (Planet)|chikyuu;おんだんか|Erwärmung|ondanka;きこう|Klima|kikou;きおん|Temperatur|kion;はいきがす|Abgas|haikigasu;にさんかたんそ|Kohlendioxid|nisanka tanso;でんりょく|elektrische Energie|denryoku;たいようこう|Sonnenlicht|taiyoukou;ふうりょく|Windkraft|fuuryoku;せきゆ|Erdöl|sekiyu;せきたん|Kohle|sekitan;てんねんがす|Erdgas|tennen gasu;しょうえね|Energiesparen|shouene;せつでん|Stromsparen|setsuden;せっすい|Wassersparen|sessui;ほご|Schutz|hogo;ほぜん|Erhaltung / Bewahrung|hozen;せいたいけい|Ökosystem|seitaikei;ぜつめつ|Aussterben|zetsumetsu;やせい|Wildnis / wildlebend|yasei;しょくぶつ|Pflanze|shokubutsu;せいぶつ|Lebewesen|seibutsu`],
-['communication2','🗨️','Kommunikation & Debatte',`はなしあい|Gespräch / Diskussion|hanashiai;たいわ|Dialog|taiwa;こうしょう|Verhandlung|koushou;せっとく|Überzeugung|settoku;しゅちょう|Behauptung / Standpunkt|shuchou;ろんてん|Streitpunkt|ronten;こんきょ|Begründung / Beleg|konkyo;しょうこ|Beweis|shouko;じじつ|Tatsache|jijitsu;うわさ|Gerücht|uwasa;ごかい|Missverständnis|gokai;りかい|Verständnis|rikai;きょうかん|Empathie|kyoukan;はんろん|Gegenargument|hanron;けつろん|Schlussfolgerung|ketsuron;ようてん|Hauptpunkt|youten;がいよう|Zusammenfassung|gaiyou;しょうさい|Einzelheiten|shousai;せいかく|Genauigkeit|seikaku;あいまい|mehrdeutig / unklar|aimai;めいかく|klar / eindeutig|meikaku;ろんり|Logik|ronri;ごうりてき|rational|gouriteki;きゃっかんてき|objektiv|kyakkanteki;しゅかんてき|subjektiv|shukanteki;ひはん|Kritik|hihan;ひょうか|Bewertung|hyouka;ていあん|Vorschlag|teian;たいあん|Gegenvorschlag|taian;ごうい|Einigung|goui`],
-['technology2','🖥️','Digitale Welt',`つうしん|Kommunikation / Datenübertragung|tsuushin;つうち|Benachrichtigung|tsuuchi;きどう|Starten (System)|kidou;しゅうりょう|Beenden|shuuryou;さいきどう|Neustart|saikidou;とうろく|Registrierung|touroku;ろぐいん|Login|roguin;ろぐあうと|Logout|roguauto;あかうんと|Konto|akaunto;りようしゃ|Nutzer/in|riyousha;きのう|Funktion|kinou;そうさ|Bedienung|sousa;しよう|Spezifikation|shiyou;しすてむ|System|shisutemu;でーた|Daten|deeta;ふぁいる|Datei|fairu;ふぉるだ|Ordner|foruda;だうんろーど|Download|daunroodo;あっぷろーど|Upload|appuroodo;いんすとーる|Installation|insutooru;あんいんすとーる|Deinstallation|aninsutooru;ばっくあっぷ|Sicherungskopie|bakkuappu;ふっきゅう|Wiederherstellung|fukkyuu;えらー|Fehler|eraa;ばぐ|Softwarefehler|bagu;しゅうふく|Reparatur / Instandsetzung|shuufuku;せきゅりてぃ|Sicherheit (IT)|sekyuriti;あんごう|Verschlüsselung / Code|angou;にんしょう|Authentifizierung|ninshou;せつぞく|Verbindung|setsuzoku`]
+['weekdays','📆','Wochentage & Kalender',deText("de.3e7abcbfe045")],
+['quantities','🔢',deText("de.a7b99f88135b"),deText("de.93c9e42296f9")],
+['kitchen2','🥕','Weitere Lebensmittel',deText("de.8ed290c560e0")],
+['cooking','🍳',deText("de.3d2187bd71c0"),deText("de.1f36fb1b18b0")],
+['jobs','🧑‍💼','Berufe',deText("de.140769779984")],
+['office','📎',deText("de.faaf91e16028"),deText("de.3fccdb79b1e2")],
+['emotions2','❤️',deText("de.87c9dd5c4f8a"),deText("de.3d94425ca354")],
+['environment2','♻️','Umwelt & Nachhaltigkeit',deText("de.dfdcc92f0b0f")],
+['communication2','🗨️','Kommunikation & Debatte',deText("de.2b0902065999")],
+['technology2','🖥️','Digitale Welt',deText("de.f299111d45ac")]
 ];
 for(const [id,icon,title,raw] of extraPacks)units.push({id,icon,title,desc:'Vertiefender Wortschatz',items:raw.split(';').map(x=>x.split('|'))});
 
 const milestonePacks=[
-['animals2','🐾','Weitere Tiere',`らいおん|Löwe|raion;とら|Tiger|tora;ぞう|Elefant|zou;きりん|Giraffe|kirin;さる|Affe|saru;くま|Bär|kuma;しか|Hirsch|shika;きつね|Fuchs|kitsune;たぬき|Marderhund|tanuki;おおかみ|Wolf|ookami;りす|Eichhörnchen|risu;ねずみ|Maus|nezumi;へび|Schlange|hebi;かえる|Frosch|kaeru;かめ|Schildkröte|kame;わに|Krokodil|wani;さめ|Hai|same;くじら|Wal|kujira;いるか|Delfin|iruka;たこ|Oktopus|tako;いか|Tintenfisch|ika;えび|Garnele|ebi;かに|Krabbe|kani;かい|Muschel|kai;ちょう|Schmetterling|chou;はち|Biene|hachi;あり|Ameise|ari;か|Mücke|ka;くも|Spinne|kumo;むし|Insekt|mushi`],
-['plants','🌺','Pflanzen & Garten',`さくら|Kirschblüte|sakura;うめ|Pflaumenblüte|ume;ばら|Rose|bara;ひまわり|Sonnenblume|himawari;ちゅーりっぷ|Tulpe|chuurippu;ゆり|Lilie|yuri;きく|Chrysantheme|kiku;たんぽぽ|Löwenzahn|tanpopo;あじさい|Hortensie|ajisai;すみれ|Veilchen|sumire;たけ|Bambus|take;まつ|Kiefer|matsu;すぎ|Zeder|sugi;もみじ|Ahorn / Herbstlaub|momiji;いちょう|Ginkgobaum|ichou;えだ|Ast|eda;はっぱ|Blatt|happa;ね|Wurzel|ne;み|Frucht|mi;たね|Samen|tane;つぼみ|Knospe|tsubomi;はなびら|Blütenblatt|hanabira;くき|Stängel|kuki;こけ|Moos|koke;しばふ|Rasen|shibafu;はたけ|Feld|hatake;たんぼ|Reisfeld|tanbo;みずやり|Gießen (Pflanzen)|mizuyari;うえる|pflanzen|ueru;さく|blühen|saku`],
-['housework','🧹','Hausarbeit',`せんたく|Wäschewaschen|sentaku;そうじ|Putzen|souji;かたづけ|Aufräumen|katazuke;ごみだし|Müll hinausbringen|gomidashi;せんざい|Waschmittel|senzai;せっけん|Seife|sekken;しゃんぷー|Shampoo|shanpuu;りんす|Haarspülung|rinsu;はぶらし|Zahnbürste|haburashi;はみがきこ|Zahnpasta|hamigakiko;たおる|Handtuch|taoru;ぞうきん|Putzlappen|zoukin;ほうき|Besen|houki;ちりとり|Kehrschaufel|chiritori;そうじき|Staubsauger|soujiki;ばけつ|Eimer|baketsu;すぽんじ|Schwamm|suponji;ふきん|Geschirrtuch|fukin;せんたくもの|Wäsche|sentakumono;ものほし|Wäscheständer|monohoshi;あいろん|Bügeleisen|airon;たたむ|zusammenfalten|tatamu;ふく|abwischen|fuku;みがく|polieren / putzen|migaku;かわかす|trocknen (etwas)|kawakasu;ほす|zum Trocknen aufhängen|hosu;ぬれる|nass werden|nureru;よごれる|schmutzig werden|yogoreru;きれいにする|sauber machen|kirei ni suru;せいり|Ordnen / Sortieren|seiri`],
-['family2','👨‍👩‍👧','Familie & Lebensphasen',`あかちゃん|Baby|akachan;ようじ|Kleinkind|youji;しょうねん|Junge / Jugendlicher|shounen;しょうじょ|Mädchen / Jugendliche|shoujo;わかもの|junger Mensch|wakamono;こうれいしゃ|älterer Mensch|koureisha;しんせき|Verwandte|shinseki;おじ|Onkel (eigener)|oji;おば|Tante (eigene)|oba;いとこ|Cousin / Cousine|itoko;おい|Neffe|oi;めい|Nichte|mei;むすこ|Sohn|musuko;むすめ|Tochter|musume;きょうだい|Geschwister|kyoudai;しまい|Schwestern|shimai;ちょうなん|ältester Sohn|chounan;ちょうじょ|älteste Tochter|choujo;すえっこ|jüngstes Kind|suekko;けっこん|Heirat|kekkon;りこん|Scheidung|rikon;しゅっさん|Geburt (Entbindung)|shussan;こそだて|Kindererziehung|kosodate;せいちょう|Wachstum|seichou;せいじん|Volljährigkeit|seijin;じんせい|Leben (Lebensweg)|jinsei;せいかつ|Alltagsleben|seikatsu;おもいで|Erinnerung|omoide;せだい|Generation|sedai;かてい|Haushalt / Familie|katei`],
-['health2','🏥','Medizin & Pflege',`しょうじょう|Symptom|shoujou;ずつう|Kopfschmerz|zutsuu;ふくつう|Bauchschmerz|fukutsuu;はきけ|Übelkeit|hakike;めまい|Schwindel|memai;はなみず|laufende Nase|hanamizu;くしゃみ|Niesen|kushami;のど|Hals / Kehle|nodo;はれる|anschwellen|hareru;はれ|Schwellung|hare;ほね|Knochen|hone;きんにく|Muskel|kinniku;けつえき|Blut|ketsueki;しんぞう|Herz (Organ)|shinzou;はい|Lunge|hai;い|Magen|i;ちょう|Darm|chou;ひふ|Haut|hifu;めがね|Brille|megane;こんたくと|Kontaktlinse|kontakuto;しょほうせん|Rezept (Arzt)|shohousen;ちゅうしゃ|Spritze / Injektion|chuusha;てんてき|Infusion|tenteki;けんさ|Untersuchung / Test|kensa;しゅじゅつ|Operation|shujutsu;にゅういん|Krankenhausaufnahme|nyuuin;たいいん|Krankenhausentlassung|taiin;かいふく|Genesung|kaifuku;よぼう|Vorbeugung|yobou;えいせい|Hygiene|eisei`],
-['economy2','💹','Wirtschaft & Finanzen',`しゅうにゅう|Einkommen|shuunyuu;ししゅつ|Ausgaben|shishutsu;よさん|Budget|yosan;ちょきん|Ersparnisse|chokin;こうざ|Bankkonto|kouza;りそく|Zinsen|risoku;かりいれ|Kreditaufnahme|kariire;へんさい|Rückzahlung|hensai;とうし|Investition|toushi;りえき|Gewinn|rieki;そんしつ|Verlust|sonshitsu;うりあげ|Umsatz|uriage;こすと|Kosten|kosuto;ひよう|Aufwand / Unkosten|hiyou;じゅよう|Nachfrage|juyou;きょうきゅう|Angebot (Markt)|kyoukyuu;ぶっか|Preisniveau|bukka;いんふれ|Inflation|infure;でふれ|Deflation|defure;ふけいき|Rezession|fukeiki;けいき|Konjunktur|keiki;こよう|Beschäftigung|koyou;しつぎょう|Arbeitslosigkeit|shitsugyou;ろうどう|Arbeit (wirtschaftlich)|roudou;ちんぎん|Lohn|chingin;ぜいきん|Steuern|zeikin;ねあげ|Preiserhöhung|neage;ねさげ|Preissenkung|nesage;ぼうえき|Handel zwischen Ländern|boueki;ゆしゅつ|Export|yushutsu`],
-['arts','🎭','Kunst & Kultur',`げいじゅつ|Kunst|geijutsu;さくひん|Werk / Kunstwerk|sakuhin;てんらんかい|Ausstellung|tenrankai;えんげき|Theateraufführung|engeki;ぶたい|Bühne|butai;きゃくせき|Zuschauerplätze|kyakuseki;かんきゃく|Publikum|kankyaku;こうえん|Aufführung|kouen;えんそう|Musikaufführung|ensou;おんがくたい|Musikgruppe|ongakutai;がっき|Musikinstrument|gakki;おんぷ|Musiknote|onpu;りずむ|Rhythmus|rizumu;めろでぃー|Melodie|merodii;かし|Liedtext|kashi;さっきょく|Komposition|sakkyoku;さくし|Textdichtung|sakushi;ろくが|Videoaufnahme|rokuga;へんしゅう|Bearbeitung / Schnitt|henshuu;かんとく|Regie|kantoku;きゃくほん|Drehbuch|kyakuhon;ものがたり|Erzählung|monogatari;しゅじんこう|Hauptfigur|shujinkou;とうじょうじんぶつ|Figur (Erzählung)|toujoujinbutsu;けつまつ|Ende einer Geschichte|ketsumatsu;ひょうげん|Ausdruck|hyougen;そうぞう|Vorstellung / Fantasie|souzou;そうさく|kreatives Schaffen|sousaku;でんせつ|Legende|densetsu;しんわ|Mythos|shinwa`],
-['science2','🔬','Wissenschaft & Forschung',`じっけん|Experiment|jikken;かせつ|Hypothese|kasetsu;りろん|Theorie|riron;ほうほう|Methode|houhou;ぶんせき|Analyse|bunseki;かんさつ|Beobachtung|kansatsu;そくてい|Messung|sokutei;すうち|Zahlenwert|suuchi;でーたぶんせき|Datenanalyse|deeta bunseki;けいさん|Berechnung|keisan;すうしき|Formel|suushiki;ぶつり|Physik|butsuri;かがく|Chemie|kagaku;せいぶつがく|Biologie|seibutsugaku;ちりがく|Geografie (Wissenschaft)|chirigaku;てんもんがく|Astronomie|tenmongaku;しんりがく|Psychologie|shinrigaku;いがく|Medizin (Wissenschaft)|igaku;こうがく|Ingenieurwissenschaft|kougaku;すうがく|Mathematik|suugaku;げんそ|Element (Chemie)|genso;ぶんし|Molekül|bunshi;げんし|Atom|genshi;さいぼう|Zelle|saibou;いでんし|Gen|idenshi;しんか|Evolution|shinka;じゅうりょく|Schwerkraft|juuryoku;おんど|Temperatur|ondo;あつりょく|Druck|atsuryoku;そくど|Geschwindigkeit|sokudo`],
-['politics2','🏛️','Politik & Verwaltung',`せいじ|Politik|seiji;せいとう|politische Partei|seitou;ぎかい|Parlament|gikai;ぎいん|Abgeordnete/r|giin;せんきょ|Wahl|senkyo;とうひょう|Stimmabgabe|touhyou;ゆうけんしゃ|Wahlberechtigte/r|yuukensha;こうほ|Kandidat/in|kouho;だいひょう|Vertreter/in|daihyou;しゅしょう|Premierminister/in|shushou;だいとうりょう|Präsident/in|daitouryou;ちじ|Gouverneur/in|chiji;しちょう|Bürgermeister/in|shichou;ぎょうせい|Verwaltung|gyousei;せいさく|Politikmaßnahme|seisaku;かいかく|Reform|kaikaku;せいど|System / Institution|seido;こうきょう|öffentlich|koukyou;こくさい|international|kokusai;がいこう|Diplomatie|gaikou;きょうてい|Abkommen|kyoutei;じょうやく|Vertrag (zwischen Staaten)|jouyaku;どうめい|Bündnis|doumei;ふんそう|Konflikt|funsou;へいわてき|friedlich|heiwateki;みんしゅしゅぎ|Demokratie|minshushugi;けんぽう|Verfassung|kenpou;しほう|Justiz|shihou;りっぽう|Gesetzgebung|rippou;ぎょうせいきかん|Behörde|gyousei kikan`],
-['weather2','🌧️','Wetterberichte',`てんきよほう|Wettervorhersage|tenkiyohou;よほう|Vorhersage|yohou;はれ|sonniges Wetter|hare;くもり|bewölktes Wetter|kumori;こさめ|leichter Regen|kosame;おおあめ|Starkregen|ooame;ゆきぐも|Schneewolke|yukigumo;ふぶき|Schneesturm|fubuki;ひょう|Hagel|hyou;しも|Frost|shimo;きり|Nebel|kiri;つゆ|Regenzeit|tsuyu;かんそう|Trockenheit|kansou;しつど|Luftfeuchtigkeit|shitsudo;さいこうきおん|Höchsttemperatur|saikou kion;さいていきおん|Tiefsttemperatur|saitei kion;こうすいかくりつ|Regenwahrscheinlichkeit|kousui kakuritsu;ふうそく|Windgeschwindigkeit|fuusoku;かぜむき|Windrichtung|kazemuki;きあつ|Luftdruck|kiatsu;こうきあつ|Hochdruckgebiet|koukiatsu;ていきあつ|Tiefdruckgebiet|teikiatsu;ぜんせん|Wetterfront|zensen;ぼうふう|starker Sturmwind|boufuu;こうずい|Überschwemmung|kouzui;どしゃくずれ|Erdrutsch|doshakuzure;ひでり|Dürre|hideri;ねったいや|Tropennacht|nettaiya;もうしょ|extreme Hitze|mousho;かんぱ|Kältewelle|kanpa`],
-['travel2','🧳','Reisen & Unterkunft',`かんこう|Sightseeing|kankou;かんこうきゃく|Tourist/in|kankoukyaku;めいしょ|Sehenswürdigkeit|meisho;あんない|Führung / Information|annai;がいど|Reiseführer/in|gaido;つあー|Tour|tsuaa;にってい|Reiseplan / Zeitplan|nittei;たび|Reise|tabi;しゅくはく|Übernachtung|shukuhaku;ちぇっくいん|Check-in|chekkuin;ちぇっくあうと|Check-out|chekkuauto;ふろんと|Hotelrezeption|furonto;へやだい|Zimmerpreis|heyadai;しんぐる|Einzelzimmer|shinguru;だぶる|Doppelzimmer|daburu;ついん|Zweibettzimmer|tsuin;あさしょく|Frühstück (Hotel)|asashoku;ゆうしょく|Abendessen|yuushoku;きんえん|Rauchverbot|kin'en;きつえん|Rauchen|kitsuen;りょうがえ|Geldwechsel|ryougae;ぱすぽーと|Reisepass|pasupooto;びざ|Visum|biza;ぜいかん|Zoll|zeikan;にゅうこく|Einreise|nyuukoku;しゅっこく|Ausreise|shukkoku;こくせき|Staatsangehörigkeit|kokuseki;たいざい|Aufenthalt|taizai;おみやげ|Mitbringsel|omiyage;めんぜいてん|Duty-free-Shop|menzeiten`],
-['language2','📝','Sprache & Lernen',`はつおん|Aussprache|hatsuon;あくせんと|Akzent|akusento;いんとねーしょん|Intonation|intoneeshon;ぶんぽう|Grammatik|bunpou;ごい|Wortschatz|goi;たんご|Vokabel|tango;ぶん|Satz|bun;ぶんしょう|Text|bunshou;だんらく|Absatz|danraku;もじ|Schriftzeichen|moji;ひらがな|Hiragana|hiragana;かたかな|Katakana|katakana;ろーまじ|Romaji|roomaji;おんせつ|Silbe|onsetsu;どうし|Verb|doushi;めいし|Nomen|meishi;けいようし|Adjektiv|keiyoushi;ふくし|Adverb|fukushi;じょし|Partikel|joshi;じせい|Zeitform|jisei;かこけい|Vergangenheitsform|kakokei;ひてい|Verneinung|hitei;ぎもん|Frage / Zweifel|gimon;めいれい|Befehl|meirei;けいご|Höflichkeitssprache|keigo;そんけいご|respektvolle Sprache|sonkeigo;けんじょうご|bescheidene Sprache|kenjougo;ふつうけい|informelle Form|futsuukei;ていねいご|höfliche Sprache|teineigo;れいぶん|Beispielsatz|reibun`]
+['animals2','🐾','Weitere Tiere',deText("de.3594795d0373")],
+['plants','🌺','Pflanzen & Garten',deText("de.f8de6f76dbdf")],
+['housework','🧹','Hausarbeit',deText("de.7cda68243825")],
+['family2','👨‍👩‍👧','Familie & Lebensphasen',deText("de.132518a68a2a")],
+['health2','🏥','Medizin & Pflege',deText("de.02aaba2b0da0")],
+['economy2','💹','Wirtschaft & Finanzen',deText("de.05505204ab3d")],
+['arts','🎭','Kunst & Kultur',deText("de.f6911f0c6dde")],
+['science2','🔬','Wissenschaft & Forschung',deText("de.aea382eae7b2")],
+['politics2','🏛️','Politik & Verwaltung',deText("de.0191863f665b")],
+['weather2','🌧️','Wetterberichte',deText("de.6db069c67943")],
+['travel2','🧳','Reisen & Unterkunft',deText("de.9708fc09f2e9")],
+['language2','📝','Sprache & Lernen',deText("de.bd54f744521f")]
 ];
-for(const [id,icon,title,raw] of milestonePacks)units.push({id,icon,title,desc:'Wortschatz für fortgeschrittenes Lernen',items:raw.split(';').map(x=>x.split('|'))});
+for(const [id,icon,title,raw] of milestonePacks)units.push({id,icon,title,desc:deText("de.4f92487bed25"),items:raw.split(';').map(x=>x.split('|'))});
 
 units.push(
-{id:'music2',icon:'🎼',title:'Musik & Klang',desc:'Weitere musikalische Begriffe',items:`おんかい|Tonleiter|onkai;おんてい|Tonhöhe|ontei;おんしつ|Klangqualität|onshitsu;おんりょう|Lautstärke|onryou;おんがくかい|Konzert|ongakukai;がっしょう|Chorgesang|gasshou;どくしょう|Sologesang|dokushou;きょく|Musikstück|kyoku;しんきょく|neues Musikstück|shinkyoku;めいきょく|berühmtes Musikstück|meikyoku;こもりうた|Wiegenlied|komoriuta;どうよう|Kinderlied|douyou;みんよう|Volkslied|minyou;こてんおんがく|klassische Musik|koten ongaku;でんしおんがく|elektronische Musik|denshi ongaku;かんげんがく|Orchestermusik|kangengaku;げんがっき|Saiteninstrument|gengakki;かんがっき|Blasinstrument|kangakki;だがっき|Schlaginstrument|dagakki;ばいおりん|Violine|baiorin;ふるーと|Flöte|furuuto;とらんぺっと|Trompete|toranpetto;ちぇろ|Cello|chero;くらりねっと|Klarinette|kurarinetto;おーぼえ|Oboe|ooboe;はーぷ|Harfe|haapu;しきしゃ|Dirigent/in|shikisha;がくふ|Notenblatt|gakufu;れんだん|Klavier zu vier Händen|rendan;そっきょう|Improvisation|sokkyou`.split(';').map(x=>x.split('|'))},
-{id:'community2',icon:'🏘️',title:'Gemeinschaft & Dienste',desc:'Öffentliches Leben',items:`ちょうないかい|Nachbarschaftsverein|chounaikai;じちかい|Anwohnerverein|jichikai;ぼらんてぃあ|Ehrenamtliche/r|borantia;ぼきん|Spendenaktion|bokin;きふ|Spende|kifu;ふくし|Wohlfahrt|fukushi;かいご|Pflege / Betreuung|kaigo;ほいく|Kinderbetreuung|hoiku;ほいくえん|Kindertagesstätte|hoikuen;ようちえん|Kindergarten|youchien;じどうかん|Kinderzentrum|jidoukan;こうみんかん|Gemeindezentrum|kouminkan;しゅうかい|Versammlung|shuukai;かいらんばん|Rundschreiben in der Nachbarschaft|kairanban;おしらせ|Mitteilung|oshirase;けいじばん|Schwarzes Brett|keijiban;まちづくり|Stadtentwicklung durch Bürger|machizukuri;ちいきかつどう|Gemeinschaftsaktivität|chiiki katsudou;ぼうさい|Katastrophenvorsorge|bousai;ひなん|Evakuierung|hinan;ひなんじょ|Notunterkunft|hinanjo;ひじょうぐち|Notausgang|hijouguchi;きゅうえん|Nothilfe / Hilfsmaßnahmen|kyuuen;きゅうじょ|Rettungsaktion|kyuujo;さいがい|Katastrophe|saigai;ひさいしゃ|Katastrophenopfer|hisaisha;しえん|Unterstützung|shien;きょうどう|gemeinschaftliches Handeln|kyoudou;こうりゅう|Austausch / Begegnung|kouryuu;さんか|Teilnahme|sanka`.split(';').map(x=>x.split('|'))});
+{id:'music2',icon:'🎼',title:'Musik & Klang',desc:'Weitere musikalische Begriffe',items:deText("de.5b5fe41c7845").split(';').map(x=>x.split('|'))},
+{id:'community2',icon:'🏘️',title:'Gemeinschaft & Dienste',desc:deText("de.76ad3e2eaf7c"),items:deText("de.d22f7ff124e8").split(';').map(x=>x.split('|'))});
 
 // Stage 2: curated thematic expansion; existing indices remain unchanged.
 const advancedPacks=[
-['legal','⚖️','Recht & Verträge',`さいばん|Gerichtsverfahren|saiban;さいばんしょ|Gericht|saibansho;そしょう|Klage|soshou;ひこく|Angeklagte/r|hikoku;げんこく|Kläger/in|genkoku;しょうにん|Zeuge / Zeugin|shounin;はんけつ|Urteil|hanketsu;ばっきん|Geldstrafe|bakkin;けいばつ|Strafe|keibatsu;はんざい|Straftat|hanzai;たいほ|Festnahme|taiho;ちょうさ|Ermittlung / Untersuchung|chousa;しょうこひん|Beweisstück|shoukohin;いほう|rechtswidrig|ihou;ごうほう|rechtmäßig|gouhou;きょか|Erlaubnis / Genehmigung|kyoka;しんせい|Antrag|shinsei;てつづき|Verfahren / Formalität|tetsuzuki;しょめい|Unterschrift|shomei;どうい|Einverständnis|doui`],
-['psychology','🧠','Psychologie & Verhalten',`せいかく|Persönlichkeit|seikaku;こうどう|Verhalten|koudou;たいど|Haltung / Einstellung|taido;どうき|Motivation / Anlass|douki;よくぼう|Verlangen|yokubou;しゅうちゅう|Konzentration|shuuchuu;ちゅうい|Aufmerksamkeit|chuui;きおく|Gedächtnis|kioku;ぼうきゃく|Vergessen|boukyaku;にんち|Wahrnehmung / Kognition|ninchi;はんだん|Urteilsvermögen|handan;けってい|Entscheidung|kettei;せんたく|Auswahl|sentaku;はんのう|Reaktion|hannou;しげき|Reiz|shigeki;すとれす|Stress|sutoresu;きゅうそく|Erholung / Ruhe|kyuusoku;すいみん|Schlaf|suimin;ふみん|Schlaflosigkeit|fumin;じこひょうか|Selbstbewertung|jiko hyouka`],
-['business','📊','Geschäft & Management',`きぎょう|Unternehmen|kigyou;じぎょう|Geschäftstätigkeit|jigyou;きかく|Planung / Projektidee|kikaku;せんりゃく|Strategie|senryaku;もくひょう|Ziel|mokuhyou;たっせい|Erreichen eines Ziels|tassei;かんり|Management / Verwaltung|kanri;うんえい|Betrieb / Organisation|un'ei;えいぎょう|Vertrieb|eigyou;こきゃく|Kundschaft|kokyaku;とりひき|Geschäftstransaktion|torihiki;しょうだん|Geschäftsverhandlung|shoudan;きょうそう|Wettbewerb|kyousou;しじょう|Markt|shijou;しじょうちょうさ|Marktforschung|shijou chousa;こうこく|Werbeanzeige / Reklame|koukoku;せんでん|Werbung / Promotion|senden;ぶらんど|Marke|burando;せいひん|Produkt|seihin;さーびす|Dienstleistung|saabisu`],
-['emergency','🚨','Notfälle & Sicherheit',`きんきゅう|Notfall|kinkyuu;ひじょう|Notlage|hijou;きゅうきゅう|Erste Hilfe / Notversorgung|kyuukyuu;きゅうきゅうたい|Rettungsteam|kyuukyuutai;かじ|Brand|kaji;かさい|Feuerkatastrophe|kasai;しょうか|Brandbekämpfung|shouka;けむり|Rauch|kemuri;けいほう|Warnung / Alarm|keihou;けいほうき|Alarmgerät|keihouki;ひなんけいろ|Fluchtweg|hinan keiro;きけんぶつ|Gefahrstoff|kikenbutsu;ぼうご|Schutz / Abwehr|bougo;あんぜんたいさく|Sicherheitsmaßnahme|anzen taisaku;じこぼうし|Unfallverhütung|jiko boushi;おうきゅうしょち|Erste-Hilfe-Maßnahme|oukyuu shochi;きゅうじょしゃ|Retter/in|kyuujosha;ひがい|erlittener Schaden|higai;そんがい|finanzieller Schaden|songai;ふっこう|Wiederaufbau|fukkou`],
-['architecture','🏗️','Bau & Architektur',`けんちく|Architektur / Bau|kenchiku;けんせつ|Bauausführung|kensetsu;せっけい|Entwurf / Konstruktion|sekkei;ずめん|Bauzeichnung|zumen;こうじ|Bauarbeiten|kouji;げんば|Baustelle / Einsatzort|genba;きそ|Fundament|kiso;はしら|Säule|hashira;やね|Dach|yane;かいだん|Treppe|kaidan;えれべーたー|Aufzug|erebeetaa;えすかれーたー|Rolltreppe|esukareetaa;いりぐち|Eingang|iriguchi;でぐち|Ausgang|deguchi;ろうか|Flur|rouka;ちか|Untergeschoss|chika;おくじょう|Dachterrasse|okujou;かいそう|Stockwerk|kaisou;こうぞう|Struktur / Konstruktion|kouzou;ざいりょう|Baumaterial|zairyou`],
-['agriculture','🌾','Landwirtschaft',`のうぎょう|Landwirtschaft|nougyou;さくもつ|Feldfrucht|sakumotsu;しゅうかく|Ernte|shuukaku;さいばい|Anbau|saibai;ひりょう|Dünger|hiryou;のうやく|Pestizid|nouyaku;どじょう|Boden (Erde)|dojou;かんがい|Bewässerung|kangai;たねまき|Aussaat|tanemaki;はつが|Keimung|hatsuga;のうじょう|Bauernhof|noujou;ぼくじょう|Weide / Ranch|bokujou;ちくさん|Viehzucht|chikusan;かちく|Nutztiere|kachiku;ぎゅうにゅうせいひん|Milchprodukte|gyuunyuu seihin;こめ|Reis (ungekocht)|kome;こむぎ|Weizen|komugi;だいず|Sojabohne|daizu;とうもろこし|Mais|toumorokoshi;しょくりょう|Nahrungsmittel|shokuryou`],
-['education3','🎓','Bildung & Forschung',`きょういく|Bildung / Erziehung|kyouiku;がくしゅう|Lernen|gakushuu;しどう|Anleitung / Betreuung|shidou;こうぎ|Vorlesung|kougi;ぜみ|Seminar|zemi;けんしゅう|Fortbildung|kenshuu;きょうざい|Lehrmaterial|kyouzai;かだい|Aufgabe / Herausforderung|kadai;じゅこう|Kursteilnahme|jukou;じゅけん|Prüfung ablegen|juken;にゅうがく|Schuleintritt / Immatrikulation|nyuugaku;しんがく|Weiterbildung an höherer Schule|shingaku;がくひ|Studiengebühren|gakuhi;しょうがくきん|Stipendium|shougakukin;がくい|akademischer Grad|gakui;はかせ|Doktortitel|hakase;しゅうし|Masterabschluss|shuushi;がくし|Bachelorabschluss|gakushi;せんもん|Fachgebiet|senmon;せんもんか|Fachperson|senmonka`],
-['relationships3','🤲','Soziale Beziehungen',`であい|Begegnung|deai;わかれ|Abschied / Trennung|wakare;さいかい|Wiedersehen|saikai;こうさい|Umgang / Beziehung|kousai;こうゆう|Freundschaft|kouyuu;ゆうじょう|Freundschaftsgefühl|yuujou;しんゆう|enger Freund / enge Freundin|shin'yuu;なかよくする|gut miteinander auskommen|nakayoku suru;つきあう|Umgang haben / zusammen sein|tsukiau;さそう|einladen / auffordern|sasou;ことわり|Absage|kotowari;れいぎ|Höflichkeit / Etikette|reigi;まなー|Manieren|manaa;しつれい|Unhöflichkeit|shitsurei;きづかい|Rücksichtnahme|kizukai;おもいやり|Mitgefühl / Rücksicht|omoiyari;きずな|Bindung|kizuna;つながり|Verbindung / Beziehung|tsunagari;きょうりょくしゃ|Unterstützer/in|kyouryokusha;ちーむわーく|Teamarbeit|chiimuwaaku`],
-['literature','📚','Literatur & Sprache',`ぶんがく|Literatur|bungaku;し|Gedicht|shi;しじん|Dichter/in|shijin;たんか|Tanka-Gedicht|tanka;はいく|Haiku|haiku;ずいひつ|Essay|zuihitsu;きこうぶん|Reisebericht|kikoubun;じでん|Autobiografie|jiden;でんき|Biografie|denki;どうわ|Märchen|douwa;みんわ|Volkserzählung|minwa;かたりて|Erzähler/in|katarite;どくしゃ|Leser/in|dokusha;しゅっぱん|Veröffentlichung|shuppan;しゅっぱんしゃ|Verlag|shuppansha;へんしゅうしゃ|Redakteur/in|henshuusha;もくじ|Inhaltsverzeichnis|mokuji;ひょうし|Buchumschlag|hyoushi;あとがき|Nachwort|atogaki;いんよう|Zitat|in'you`],
- ['logic','🧩','Argumentation & Logik',`ぜんてい|Voraussetzung|zentei;すいろん|Schlussfolgerung (logisch)|suiron;すいそく|Vermutung|suisoku;かくりつ|Wahrscheinlichkeit|kakuritsu;ひかく|Vergleich|hikaku;たいしょう|Gegenüberstellung|taishou;むじゅん|Widerspruch|mujun;いっかんせい|Konsistenz|ikkansei;いっぱんか|Verallgemeinerung|ippanka;れいがい|Ausnahme|reigai;ぐたいてき|konkret|gutaiteki;ちゅうしょうてき|abstrakt|chuushouteki;ろんりてき|logisch|ronriteki;ひろんりてき|unlogisch|hironriteki;だとう|angemessen / stichhaltig|datou;せいとう|berechtigt / legitim|seitou;ふせいかく|ungenau|fuseikaku;めいりょう|deutlich|meiryou;こんらん|Verwirrung|konran;せいりする|ordnen / strukturieren|seiri suru`]
+['legal','⚖️',deText("de.bdab18b03fdd"),deText("de.53c5a55d1164")],
+['psychology','🧠','Psychologie & Verhalten',deText("de.cfafc80db48e")],
+['business','📊',deText("de.b15fce8a477b"),deText("de.20e7188a2ae9")],
+['emergency','🚨',deText("de.ea3a60ef5a70"),deText("de.fcbc8a497708")],
+['architecture','🏗️','Bau & Architektur',deText("de.1379b9e0311a")],
+['agriculture','🌾','Landwirtschaft',deText("de.add9d0ef4d4d")],
+['education3','🎓','Bildung & Forschung',deText("de.b41777423b61")],
+['relationships3','🤲','Soziale Beziehungen',deText("de.9a3ace13639e")],
+['literature','📚','Literatur & Sprache',deText("de.10a43a618310")],
+ ['logic','🧩','Argumentation & Logik',deText("de.c5ec190e86b5")]
 ];
 advancedPacks.push(
- ['appliances3','🔌','Haushaltsgeräte',`せんたくき|Waschmaschine|sentakuki;れいぞうこ|Kühlschrank|reizouko;そうじき|Staubsauger|soujiki;でんしれんじ|Mikrowelle|denshi renji;すいはんき|Reiskocher|suihanki;でんきゅう|Glühbirne|denkyuu;こんせんと|Steckdose|konsento;でんげん|Stromversorgung|dengen;りもこん|Fernbedienung|rimokon;えあこん|Klimaanlage|eakon;かしつき|Luftbefeuchter|kashitsuki;じょしつき|Luftentfeuchter|joshitsuki;せんぷうき|Ventilator|senpuuki;すとーぶ|Heizofen|sutoobu;ゆわかしき|Wasserkocher|yuwakashiki;とーすたー|Toaster|toosutaa;みきさー|Mixer|mikisaa;でんどうはぶらし|elektrische Zahnbürste|dendou haburashi;どらいやー|Föhn|doraiyaa;あいろん|Bügeleisen|airon;ふとん|Futon|futon;まくら|Kopfkissen|makura;もうふ|Decke|moufu;かーてん|Vorhang|kaaten;ごみばこ|Mülleimer|gomibako`],
- ['cityservices3','🏢','Stadt und Einrichtungen',`しやくしょ|Rathaus|shiyakusho;くやくしょ|Bezirksamt|kuyakusho;しょうぼうしょ|Feuerwache|shoubousho;けいさつしょ|Polizeiwache|keisatsusho;ほけんじょ|Gesundheitsamt|hokenjo;こうばん|Polizeihäuschen|kouban;こうきょうしょくぎょうあんていじょ|Arbeitsamt|koukyou shokugyou anteijo;はいたつ|Zustellung|haitatsu;ゆうびんうけ|Briefkasten|yuubinuke;ゆうびんきょくいん|Postangestellte/r|yuubinkyokuin;ごみしゅうしゅう|Müllabholung|gomi shuushuu;しげんごみ|Wertstoff|shigen gomi;しょりじょう|Verarbeitungsanlage|shorijou;さいせいしょり|Wiederaufbereitung|saisei shori;ちゅうりんじょう|Fahrradparkplatz|chuurinjou;こいんらんどりー|Waschsalon|koin randorii;びよういん|Friseursalon|biyouin;とこや|Barbier|tokoya;くりにっく|Klinik|kurinikku;しんりょうじょ|Arztpraxis|shinryoujo;やっきょく|Apotheke|yakkyoku;ほんや|Buchhandlung|honya;ぶんぐてん|Schreibwarenladen|bunguten;しょくひんてん|Lebensmittelgeschäft|shokuhinten;ちゅうしゃけん|Parkticket|chuushaken`],
- ['digital3','💻','Digitale Geräte und Netze',`きーぼーど|Tastatur|kiiboodo;まうす|Maus (Computer)|mausu;もにたー|Monitor|monitaa;ぷりんたー|Drucker|purintaa;すきゃなー|Scanner|sukyanaa;でーた|Daten|deeta;ふぁいる|Datei|fairu;ふぉるだー|Ordner (digital)|forudaa;あぷり|App|apuri;そふとうぇあ|Software|sofutouea;はーどうぇあ|Hardware|haadouea;ぱすわーど|Passwort|pasuwaado;あかうんと|Benutzerkonto|akaunto;ろぐいん|Anmeldung|roguin;ろぐあうと|Abmeldung|roguauto;だうんろーど|Download|daunroodo;あっぷろーど|Upload|appuroodo;ほぞん|Speichern|hozon;けんさく|Suche|kensaku;けんさくけっか|Suchergebnis|kensaku kekka;りんく|Link|rinku;さいと|Webseite|saito;ねっとわーく|Netzwerk|nettowaaku;むせん|drahtlos|musen;つうしん|Kommunikation|tsuushin`],
- ['materials3','🧱','Materialien und Werkstoffe',`きんぞく|Metall|kinzoku;てつ|Eisen|tetsu;どう|Kupfer|dou;ぎん|Silber|gin;きん|Gold|kin;あるみ|Aluminium|arumi;すてんれす|Edelstahl|sutenresu;がらす|Glas|garasu;ぷらすちっく|Kunststoff|purasuchikku;ごむ|Gummi|gomu;かわ|Leder|kawa;ぬの|Stoff|nuno;もめん|Baumwolle|momen;うーる|Wolle|uuru;しるく|Seide|shiruku;かみ|Papier|kami;だんぼーる|Pappe|danbooru;いた|Brett|ita;いたがね|Blech|itagane;せっこう|Gips|sekkou;れんが|Ziegel|renga;せめんと|Zement|semento;すな|Sand|suna;いし|Stein|ishi;ねんど|Ton|nendo`]
+ ['appliances3','🔌',deText("de.d9ad01eb301a"),deText("de.b8d913fc0e99")],
+ ['cityservices3','🏢',deText("de.f49cd5a2e911"),deText("de.23751609907c")],
+ ['digital3','💻',deText("de.5d35417aa84c"),deText("de.60a42538d206")],
+ ['materials3','🧱',deText("de.44aec18b2473"),`きんぞく|Metall|kinzoku;てつ|Eisen|tetsu;どう|Kupfer|dou;ぎん|Silber|gin;きん|Gold|kin;あるみ|Aluminium|arumi;すてんれす|Edelstahl|sutenresu;がらす|Glas|garasu;ぷらすちっく|Kunststoff|purasuchikku;ごむ|Gummi|gomu;かわ|Leder|kawa;ぬの|Stoff|nuno;もめん|Baumwolle|momen;うーる|Wolle|uuru;しるく|Seide|shiruku;かみ|Papier|kami;だんぼーる|Pappe|danbooru;いた|Brett|ita;いたがね|Blech|itagane;せっこう|Gips|sekkou;れんが|Ziegel|renga;せめんと|Zement|semento;すな|Sand|suna;いし|Stein|ishi;ねんど|Ton|nendo`]
 );
 advancedPacks.push(
- ['crafttools3','🛠️','Werkzeuge und Reparaturen',`どらいばー|Schraubenzieher|doraibaa;ぺんち|Zange|penchi;のこぎり|Handsäge|nokogiri;かなづち|Hammer|kanazuchi;くぎ|Nagel (Metall)|kugi;ねじ|Schraube|neji;ぼると|Bolzen|boruto;なっと|Mutter (Schraube)|natto;すぱな|Schraubenschlüssel|supana;れんち|Schraubenschlüssel|renchi;めじゃー|Maßband|mejaa;すいへいき|Wasserwaage|suiheiki;きり|Bohrer|kiri;どりる|Bohrmaschine|doriru;やすり|Feile|yasuri;かんな|Hobel|kanna;のみ|Stemmeisen|nomi;ぺんき|Farbe (Anstrich)|penki;はけ|Pinsel|hake;ろーらー|Farbroller|rooraa;せっちゃくざい|Klebstoff|setchakuzai;がむてーぷ|Klebeband|gamuteepu;ひも|Schnur|himo;わいやー|Draht|waiyaa;てぶくろ|Arbeitshandschuh|tebukuro`],
- ['farming3','🚜','Landwirtschaftliche Arbeit',`たがやす|pflügen|tagayasu;うね|Pflanzreihe|une;なえ|Setzling|nae;びょう|Jungpflanze|byou;め|Spross|me;くき|Stängel|kuki;ね|Wurzel|ne;は|Blatt|ha;はな|Blüte|hana;み|Frucht|mi;ほ|Ähre|ho;いね|Reispflanze|ine;もみ|Reiskorn mit Spelze|momi;ぬか|Reiskleie|nuka;わら|Stroh|wara;かま|Sichel|kama;くわ|Hacke|kuwa;すき|Pflug|suki;たねいも|Pflanzkartoffel|taneimo;しゅびょう|Saatgut|shubyou;たいひ|Kompostdünger|taihi;たいさく|Maßnahme|taisaku;かんさつ|Beobachtung|kansatsu;ぼくそう|Weidegras|bokusou;えさ|Tierfutter|esa`],
- ['postal3','📮','Post und Pakete',`ゆうびんぶつ|Postsendung|yuubinbutsu;こづつみ|Päckchen|kozutsumi;こくさいゆうびん|internationale Post|kokusai yuubin;はがき|Postkarte|hagaki;てがみ|Brief|tegami;ふうとう|Briefumschlag|fuutou;きって|Briefmarke|kitte;あてな|Adresse|atena;おくりぬし|Absender/in|okurinushi;うけとりにん|Empfänger/in|uketorinin;おとどけさき|Lieferadresse|otodokesaki;おくりじょう|Versandetikett|okurijou;おいそぎびん|Expressversand|oisogibin;たくはいびん|Paketdienst|takuhai bin;ちゃくばらい|Nachnahme|chakubarai;こわれもの|zerbrechlicher Inhalt|kowaremono;われもの|zerbrechliche Ware|waremono;ついせき|Sendungsverfolgung|tsuiseki;はいそう|Auslieferung|haisou;さいはいたつ|erneute Zustellung|saihaitatsu;ふざい|Abwesenheit|fuzai;にもつうけ|Paketannahme|nimotsu uke;ほかん|Aufbewahrung|hokan;てんそう|Weiterleitung|tensou;ゆうびんばんごう|Postleitzahl|yuubin bangou`],
- ['weatherobs3','🌡️','Wetter und Klima beobachten',`きしょう|Meteorologie|kishou;きこう|Klima|kikou;きおん|Lufttemperatur|kion;ちじょう|Erdoberfläche|chijou;かんそく|Messbeobachtung|kansoku;かんそくじょ|Messstation|kansokujo;あめりょう|Regenmenge|ameryou;こうすいりょう|Niederschlagsmenge|kousuiryou;ひので|Sonnenaufgang|hinode;ひのいり|Sonnenuntergang|hinoiri;にっしょう|Sonnenscheindauer|nisshou;にっこう|Sonnenlicht|nikkou;たいようこう|Sonnenstrahlung|taiyoukou;うんりょう|Wolkenmenge|unryou;くもがた|Wolkenform|kumogata;きおんけい|Thermometer|kionkei;しつどけい|Hygrometer|shitsudokei;ふうそくけい|Anemometer|fuusokukei;あめんりょうけい|Regenmesser|amenryoukei;きあつけい|Barometer|kiatsukei;きしょうだい|Wetterstation|kishoudai;かんそくきろく|Messprotokoll|kansoku kiroku;へんか|Veränderung|henka;ねんへいきん|Jahresdurchschnitt|nenheikin;きこうへんどう|Klimawandel|kikou hendou`]
+ ['crafttools3','🛠️',deText("de.47ec8c0d529a"),deText("de.d42d92d98e02")],
+ ['farming3','🚜','Landwirtschaftliche Arbeit',deText("de.0976831f6ff7")],
+ ['postal3','📮',deText("de.32e96ca6aa5a"),deText("de.4de3f34ea27d")],
+ ['weatherobs3','🌡️',deText("de.e26898c36932"),deText("de.a7a0627aef50")]
 );
 for(const [id,icon,title,raw] of advancedPacks)units.push({id,icon,title,desc:'Erweiterter Wortschatz',items:raw.split(';').map(x=>x.split('|'))});
 units.find(u=>u.id==='technology2').items.push(
- ['ぱそこん','Computer','pasokon'],['たぶれっと','Tablet','taburetto'],['すまーとふぉん','Smartphone','sumaatofon'],['へっどほん','Kopfhörer','heddohon'],['まいく','Mikrofon','maiku'],['かめら','Kamera','kamera'],['れんず','Objektiv','renzu'],['ばってりー','Batterie','batterii'],['じゅうでんき','Ladegerät','juudenki'],['けーぶる','Kabel','keeburu'],['さーばー','Server','saabaa'],['くらうど','Cloud (IT)','kuraudo'],['でーたほご','Datenschutz','deetahogo'],['ういるす','Computervirus','uirusu'],['しすてむこうしん','Systemaktualisierung','shisutemu koushin'],['そざい','Material (Datei)','sozai'],['へんしゅう','Bearbeitung','henshuu'],['きょうゆう','Teilen (digital)','kyouyuu'],['じどうほぞん','automatisches Speichern','jidou hozon'],['ふぁいあうぉーる','Firewall','faia uooru'],['あくせす','Zugriff','akusesu'],['けんげん','Berechtigung','kengen'],['しょうにん','Genehmigung','shounin'],['ふくごうにんしょう','Mehrfachauthentifizierung','fukugou ninshou'],['じょうほうろうえい','Datenleck','jouhou rouei']
+ ['ぱそこん','Computer','pasokon'],['たぶれっと','Tablet','taburetto'],['すまーとふぉん','Smartphone','sumaatofon'],['へっどほん',deText("de.627f316ca9af"),'heddohon'],['まいく','Mikrofon','maiku'],['かめら','Kamera','kamera'],['れんず','Objektiv','renzu'],['ばってりー','Batterie','batterii'],['じゅうでんき',deText("de.697ec118fccb"),'juudenki'],['けーぶる','Kabel','keeburu'],['さーばー','Server','saabaa'],['くらうど','Cloud (IT)','kuraudo'],['でーたほご','Datenschutz','deetahogo'],['ういるす','Computervirus','uirusu'],['しすてむこうしん','Systemaktualisierung','shisutemu koushin'],['そざい','Material (Datei)','sozai'],['へんしゅう','Bearbeitung','henshuu'],['きょうゆう','Teilen (digital)','kyouyuu'],['じどうほぞん',deText("de.25ce6eec9a1a"),'jidou hozon'],['ふぁいあうぉーる','Firewall','faia uooru'],['あくせす','Zugriff','akusesu'],['けんげん','Berechtigung','kengen'],['しょうにん','Genehmigung','shounin'],['ふくごうにんしょう','Mehrfachauthentifizierung','fukugou ninshou'],['じょうほうろうえい','Datenleck','jouhou rouei']
 );
 units.find(u=>u.id==='travel2').items.push(
- ['きっさてん','Café','kissaten'],['しゅくはくしせつ','Unterkunft','shukuhaku shisetsu'],['よやくばんごう','Buchungsnummer','yoyaku bangou'],['よやくかくにん','Buchungsbestätigung','yoyaku kakunin'],['へやのかぎ','Zimmerschlüssel','heya no kagi'],['あんないじょ','Informationsstelle','annaijo'],['りょこうがいしゃ','Reisebüro','ryokougaisha'],['りょこうしゃ','Reisende/r','ryokousha'],['かんこうあんない','Reiseinformation','kankou annai'],['しゅっぱつじこく','Abfahrtszeit','shuppatsu jikoku'],['とうちゃくじこく','Ankunftszeit','touchaku jikoku'],['しゅっぱつび','Abreisedatum','shuppatsubi'],['きこく','Rückkehr ins Heimatland','kikoku'],['きゅうこう','Expresszug','kyuukou'],['かくえきていしゃ','Nahverkehrszug','kakueki teisha'],['おうふくきっぷ','Hin- und Rückfahrkarte','oufuku kippu'],['かたみちきっぷ','einfache Fahrkarte','katamichi kippu'],['していせき','reservierter Sitzplatz','shiteiseki'],['じゆうせき','nicht reservierter Sitzplatz','jiyuuseki'],['まどがわ','Fensterplatz','madogawa'],['つうろがわ','Gangplatz','tsuurogawa'],['にもつあずかり','Gepäckaufbewahrung','nimotsu azukari'],['てにもつ','Handgepäck','tenimotsu'],['りょひ','Reisekosten','ryohi'],['しゅっちょう','Dienstreise','shucchou']
+ ['きっさてん','Café','kissaten'],['しゅくはくしせつ','Unterkunft','shukuhaku shisetsu'],['よやくばんごう','Buchungsnummer','yoyaku bangou'],['よやくかくにん',deText("de.2560be918369"),'yoyaku kakunin'],['へやのかぎ',deText("de.cb4cf18f6ded"),'heya no kagi'],['あんないじょ','Informationsstelle','annaijo'],['りょこうがいしゃ',deText("de.81cca7197ba2"),'ryokougaisha'],['りょこうしゃ','Reisende/r','ryokousha'],['かんこうあんない','Reiseinformation','kankou annai'],['しゅっぱつじこく','Abfahrtszeit','shuppatsu jikoku'],['とうちゃくじこく','Ankunftszeit','touchaku jikoku'],['しゅっぱつび','Abreisedatum','shuppatsubi'],['きこく',deText("de.0f495f7ba6ca"),'kikoku'],['きゅうこう','Expresszug','kyuukou'],['かくえきていしゃ','Nahverkehrszug','kakueki teisha'],['おうふくきっぷ',deText("de.113cb7b14eb9"),'oufuku kippu'],['かたみちきっぷ','einfache Fahrkarte','katamichi kippu'],['していせき','reservierter Sitzplatz','shiteiseki'],['じゆうせき',deText("de.f08fe4cfb01b"),'jiyuuseki'],['まどがわ','Fensterplatz','madogawa'],['つうろがわ','Gangplatz','tsuurogawa'],['にもつあずかり',deText("de.fc274b3c324a"),'nimotsu azukari'],['てにもつ',deText("de.87087f20ed9e"),'tenimotsu'],['りょひ','Reisekosten','ryohi'],['しゅっちょう','Dienstreise','shucchou']
 );
 units.find(u=>u.id==='animals2').items.push(
- ['ぱんだ','Panda','panda'],['こあら','Koala','koara'],['かんがるー','Känguru','kangaruu'],['らくだ','Kamel','rakuda'],['さい','Nashorn','sai'],['かば','Nilpferd','kaba'],['しまうま','Zebra','shimauma'],['ひょう','Leopard','hyou'],['ちーたー','Gepard','chiitaa'],['ごりら','Gorilla','gorira'],['ちんぱんじー','Schimpanse','chinpanjii'],['おらんうーたん','Orang-Utan','oran-uutan'],['あざらし','Robbe','azarashi'],['あしか','Seelöwe','ashika'],['らっこ','Seeotter','rakko'],['ぺんぎん','Pinguin','pengin'],['ふくろう','Eule','fukurou'],['わし','Adler','washi'],['たか','Falke','taka'],['つる','Kranich','tsuru'],['はくちょう','Schwan','hakuchou'],['ふらみんご','Flamingo','furamingo'],['おうむ','Papagei','oumu'],['かも','Ente','kamo'],['はと','Taube','hato']
+ ['ぱんだ','Panda','panda'],['こあら','Koala','koara'],['かんがるー',deText("de.edb8383f8c88"),'kangaruu'],['らくだ','Kamel','rakuda'],['さい','Nashorn','sai'],['かば','Nilpferd','kaba'],['しまうま','Zebra','shimauma'],['ひょう','Leopard','hyou'],['ちーたー','Gepard','chiitaa'],['ごりら','Gorilla','gorira'],['ちんぱんじー','Schimpanse','chinpanjii'],['おらんうーたん','Orang-Utan','oran-uutan'],['あざらし','Robbe','azarashi'],['あしか',deText("de.f06c289afc00"),'ashika'],['らっこ','Seeotter','rakko'],['ぺんぎん','Pinguin','pengin'],['ふくろう','Eule','fukurou'],['わし','Adler','washi'],['たか','Falke','taka'],['つる','Kranich','tsuru'],['はくちょう','Schwan','hakuchou'],['ふらみんご','Flamingo','furamingo'],['おうむ','Papagei','oumu'],['かも','Ente','kamo'],['はと','Taube','hato']
 );
 units.find(u=>u.id==='words').items.push(
- ['ゆうがた','Abend (früher Abend)','yuugata'],['まいにち','jeden Tag','mainichi'],['まいあさ','jeden Morgen','maiasa'],['まいばん','jeden Abend','maiban'],['あさって','übermorgen','asatte'],['おととい','vorgestern','ototoi'],['ひるやすみ','Mittagspause','hiruyasumi'],['おやつ','Zwischenmahlzeit','oyatsu'],['ちかく','in der Nähe','chikaku'],['となり','nebenan','tonari'],['まえ','vorne / vorher','mae'],['うしろ','hinten / danach','ushiro'],['うえ','oben / auf','ue'],['した','unten / unter','shita'],['なか','innen / innerhalb','naka'],['そと','draußen / außerhalb','soto'],['つぎ','als Nächstes','tsugi'],['さいしょ','Anfang / zuerst','saisho'],['さいご','Ende / zuletzt','saigo'],['ひるごろ','gegen Mittag','hirugoro'],['よるごろ','gegen Abend','yorugoro'],['しずか','ruhig','shizuka'],['たいせつ','wichtig','taisetsu'],['あかるい','hell','akarui'],['くらい','dunkel','kurai']
+ ['ゆうがた',deText("de.57e8e6dcae7d"),'yuugata'],['まいにち',deText("de.d917bd48be73"),'mainichi'],['まいあさ','jeden Morgen','maiasa'],['まいばん','jeden Abend','maiban'],['あさって',deText("de.9ebb2c8d319f"),'asatte'],['おととい','vorgestern','ototoi'],['ひるやすみ','Mittagspause','hiruyasumi'],['おやつ','Zwischenmahlzeit','oyatsu'],['ちかく',deText("de.9b5351d70ca7"),'chikaku'],['となり','nebenan','tonari'],['まえ','vorne / vorher','mae'],['うしろ','hinten / danach','ushiro'],['うえ',deText("de.79aeb4dea393"),'ue'],['した','unten / unter','shita'],['なか','innen / innerhalb','naka'],['そと',deText("de.84afdee24ee1"),'soto'],['つぎ',deText("de.bae5ab2b0eed"),'tsugi'],['さいしょ','Anfang / zuerst','saisho'],['さいご','Ende / zuletzt','saigo'],['ひるごろ','gegen Mittag','hirugoro'],['よるごろ','gegen Abend','yorugoro'],['しずか','ruhig','shizuka'],['たいせつ','wichtig','taisetsu'],['あかるい','hell','akarui'],['くらい','dunkel','kurai']
 );
 units.find(u=>u.id==='words').items.push(
  ['こめ','Reis (ungekocht)','kome']
 );
 units.find(u=>u.id==='shopping').items.push(
- ['かいものけん','Einkaufsgutschein','kaimono ken'],['ふくろだい','Tütengebühr','fukuro dai'],['むりょうこうかん','kostenloser Umtausch','muryou koukan'],['しょうひんほしょう','Produktgarantie','shouhin hoshou'],['はいそうじょうきょう','Lieferstatus','haisou joukyou'],['つうはんさいと','Onlineshop','tsuuhan saito'],['かいものよやく','Einkaufsreservierung','kaimono yoyaku'],['しょうひんきげん','Produktfrist','shouhin kigen'],['ちゅうもんばんごう','Bestellnummer','chuumon bangou'],['りょうきんせってい','Gebührenfestlegung','ryoukin settei']
+ ['かいものけん','Einkaufsgutschein','kaimono ken'],['ふくろだい',deText("de.7dbf508b8720"),'fukuro dai'],['むりょうこうかん','kostenloser Umtausch','muryou koukan'],['しょうひんほしょう','Produktgarantie','shouhin hoshou'],['はいそうじょうきょう','Lieferstatus','haisou joukyou'],['つうはんさいと','Onlineshop','tsuuhan saito'],['かいものよやく','Einkaufsreservierung','kaimono yoyaku'],['しょうひんきげん','Produktfrist','shouhin kigen'],['ちゅうもんばんごう','Bestellnummer','chuumon bangou'],['りょうきんせってい',deText("de.794e1899b5dd"),'ryoukin settei']
 );
 units.find(u=>u.id==='environment2').items.push(
- ['かんきょうふか','Umweltbelastung','kankyou fuka'],['かんきょうひょうか','Umweltbewertung','kankyou hyouka'],['かんきょうかんり','Umweltmanagement','kankyou kanri'],['かんきょうほうしん','Umweltpolitik','kankyou houshin'],['かんきょうもくひょう','Umweltziel','kankyou mokuhyou'],['かんきょうきょうてい','Umweltabkommen','kankyou kyoutei'],['かんきょうきょうりょく','Umweltkooperation','kankyou kyouryoku'],['かんきょうじょうほう','Umweltinformation','kankyou jouhou'],['かんきょうきろく','Umweltdokumentation','kankyou kiroku'],['かんきょうかつどう','Umweltaktivität','kankyou katsudou'],['しぜんかんきょう','natürliche Umwelt','shizen kankyou'],['しぜんしげん','natürliche Ressourcen','shizen shigen'],['しげんかつよう','Ressourcennutzung','shigen katsuyou'],['しげんじゅんかん','Ressourcenkreislauf','shigen junkan'],['こうじょうはいすい','Industrieabwasser','koujou haisui'],['はいきぶつしょり','Abfallbehandlung','haikibutsu shori'],['おせんげん','Verschmutzungsquelle','osen gen'],['だいきぼかいはつ','Großentwicklung','daikibo kaihatsu'],['しぜんさいせい','Renaturierung','shizen saisei'],['しんりんほぜん','Walderhaltung','shinrin hozen'],['うみのほご','Meeresschutz','umi no hogo'],['せいたいけいほぜん','Ökosystemerhaltung','seitaikei hozen'],['きこうたいさく','Klimaschutzmaßnahme','kikou taisaku'],['おんだんかたいさく','Klimawandelmaßnahme','ondanka taisaku'],['かんきょうきじゅんち','Umweltgrenzwert','kankyou kijunchi'],['かんきょうほうれい','Umweltverordnung','kankyou hourei'],['かんきょうぜいせい','Umweltbesteuerung','kankyou zeisei'],['こうがいぼうし','Verschmutzungsvermeidung','kougai boushi'],['たいきおせん','Luftverschmutzung','taiki osen'],['すいおせん','Wasserverschmutzung','sui osen'],['どじょうおせん','Bodenverschmutzung','dojou osen'],['おんしつこうか','Treibhauseffekt','onshitsu kouka']
+ ['かんきょうふか','Umweltbelastung','kankyou fuka'],['かんきょうひょうか','Umweltbewertung','kankyou hyouka'],['かんきょうかんり','Umweltmanagement','kankyou kanri'],['かんきょうほうしん','Umweltpolitik','kankyou houshin'],['かんきょうもくひょう','Umweltziel','kankyou mokuhyou'],['かんきょうきょうてい','Umweltabkommen','kankyou kyoutei'],['かんきょうきょうりょく','Umweltkooperation','kankyou kyouryoku'],['かんきょうじょうほう','Umweltinformation','kankyou jouhou'],['かんきょうきろく','Umweltdokumentation','kankyou kiroku'],['かんきょうかつどう',deText("de.9dceb4ef1644"),'kankyou katsudou'],['しぜんかんきょう',deText("de.9b2cc3a0ecb3"),'shizen kankyou'],['しぜんしげん',deText("de.fac9248b8132"),'shizen shigen'],['しげんかつよう','Ressourcennutzung','shigen katsuyou'],['しげんじゅんかん','Ressourcenkreislauf','shigen junkan'],['こうじょうはいすい','Industrieabwasser','koujou haisui'],['はいきぶつしょり','Abfallbehandlung','haikibutsu shori'],['おせんげん','Verschmutzungsquelle','osen gen'],['だいきぼかいはつ',deText("de.54875fc40ca3"),'daikibo kaihatsu'],['しぜんさいせい','Renaturierung','shizen saisei'],['しんりんほぜん','Walderhaltung','shinrin hozen'],['うみのほご','Meeresschutz','umi no hogo'],['せいたいけいほぜん',deText("de.128b612c17fb"),'seitaikei hozen'],['きこうたいさく',deText("de.08a538c1aefc"),'kikou taisaku'],['おんだんかたいさく',deText("de.d70d577cb5da"),'ondanka taisaku'],['かんきょうきじゅんち','Umweltgrenzwert','kankyou kijunchi'],['かんきょうほうれい','Umweltverordnung','kankyou hourei'],['かんきょうぜいせい','Umweltbesteuerung','kankyou zeisei'],['こうがいぼうし','Verschmutzungsvermeidung','kougai boushi'],['たいきおせん','Luftverschmutzung','taiki osen'],['すいおせん','Wasserverschmutzung','sui osen'],['どじょうおせん','Bodenverschmutzung','dojou osen'],['おんしつこうか','Treibhauseffekt','onshitsu kouka']
 );
 units.find(u=>u.id==='words').items.push(
  ['としょかん','Bibliothek','toshokan'],['ぎんこう','Bank','ginkou'],['ゆうびんきょく','Postamt','yuubinkyoku']
 );
 units.find(u=>u.id==='hobbies').items.push(
- ['じゅうどう','Judo','juudou'],['けんどう','Kendo','kendou'],['からて','Karate','karate'],['きゅうどう','Kyudo','kyuudou'],['すもう','Sumo','sumou'],['たいそう','Gymnastik','taisou'],['すけーと','Schlittschuhlaufen','sukeeto'],['すのーぼーど','Snowboarden','sunooboodo'],['さいくりんぐ','Radfahren','saikuringu'],['ぱずる','Puzzle','pazuru'],['おりがみ','Origami','origami'],['てづくり','Handarbeit','tedzukuri'],['どくしょかい','Lesekreis','dokusho kai'],['えんげきぶ','Theatergruppe','engekibu'],['がっしょう','Chorgesang','gasshou'],['がっきれんしゅう','Instrumentalübung','gakki renshuu'],['やまのぼり','Bergwandern','yamanobori'],['はなみ','Blütenschau','hanami'],['ぼーどげーむ','Brettspiel','boodo geemu'],
+ ['じゅうどう','Judo','juudou'],['けんどう','Kendo','kendou'],['からて','Karate','karate'],['きゅうどう','Kyudo','kyuudou'],['すもう','Sumo','sumou'],['たいそう','Gymnastik','taisou'],['すけーと','Schlittschuhlaufen','sukeeto'],['すのーぼーど','Snowboarden','sunooboodo'],['さいくりんぐ','Radfahren','saikuringu'],['ぱずる','Puzzle','pazuru'],['おりがみ','Origami','origami'],['てづくり','Handarbeit','tedzukuri'],['どくしょかい','Lesekreis','dokusho kai'],['えんげきぶ','Theatergruppe','engekibu'],['がっしょう','Chorgesang','gasshou'],['がっきれんしゅう',deText("de.c53e5413ac43"),'gakki renshuu'],['やまのぼり','Bergwandern','yamanobori'],['はなみ',deText("de.66df0dda4ead"),'hanami'],['ぼーどげーむ','Brettspiel','boodo geemu'],
 );
 units.find(u=>u.id==='community2').items.push(
- ['ちいきこうりゅう','Austausch in der Nachbarschaft','chiiki kouryuu'],['じゅうみんかつどう','Aktivität von Einwohnern','juumin katsudou'],['ちいきじゅうみん','Einwohner/innen vor Ort','chiiki juumin'],['じゅうみんそうかい','Einwohnerversammlung','juumin soukai'],['ちいきしゃかい','Gemeinschaft vor Ort','chiiki shakai'],['ちいきふくし','soziale Fürsorge vor Ort','chiiki fukushi'],['みんせいいいん','Sozialberater/in','minsei iin'],['しゃかいふくしし','Sozialarbeiter/in','shakai fukushishi'],['こどもしえん','Kinderförderung','kodomo shien'],['こうれいしゃふくし','Altenfürsorge','koureisha fukushi'],['しょうがいしゃしえん','Unterstützung für Menschen mit Behinderung','shougaisha shien'],['せいかつそうだん','Lebensberatung','seikatsu soudan'],['ふくししせつ','Sozialeinrichtung','fukushi shisetsu'],['しえんきん','Unterstützungsgeld','shienkin'],['きょうどうくみあい','Genossenschaft','kyoudou kumiai'],['ちいきぼらんてぃあ','lokales Ehrenamt','chiiki borantia'],['じゅうみんさんか','Beteiligung der Einwohner','juumin sanka'],['ちいきぎょうせい','Kommunalverwaltung','chiiki gyousei'],['こうみんかんこうざ','Kurs im Gemeindezentrum','kouminkan kouza'],['ちいきかつどうほうこく','Bericht über lokale Aktivitäten','chiiki katsudou houkoku'],['しみんこうざ','Bürgerkurs','shimin kouza'],['こうきょうこうつう','öffentlicher Verkehr','koukyou koutsuu'],['こうきょうしせつ','öffentliche Einrichtung','koukyou shisetsu'],['しみんかつどう','Bürgeraktivität','shimin katsudou'],['みんかんだんたい','private Organisation','minkan dantai'],['かつどうきょてん','Aktionszentrum','katsudou kyoten'],['ちいききょういく','lokale Bildung','chiiki kyouiku'],['じゅうみんいしき','Bewusstsein der Einwohner','juumin ishiki'],['こうきょうりえき','öffentliches Interesse','koukyou rieki'],['ふくしせいさく','Sozialpolitik','fukushi seisaku'],['ちいきしげん','lokale Ressourcen','chiiki shigen'],['たすけあいかつどう','gegenseitige Hilfeleistung','tasukeai katsudou'],['こうれいしゃかい','alternde Gesellschaft','koureisha shakai'],['しゃかいさんか','gesellschaftliche Teilhabe','shakai sanka'],['ちいきかだい','lokale Aufgabe / Herausforderung','chiiki kadai'],['こうきょうさーびす','öffentliche Dienstleistung','koukyou saabisu']
+ ['ちいきこうりゅう',deText("de.4c73a2ebcaf4"),'chiiki kouryuu'],['じゅうみんかつどう',deText("de.dd2215388246"),'juumin katsudou'],['ちいきじゅうみん','Einwohner/innen vor Ort','chiiki juumin'],['じゅうみんそうかい','Einwohnerversammlung','juumin soukai'],['ちいきしゃかい','Gemeinschaft vor Ort','chiiki shakai'],['ちいきふくし',deText("de.23f8acafd253"),'chiiki fukushi'],['みんせいいいん','Sozialberater/in','minsei iin'],['しゃかいふくしし','Sozialarbeiter/in','shakai fukushishi'],['こどもしえん',deText("de.c713ab90f1dc"),'kodomo shien'],['こうれいしゃふくし',deText("de.1e1f4060dd33"),'koureisha fukushi'],['しょうがいしゃしえん',deText("de.318e566fe0c9"),'shougaisha shien'],['せいかつそうだん','Lebensberatung','seikatsu soudan'],['ふくししせつ','Sozialeinrichtung','fukushi shisetsu'],['しえんきん',deText("de.8e392e3eb187"),'shienkin'],['きょうどうくみあい','Genossenschaft','kyoudou kumiai'],['ちいきぼらんてぃあ','lokales Ehrenamt','chiiki borantia'],['じゅうみんさんか',deText("de.d0ec00afdd0a"),'juumin sanka'],['ちいきぎょうせい','Kommunalverwaltung','chiiki gyousei'],['こうみんかんこうざ',deText("de.6265e2e0c9d8"),'kouminkan kouza'],['ちいきかつどうほうこく',deText("de.e946f8a9eafd"),'chiiki katsudou houkoku'],['しみんこうざ',deText("de.207019976999"),'shimin kouza'],['こうきょうこうつう',deText("de.045fb8e92909"),'koukyou koutsuu'],['こうきょうしせつ',deText("de.7f88ebfbf360"),'koukyou shisetsu'],['しみんかつどう',deText("de.38ed452da7c4"),'shimin katsudou'],['みんかんだんたい','private Organisation','minkan dantai'],['かつどうきょてん','Aktionszentrum','katsudou kyoten'],['ちいききょういく','lokale Bildung','chiiki kyouiku'],['じゅうみんいしき',deText("de.7f7f7329756d"),'juumin ishiki'],['こうきょうりえき',deText("de.39c4e895bd94"),'koukyou rieki'],['ふくしせいさく','Sozialpolitik','fukushi seisaku'],['ちいきしげん','lokale Ressourcen','chiiki shigen'],['たすけあいかつどう','gegenseitige Hilfeleistung','tasukeai katsudou'],['こうれいしゃかい','alternde Gesellschaft','koureisha shakai'],['しゃかいさんか','gesellschaftliche Teilhabe','shakai sanka'],['ちいきかだい','lokale Aufgabe / Herausforderung','chiiki kadai'],['こうきょうさーびす',deText("de.a6958a7526c2"),'koukyou saabisu']
 );
 units.find(u=>u.id==='economy2').items.push(
- ['けいざいせいちょう','Wirtschaftswachstum','keizai seichou'],['けいざいきき','Wirtschaftskrise','keizai kiki'],['けいざいかつどう','Wirtschaftstätigkeit','keizai katsudou'],['けいざいこうぞう','Wirtschaftsstruktur','keizai kouzou'],['けいざいせいさく','Wirtschaftspolitik','keizai seisaku'],['こくないそうせいさん','Bruttoinlandsprodukt','kokunai souseisan'],['こくみんしょとく','Volkseinkommen','kokumin shotoku'],['こくさいしゅうし','internationale Zahlungsbilanz','kokusai shuushi'],['ぼうえきしゅうし','Handelsbilanz','boueki shuushi'],['かわせれーと','Wechselkurs','kawase reeto'],['きんりせいさく','Zinspolitik','kinri seisaku'],['こうきょうさい','Staatsanleihe','koukyou sai'],['こっこさい','Staatsobligation','kokkosai'],['しゃさいはっこう','Ausgabe von Unternehmensanleihen','shasai hakkou'],['しじょうきんり','Marktzins','shijou kinri'],['きんゆうきき','Finanzkrise','kinyuu kiki'],['けいきへんどう','Konjunkturschwankung','keiki hendou'],['こようしゃすう','Zahl der Beschäftigten','koyoushasuu'],['ろうどうじゅよう','Arbeitskräftenachfrage','roudou juyou'],['しょうひしゃぶっか','Verbraucherpreise','shouhisha bukka'],['ぶっかしすう','Preisindex','bukka shisuu']
+ ['けいざいせいちょう','Wirtschaftswachstum','keizai seichou'],['けいざいきき','Wirtschaftskrise','keizai kiki'],['けいざいかつどう',deText("de.542fbc27b1a7"),'keizai katsudou'],['けいざいこうぞう','Wirtschaftsstruktur','keizai kouzou'],['けいざいせいさく','Wirtschaftspolitik','keizai seisaku'],['こくないそうせいさん','Bruttoinlandsprodukt','kokunai souseisan'],['こくみんしょとく','Volkseinkommen','kokumin shotoku'],['こくさいしゅうし','internationale Zahlungsbilanz','kokusai shuushi'],['ぼうえきしゅうし','Handelsbilanz','boueki shuushi'],['かわせれーと','Wechselkurs','kawase reeto'],['きんりせいさく','Zinspolitik','kinri seisaku'],['こうきょうさい','Staatsanleihe','koukyou sai'],['こっこさい','Staatsobligation','kokkosai'],['しゃさいはっこう',deText("de.99be419efb36"),'shasai hakkou'],['しじょうきんり','Marktzins','shijou kinri'],['きんゆうきき','Finanzkrise','kinyuu kiki'],['けいきへんどう','Konjunkturschwankung','keiki hendou'],['こようしゃすう',deText("de.122135a34f26"),'koyoushasuu'],['ろうどうじゅよう',deText("de.a8cbad43adc9"),'roudou juyou'],['しょうひしゃぶっか','Verbraucherpreise','shouhisha bukka'],['ぶっかしすう','Preisindex','bukka shisuu']
 );
 units.find(u=>u.id==='architecture').items.push(
- ['けんちくせっけい','Architekturentwurf','kenchiku sekkei'],['けんちくかくにん','Baugenehmigungsprüfung','kenchiku kakunin'],['けんちくきょか','Baugenehmigung','kenchiku kyoka'],['けんちくきじゅんほう','Bauordnung','kenchiku kijun hou'],['けんちくし','Architekt/in','kenchikushi'],['こうぞうせっけい','Tragwerksplanung','kouzou sekkei'],['せっけいず','Entwurfszeichnung','sekkeizu'],['しようしょ','Spezifikation','shiyousho'],['こうじけいかく','Bauplan','kouji keikaku'],['こうじきかん','Bauzeitraum','kouji kikan'],['けんせつひ','Baukosten','kensetsuhi'],['けんちくひ','Gebäudekosten','kenchikuhi'],['こうじひ','Bauausgaben','koujihi'],['かんりひ','Verwaltungskosten','kanrihi'],['たてものかんり','Gebäudemanagement','tatemono kanri'],['しゅうぜんひ','Reparaturkosten','shuuzenhi'],['たいしんほきょう','Erdbebenverstärkung','taishin hokyou'],['かべしん','Wandachse','kabe shin'],['こうぞうぶざい','Bauteil','kouzou buzai'],['こうじじょうけん','Bauanforderung','koujijouken'],['けんせつぎょう','Baugewerbe','kensetsugyou']
+ ['けんちくせっけい','Architekturentwurf','kenchiku sekkei'],['けんちくかくにん',deText("de.4f4835e32e8e"),'kenchiku kakunin'],['けんちくきょか','Baugenehmigung','kenchiku kyoka'],['けんちくきじゅんほう','Bauordnung','kenchiku kijun hou'],['けんちくし','Architekt/in','kenchikushi'],['こうぞうせっけい','Tragwerksplanung','kouzou sekkei'],['せっけいず','Entwurfszeichnung','sekkeizu'],['しようしょ','Spezifikation','shiyousho'],['こうじけいかく','Bauplan','kouji keikaku'],['こうじきかん','Bauzeitraum','kouji kikan'],['けんせつひ','Baukosten','kensetsuhi'],['けんちくひ',deText("de.5946cb16af99"),'kenchikuhi'],['こうじひ','Bauausgaben','koujihi'],['かんりひ','Verwaltungskosten','kanrihi'],['たてものかんり',deText("de.7e52858ae4ff"),'tatemono kanri'],['しゅうぜんひ','Reparaturkosten','shuuzenhi'],['たいしんほきょう',deText("de.326087d7a804"),'taishin hokyou'],['かべしん','Wandachse','kabe shin'],['こうぞうぶざい','Bauteil','kouzou buzai'],['こうじじょうけん','Bauanforderung','koujijouken'],['けんせつぎょう','Baugewerbe','kensetsugyou']
 );
 units.find(u=>u.id==='words').items.push(
  ['こうちゃ','Schwarztee','koucha']
 );
 units.find(u=>u.id==='shopping').items.push(
- ['しなだし','Warenauffüllung','shinadashi'],['しょうひんしゅるい','Produktsorte','shouhin shurui'],['しょうひんしょうさい','Produktdetails','shouhin shousai'],['てんぽ','Ladengeschäft','tenpo'],['ねっとつうはん','Onlinehandel','netto tsuuhan'],['しはらいきげん','Zahlungsfrist','shiharai kigen'],['はっそうび','Versanddatum','hassoubi'],['とりおき','Reservierung einer Ware','torioki'],['しょうひんかんり','Warenverwaltung','shouhin kanri'],['しょくひんうりば','Lebensmittelabteilung','shokuhin uriba']
+ ['しなだし',deText("de.f31e7f013fee"),'shinadashi'],['しょうひんしゅるい','Produktsorte','shouhin shurui'],['しょうひんしょうさい','Produktdetails','shouhin shousai'],['てんぽ',deText("de.199097299375"),'tenpo'],['ねっとつうはん','Onlinehandel','netto tsuuhan'],['しはらいきげん','Zahlungsfrist','shiharai kigen'],['はっそうび','Versanddatum','hassoubi'],['とりおき','Reservierung einer Ware','torioki'],['しょうひんかんり','Warenverwaltung','shouhin kanri'],['しょくひんうりば','Lebensmittelabteilung','shokuhin uriba']
 );
 units.find(u=>u.id==='technology2').items.push(
- ['しょうひょう','Marke / Warenzeichen','shouhyou'],['とくちょう','Merkmal','tokuchou'],['ふきゅう','Verbreitung','fukyuu'],['りようじょうきょう','Nutzungssituation','riyou joukyou'],['りようきやく','Nutzungsbedingungen','riyou kiyaku'],['たいおうきしゅ','kompatibles Modell','taiou kishu'],['ぷろぐらむげんご','Programmiersprache','puroguramu gengo'],['げんごしょり','Sprachverarbeitung','gengo shori'],['おーぷんそーす','Open Source','oopun soosu'],['じっそう','Implementierung','jissou'],['かいはつかんきょう','Entwicklungsumgebung','kaihatsu kankyou'],['じどうか','Automatisierung','jidouka'],['せいごうせい','Konsistenz','seigousei'],['そうごうせい','Kompatibilität','sougousei'],['しんごう','Signal','shingou'],['でーたしょり','Datenverarbeitung','deeta shori'],['でーたしゅうしゅう','Datenerhebung','deeta shuushuu'],['しすてむかんり','Systemverwaltung','shisutemu kanri'],['そうさせい','Bedienbarkeit','sousasei'],['あくせすせい','Zugänglichkeit','akusesusei'],['たいきゅうせい','Belastbarkeit / Haltbarkeit','taikyuu sei'],['おうとうせい','Reaktionsfähigkeit','outousei'],['かくちょうせい','Erweiterbarkeit','kakuchousei'],['きょうゆうかのう','teilbar / gemeinsam nutzbar','kyouyuu kanou'],['でんしけんしょう','elektronische Prüfung','denshi kenshou'],['けんさくきのう','Suchfunktion','kensaku kinou'],['じょうほうか','Digitalisierung','jouhouka'],['でんしけいさん','elektronische Berechnung','denshi keisan'],['あぷりけーしょん','Anwendungsprogramm','apurikeeshon'],['ふごうか','Verschlüsselung','fugouka'],['でんししょり','elektronische Verarbeitung','denshi shori'],['そうごうしすてむ','integriertes System','sougou shisutemu'],['じょうほうきょうゆう','Informationsaustausch','jouhou kyouyuu'],['しすてむこうちく','Systemaufbau','shisutemu kouchiku'],['でーたれんけい','Datenverknüpfung','deeta renkei']
+ ['しょうひょう','Marke / Warenzeichen','shouhyou'],['とくちょう','Merkmal','tokuchou'],['ふきゅう','Verbreitung','fukyuu'],['りようじょうきょう','Nutzungssituation','riyou joukyou'],['りようきやく','Nutzungsbedingungen','riyou kiyaku'],['たいおうきしゅ','kompatibles Modell','taiou kishu'],['ぷろぐらむげんご','Programmiersprache','puroguramu gengo'],['げんごしょり','Sprachverarbeitung','gengo shori'],['おーぷんそーす','Open Source','oopun soosu'],['じっそう','Implementierung','jissou'],['かいはつかんきょう','Entwicklungsumgebung','kaihatsu kankyou'],['じどうか','Automatisierung','jidouka'],['せいごうせい','Konsistenz','seigousei'],['そうごうせい',deText("de.daede7586628"),'sougousei'],['しんごう','Signal','shingou'],['でーたしょり','Datenverarbeitung','deeta shori'],['でーたしゅうしゅう','Datenerhebung','deeta shuushuu'],['しすてむかんり','Systemverwaltung','shisutemu kanri'],['そうさせい','Bedienbarkeit','sousasei'],['あくせすせい',deText("de.5bbb059ac3c0"),'akusesusei'],['たいきゅうせい','Belastbarkeit / Haltbarkeit','taikyuu sei'],['おうとうせい',deText("de.9b29b563a30c"),'outousei'],['かくちょうせい','Erweiterbarkeit','kakuchousei'],['きょうゆうかのう','teilbar / gemeinsam nutzbar','kyouyuu kanou'],['でんしけんしょう',deText("de.a29bdaea1379"),'denshi kenshou'],['けんさくきのう','Suchfunktion','kensaku kinou'],['じょうほうか','Digitalisierung','jouhouka'],['でんしけいさん','elektronische Berechnung','denshi keisan'],['あぷりけーしょん','Anwendungsprogramm','apurikeeshon'],['ふごうか',deText("de.6ed2c10359b0"),'fugouka'],['でんししょり','elektronische Verarbeitung','denshi shori'],['そうごうしすてむ','integriertes System','sougou shisutemu'],['じょうほうきょうゆう','Informationsaustausch','jouhou kyouyuu'],['しすてむこうちく','Systemaufbau','shisutemu kouchiku'],['でーたれんけい',deText("de.93483d518155"),'deeta renkei']
 );
 units.find(u=>u.id==='food').items.push(
- ['おにぎり','Reisbällchen','onigiri'],['やきそば','gebratene Buchweizennudeln','yakisoba']
+ ['おにぎり',deText("de.21aba370057b"),'onigiri'],['やきそば','gebratene Buchweizennudeln','yakisoba']
 );
 units.find(u=>u.id==='shopping').items.push(
- ['しんぴん','Neuware','shinpin'],['ちゅうこ','gebrauchte Ware','chuuko'],['しなぎれ','nicht vorrätig','shinagire'],['しょうひんだな','Warenregal','shouhin dana'],['さいずひょう','Größentabelle','saizuhyou'],['いろちがい','andere Farbvariante','irochigai'],['しちゃくしつ','Umkleidekabine','shichakushitsu'],['むりょうはいたつ','kostenlose Lieferung','muryou haitatsu'],['しゅうり','Reparatur','shuuri'],['しょうひんけん','Warengutschein','shouhinken'],['ぎふとかーど','Geschenkkarte','gifuto kaado'],['ぽいんと','Punkte (Treueprogramm)','pointo'],['かいものかご','Einkaufskorb','kaimono kago'],['しょうひんせつめい','Produktbeschreibung','shouhin setsumei']
+ ['しんぴん','Neuware','shinpin'],['ちゅうこ','gebrauchte Ware','chuuko'],['しなぎれ',deText("de.f096a6a669e8"),'shinagire'],['しょうひんだな','Warenregal','shouhin dana'],['さいずひょう',deText("de.09487425ee1d"),'saizuhyou'],['いろちがい','andere Farbvariante','irochigai'],['しちゃくしつ','Umkleidekabine','shichakushitsu'],['むりょうはいたつ','kostenlose Lieferung','muryou haitatsu'],['しゅうり','Reparatur','shuuri'],['しょうひんけん','Warengutschein','shouhinken'],['ぎふとかーど','Geschenkkarte','gifuto kaado'],['ぽいんと',deText("de.bf354a7fcce6"),'pointo'],['かいものかご','Einkaufskorb','kaimono kago'],['しょうひんせつめい','Produktbeschreibung','shouhin setsumei']
 );
 units.find(u=>u.id==='office').items.push(
- ['しょくいんしつ','Mitarbeiterzimmer','shokuinshitsu'],['きんむひょう','Dienstplan','kinmuhyou'],['しゅうぎょうきそく','Arbeitsordnung','shuugyou kisoku'],['しょくむけいれき','beruflicher Werdegang','shokumu keireki'],['きゅうよめいさい','Gehaltsabrechnung','kyuuyo meisai'],['たいむかーど','Stempeluhrkarte','taimu kaado'],['しゅうろう','Beschäftigung','shuurou'],['きゅうしょく','Arbeitssuche','kyuushoku'],['さいしゅうめんせつ','Abschlussgespräch','saishuu mensetsu'],['しょくばたいけん','Berufspraktikum','shokuba taiken'],['ぎょうむないよう','Arbeitsinhalt','gyoumu naiyou'],['しょくむぶんたん','Aufgabenteilung','shokumu buntan'],['こうむ','Dienstpflicht','koumu'],['ひきつぎしょ','Übergabedokument','hikitsugisho'],['しょくばふっき','Rückkehr an den Arbeitsplatz','shokuba fukki'],['しゅっちょうひ','Reisekosten','shucchouhi'],['しょくむけんげん','Befugnis im Amt','shokumu kengen'],['こうせいひ','Wohlfahrtsausgaben','kouseihi'],['かんりしょく','Führungskraft','kanrishoku'],['しょくちょう','Abteilungsleiter/in','shokuchou'],['ぶちょう','Abteilungschef/in','buchou'],['かちょう','Teamleiter/in','kachou'],['しゅにん','verantwortliche/r Mitarbeiter/in','shunin'],['しょくばのきまり','Arbeitsplatzregel','shokuba no kimari'],['こうじょうせい','Arbeitszufriedenheit','koujousei'],['ぎょうむれんらく','Arbeitsmitteilung','gyoumu renraku'],['きゅうかしんせい','Urlaubsantrag','kyuuka shinsei'],['しゅっきんりつ','Anwesenheitsrate','shukkinritsu'],['たいしょくきん','Abfindung / Ruhestandsgeld','taishokukin'],['しょくぎょうくんれん','Berufsausbildung','shokugyou kunren'],['じんじひょうか','Personalbeurteilung','jinji hyouka'],['しょくいんかいぎ','Mitarbeiterversammlung','shokuin kaigi'],['きぎょうねんきん','Betriebsrente','kigyou nenkin'],['きゅうよたいけい','Vergütungssystem','kyuuyo taikei']
+ ['しょくいんしつ','Mitarbeiterzimmer','shokuinshitsu'],['きんむひょう','Dienstplan','kinmuhyou'],['しゅうぎょうきそく','Arbeitsordnung','shuugyou kisoku'],['しょくむけいれき','beruflicher Werdegang','shokumu keireki'],['きゅうよめいさい','Gehaltsabrechnung','kyuuyo meisai'],['たいむかーど','Stempeluhrkarte','taimu kaado'],['しゅうろう',deText("de.7ee5fd4a94a2"),'shuurou'],['きゅうしょく','Arbeitssuche','kyuushoku'],['さいしゅうめんせつ',deText("de.c8e5306e9557"),'saishuu mensetsu'],['しょくばたいけん','Berufspraktikum','shokuba taiken'],['ぎょうむないよう','Arbeitsinhalt','gyoumu naiyou'],['しょくむぶんたん','Aufgabenteilung','shokumu buntan'],['こうむ','Dienstpflicht','koumu'],['ひきつぎしょ',deText("de.2e7713102d81"),'hikitsugisho'],['しょくばふっき',deText("de.c9a9dabdc943"),'shokuba fukki'],['しゅっちょうひ','Reisekosten','shucchouhi'],['しょくむけんげん',deText("de.cf37c99ea90d"),'shokumu kengen'],['こうせいひ','Wohlfahrtsausgaben','kouseihi'],['かんりしょく',deText("de.1b101aed1462"),'kanrishoku'],['しょくちょう','Abteilungsleiter/in','shokuchou'],['ぶちょう','Abteilungschef/in','buchou'],['かちょう','Teamleiter/in','kachou'],['しゅにん','verantwortliche/r Mitarbeiter/in','shunin'],['しょくばのきまり','Arbeitsplatzregel','shokuba no kimari'],['こうじょうせい','Arbeitszufriedenheit','koujousei'],['ぎょうむれんらく','Arbeitsmitteilung','gyoumu renraku'],['きゅうかしんせい','Urlaubsantrag','kyuuka shinsei'],['しゅっきんりつ','Anwesenheitsrate','shukkinritsu'],['たいしょくきん','Abfindung / Ruhestandsgeld','taishokukin'],['しょくぎょうくんれん','Berufsausbildung','shokugyou kunren'],['じんじひょうか','Personalbeurteilung','jinji hyouka'],['しょくいんかいぎ','Mitarbeiterversammlung','shokuin kaigi'],['きぎょうねんきん','Betriebsrente','kigyou nenkin'],['きゅうよたいけい',deText("de.6d6f7a773fbf"),'kyuuyo taikei']
 );
 units.find(u=>u.id==='psychology').items.push(
- ['じこけってい','Selbstbestimmung','jiko kettei'],['じこちょうせい','Selbstregulierung','jiko chousei'],['しこうけいこう','Denkneigung','shikou keikou'],['しこうりょく','Denkvermögen','shikouryoku'],['にんちてき','kognitiv','ninchiteki'],['かんじょうてき','emotional','kanjouteki'],['りせいてき','rational','riseiteki'],['ちょっかん','Intuition','chokkan'],['けいけんち','Erfahrungswert','keikenchi'],['せんたくし','Auswahlmöglichkeit','sentakushi'],['きょうせい','Zwang / Nötigung','kyousei'],['どうちょう','Konformität','douchou'],['はんどう','Gegenreaktion','handou'],['じこぼうえい','Selbstverteidigung','jiko bouei'],['しんりてき','psychologisch','shinriteki'],['かんじょうはんのう','emotionale Reaktion','kanjou hannou'],['しんりてきあんてい','psychische Stabilität','shinriteki antei'],['しんりてきふたん','psychische Belastung','shinriteki futan'],['じこかん','Selbstbild','jikokan'],['たしゃりかい','Verständnis anderer','tasha rikai'],['かんじょうせいぎょ','Emotionsregulation','kanjou seigyo'],['しこうかいろ','Denkprozess','shikou kairo'],['けつだんりょく','Entscheidungsfähigkeit','ketsudanryoku'],['しゅうちゅうりょく','Konzentrationsfähigkeit','shuuchuuryoku'],['きおくりょく','Gedächtnisleistung','kiokuryoku']
+ ['じこけってい','Selbstbestimmung','jiko kettei'],['じこちょうせい','Selbstregulierung','jiko chousei'],['しこうけいこう','Denkneigung','shikou keikou'],['しこうりょく',deText("de.2fc1735617ee"),'shikouryoku'],['にんちてき','kognitiv','ninchiteki'],['かんじょうてき','emotional','kanjouteki'],['りせいてき','rational','riseiteki'],['ちょっかん','Intuition','chokkan'],['けいけんち','Erfahrungswert','keikenchi'],['せんたくし',deText("de.db177ec9a6b1"),'sentakushi'],['きょうせい',deText("de.fc9fa41809f5"),'kyousei'],['どうちょう',deText("de.989e108ffb46"),'douchou'],['はんどう','Gegenreaktion','handou'],['じこぼうえい','Selbstverteidigung','jiko bouei'],['しんりてき','psychologisch','shinriteki'],['かんじょうはんのう','emotionale Reaktion','kanjou hannou'],['しんりてきあんてい',deText("de.caff4a137b6c"),'shinriteki antei'],['しんりてきふたん','psychische Belastung','shinriteki futan'],['じこかん','Selbstbild','jikokan'],['たしゃりかい',deText("de.ed2b1b45bace"),'tasha rikai'],['かんじょうせいぎょ','Emotionsregulation','kanjou seigyo'],['しこうかいろ','Denkprozess','shikou kairo'],['けつだんりょく',deText("de.dd07a250f036"),'ketsudanryoku'],['しゅうちゅうりょく',deText("de.ce8edd8bb231"),'shuuchuuryoku'],['きおくりょく',deText("de.a29a897c1535"),'kiokuryoku']
 );
 units.find(u=>u.id==='architecture').items.push(
- ['けんちくようしき','Baustil','kenchiku youshiki'],['でんとうけんちく','traditionelle Architektur','dentou kenchiku'],['きんだいけんちく','moderne Architektur','kindai kenchiku'],['こうきょうけんちく','öffentlicher Bau','koukyou kenchiku'],['じゅうたくけんちく','Wohnungsbau','juutaku kenchiku'],['けんちくせいげん','Bauvorschrift','kenchiku seigen'],['けんちくきじゅん','Baustandard','kenchiku kijun'],['たいしんせっけい','erdbebensichere Planung','taishin sekkei'],['ぼうさいせっけい','Katastrophenschutzplanung','bousai sekkei'],['かんきょうせっけい','umweltgerechte Planung','kankyou sekkei'],['こうぞうぶつ','Bauwerk','kouzoubutsu'],['こうぞうざい','Baustoff','kouzouzai'],['けんちくめんせき','Gebäudefläche','kenchiku menseki'],['のべゆかめんせき','Gesamtgeschossfläche','nobe yukamenseki'],['たてものほぜん','Gebäudeerhaltung','tatemono hozen'],['ほしゅてんけん','Wartungsinspektion','hoshu tenken'],['かいそうこうじ','Umbauarbeiten','kaisou kouji'],['こうぞうきょうど','strukturelle Festigkeit','kouzou kyoudo'],['じゅうたくせつび','Wohnungsinstallationen','juutaku setsubi'],['ぼうかせつび','Brandschutzeinrichtung','bouka setsubi'],['だんねつざい','Dämmmaterial','dannetsuzai'],['けつろたいさく','Tauwasserschutz','ketsuro taisaku'],['しょうめいけいかく','Beleuchtungsplanung','shoumei keikaku'],['はいすいせつび','Entwässerungsanlage','haisui setsubi'],['たてものしんさ','Gebäudeprüfung','tatemono shinsa']
+ ['けんちくようしき','Baustil','kenchiku youshiki'],['でんとうけんちく','traditionelle Architektur','dentou kenchiku'],['きんだいけんちく','moderne Architektur','kindai kenchiku'],['こうきょうけんちく',deText("de.c906bae4e1ce"),'koukyou kenchiku'],['じゅうたくけんちく','Wohnungsbau','juutaku kenchiku'],['けんちくせいげん','Bauvorschrift','kenchiku seigen'],['けんちくきじゅん','Baustandard','kenchiku kijun'],['たいしんせっけい','erdbebensichere Planung','taishin sekkei'],['ぼうさいせっけい','Katastrophenschutzplanung','bousai sekkei'],['かんきょうせっけい','umweltgerechte Planung','kankyou sekkei'],['こうぞうぶつ','Bauwerk','kouzoubutsu'],['こうぞうざい','Baustoff','kouzouzai'],['けんちくめんせき',deText("de.dc660f3d2b56"),'kenchiku menseki'],['のべゆかめんせき',deText("de.c6917051b644"),'nobe yukamenseki'],['たてものほぜん',deText("de.6bc5542800c1"),'tatemono hozen'],['ほしゅてんけん','Wartungsinspektion','hoshu tenken'],['かいそうこうじ','Umbauarbeiten','kaisou kouji'],['こうぞうきょうど','strukturelle Festigkeit','kouzou kyoudo'],['じゅうたくせつび','Wohnungsinstallationen','juutaku setsubi'],['ぼうかせつび','Brandschutzeinrichtung','bouka setsubi'],['だんねつざい',deText("de.8689b647b5d0"),'dannetsuzai'],['けつろたいさく','Tauwasserschutz','ketsuro taisaku'],['しょうめいけいかく','Beleuchtungsplanung','shoumei keikaku'],['はいすいせつび',deText("de.2c283d9bd62a"),'haisui setsubi'],['たてものしんさ',deText("de.83598186b993"),'tatemono shinsa']
 );
 units.find(u=>u.id==='words').items.push(
  ['てぬぐい','Handtuch','tenugui'],['ふくろ','Tasche / Beutel','fukuro'],['たおる','Handtuch','taoru']
 );
 units.find(u=>u.id==='shopping').items.push(
- ['おとりよせ','Bestellung von außerhalb','otoriyose'],['しなもの','Waren','shinamono'],['はいそうび','Lieferdatum','haisoubi'],['おおがたてん','Kaufhaus / Großmarkt','oogataten'],['せんもんてん','Fachgeschäft','senmonten'],['ふくろづめ','Einpacken in eine Tüte','fukurozume'],['しょくひん','Lebensmittel','shokuhin'],['しょうみきげん','Mindesthaltbarkeitsdatum','shoumikigen'],['ほしょう','Garantie','hoshou'],['しゅうのう','Aufbewahrung','shuunou'],['かいものりれき','Kaufverlauf','kaimono rireki'],['しはらいほうほう','Zahlungsart','shiharai houhou'],['しょうひんせんたく','Produktauswahl','shouhin sentaku'],['せいさん','Bezahlvorgang','seisan'],['かかくひょう','Preisliste','kakakuhyou'],['しょうひんばんごう','Artikelnummer','shouhin bangou'],['へんぴんきげん','Rückgabefrist','henpin kigen']
+ ['おとりよせ',deText("de.6bbd9586a23a"),'otoriyose'],['しなもの','Waren','shinamono'],['はいそうび','Lieferdatum','haisoubi'],['おおがたてん',deText("de.3d38abdc85c2"),'oogataten'],['せんもんてん',deText("de.93524069cd89"),'senmonten'],['ふくろづめ',deText("de.1cf897a1c703"),'fukurozume'],['しょくひん','Lebensmittel','shokuhin'],['しょうみきげん','Mindesthaltbarkeitsdatum','shoumikigen'],['ほしょう','Garantie','hoshou'],['しゅうのう','Aufbewahrung','shuunou'],['かいものりれき','Kaufverlauf','kaimono rireki'],['しはらいほうほう','Zahlungsart','shiharai houhou'],['しょうひんせんたく','Produktauswahl','shouhin sentaku'],['せいさん','Bezahlvorgang','seisan'],['かかくひょう','Preisliste','kakakuhyou'],['しょうひんばんごう','Artikelnummer','shouhin bangou'],['へんぴんきげん',deText("de.800d4f2710fd"),'henpin kigen']
 );
 units.find(u=>u.id==='office').items.push(
- ['じんじかんり','Personalverwaltung','jinji kanri'],['じんじいどう','Personalversetzung','jinji idou'],['じんじこうか','Personalbeurteilung','jinji kouka'],['しょくばけんしゅう','betriebliche Weiterbildung','shokuba kenshuu'],['しょくぎょうせんたく','Berufswahl','shokugyou sentaku'],['しょくむけん','berufliche Befugnis','shokumuken'],['しゅうぎょうじかん','Arbeitszeit','shuugyou jikan'],['きんむたいせい','Arbeitsorganisation','kinmu taisei'],['ふれっくすせい','Gleitzeitregelung','furekkusu sei'],['じたんきんむ','verkürzte Arbeitszeit','jitan kinmu'],['ざいたくせいど','Homeoffice-Regelung','zaitaku seido'],['しょくばふっきしえん','Unterstützung bei Rückkehr zur Arbeit','shokuba fukki shien'],['しょくばない','innerhalb des Arbeitsplatzes','shokuba nai'],['しょくばがい','außerhalb des Arbeitsplatzes','shokuba gai'],['けんしゅうせいど','Fortbildungssystem','kenshuu seido'],['ひょうかせいど','Beurteilungssystem','hyouka seido'],['めんだんきろく','Gesprächsprotokoll','mendan kiroku'],['しょくむぶんせき','Stellenanalyse','shokumu bunseki'],['しょくぎょうのうりょく','berufliche Kompetenz','shokugyou nouryoku'],['しょくばふうど','Betriebsklima','shokuba fuudo'],['きゅうよかいてい','Gehaltsanpassung','kyuuyo kaitei'],['しょうよせいど','Bonussystem','shouyo seido'],['ろうどうけいやく','Arbeitsvertrag','roudou keiyaku'],['ろうどうじょうけん','Arbeitsbedingung','roudou jouken'],['しょくばないかくさ','innerbetriebliche Ungleichheit','shokuba nai kakusa'],['しょくばのあんぜん','Arbeitssicherheit','shokuba no anzen'],['ろうさいほけん','Arbeitsunfallversicherung','rousai hoken'],['けんこうかんり','Gesundheitsmanagement','kenkou kanri'],['しょくいんけんしゅう','Mitarbeiterschulung','shokuin kenshuu'],['ぎょうむひょうか','Leistungsbewertung','gyoumu hyouka']
+ ['じんじかんり','Personalverwaltung','jinji kanri'],['じんじいどう','Personalversetzung','jinji idou'],['じんじこうか','Personalbeurteilung','jinji kouka'],['しょくばけんしゅう','betriebliche Weiterbildung','shokuba kenshuu'],['しょくぎょうせんたく','Berufswahl','shokugyou sentaku'],['しょくむけん','berufliche Befugnis','shokumuken'],['しゅうぎょうじかん','Arbeitszeit','shuugyou jikan'],['きんむたいせい','Arbeitsorganisation','kinmu taisei'],['ふれっくすせい','Gleitzeitregelung','furekkusu sei'],['じたんきんむ',deText("de.97e74dd944de"),'jitan kinmu'],['ざいたくせいど','Homeoffice-Regelung','zaitaku seido'],['しょくばふっきしえん',deText("de.e4c7378158e9"),'shokuba fukki shien'],['しょくばない','innerhalb des Arbeitsplatzes','shokuba nai'],['しょくばがい',deText("de.662efb3c8f6d"),'shokuba gai'],['けんしゅうせいど','Fortbildungssystem','kenshuu seido'],['ひょうかせいど','Beurteilungssystem','hyouka seido'],['めんだんきろく',deText("de.7dcb7b043468"),'mendan kiroku'],['しょくむぶんせき','Stellenanalyse','shokumu bunseki'],['しょくぎょうのうりょく','berufliche Kompetenz','shokugyou nouryoku'],['しょくばふうど','Betriebsklima','shokuba fuudo'],['きゅうよかいてい','Gehaltsanpassung','kyuuyo kaitei'],['しょうよせいど','Bonussystem','shouyo seido'],['ろうどうけいやく','Arbeitsvertrag','roudou keiyaku'],['ろうどうじょうけん','Arbeitsbedingung','roudou jouken'],['しょくばないかくさ','innerbetriebliche Ungleichheit','shokuba nai kakusa'],['しょくばのあんぜん','Arbeitssicherheit','shokuba no anzen'],['ろうさいほけん','Arbeitsunfallversicherung','rousai hoken'],['けんこうかんり','Gesundheitsmanagement','kenkou kanri'],['しょくいんけんしゅう','Mitarbeiterschulung','shokuin kenshuu'],['ぎょうむひょうか','Leistungsbewertung','gyoumu hyouka']
 );
 units.find(u=>u.id==='food').items.push(
  ['にんじん','Karotte','ninjin'],['きゅうり','Gurke','kyuuri'],['とまと','Tomate','tomato']
 );
 units.find(u=>u.id==='kitchen2').items.push(
- ['まないた','Schneidebrett','manaita'],['ちゃわん','Reisschale','chawan'],['どんぶり','große Schale','donburi'],['きゅうす','Teekanne','kyuusu'],['ふた','Deckel','futa'],['すいとう','Trinkflasche','suitou'],['かんきり','Dosenöffner','kankiri'],['ほうろうなべ','Emailletopf','hourou nabe'],['しゃもじ','Reislöffel','shamoji'],['しゃくし','Schöpflöffel','shakushi'],['こんろ','Herdplatte','konro'],['ふらいぱん','Bratpfanne','furaipan'],['あくとり','Schaumlöffel','akutori'],['なべぶた','Topfdeckel','nabe buta']
+ ['まないた','Schneidebrett','manaita'],['ちゃわん','Reisschale','chawan'],['どんぶり',deText("de.ce2ac23c730a"),'donburi'],['きゅうす','Teekanne','kyuusu'],['ふた','Deckel','futa'],['すいとう','Trinkflasche','suitou'],['かんきり',deText("de.5c9cc1333adb"),'kankiri'],['ほうろうなべ','Emailletopf','hourou nabe'],['しゃもじ',deText("de.75c23a354de8"),'shamoji'],['しゃくし',deText("de.2a7365849b26"),'shakushi'],['こんろ','Herdplatte','konro'],['ふらいぱん','Bratpfanne','furaipan'],['あくとり',deText("de.821b7eedc284"),'akutori'],['なべぶた','Topfdeckel','nabe buta']
 );
 units.find(u=>u.id==='health2').items.push(
- ['かんせんしょう','Infektionskrankheit','kansenshou'],['よぼうせっしゅ','Schutzimpfung','yobou sesshu'],['かんせんけいろ','Infektionsweg','kansen keiro'],['しょうどくえき','Desinfektionsmittel','shoudoku eki'],['たいおうりょく','Widerstandskraft','taiouryoku'],['めんえき','Immunität','meneki'],['めんえきりょく','Immunkraft','menekiryoku'],['かんせんよぼう','Infektionsprävention','kansen yobou'],['しょうじょうかんり','Symptomkontrolle','shoujou kanri'],['ちりょうほう','Behandlungsmethode','chiryouhou'],['しんりょうか','Fachabteilung','shinryouka'],['けんこうしんだん','Gesundheitsuntersuchung','kenkou shindan'],['けんこうほけん','Krankenversicherung','kenkou hoken'],['ほけんりょう','Versicherungsbeitrag','hokenryou'],['かんじゃすう','Patientenzahl','kanja suu'],['いりょうきかん','medizinische Einrichtung','iryou kikan'],['いりょうひ','Behandlungskosten','iryouhi'],['にゅういんひ','Krankenhauskosten','nyuuinhi'],['かんご','Krankenpflege','kango'],['かんごきろく','Pflegedokumentation','kango kiroku'],['しんたいけんさ','körperliche Untersuchung','shintai kensa'],['けつえきけんさ','Blutuntersuchung','ketsueki kensa'],['にょうけんさ','Urinuntersuchung','nyou kensa'],['ほうしゃせん','Strahlung','houshasen'],['ほうしゃせんちりょう','Strahlentherapie','houshasen chiryou'],['とうつう','Schmerz','toutsuu'],['かんわけあ','Palliativpflege','kanwa kea'],['しょくじりょうほう','Ernährungstherapie','shokuji ryouhou'],['りはびり','Rehabilitation','rihabiri'],['こうれいしゃいりょう','Altersmedizin','koureisha iryou'],['しょうにいりょう','Kinderheilkunde','shouni iryou'],['いりょうそうだん','medizinische Beratung','iryou soudan'],['じゅしん','Arztbesuch','jushin']
+ ['かんせんしょう','Infektionskrankheit','kansenshou'],['よぼうせっしゅ','Schutzimpfung','yobou sesshu'],['かんせんけいろ','Infektionsweg','kansen keiro'],['しょうどくえき','Desinfektionsmittel','shoudoku eki'],['たいおうりょく','Widerstandskraft','taiouryoku'],['めんえき',deText("de.4dc503891076"),'meneki'],['めんえきりょく','Immunkraft','menekiryoku'],['かんせんよぼう',deText("de.adb583fc2f66"),'kansen yobou'],['しょうじょうかんり','Symptomkontrolle','shoujou kanri'],['ちりょうほう','Behandlungsmethode','chiryouhou'],['しんりょうか','Fachabteilung','shinryouka'],['けんこうしんだん','Gesundheitsuntersuchung','kenkou shindan'],['けんこうほけん','Krankenversicherung','kenkou hoken'],['ほけんりょう','Versicherungsbeitrag','hokenryou'],['かんじゃすう','Patientenzahl','kanja suu'],['いりょうきかん','medizinische Einrichtung','iryou kikan'],['いりょうひ','Behandlungskosten','iryouhi'],['にゅういんひ','Krankenhauskosten','nyuuinhi'],['かんご','Krankenpflege','kango'],['かんごきろく','Pflegedokumentation','kango kiroku'],['しんたいけんさ',deText("de.130a74bffc9a"),'shintai kensa'],['けつえきけんさ','Blutuntersuchung','ketsueki kensa'],['にょうけんさ','Urinuntersuchung','nyou kensa'],['ほうしゃせん','Strahlung','houshasen'],['ほうしゃせんちりょう','Strahlentherapie','houshasen chiryou'],['とうつう','Schmerz','toutsuu'],['かんわけあ','Palliativpflege','kanwa kea'],['しょくじりょうほう',deText("de.8dc7a55afdb2"),'shokuji ryouhou'],['りはびり','Rehabilitation','rihabiri'],['こうれいしゃいりょう','Altersmedizin','koureisha iryou'],['しょうにいりょう','Kinderheilkunde','shouni iryou'],['いりょうそうだん','medizinische Beratung','iryou soudan'],['じゅしん','Arztbesuch','jushin']
 );
 units.find(u=>u.id==='food').items.push(
- ['もも','Pfirsich','momo'],['なし','Birne','nashi'],['ぶどう','Weintraube','budou'],['いちご','Erdbeere','ichigo'],['すいか','Wassermelone','suika'],['れもん','Zitrone','remon'],['ばなな','Banane','banana'],['ぱん','Brot','pan'],['ちーず','Käse','chiizu'],['こーひー','Kaffee','koohii']
+ ['もも','Pfirsich','momo'],['なし','Birne','nashi'],['ぶどう','Weintraube','budou'],['いちご','Erdbeere','ichigo'],['すいか','Wassermelone','suika'],['れもん','Zitrone','remon'],['ばなな','Banane','banana'],['ぱん','Brot','pan'],['ちーず',deText("de.69e9331821c0"),'chiizu'],['こーひー','Kaffee','koohii']
 );
 units.find(u=>u.id==='kitchen2').items.push(
- ['おたま','Schöpflöffel','otama'],['すりばち','Mörser','suribachi'],['おろしがね','Reibe','oroshigane'],['あみ','Grillrost','ami'],['ふきん','Küchentuch','fukin'],['みずきりかご','Abtropfkorb','mizukiri kago'],['けいりょうかっぷ','Messbecher','keiryou kappu'],['けいりょうすぷーん','Messlöffel','keiryou supuun'],['ぼうる','Schüssel','bouru'],['ばっと','Backblech','batto'],['むしき','Dampfgarer','mushiki'],['やかん','Wasserkessel','yakan'],['おしぼり','feuchtes Handtuch','oshibori'],['らっぷ','Frischhaltefolie','rappu'],['あるみほいる','Alufolie','arumi hoiru']
+ ['おたま',deText("de.2a7365849b26"),'otama'],['すりばち',deText("de.f1e7af3f7cad"),'suribachi'],['おろしがね','Reibe','oroshigane'],['あみ','Grillrost','ami'],['ふきん',deText("de.145fed5ea1b7"),'fukin'],['みずきりかご','Abtropfkorb','mizukiri kago'],['けいりょうかっぷ','Messbecher','keiryou kappu'],['けいりょうすぷーん',deText("de.cfbdb5d8bb26"),'keiryou supuun'],['ぼうる',deText("de.4afe2e295aae"),'bouru'],['ばっと','Backblech','batto'],['むしき','Dampfgarer','mushiki'],['やかん','Wasserkessel','yakan'],['おしぼり','feuchtes Handtuch','oshibori'],['らっぷ','Frischhaltefolie','rappu'],['あるみほいる','Alufolie','arumi hoiru']
 );
 units.find(u=>u.id==='technology2').items.push(
- ['じんこうちのう','künstliche Intelligenz','jinkou chinou'],['きかいがくしゅう','maschinelles Lernen','kikai gakushuu'],['でーたべーす','Datenbank','deetabeesu'],['じょうほうせきゅりてぃ','Informationssicherheit','jouhou sekyuriti'],['さいばーこうげき','Cyberangriff','saibaa kougeki'],['ふせいあくせす','unbefugter Zugriff','fusei akusesu'],['でんししょうめい','digitale Signatur','denshi shoumei'],['こじんにんしょう','persönliche Authentifizierung','kojin ninshou'],['でんしけいやく','elektronischer Vertrag','denshi keiyaku'],['ぶろっくちぇーん','Blockchain','burokku cheen'],['じょうほうつうしん','Informationsübertragung','jouhou tsuushin'],['つうしんりょう','Datenvolumen','tsuushin ryou'],['こうそくつうしん','Hochgeschwindigkeitsverbindung','kousoku tsuushin'],['つうしんしょうがい','Netzwerkausfall','tsuushin shougai'],['でんぱ','Funkwelle','denpa'],['こうせん','Lichtstrahl','kousen'],['でんししょせき','E-Book','denshi shoseki'],['おんせいにんしき','Spracherkennung','onsei ninshiki'],['じどうほんやく','automatische Übersetzung','jidou honyaku'],['がぞうにんしき','Bilderkennung','gazou ninshiki'],['あんぜんせい','Sicherheit (Eigenschaft)','anzensei'],['ふくごうか','Komplexität / Verknüpfung','fukugouka'],['しんらいせい','Zuverlässigkeit','shinraisei'],['かどうりつ','Betriebszeitquote','kadouritsu'],['でんししゅっせき','digitale Anwesenheitserfassung','denshi shusseki']
+ ['じんこうちのう',deText("de.7d8912e13bd4"),'jinkou chinou'],['きかいがくしゅう','maschinelles Lernen','kikai gakushuu'],['でーたべーす','Datenbank','deetabeesu'],['じょうほうせきゅりてぃ','Informationssicherheit','jouhou sekyuriti'],['さいばーこうげき','Cyberangriff','saibaa kougeki'],['ふせいあくせす','unbefugter Zugriff','fusei akusesu'],['でんししょうめい','digitale Signatur','denshi shoumei'],['こじんにんしょう',deText("de.3111ca86e853"),'kojin ninshou'],['でんしけいやく','elektronischer Vertrag','denshi keiyaku'],['ぶろっくちぇーん','Blockchain','burokku cheen'],['じょうほうつうしん',deText("de.89a39df736d8"),'jouhou tsuushin'],['つうしんりょう','Datenvolumen','tsuushin ryou'],['こうそくつうしん','Hochgeschwindigkeitsverbindung','kousoku tsuushin'],['つうしんしょうがい','Netzwerkausfall','tsuushin shougai'],['でんぱ','Funkwelle','denpa'],['こうせん','Lichtstrahl','kousen'],['でんししょせき','E-Book','denshi shoseki'],['おんせいにんしき','Spracherkennung','onsei ninshiki'],['じどうほんやく',deText("de.4546ed6c974d"),'jidou honyaku'],['がぞうにんしき','Bilderkennung','gazou ninshiki'],['あんぜんせい','Sicherheit (Eigenschaft)','anzensei'],['ふくごうか',deText("de.2134f51c07cd"),'fukugouka'],['しんらいせい',deText("de.9a2b3ef7bf8c"),'shinraisei'],['かどうりつ','Betriebszeitquote','kadouritsu'],['でんししゅっせき','digitale Anwesenheitserfassung','denshi shusseki']
 );
 units.find(u=>u.id==='words').items.push(
- ['はこ','Schachtel','hako'],['しんぶん','Zeitung','shinbun'],['ざっし','Zeitschrift','zasshi'],['かみぶくろ','Papiertüte','kamibukuro'],['えんぴつ','Bleistift','enpitsu'],['けしごむ','Radiergummi','keshigomu'],['のーと','Heft','nooto'],['はさみ','Schere','hasami'],['じょうぎ','Lineal','jougi'],['いろえんぴつ','Buntstift','iroenpitsu'],['といれ','Toilette','toire'],['せんめんじょ','Waschraum','senmenjo'],['すりっぱ','Hausschuhe','surippa'],['くし','Kamm','kushi'],['かがみ','Spiegel','kagami'],['かぎ','Schlüssel','kagi'],['まど','Fenster','mado'],['いす','Stuhl','isu'],['でんき','Licht / Strom','denki'],['でんとう','Lampe','dentou'],['いりぐち','Eingang','iriguchi'],['でぐち','Ausgang','deguchi'],['くつべら','Schuhlöffel','kutsubera'],['せっけん','Seife','sekken'],['ぞうきん','Putztuch','zoukin']
+ ['はこ','Schachtel','hako'],['しんぶん','Zeitung','shinbun'],['ざっし','Zeitschrift','zasshi'],['かみぶくろ',deText("de.7dd45acc8b4b"),'kamibukuro'],['えんぴつ','Bleistift','enpitsu'],['けしごむ','Radiergummi','keshigomu'],['のーと','Heft','nooto'],['はさみ','Schere','hasami'],['じょうぎ','Lineal','jougi'],['いろえんぴつ','Buntstift','iroenpitsu'],['といれ','Toilette','toire'],['せんめんじょ','Waschraum','senmenjo'],['すりっぱ','Hausschuhe','surippa'],['くし','Kamm','kushi'],['かがみ','Spiegel','kagami'],['かぎ',deText("de.3e92d0cd4a7f"),'kagi'],['まど','Fenster','mado'],['いす','Stuhl','isu'],['でんき','Licht / Strom','denki'],['でんとう','Lampe','dentou'],['いりぐち','Eingang','iriguchi'],['でぐち','Ausgang','deguchi'],['くつべら',deText("de.5c8f5d48c3c1"),'kutsubera'],['せっけん','Seife','sekken'],['ぞうきん','Putztuch','zoukin']
 );
 units.find(u=>u.id==='politics2').items.push(
- ['せいじてきはんだん','politische Einschätzung','seijiteki handan'],['こうきょうとうし','öffentliche Investition','koukyou toushi'],['せいさくゆうせんじゅんい','politische Priorität','seisaku yuusen jun i'],['せいさくこうか','Wirkung einer Politikmaßnahme','seisaku kouka'],['せいさくじっし','Umsetzung einer Politikmaßnahme','seisaku jisshi'],['ぎょうせいかいかく','Verwaltungsreform','gyousei kaikaku'],['こっかせんりゃく','nationale Strategie','kokka senryaku'],['ちほうせいさく','Regionalpolitik','chihou seisaku'],['こくさいせいじ','internationale Politik','kokusai seiji'],['せいじしゅたい','politischer Akteur','seiji shutai'],['せいじてきしゅうきょう','politische Religion','seijiteki shukyou'],['せいじしんらい','politisches Vertrauen','seiji shinrai'],['せいじさんかりつ','politische Beteiligungsquote','seiji sanka ritsu'],['ぎいんていすう','Zahl der Abgeordneten','giin teisuu'],['かいはつえんじょ','Entwicklungshilfe','kaihatsu enjo'],['こくさいふんそう','internationaler Konflikt','kokusai funsou'],['へいわこうしょう','Friedensverhandlungen','heiwa koushou'],['こくさいほうじん','internationale Rechtsperson','kokusai houjin'],['たいがいせいさく','Außenpolitik / Außenbeziehungen','taigai seisaku'],['こくさいじょうやく','internationaler Vertrag','kokusai jouyaku'],['こくさいきょうてい','internationales Abkommen','kokusai kyoutei'],['みんしゅてき','demokratisch','minshuteki'],['せいとうせい','Legitimität','seitousei'],['こうきょうせいさく','öffentliche Politik','koukyou seisaku'],['せいじてきちゅうりつ','politische Neutralität','seijiteki chuuritsu']
+ ['せいじてきはんだん',deText("de.788cef466653"),'seijiteki handan'],['こうきょうとうし',deText("de.330470c608cf"),'koukyou toushi'],['せいさくゆうせんじゅんい',deText("de.6d49a4a38b91"),'seisaku yuusen jun i'],['せいさくこうか',deText("de.014466386733"),'seisaku kouka'],['せいさくじっし',deText("de.7b1af333d099"),'seisaku jisshi'],['ぎょうせいかいかく','Verwaltungsreform','gyousei kaikaku'],['こっかせんりゃく','nationale Strategie','kokka senryaku'],['ちほうせいさく','Regionalpolitik','chihou seisaku'],['こくさいせいじ','internationale Politik','kokusai seiji'],['せいじしゅたい','politischer Akteur','seiji shutai'],['せいじてきしゅうきょう','politische Religion','seijiteki shukyou'],['せいじしんらい','politisches Vertrauen','seiji shinrai'],['せいじさんかりつ','politische Beteiligungsquote','seiji sanka ritsu'],['ぎいんていすう',deText("de.e89c9a2aa089"),'giin teisuu'],['かいはつえんじょ','Entwicklungshilfe','kaihatsu enjo'],['こくさいふんそう','internationaler Konflikt','kokusai funsou'],['へいわこうしょう','Friedensverhandlungen','heiwa koushou'],['こくさいほうじん','internationale Rechtsperson','kokusai houjin'],['たいがいせいさく',deText("de.1a8ec75a5ef6"),'taigai seisaku'],['こくさいじょうやく','internationaler Vertrag','kokusai jouyaku'],['こくさいきょうてい','internationales Abkommen','kokusai kyoutei'],['みんしゅてき','demokratisch','minshuteki'],['せいとうせい',deText("de.62ae39484f0c"),'seitousei'],['こうきょうせいさく',deText("de.203fa01678cb"),'koukyou seisaku'],['せいじてきちゅうりつ',deText("de.1a2508d117d7"),'seijiteki chuuritsu']
 );
 units.find(u=>u.id==='business').items.push(
- ['きぎょうかんり','Unternehmensverwaltung','kigyou kanri'],['けいえいかんり','Management','keiei kanri'],['とうしけいかく','Investitionsplan','toushi keikaku'],['とうしりえきりつ','Investitionsrendite','toushi rieki ritsu'],['しさんうんよう','Vermögensverwaltung','shisan unyou'],['ざいむせいさく','Finanzpolitik','zaimu seisaku'],['けいえいせんりゃく','Unternehmensstrategie','keiei senryaku'],['じぎょうぶんせき','Geschäftsanalyse','jigyou bunseki'],['そんえきぶんきてん','Gewinnschwelle','son eki bunki ten'],['こきゃくかち','Kundenwert','kokyaku kachi'],['しょうひんせい','Marktfähigkeit eines Produkts','shouhin sei'],['せいさんせい','Produktivität','seisansei'],['こすとさくげん','Kostensenkung','kosuto sakugen'],['じゅようよそく','Nachfrageprognose','juyou yosoku'],['しじょうどうこう','Marktentwicklung','shijou doukou'],['きょうきゅうりょう','Angebotsmenge','kyoukyuu ryou'],['はんばいりょく','Vertriebskraft','hanbairyoku'],['こうこくせんりゃく','Werbestrategie','koukoku senryaku'],['こきゃくたいおう','Kundenbetreuung','kokyaku taiou'],['ちょうたつ','Beschaffung','choutatsu'],['ざいこかんり','Lagerverwaltung','zaiko kanri'],['けいやくこうりつ','Vertragseffizienz','keiyaku kouritsu'],['ぎょうむかいぜん','Verbesserung von Arbeitsabläufen','gyoumu kaizen'],['きぎょうれんけい','Unternehmenskooperation','kigyou renkei'],['けいえいきばん','Unternehmensgrundlage','keiei kiban']
+ ['きぎょうかんり','Unternehmensverwaltung','kigyou kanri'],['けいえいかんり','Management','keiei kanri'],['とうしけいかく','Investitionsplan','toushi keikaku'],['とうしりえきりつ','Investitionsrendite','toushi rieki ritsu'],['しさんうんよう',deText("de.d2cda68eff9b"),'shisan unyou'],['ざいむせいさく','Finanzpolitik','zaimu seisaku'],['けいえいせんりゃく','Unternehmensstrategie','keiei senryaku'],['じぎょうぶんせき',deText("de.462a62320b9c"),'jigyou bunseki'],['そんえきぶんきてん','Gewinnschwelle','son eki bunki ten'],['こきゃくかち','Kundenwert','kokyaku kachi'],['しょうひんせい',deText("de.eed54424ac39"),'shouhin sei'],['せいさんせい',deText("de.7b8c23167ecc"),'seisansei'],['こすとさくげん','Kostensenkung','kosuto sakugen'],['じゅようよそく','Nachfrageprognose','juyou yosoku'],['しじょうどうこう','Marktentwicklung','shijou doukou'],['きょうきゅうりょう','Angebotsmenge','kyoukyuu ryou'],['はんばいりょく','Vertriebskraft','hanbairyoku'],['こうこくせんりゃく','Werbestrategie','koukoku senryaku'],['こきゃくたいおう','Kundenbetreuung','kokyaku taiou'],['ちょうたつ','Beschaffung','choutatsu'],['ざいこかんり','Lagerverwaltung','zaiko kanri'],['けいやくこうりつ','Vertragseffizienz','keiyaku kouritsu'],['ぎょうむかいぜん',deText("de.07f3e72e8820"),'gyoumu kaizen'],['きぎょうれんけい','Unternehmenskooperation','kigyou renkei'],['けいえいきばん','Unternehmensgrundlage','keiei kiban']
 );
 units.find(u=>u.id==='community2').items.push(
- ['ちいきぼうさい','Katastrophenschutz vor Ort','chiiki bousai'],['ぼうさいくんれん','Katastrophenschutzübung','bousai kunren'],['じゅんかい','Rundgang / Streife','junkai'],['みまもり','aufsichtliche Unterstützung','mimamori'],['みまもりたい','Betreuungsteam','mimamoritai'],['せいそうかつどう','gemeinschaftliche Reinigung','seisou katsudou'],['ごみひろい','Müllsammeln','gomi hiroi'],['こうれいしゃしえん','Unterstützung älterer Menschen','koureisha shien'],['こそだてしえん','Unterstützung für Eltern','kosodate shien'],['こどもかい','Kindergruppe','kodomokai'],['あいさつうんどう','Begrüßungsaktion','aisatsu undou'],['こうほうし','Gemeindeblatt','kouhoushi'],['ちいきほうそう','lokaler Rundfunk','chiiki housou'],['じゅうみんひょう','Einwohnerregister','juuminhyou'],['せたい','Haushalt (Familie)','setai'],['じゅうみん','Einwohner/in','juumin'],['かいちょう','Vorsitzende/r','kaichou'],['やくいん','Vorstandsmitglied','yakuin'],['そうかい','Mitgliederversammlung','soukai'],['ぎじろく','Sitzungsprotokoll','gijiroku'],['かいひ','Mitgliedsbeitrag','kaihi'],['こうえき','Gemeinwohl','koueki'],['ちいきれんけい','Zusammenarbeit vor Ort','chiiki renkei'],['たすけあい','gegenseitige Hilfe','tasukeai'],['ぼらんてぃあかつどう','ehrenamtliche Tätigkeit','borantia katsudou']
+ ['ちいきぼうさい','Katastrophenschutz vor Ort','chiiki bousai'],['ぼうさいくんれん',deText("de.7a456cc923ee"),'bousai kunren'],['じゅんかい','Rundgang / Streife','junkai'],['みまもり',deText("de.28f7a867551b"),'mimamori'],['みまもりたい','Betreuungsteam','mimamoritai'],['せいそうかつどう','gemeinschaftliche Reinigung','seisou katsudou'],['ごみひろい',deText("de.480cd912d0b2"),'gomi hiroi'],['こうれいしゃしえん',deText("de.809ea73dae28"),'koureisha shien'],['こそだてしえん',deText("de.1d52afa1eafd"),'kosodate shien'],['こどもかい','Kindergruppe','kodomokai'],['あいさつうんどう',deText("de.066d44bcfbe3"),'aisatsu undou'],['こうほうし','Gemeindeblatt','kouhoushi'],['ちいきほうそう','lokaler Rundfunk','chiiki housou'],['じゅうみんひょう','Einwohnerregister','juuminhyou'],['せたい','Haushalt (Familie)','setai'],['じゅうみん','Einwohner/in','juumin'],['かいちょう','Vorsitzende/r','kaichou'],['やくいん','Vorstandsmitglied','yakuin'],['そうかい','Mitgliederversammlung','soukai'],['ぎじろく','Sitzungsprotokoll','gijiroku'],['かいひ','Mitgliedsbeitrag','kaihi'],['こうえき','Gemeinwohl','koueki'],['ちいきれんけい','Zusammenarbeit vor Ort','chiiki renkei'],['たすけあい','gegenseitige Hilfe','tasukeai'],['ぼらんてぃあかつどう',deText("de.56b9019b58ad"),'borantia katsudou']
 );
 units.find(u=>u.id==='health2').items.push(
- ['ないか','Innere Medizin','naika'],['げか','Chirurgie','geka'],['しょうにか','Kinderheilkunde','shounika'],['がんか','Augenheilkunde','ganka'],['しか','Zahnmedizin','shika'],['せいしんか','Psychiatrie','seishinka'],['びょうとう','Krankenstation','byoutou'],['がいらい','ambulante Behandlung','gairai'],['しんさつ','ärztliche Untersuchung','shinsatsu'],['しんだん','Diagnose','shindan'],['ちりょう','Behandlung','chiryou'],['とうやく','Medikamentengabe','touyaku'],['ふくさよう','Nebenwirkung','fukusayou'],['かんじゃ','Patient/in','kanja'],['かんごし','Krankenpfleger/in','kangoshi'],['いし','Arzt / Ärztin','ishi'],['けんおん','Temperaturmessung','kenon'],['けつあつ','Blutdruck','ketsuatsu'],['たいおん','Körpertemperatur','taion'],['しんぱく','Herzschlag','shinpaku'],['つういん','ambulante Behandlung (regelmäßig)','tsuuin'],['ほうたい','Verband','houtai'],['しょうどく','Desinfektion','shoudoku'],['まんせい','chronisch','mansei'],['きゅうせい','akut','kyuusei']
+ ['ないか','Innere Medizin','naika'],['げか','Chirurgie','geka'],['しょうにか','Kinderheilkunde','shounika'],['がんか','Augenheilkunde','ganka'],['しか','Zahnmedizin','shika'],['せいしんか','Psychiatrie','seishinka'],['びょうとう','Krankenstation','byoutou'],['がいらい','ambulante Behandlung','gairai'],['しんさつ',deText("de.81c6127aad07"),'shinsatsu'],['しんだん','Diagnose','shindan'],['ちりょう','Behandlung','chiryou'],['とうやく','Medikamentengabe','touyaku'],['ふくさよう','Nebenwirkung','fukusayou'],['かんじゃ','Patient/in','kanja'],['かんごし','Krankenpfleger/in','kangoshi'],['いし',deText("de.eb1fcb810243"),'ishi'],['けんおん','Temperaturmessung','kenon'],['けつあつ','Blutdruck','ketsuatsu'],['たいおん',deText("de.8ecbc951f3b7"),'taion'],['しんぱく','Herzschlag','shinpaku'],['つういん',deText("de.5c1ba8994463"),'tsuuin'],['ほうたい','Verband','houtai'],['しょうどく','Desinfektion','shoudoku'],['まんせい','chronisch','mansei'],['きゅうせい','akut','kyuusei']
 );
 units.find(u=>u.id==='office').items.push(
- ['めーる','E-Mail','meeru'],['でんわかいぎ','Telefonkonferenz','denwa kaigi'],['びでおかいぎ','Videokonferenz','bideo kaigi'],['しゅっせきしゃ','Teilnehmer/in','shusseki sha'],['けっせき','Abwesenheit (Sitzung)','kesseki'],['ぎだい','Tagesordnungspunkt','gidai'],['しんぎ','Beratung','shingi'],['けっていじこう','Beschlusspunkt','kettei jikou'],['ほうこくしょ','Bericht','houkokusho'],['ていあんしょ','Vorschlag / Antrag','teiansho'],['しりょう','Unterlagen','shiryou'],['そえじょう','Begleitschreiben','soejou'],['めいし','Visitenkarte','meishi'],['しゃない','innerhalb des Unternehmens','shanai'],['しゃがい','außerhalb des Unternehmens','shagai'],['ほんしゃ','Hauptsitz','honsha'],['してん','Niederlassung','shiten'],['そうむ','allgemeine Verwaltung','soumu'],['けいり','Buchhaltung','keiri'],['じんじ','Personalwesen','jinji'],['はっちゅう','Bestellung','hacchuu'],['のうひん','Lieferung von Waren','nouhin'],['はっそう','Versand','hassou'],['ざいむ','Finanzwesen','zaimu'],['けいえい','Unternehmensführung','keiei']
+ ['めーる','E-Mail','meeru'],['でんわかいぎ','Telefonkonferenz','denwa kaigi'],['びでおかいぎ','Videokonferenz','bideo kaigi'],['しゅっせきしゃ','Teilnehmer/in','shusseki sha'],['けっせき','Abwesenheit (Sitzung)','kesseki'],['ぎだい','Tagesordnungspunkt','gidai'],['しんぎ','Beratung','shingi'],['けっていじこう','Beschlusspunkt','kettei jikou'],['ほうこくしょ','Bericht','houkokusho'],['ていあんしょ','Vorschlag / Antrag','teiansho'],['しりょう','Unterlagen','shiryou'],['そえじょう','Begleitschreiben','soejou'],['めいし','Visitenkarte','meishi'],['しゃない','innerhalb des Unternehmens','shanai'],['しゃがい',deText("de.d070c47ec839"),'shagai'],['ほんしゃ','Hauptsitz','honsha'],['してん','Niederlassung','shiten'],['そうむ','allgemeine Verwaltung','soumu'],['けいり','Buchhaltung','keiri'],['じんじ','Personalwesen','jinji'],['はっちゅう','Bestellung','hacchuu'],['のうひん',deText("de.264d924c9270"),'nouhin'],['はっそう','Versand','hassou'],['ざいむ','Finanzwesen','zaimu'],['けいえい',deText("de.2e937f551ef2"),'keiei']
 );
 units.find(u=>u.id==='cooking').items.push(
- ['すりおろす','reiben (Lebensmittel)','suriorosu'],['きざむ','fein hacken','kizamu'],['つぶす','zerdrücken','tsubusu'],['こす','durchsieben / abseihen','kosu'],['ぬる','bestreichen','nuru'],['つけこむ','marinieren / einlegen','tsukekomu'],['ねかせる','ruhen lassen (Teig)','nekaseru'],['こねる','kneten','koneru'],['のばす','ausrollen','nobasu'],['かためる','fest werden lassen','katameru'],['とかす','auflösen / schmelzen','tokasu'],['あわだてる','schaumig schlagen','awadateru'],['からめる','mit Sauce vermengen','karameru'],['ふりかける','darüberstreuen','furikakeru'],['まぶす','umhüllen / bestäuben','mabusu'],['ひたす','einweichen','hitasu'],['しぼる','auspressen','shiboru'],['むく','schälen','muku'],['ほぐす','auflockern / zerteilen','hogusu'],['こまぎれ','klein geschnittene Stücke','komagire'],['みじんぎり','fein gehackt','mijingiri'],['せんぎり','in Streifen geschnitten','sengiri'],['うすぎり','dünne Scheiben','usugiri'],['あつぎり','dicke Scheiben','atsugiri'],['ひとくちだい','mundgerechte Größe','hitokuchidai']
+ ['すりおろす','reiben (Lebensmittel)','suriorosu'],['きざむ','fein hacken','kizamu'],['つぶす',deText("de.b0d9d2a0ca26"),'tsubusu'],['こす','durchsieben / abseihen','kosu'],['ぬる','bestreichen','nuru'],['つけこむ','marinieren / einlegen','tsukekomu'],['ねかせる','ruhen lassen (Teig)','nekaseru'],['こねる','kneten','koneru'],['のばす','ausrollen','nobasu'],['かためる','fest werden lassen','katameru'],['とかす',deText("de.4ba0252abbfd"),'tokasu'],['あわだてる','schaumig schlagen','awadateru'],['からめる',deText("de.b30c9fd6468e"),'karameru'],['ふりかける',deText("de.34735b0b586b"),'furikakeru'],['まぶす',deText("de.50af347275f2"),'mabusu'],['ひたす','einweichen','hitasu'],['しぼる','auspressen','shiboru'],['むく',deText("de.6a7ba148aa8c"),'muku'],['ほぐす','auflockern / zerteilen','hogusu'],['こまぎれ',deText("de.db1ed5c3498f"),'komagire'],['みじんぎり','fein gehackt','mijingiri'],['せんぎり','in Streifen geschnitten','sengiri'],['うすぎり',deText("de.9fc627c55cc2"),'usugiri'],['あつぎり','dicke Scheiben','atsugiri'],['ひとくちだい',deText("de.b238b03497aa"),'hitokuchidai']
 );
 units.find(u=>u.id==='environment2').items.push(
- ['かんきょうほぜん','Umweltschutz','kankyou hozen'],['しぜんほご','Naturschutz','shizen hogo'],['しぜんさいがい','Naturkatastrophe','shizen saigai'],['こうがい','Umweltverschmutzung','kougai'],['そうおん','Lärmbelästigung','souon'],['しんりんはかい','Waldzerstörung','shinrin hakai'],['さばくか','Desertifikation','sabakuha'],['かんきょうえいきょう','Umweltauswirkung','kankyou eikyou'],['かんきょうきじゅん','Umweltstandard','kankyou kijun'],['かんきょうもんだい','Umweltproblem','kankyou mondai'],['しげんごみ','Wertstoffabfall','shigen gomi'],['ゆうがいぶっしつ','Schadstoff','yuugai busshitsu'],['はいすい','Abwasser','haisui'],['はいきぶつ','Abfallstoff','haikibutsu'],['しょぶん','Entsorgung','shobun'],['しょうきゃく','Verbrennung','shoukyaku'],['うめたて','Aufschüttung / Deponierung','umetate'],['かんきょうぜい','Umweltsteuer','kankyou zei'],['かんきょうほう','Umweltgesetz','kankyou hou'],['えこかー','umweltfreundliches Auto','eko kaa'],['でんきじどうしゃ','Elektroauto','denki jidousha'],['ふんじん','Staubpartikel','funjin'],['しぜんえねるぎー','erneuerbare Energie','shizen enerugii'],['しょうひでんりょく','Stromverbrauch','shouhi denryoku'],['かんきょうきょういく','Umweltbildung','kankyou kyouiku']
+ ['かんきょうほぜん','Umweltschutz','kankyou hozen'],['しぜんほご','Naturschutz','shizen hogo'],['しぜんさいがい','Naturkatastrophe','shizen saigai'],['こうがい','Umweltverschmutzung','kougai'],['そうおん',deText("de.4065366275be"),'souon'],['しんりんはかい',deText("de.266dbba2a1fb"),'shinrin hakai'],['さばくか','Desertifikation','sabakuha'],['かんきょうえいきょう','Umweltauswirkung','kankyou eikyou'],['かんきょうきじゅん','Umweltstandard','kankyou kijun'],['かんきょうもんだい','Umweltproblem','kankyou mondai'],['しげんごみ','Wertstoffabfall','shigen gomi'],['ゆうがいぶっしつ','Schadstoff','yuugai busshitsu'],['はいすい','Abwasser','haisui'],['はいきぶつ','Abfallstoff','haikibutsu'],['しょぶん','Entsorgung','shobun'],['しょうきゃく','Verbrennung','shoukyaku'],['うめたて',deText("de.f1d609e7a2ac"),'umetate'],['かんきょうぜい','Umweltsteuer','kankyou zei'],['かんきょうほう','Umweltgesetz','kankyou hou'],['えこかー','umweltfreundliches Auto','eko kaa'],['でんきじどうしゃ','Elektroauto','denki jidousha'],['ふんじん','Staubpartikel','funjin'],['しぜんえねるぎー','erneuerbare Energie','shizen enerugii'],['しょうひでんりょく','Stromverbrauch','shouhi denryoku'],['かんきょうきょういく','Umweltbildung','kankyou kyouiku']
 );
 units.find(u=>u.id==='society').items.push(
- ['こくみん','Staatsbürger/in','kokumin'],['せんきょけん','Wahlrecht','senkyoken'],['ひょうけつ','Abstimmung','hyouketsu'],['ぎあん','Gesetzesentwurf','gian'],['かいせい','Gesetzesänderung','kaisei'],['じょうれい','Verordnung','jourei'],['こうむいん','Beamte/r','koumuin'],['しょくいん','Mitarbeiter/in (Behörde)','shokuin'],['ちほう','Region / Provinz','chihou'],['ちほうじち','kommunale Selbstverwaltung','chihou jichi'],['しゅうぜい','Steuererhebung','shuuzei'],['ふくし','Sozialhilfe','fukushi'],['しゃかいほしょう','soziale Sicherung','shakai hoshou'],['ねんきん','Rente','nenkin'],['ほいく','Kinderbetreuung','hoiku'],['がくどうほいく','Hortbetreuung','gakudou hoiku'],['こうれいか','Alterung der Gesellschaft','koureika'],['しょうしか','Geburtenrückgang','shoushika'],['しょうがいしゃ','Mensch mit Behinderung','shougaisha'],['しゃかいふっき','soziale Wiedereingliederung','shakai fukki'],['ぼうりょく','Gewalt','bouryoku'],['ぎゃくたい','Misshandlung','gyakutai'],['さいばん','Gerichtsverfahren','saiban'],['こくさいしゃかい','internationale Gemeinschaft','kokusai shakai'],['じんどうしえん','humanitäre Hilfe','jindou shien']
+ ['こくみん',deText("de.ba7e96bc08dc"),'kokumin'],['せんきょけん','Wahlrecht','senkyoken'],['ひょうけつ','Abstimmung','hyouketsu'],['ぎあん','Gesetzesentwurf','gian'],['かいせい',deText("de.789556e1cdee"),'kaisei'],['じょうれい','Verordnung','jourei'],['こうむいん','Beamte/r','koumuin'],['しょくいん',deText("de.bcc615c67c10"),'shokuin'],['ちほう','Region / Provinz','chihou'],['ちほうじち','kommunale Selbstverwaltung','chihou jichi'],['しゅうぜい','Steuererhebung','shuuzei'],['ふくし','Sozialhilfe','fukushi'],['しゃかいほしょう','soziale Sicherung','shakai hoshou'],['ねんきん','Rente','nenkin'],['ほいく','Kinderbetreuung','hoiku'],['がくどうほいく','Hortbetreuung','gakudou hoiku'],['こうれいか',deText("de.ac2bf0addd14"),'koureika'],['しょうしか',deText("de.8508e748186f"),'shoushika'],['しょうがいしゃ',deText("de.fe12599d5e67"),'shougaisha'],['しゃかいふっき','soziale Wiedereingliederung','shakai fukki'],['ぼうりょく','Gewalt','bouryoku'],['ぎゃくたい','Misshandlung','gyakutai'],['さいばん','Gerichtsverfahren','saiban'],['こくさいしゃかい','internationale Gemeinschaft','kokusai shakai'],['じんどうしえん',deText("de.0a5c35c4d5bc"),'jindou shien']
 );
 units.find(u=>u.id==='work').items.push(
- ['しょくば','Arbeitsplatz','shokuba'],['しょくしゅ','Berufsart','shokushu'],['しょくれき','Beruflicher Werdegang','shokureki'],['しかく','Qualifikation','shikaku'],['のうりょく','Fähigkeit','nouryoku'],['せんもんせい','Fachkenntnis','senmonsei'],['じっせき','Leistung / Erfolgsbilanz','jisseki'],['きゅうよ','Vergütung','kyuuyo'],['しょうよ','Bonuszahlung','shouyo'],['ろうどうじかん','Arbeitszeit','roudou jikan'],['きんむ','Dienst / Arbeit','kinmu'],['ふくぎょう','Nebentätigkeit','fukugyou'],['ざいたくきんむ','Arbeit im Homeoffice','zaitaku kinmu'],['しょくばかんきょう','Arbeitsumfeld','shokuba kankyou'],['ろうどうじょうけん','Arbeitsbedingungen','roudou jouken'],['さいようめんせつ','Bewerbungsgespräch','saiyou mensetsu'],['おうぼ','Bewerbung','oubo'],['ぼしゅう','Stellenausschreibung','boshuu'],['こうしん','Verlängerung','koushin'],['かいこ','Entlassung','kaiko'],['しゃないけんしゅう','betriebliche Schulung','shanai kenshuu'],['じこしょうかい','Selbstvorstellung','jiko shoukai'],['めんだん','persönliches Gespräch','mendan'],['しょくむ','Aufgabenbereich','shokumu'],['ひきつぎ','Übergabe','hikitsugi']
+ ['しょくば','Arbeitsplatz','shokuba'],['しょくしゅ','Berufsart','shokushu'],['しょくれき','Beruflicher Werdegang','shokureki'],['しかく','Qualifikation','shikaku'],['のうりょく',deText("de.95a34e460d55"),'nouryoku'],['せんもんせい','Fachkenntnis','senmonsei'],['じっせき','Leistung / Erfolgsbilanz','jisseki'],['きゅうよ',deText("de.344404037fc0"),'kyuuyo'],['しょうよ','Bonuszahlung','shouyo'],['ろうどうじかん','Arbeitszeit','roudou jikan'],['きんむ','Dienst / Arbeit','kinmu'],['ふくぎょう',deText("de.ff6fd4fa57ec"),'fukugyou'],['ざいたくきんむ',deText("de.674892d2aaba"),'zaitaku kinmu'],['しょくばかんきょう','Arbeitsumfeld','shokuba kankyou'],['ろうどうじょうけん','Arbeitsbedingungen','roudou jouken'],['さいようめんせつ',deText("de.832413cdc060"),'saiyou mensetsu'],['おうぼ','Bewerbung','oubo'],['ぼしゅう','Stellenausschreibung','boshuu'],['こうしん',deText("de.18135888fe1f"),'koushin'],['かいこ','Entlassung','kaiko'],['しゃないけんしゅう','betriebliche Schulung','shanai kenshuu'],['じこしょうかい','Selbstvorstellung','jiko shoukai'],['めんだん',deText("de.e39f0c470682"),'mendan'],['しょくむ','Aufgabenbereich','shokumu'],['ひきつぎ',deText("de.08485f3c37f6"),'hikitsugi']
 );
 units.find(u=>u.id==='clothing').items.push(
- ['ながそで','langärmelig','nagasode'],['はんそで','kurzärmelig','hansode'],['えり','Kragen','eri'],['そで','Ärmel','sode'],['すそ','Saum','suso'],['ぽけっと','Tasche (Kleidung)','poketto'],['ぼたん','Knopf','botan'],['ちゃっく','Reißverschluss','chakku'],['ぬいめ','Naht','nuime'],['うらじ','Futterstoff','uraji'],['たんもの','Kimono-Stoffbahn','tanmono'],['きじ','Stoff / Gewebe','kiji'],['あつで','dickes Material','atsude'],['うすで','dünnes Material','usude'],['きゅうくつ','eng (Kleidung)','kyuukutsu'],['ゆったり','locker / bequem','yuttari'],['ぴったり','genau passend','pittari'],['りゅうこう','Modeerscheinung','ryuukou'],['しちゃく','Anprobe','shichaku'],['さいず','Größe (Kleidung)','saizu'],['みずぎ','Badeanzug','mizugi'],['ぱじゃま','Pyjama','pajama'],['ながぐつ','Gummistiefel','nagagutsu'],['うわぎ','Jacke / Oberteil','uwagi'],['したぎ','Unterwäsche','shitagi']
+ ['ながそで',deText("de.ba5fdaf4f24f"),'nagasode'],['はんそで',deText("de.d4961277e82e"),'hansode'],['えり','Kragen','eri'],['そで',deText("de.ef4ffbc46dd0"),'sode'],['すそ','Saum','suso'],['ぽけっと','Tasche (Kleidung)','poketto'],['ぼたん','Knopf','botan'],['ちゃっく',deText("de.e2259bff31a2"),'chakku'],['ぬいめ','Naht','nuime'],['うらじ','Futterstoff','uraji'],['たんもの','Kimono-Stoffbahn','tanmono'],['きじ','Stoff / Gewebe','kiji'],['あつで','dickes Material','atsude'],['うすで',deText("de.baf6bdcb57fe"),'usude'],['きゅうくつ','eng (Kleidung)','kyuukutsu'],['ゆったり','locker / bequem','yuttari'],['ぴったり','genau passend','pittari'],['りゅうこう','Modeerscheinung','ryuukou'],['しちゃく','Anprobe','shichaku'],['さいず',deText("de.de632de9c125"),'saizu'],['みずぎ','Badeanzug','mizugi'],['ぱじゃま','Pyjama','pajama'],['ながぐつ','Gummistiefel','nagagutsu'],['うわぎ','Jacke / Oberteil','uwagi'],['したぎ',deText("de.383d59905f18"),'shitagi']
 );
 units.find(u=>u.id==='geography').items.push(
- ['ちけい','Geländeform','chikei'],['さんみゃく','Gebirgskette','sanmyaku'],['こうげん','Hochland','kougen'],['ぼんち','Becken (Geografie)','bonchi'],['みさき','Kap','misaki'],['わん','Bucht','wan'],['ないりく','Binnenland','nairiku'],['りくち','Landfläche','rikuchi'],['すいめん','Wasseroberfläche','suimen'],['しんかい','Tiefsee','shinkai'],['かいこう','Tiefseegraben','kaikou'],['さんごしょう','Korallenriff','sangoshou'],['さんちょう','Berggipfel','sanchou'],['ふもと','Bergfuß','fumoto'],['しゃめん','Hang','shamen'],['がけ','Klippe','gake'],['いわば','Felsenküste','iwaba'],['すいげん','Quelle eines Flusses','suigen'],['かわぐち','Flussmündung','kawaguchi'],['かわぞこ','Flussbett','kawazoko'],['こうずい','Überschwemmung','kouzui'],['こうずいげん','Überschwemmungsgebiet','kouzuigen'],['ちそう','geologische Schicht','chisou'],['ちひょう','Erdoberfläche','chihyou'],['かんそうちたい','Trockengebiet','kansou chitai']
+ ['ちけい',deText("de.ec22be29355e"),'chikei'],['さんみゃく','Gebirgskette','sanmyaku'],['こうげん','Hochland','kougen'],['ぼんち','Becken (Geografie)','bonchi'],['みさき','Kap','misaki'],['わん','Bucht','wan'],['ないりく','Binnenland','nairiku'],['りくち',deText("de.5d38949ed3e7"),'rikuchi'],['すいめん',deText("de.033a29e30e91"),'suimen'],['しんかい','Tiefsee','shinkai'],['かいこう','Tiefseegraben','kaikou'],['さんごしょう','Korallenriff','sangoshou'],['さんちょう','Berggipfel','sanchou'],['ふもと',deText("de.205c256ce747"),'fumoto'],['しゃめん','Hang','shamen'],['がけ','Klippe','gake'],['いわば',deText("de.58c3f5be861b"),'iwaba'],['すいげん','Quelle eines Flusses','suigen'],['かわぐち',deText("de.e86cea817840"),'kawaguchi'],['かわぞこ','Flussbett','kawazoko'],['こうずい',deText("de.85e2d32302bb"),'kouzui'],['こうずいげん',deText("de.9b3c3824fe2f"),'kouzuigen'],['ちそう','geologische Schicht','chisou'],['ちひょう',deText("de.c013c908d8a0"),'chihyou'],['かんそうちたい','Trockengebiet','kansou chitai']
 );
 units.find(u=>u.id==='relationships').items.push(
- ['しんせつ','freundlich','shinsetsu'],['しんぼう','Geduld','shinbou'],['おもいやり','Rücksichtnahme','omoiyari'],['こうどう','Verhalten','koudou'],['たいど','Haltung / Einstellung','taido'],['しぐさ','Geste / Verhalten','shigusa'],['ひょうじょう','Gesichtsausdruck','hyoujou'],['ほんね','wahre Absicht','honne'],['たてまえ','öffentliche Haltung','tatemae'],['うわさ','Gerücht','uwasa'],['ひみつ','Geheimnis','himitsu'],['なやみ','Sorge / Problem','nayami'],['なぐさめる','trösten','nagusameru'],['はげます','ermutigen','hagemasu'],['ゆるす','verzeihen','yurusu'],['ことわる','ablehnen','kotowaru'],['うけいれる','akzeptieren','ukeireru'],['たのむ','bitten / beauftragen','tanomu'],['こたえる','antworten','kotaeru'],['つたえる','übermitteln','tsutaeru'],['きく','zuhören / fragen','kiku'],['うなずく','nicken','unazuku'],['しょうたいする','einladen','shoutai suru'],['でむかえる','abholen / begrüßen','demukaeru'],['みおくる','verabschieden','miokuru']
+ ['しんせつ','freundlich','shinsetsu'],['しんぼう','Geduld','shinbou'],['おもいやり',deText("de.df3e47622add"),'omoiyari'],['こうどう','Verhalten','koudou'],['たいど','Haltung / Einstellung','taido'],['しぐさ','Geste / Verhalten','shigusa'],['ひょうじょう','Gesichtsausdruck','hyoujou'],['ほんね','wahre Absicht','honne'],['たてまえ',deText("de.5504010c2ac2"),'tatemae'],['うわさ',deText("de.26d0a2a0873e"),'uwasa'],['ひみつ','Geheimnis','himitsu'],['なやみ','Sorge / Problem','nayami'],['なぐさめる',deText("de.50a3e55a6aa0"),'nagusameru'],['はげます','ermutigen','hagemasu'],['ゆるす','verzeihen','yurusu'],['ことわる','ablehnen','kotowaru'],['うけいれる','akzeptieren','ukeireru'],['たのむ','bitten / beauftragen','tanomu'],['こたえる','antworten','kotaeru'],['つたえる',deText("de.b42e47afe792"),'tsutaeru'],['きく',deText("de.549c026ebfc3"),'kiku'],['うなずく','nicken','unazuku'],['しょうたいする','einladen','shoutai suru'],['でむかえる',deText("de.b07fc1339a0b"),'demukaeru'],['みおくる','verabschieden','miokuru']
 );
 units.find(u=>u.id==='music2').items.push(
- ['ちょうし','Tonart / Stimmung','choushi'],['わおん','Akkord','waon'],['ふし','Melodie / Tonfolge','fushi'],['ひびき','Klang','hibiki'],['はく','Takt / Schlag','haku'],['びょうし','Taktmaß','byoushi'],['てんぽ','Tempo','tenpo'],['きょくちょう','Melodieverlauf','kyokuchou'],['ちょうおん','lang gehaltener Ton','chouon'],['おんしょく','Klangfarbe','onshoku'],['くちぶえ','Pfeifen (mit dem Mund)','kuchibue'],['がくてん','Musiktheorie','gakuten'],['どれみ','Notennamen do-re-mi','doremi'],['おんさ','Stimmgabel','onsa'],['めとろのーむ','Metronom','metoronomu'],['ちゅーなー','Stimmgerät','chuunaa'],['ぴっく','Plektrum','pikku'],['ばち','Trommelstock','bachi'],['ぺだる','Pedal','pedaru'],['ゆびづかい','Fingersatz','yubizukai'],['れんしゅうきょく','Übungsstück','renshuukyoku'],['えんそうかい','Musikaufführung','ensoukai'],['おんがくしつ','Musikzimmer','ongakushitsu'],['えんそうしゃ','Musiker/in','ensousha'],['ひょうげんりょく','Ausdruckskraft','hyougenryoku']
+ ['ちょうし','Tonart / Stimmung','choushi'],['わおん','Akkord','waon'],['ふし','Melodie / Tonfolge','fushi'],['ひびき','Klang','hibiki'],['はく','Takt / Schlag','haku'],['びょうし',deText("de.7b877fb06ded"),'byoushi'],['てんぽ','Tempo','tenpo'],['きょくちょう','Melodieverlauf','kyokuchou'],['ちょうおん','lang gehaltener Ton','chouon'],['おんしょく','Klangfarbe','onshoku'],['くちぶえ',deText("de.9552c6397c3a"),'kuchibue'],['がくてん','Musiktheorie','gakuten'],['どれみ','Notennamen do-re-mi','doremi'],['おんさ','Stimmgabel','onsa'],['めとろのーむ','Metronom','metoronomu'],['ちゅーなー',deText("de.d0aa25a08d70"),'chuunaa'],['ぴっく','Plektrum','pikku'],['ばち','Trommelstock','bachi'],['ぺだる','Pedal','pedaru'],['ゆびづかい','Fingersatz','yubizukai'],['れんしゅうきょく',deText("de.96c3dce8f63a"),'renshuukyoku'],['えんそうかい',deText("de.ec29c6433635"),'ensoukai'],['おんがくしつ','Musikzimmer','ongakushitsu'],['えんそうしゃ','Musiker/in','ensousha'],['ひょうげんりょく','Ausdruckskraft','hyougenryoku']
 );
 units.find(u=>u.id==='arts').items.push(
- ['すいさい','Aquarell','suisai'],['あぶらえ','Ölgemälde','aburae'],['にほんが','japanische Malerei','nihonga'],['すみえ','Tuschemalerei','sumie'],['ちょうこく','Skulptur','choukoku'],['ぞうけい','plastische Kunst','zoukei'],['とうげい','Töpferei','tougei'],['やきもの','Keramik','yakimono'],['しょどう','Kalligrafie','shodou'],['しゃしんてん','Fotoausstellung','shashinten'],['びじゅつさくひん','Kunstwerk','bijutsu sakuhin'],['がざい','Malutensilien','gazai'],['えのぐ','Farbe (Malerei)','enogu'],['ふで','Pinsel','fude'],['すずり','Tuschestein','suzuri'],['すみ','Tusche','sumi'],['かんしょう','Betrachtung / Genuss','kanshou'],['ひょうろん','Kunstkritik','hyouron'],['がろう','Kunstgalerie','garou'],['そうてい','Buchgestaltung','soutei'],['いしょう','Kostümdesign','ishou'],['てんじ','Ausstellung (Präsentation)','tenji'],['こうさく','Bastelarbeit','kousaku'],['はいけい','Hintergrund','haikei'],['いろづかい','Farbgebung','irozukai']
+ ['すいさい','Aquarell','suisai'],['あぶらえ',deText("de.3f5ef5052aaa"),'aburae'],['にほんが','japanische Malerei','nihonga'],['すみえ','Tuschemalerei','sumie'],['ちょうこく','Skulptur','choukoku'],['ぞうけい','plastische Kunst','zoukei'],['とうげい',deText("de.24354ec706bb"),'tougei'],['やきもの','Keramik','yakimono'],['しょどう','Kalligrafie','shodou'],['しゃしんてん','Fotoausstellung','shashinten'],['びじゅつさくひん','Kunstwerk','bijutsu sakuhin'],['がざい','Malutensilien','gazai'],['えのぐ','Farbe (Malerei)','enogu'],['ふで','Pinsel','fude'],['すずり','Tuschestein','suzuri'],['すみ','Tusche','sumi'],['かんしょう','Betrachtung / Genuss','kanshou'],['ひょうろん','Kunstkritik','hyouron'],['がろう','Kunstgalerie','garou'],['そうてい','Buchgestaltung','soutei'],['いしょう',deText("de.2af72948ba5a"),'ishou'],['てんじ',deText("de.9480fe7c2df1"),'tenji'],['こうさく','Bastelarbeit','kousaku'],['はいけい','Hintergrund','haikei'],['いろづかい','Farbgebung','irozukai']
 );
 units.find(u=>u.id==='science2').items.push(
- ['けんきゅうしゃ','Forscher/in','kenkyuusha'],['けんきゅうきばん','Forschungsinfrastruktur','kenkyuu kiban'],['けんきゅうひ','Forschungskosten','kenkyuuhi'],['けんきゅうかい','Forschungsgesellschaft','kenkyuukai'],['じっけんしつ','Experimentierraum','jikkenshitsu'],['しけんかん','Reagenzglas','shikenkan'],['びーかー','Becherglas','biikaa'],['ふらすこ','Kolben (Labor)','furasuko'],['ぴぺっと','Pipette','pipetto'],['けんびきょう','Mikroskop','kenbikyou'],['ぼうえんきょう','Teleskop','bouenkyou'],['てんびん','Waage','tenbin'],['おんどけい','Temperaturmesser','ondokei'],['でんりゅう','elektrischer Strom','denryuu'],['でんあつ','elektrische Spannung','denatsu'],['じしゃく','Magnet','jishaku'],['はんのう','Reaktion','hannou'],['しつりょう','Masse','shitsuryou'],['たいせき','Volumen','taiseki'],['ひょうほん','Probe / Muster','hyouhon'],['さいしゅう','Probenentnahme','saishuu'],['けんしょう','Überprüfung','kenshou'],['さいげんせい','Reproduzierbarkeit','saigensei'],['ゆういさ','statistische Signifikanz','yuuisa'],['ちょうさけっか','Untersuchungsergebnis','chousa kekka']
+ ['けんきゅうしゃ','Forscher/in','kenkyuusha'],['けんきゅうきばん','Forschungsinfrastruktur','kenkyuu kiban'],['けんきゅうひ','Forschungskosten','kenkyuuhi'],['けんきゅうかい','Forschungsgesellschaft','kenkyuukai'],['じっけんしつ','Experimentierraum','jikkenshitsu'],['しけんかん','Reagenzglas','shikenkan'],['びーかー','Becherglas','biikaa'],['ふらすこ','Kolben (Labor)','furasuko'],['ぴぺっと','Pipette','pipetto'],['けんびきょう','Mikroskop','kenbikyou'],['ぼうえんきょう','Teleskop','bouenkyou'],['てんびん','Waage','tenbin'],['おんどけい','Temperaturmesser','ondokei'],['でんりゅう','elektrischer Strom','denryuu'],['でんあつ','elektrische Spannung','denatsu'],['じしゃく','Magnet','jishaku'],['はんのう','Reaktion','hannou'],['しつりょう','Masse','shitsuryou'],['たいせき','Volumen','taiseki'],['ひょうほん','Probe / Muster','hyouhon'],['さいしゅう','Probenentnahme','saishuu'],['けんしょう',deText("de.7e6cf4304bec"),'kenshou'],['さいげんせい','Reproduzierbarkeit','saigensei'],['ゆういさ','statistische Signifikanz','yuuisa'],['ちょうさけっか','Untersuchungsergebnis','chousa kekka']
 );
 units.find(u=>u.id==='economy2').items.push(
- ['かわせ','Wechselkurs','kawase'],['かわせそうば','Devisenkurs','kawase souba'],['てすうりょう','Gebühr / Provision','tesuuryou'],['ふりこみ','Überweisung','furikomi'],['ひきだし','Abhebung','hikidashi'],['ざんだか','Kontostand','zandaka'],['つうちょう','Bankbuch','tsuuchou'],['かーど','Karte (Bankkarte)','kaado'],['きんゆう','Finanzwesen','kinyuu'],['きんゆうきかん','Finanzinstitut','kinyuu kikan'],['かぶしき','Aktie','kabushiki'],['かぶか','Aktienkurs','kabuka'],['しょうけん','Wertpapier','shouken'],['さいけん','Anleihe / Forderung','saiken'],['しさん','Vermögen','shisan'],['ふさい','Verbindlichkeit / Schuld','fusai'],['かいけい','Rechnungswesen','kaikei'],['けっさん','Abschlussrechnung','kessan'],['ぼき','Buchführung','boki'],['げんか','Selbstkosten','genka'],['ぜいりつ','Steuersatz','zeiritsu'],['かんぜい','Zollgebühr','kanzei'],['ゆにゅう','Import','yunyuu'],['こくさいとりひき','internationaler Handel','kokusai torihiki'],['けいやくしゃ','Vertragspartner/in','keiyakusha']
+ ['かわせ','Wechselkurs','kawase'],['かわせそうば','Devisenkurs','kawase souba'],['てすうりょう',deText("de.cd337bfec079"),'tesuuryou'],['ふりこみ',deText("de.d5c2c1f3c6e5"),'furikomi'],['ひきだし','Abhebung','hikidashi'],['ざんだか','Kontostand','zandaka'],['つうちょう','Bankbuch','tsuuchou'],['かーど','Karte (Bankkarte)','kaado'],['きんゆう','Finanzwesen','kinyuu'],['きんゆうきかん','Finanzinstitut','kinyuu kikan'],['かぶしき','Aktie','kabushiki'],['かぶか','Aktienkurs','kabuka'],['しょうけん','Wertpapier','shouken'],['さいけん','Anleihe / Forderung','saiken'],['しさん',deText("de.369af1884fe2"),'shisan'],['ふさい','Verbindlichkeit / Schuld','fusai'],['かいけい','Rechnungswesen','kaikei'],['けっさん','Abschlussrechnung','kessan'],['ぼき',deText("de.08e3c785519e"),'boki'],['げんか','Selbstkosten','genka'],['ぜいりつ','Steuersatz','zeiritsu'],['かんぜい',deText("de.78a9e52abbca"),'kanzei'],['ゆにゅう','Import','yunyuu'],['こくさいとりひき','internationaler Handel','kokusai torihiki'],['けいやくしゃ','Vertragspartner/in','keiyakusha']
 );
 units.find(u=>u.id==='politics2').items.push(
- ['こっかい','Nationalparlament','kokkai'],['さんぎいん','Oberhaus','sangiin'],['しゅうぎいん','Unterhaus','shuugiin'],['せんきょく','Wahlkreis','senkyoku'],['せんきょかつどう','Wahlkampf','senkyo katsudou'],['こうやく','Wahlversprechen','kouyaku'],['せいけん','Regierungsmacht','seiken'],['よとう','Regierungspartei','yotou'],['やとう','Opposition','yatou'],['かくぎ','Kabinett','kakugi'],['だいじん','Minister/in','daijin'],['ふくしゅしょう','Vizepremierminister/in','fukushushou'],['しちょうそん','Gemeinde / Kommune','shichouson'],['ちょうそん','Stadt / Dorfverwaltung','chouson'],['しぎかい','Stadtrat','shigikai'],['ちほうこうきょうだんたい','kommunale Körperschaft','chihou koukyou dantai'],['こうむ','öffentliche Angelegenheit','koumu'],['こうぶんしょ','amtliches Dokument','koubunsho'],['じょうほうこうかい','Informationsfreiheit / Offenlegung','jouhou koukai'],['せいじかつどう','politische Tätigkeit','seiji katsudou'],['ろうどうくみあい','Gewerkschaft','roudou kumiai'],['しみんだんたい','Bürgergruppe','shimin dantai'],['こうほう','Öffentlichkeitsarbeit','kouhou'],['せいさくひょうか','Politikevaluierung','seisaku hyouka'],['こくみんとうひょう','Volksabstimmung','kokumin touhyou']
+ ['こっかい','Nationalparlament','kokkai'],['さんぎいん','Oberhaus','sangiin'],['しゅうぎいん','Unterhaus','shuugiin'],['せんきょく','Wahlkreis','senkyoku'],['せんきょかつどう','Wahlkampf','senkyo katsudou'],['こうやく','Wahlversprechen','kouyaku'],['せいけん','Regierungsmacht','seiken'],['よとう','Regierungspartei','yotou'],['やとう','Opposition','yatou'],['かくぎ','Kabinett','kakugi'],['だいじん','Minister/in','daijin'],['ふくしゅしょう','Vizepremierminister/in','fukushushou'],['しちょうそん','Gemeinde / Kommune','shichouson'],['ちょうそん','Stadt / Dorfverwaltung','chouson'],['しぎかい','Stadtrat','shigikai'],['ちほうこうきょうだんたい',deText("de.731fe7e2b948"),'chihou koukyou dantai'],['こうむ',deText("de.b1ea3356970f"),'koumu'],['こうぶんしょ','amtliches Dokument','koubunsho'],['じょうほうこうかい','Informationsfreiheit / Offenlegung','jouhou koukai'],['せいじかつどう',deText("de.eeecf4503083"),'seiji katsudou'],['ろうどうくみあい','Gewerkschaft','roudou kumiai'],['しみんだんたい',deText("de.fd859e3a4095"),'shimin dantai'],['こうほう',deText("de.20e273fde345"),'kouhou'],['せいさくひょうか','Politikevaluierung','seisaku hyouka'],['こくみんとうひょう','Volksabstimmung','kokumin touhyou']
 );
 units.find(u=>u.id==='legal').items.push(
- ['ほうてい','Gerichtssaal','houtei'],['べんごし','Rechtsanwalt / Rechtsanwältin','bengoshi'],['けんさつかん','Staatsanwalt / Staatsanwältin','kensatsukan'],['さいばんかん','Richter/in','saibankan'],['ほうりつか','Jurist/in','houritsuka'],['こくせんべんご','Pflichtverteidigung','kokusen bengo'],['じゅんびしょめん','vorbereitender Schriftsatz','junbishomen'],['こうそ','Berufung','kouso'],['さいこうさい','Oberster Gerichtshof','saikousai'],['みんじ','Zivilrechtssache','minji'],['けいじ','Strafsache','keiji'],['そんがいばいしょう','Schadensersatz','songai baishou'],['わじ','gütliche Einigung','waji'],['ちょうてい','Schlichtung','choutei'],['こうしょう','Verhandlung','koushou'],['りこんとどけ','Scheidungsantrag','rikon todoke'],['こじんじょうほう','personenbezogene Daten','kojin jouhou'],['ちょさくけん','Urheberrecht','chosakuken'],['しょうひしゃ','Verbraucher/in','shouhisha'],['しょうひしゃほご','Verbraucherschutz','shouhisha hogo'],['けいやくしょ','Vertragsdokument','keiyakusho'],['やくそくごと','Vereinbarung','yakusokugoto'],['しょるいそうけん','Aktenübersendung an die Staatsanwaltschaft','shorui souken'],['ほうてきせきにん','rechtliche Verantwortung','houteki sekinin'],['むこう','Unwirksamkeit','mukou']
+ ['ほうてい','Gerichtssaal','houtei'],['べんごし',deText("de.c9d62d28a9c0"),'bengoshi'],['けんさつかん',deText("de.4e9b24c0e1d2"),'kensatsukan'],['さいばんかん','Richter/in','saibankan'],['ほうりつか','Jurist/in','houritsuka'],['こくせんべんご','Pflichtverteidigung','kokusen bengo'],['じゅんびしょめん','vorbereitender Schriftsatz','junbishomen'],['こうそ','Berufung','kouso'],['さいこうさい','Oberster Gerichtshof','saikousai'],['みんじ','Zivilrechtssache','minji'],['けいじ','Strafsache','keiji'],['そんがいばいしょう','Schadensersatz','songai baishou'],['わじ',deText("de.e8b2974ab312"),'waji'],['ちょうてい','Schlichtung','choutei'],['こうしょう','Verhandlung','koushou'],['りこんとどけ','Scheidungsantrag','rikon todoke'],['こじんじょうほう','personenbezogene Daten','kojin jouhou'],['ちょさくけん','Urheberrecht','chosakuken'],['しょうひしゃ','Verbraucher/in','shouhisha'],['しょうひしゃほご','Verbraucherschutz','shouhisha hogo'],['けいやくしょ','Vertragsdokument','keiyakusho'],['やくそくごと','Vereinbarung','yakusokugoto'],['しょるいそうけん',deText("de.cc3a01d3643d"),'shorui souken'],['ほうてきせきにん','rechtliche Verantwortung','houteki sekinin'],['むこう','Unwirksamkeit','mukou']
 );
 units.find(u=>u.id==='psychology').items.push(
- ['かんじょう','Emotion','kanjou'],['きょうふ','Angst / Furcht','kyoufu'],['あんしん','Erleichterung / Sicherheit','anshin'],['こうふん','Aufregung','koufun'],['よろこび','Freude','yorokobi'],['いかり','Ärger / Wut','ikari'],['かなしみ','Trauer','kanashimi'],['しっと','Eifersucht','shitto'],['こうかい','Bedauern','koukai'],['まんぞく','Zufriedenheit','manzoku'],['ふまん','Unzufriedenheit','fuman'],['じしん','Selbstvertrauen','jishin'],['じそんしん','Selbstwertgefühl','jisonshin'],['いしき','Bewusstsein','ishiki'],['むいしき','Unbewusstes','muishiki'],['しゅうせい','Gewohnheitsbildung','shuusei'],['しゅうかんか','Gewöhnung','shuukanka'],['せんにゅうかん','Vorurteil / vorgefasste Meinung','sennyuukan'],['おもいこみ','Annahme / Einbildung','omoikomi'],['きょうか','Verstärkung','kyouka'],['がくしゅうこうか','Lerneffekt','gakushuu kouka'],['じこりかい','Selbsterkenntnis','jiko rikai'],['たいじんかんけい','zwischenmenschliche Beziehung','taijin kankei'],['はったつ','Entwicklung','hattatsu'],['せいしんてき','psychisch','seishinteki']
+ ['かんじょう','Emotion','kanjou'],['きょうふ','Angst / Furcht','kyoufu'],['あんしん','Erleichterung / Sicherheit','anshin'],['こうふん','Aufregung','koufun'],['よろこび','Freude','yorokobi'],['いかり',deText("de.0348d5cb9455"),'ikari'],['かなしみ','Trauer','kanashimi'],['しっと','Eifersucht','shitto'],['こうかい','Bedauern','koukai'],['まんぞく','Zufriedenheit','manzoku'],['ふまん','Unzufriedenheit','fuman'],['じしん','Selbstvertrauen','jishin'],['じそんしん',deText("de.e6ccf5bd3b10"),'jisonshin'],['いしき','Bewusstsein','ishiki'],['むいしき','Unbewusstes','muishiki'],['しゅうせい','Gewohnheitsbildung','shuusei'],['しゅうかんか',deText("de.672799a6437a"),'shuukanka'],['せんにゅうかん','Vorurteil / vorgefasste Meinung','sennyuukan'],['おもいこみ','Annahme / Einbildung','omoikomi'],['きょうか',deText("de.c1365befaf0a"),'kyouka'],['がくしゅうこうか','Lerneffekt','gakushuu kouka'],['じこりかい','Selbsterkenntnis','jiko rikai'],['たいじんかんけい','zwischenmenschliche Beziehung','taijin kankei'],['はったつ','Entwicklung','hattatsu'],['せいしんてき','psychisch','seishinteki']
 );
 units.find(u=>u.id==='plants').items.push(
- ['ねっこ','Wurzelwerk','nekko'],['しんめ','neuer Trieb','shinme'],['めばえ','Keimling','mebae'],['おしべ','Staubblatt','oshibe'],['めしべ','Stempel (Blüte)','meshibe'],['かふん','Blütenstaub','kafun'],['じゅふん','Bestäubung','jufun'],['おばな','männliche Blüte','obana'],['ごま','Sesam','goma'],['かだん','Blumenbeet','kadan'],['はちうえ','Topfpflanze','hachiue'],['うえきばち','Blumentopf','ueki bachi'],['えんげい','Gartenbau','engei'],['しょくぶつえん','Botanischer Garten','shokubutsuen'],['くさばな','Wildblume','kusabana'],['まき','Saat / Aussaat','maki'],['おちば','Falllaub','ochiba'],['かれは','dürres Blatt','kareha'],['しんりん','Wald','shinrin'],['じゅりん','Baumbestand','jurin'],['こうようじゅ','Laubbaum','kouyouju'],['じょうりょくじゅ','immergrüner Baum','jouryokuju'],['しんようじゅ','Nadelbaum','shin youju'],['かんようしょくぶつ','Zierpflanze','kan you shokubutsu'],['かんそう','Trocknen','kansou']
+ ['ねっこ','Wurzelwerk','nekko'],['しんめ','neuer Trieb','shinme'],['めばえ','Keimling','mebae'],['おしべ','Staubblatt','oshibe'],['めしべ',deText("de.987230f6f167"),'meshibe'],['かふん',deText("de.28476d3f88d6"),'kafun'],['じゅふん',deText("de.819f471203d7"),'jufun'],['おばな',deText("de.523f6e828c96"),'obana'],['ごま','Sesam','goma'],['かだん','Blumenbeet','kadan'],['はちうえ','Topfpflanze','hachiue'],['うえきばち','Blumentopf','ueki bachi'],['えんげい','Gartenbau','engei'],['しょくぶつえん','Botanischer Garten','shokubutsuen'],['くさばな','Wildblume','kusabana'],['まき','Saat / Aussaat','maki'],['おちば','Falllaub','ochiba'],['かれは',deText("de.8aa788db8f6a"),'kareha'],['しんりん','Wald','shinrin'],['じゅりん','Baumbestand','jurin'],['こうようじゅ','Laubbaum','kouyouju'],['じょうりょくじゅ',deText("de.51c5389fa2d2"),'jouryokuju'],['しんようじゅ','Nadelbaum','shin youju'],['かんようしょくぶつ','Zierpflanze','kan you shokubutsu'],['かんそう','Trocknen','kansou']
 );
 units.find(u=>u.id==='weather2').items.push(
- ['らいう','Donner','raiu'],['らいめい','Donnergrollen','raimei'],['いなずま','Blitz','inazuma'],['かみなりぐも','Gewitterwolke','kaminari gumo'],['かみなり','Gewitter / Donner','kaminari'],['つむじかぜ','Windhose','tsumujikaze'],['たつまき','Tornado','tatsumaki'],['りゅうひょう','Treibeis','ryuuhyou'],['かいふう','Seewind','kaifuu'],['りくふう','Landwind','rikufuu'],['そよかぜ','leichte Brise','soyokaze'],['むしあつさ','Schwüle','mushiatsusa'],['しゅうちゅうごうう','Starkregen in kurzer Zeit','shuuchuu gouu'],['ゆうだち','Abendregen','yuudachi'],['にわかあめ','kurzer Regenschauer','niwakaame'],['あられ','Graupel','arare'],['つらら','Eiszapfen','tsurara'],['こおり','Eis','koori'],['かんとう','Kälte','kantou'],['ねっちゅうしょう','Hitzschlag','necchuushou'],['かんそくき','Messinstrument','kansokuki'],['こうずいけいほう','Hochwasserwarnung','kouzui keihou'],['ぼうふうけいほう','Sturmwarnung','boufuu keihou'],['てんこう','Witterung','tenkou'],['きしょうじょうほう','Wetterinformation','kishou jouhou']
+ ['らいう','Donner','raiu'],['らいめい','Donnergrollen','raimei'],['いなずま','Blitz','inazuma'],['かみなりぐも','Gewitterwolke','kaminari gumo'],['かみなり','Gewitter / Donner','kaminari'],['つむじかぜ','Windhose','tsumujikaze'],['たつまき','Tornado','tatsumaki'],['りゅうひょう','Treibeis','ryuuhyou'],['かいふう','Seewind','kaifuu'],['りくふう','Landwind','rikufuu'],['そよかぜ','leichte Brise','soyokaze'],['むしあつさ',deText("de.bb131ba98b77"),'mushiatsusa'],['しゅうちゅうごうう','Starkregen in kurzer Zeit','shuuchuu gouu'],['ゆうだち','Abendregen','yuudachi'],['にわかあめ','kurzer Regenschauer','niwakaame'],['あられ','Graupel','arare'],['つらら','Eiszapfen','tsurara'],['こおり','Eis','koori'],['かんとう',deText("de.9e934efe62a7"),'kantou'],['ねっちゅうしょう','Hitzschlag','necchuushou'],['かんそくき','Messinstrument','kansokuki'],['こうずいけいほう','Hochwasserwarnung','kouzui keihou'],['ぼうふうけいほう','Sturmwarnung','boufuu keihou'],['てんこう','Witterung','tenkou'],['きしょうじょうほう','Wetterinformation','kishou jouhou']
 );
 units.find(u=>u.id==='emergency').items.push(
- ['しょうぼうたい','Feuerwehrtrupp','shouboutai'],['しょうぼうしゃ','Feuerwehrwagen','shoubousha'],['きゅうきゅうしゃ','Krankenwagen','kyuukyuusha'],['けいさつかん','Polizist/in','keisatsukan'],['しょうぼうし','Feuerwehrmann / Feuerwehrfrau','shouboushi'],['さいがいはけん','Katastropheneinsatz','saigai haken'],['ひさいち','Katastrophengebiet','hisaichi'],['ひなんじょうほう','Evakuierungsinformation','hinan jouhou'],['ひなんかんこく','Evakuierungsaufforderung','hinan kankoku'],['ひなんしじ','Evakuierungsanweisung','hinan shiji'],['ひなんばしょ','Evakuierungsort','hinan basho'],['ひじょうしょく','Notration','hijoushoku'],['ひじょうようひん','Notfallbedarf','hijouyouhin'],['ぼうさいぐっず','Katastrophenschutzartikel','bousai guzzu'],['きゅうじょぶくろ','Rettungstasche','kyuujo bukuro'],['しょうかき','Feuerlöscher','shoukaki'],['かさいほうちき','Rauchmelder','kasai houchiki'],['ひじょうでんげん','Notstromversorgung','hijou dengen'],['ていでん','Stromausfall','teiden'],['だんすい','Wasserstillstand','dansui'],['がけくずれ','Hangrutsch','gakekuzure'],['つなみ','Tsunami','tsunami'],['よしん','Nachbeben','yoshin'],['かんし','Überwachung','kanshi'],['きゅうめい','Lebensrettung','kyuumei']
+ ['しょうぼうたい','Feuerwehrtrupp','shouboutai'],['しょうぼうしゃ','Feuerwehrwagen','shoubousha'],['きゅうきゅうしゃ','Krankenwagen','kyuukyuusha'],['けいさつかん','Polizist/in','keisatsukan'],['しょうぼうし','Feuerwehrmann / Feuerwehrfrau','shouboushi'],['さいがいはけん','Katastropheneinsatz','saigai haken'],['ひさいち','Katastrophengebiet','hisaichi'],['ひなんじょうほう','Evakuierungsinformation','hinan jouhou'],['ひなんかんこく','Evakuierungsaufforderung','hinan kankoku'],['ひなんしじ','Evakuierungsanweisung','hinan shiji'],['ひなんばしょ','Evakuierungsort','hinan basho'],['ひじょうしょく','Notration','hijoushoku'],['ひじょうようひん','Notfallbedarf','hijouyouhin'],['ぼうさいぐっず','Katastrophenschutzartikel','bousai guzzu'],['きゅうじょぶくろ','Rettungstasche','kyuujo bukuro'],['しょうかき',deText("de.f5fab3384a36"),'shoukaki'],['かさいほうちき','Rauchmelder','kasai houchiki'],['ひじょうでんげん','Notstromversorgung','hijou dengen'],['ていでん','Stromausfall','teiden'],['だんすい','Wasserstillstand','dansui'],['がけくずれ','Hangrutsch','gakekuzure'],['つなみ','Tsunami','tsunami'],['よしん','Nachbeben','yoshin'],['かんし',deText("de.ef9af519c131"),'kanshi'],['きゅうめい','Lebensrettung','kyuumei']
 );
 units.find(u=>u.id==='agriculture').items.push(
- ['こくもつ','Getreide','kokumotsu'],['むぎ','Gerste / Weizen','mugi'],['そば','Buchweizen','soba'],['あわ','Hirse','awa'],['ひえ','Kolbenhirse','hie'],['いも','Knolle','imo'],['さつまいも','Süßkartoffel','satsumaimo'],['じゃがいも','Kartoffel','jagaimo'],['やまいも','Yamswurzel','yamaimo'],['まめ','Bohne','mame'],['あずき','Adzukibohne','azuki'],['えんどうまめ','Erbse','endoumame'],['ごま','Sesam','goma'],['はくさい','Chinakohl','hakusai'],['だいこん','Rettich','daikon'],['にんじん','Karotte','ninjin'],['たまねぎ','Zwiebel','tamanegi'],['ねぎ','Lauchzwiebel','negi'],['きゅうり','Gurke','kyuuri'],['なす','Aubergine','nasu'],['かぼちゃ','Kürbis','kabocha'],['とまと','Tomate','tomato'],['ぴーまん','Paprika','piiman'],['しいたけ','Shiitake-Pilz','shiitake'],['きのこ','Pilz','kinoko']
+ ['こくもつ','Getreide','kokumotsu'],['むぎ','Gerste / Weizen','mugi'],['そば','Buchweizen','soba'],['あわ','Hirse','awa'],['ひえ','Kolbenhirse','hie'],['いも','Knolle','imo'],['さつまいも',deText("de.d44b5b715c55"),'satsumaimo'],['じゃがいも','Kartoffel','jagaimo'],['やまいも','Yamswurzel','yamaimo'],['まめ','Bohne','mame'],['あずき','Adzukibohne','azuki'],['えんどうまめ','Erbse','endoumame'],['ごま','Sesam','goma'],['はくさい','Chinakohl','hakusai'],['だいこん','Rettich','daikon'],['にんじん','Karotte','ninjin'],['たまねぎ','Zwiebel','tamanegi'],['ねぎ','Lauchzwiebel','negi'],['きゅうり','Gurke','kyuuri'],['なす','Aubergine','nasu'],['かぼちゃ',deText("de.e1baa9fa6e90"),'kabocha'],['とまと','Tomate','tomato'],['ぴーまん','Paprika','piiman'],['しいたけ','Shiitake-Pilz','shiitake'],['きのこ','Pilz','kinoko']
 );
 units.find(u=>u.id==='business').items.push(
- ['かぶぬし','Aktionär/in','kabunushi'],['しほん','Kapital','shihon'],['しほんしゅぎ','Kapitalismus','shihonshugi'],['しゃさい','Unternehmensanleihe','shasai'],['じょうじょう','Börsennotierung','joujou'],['はいとう','Dividende','haitou'],['しゅうえき','Erlös','shuueki'],['しゅうえきせい','Rentabilität','shuuekisei'],['そんえき','Gewinn und Verlust','son eki'],['そんえきけいさん','Gewinn-und-Verlust-Rechnung','son eki keisan'],['しきん','Geldmittel','shikin'],['しきんちょうたつ','Kapitalbeschaffung','shikin choutatsu'],['けいえいしゃ','Unternehmer/in','keieisha'],['とりしまりやく','Vorstandsmitglied','torishimariyaku'],['かぶぬしそうかい','Hauptversammlung','kabunushi soukai'],['けいえいほうしん','Unternehmenspolitik','keiei houshin'],['ちゅうきけいかく','Mittelfristplan','chuuki keikaku'],['しんきじぎょう','neues Geschäftsfeld','shinki jigyou'],['じぎょうけいかく','Geschäftsplan','jigyou keikaku'],['きぎょうしゅうえきせい','Unternehmensrentabilität','kigyou shuuekisei'],['ざいむしょひょう','Finanzbericht','zaimu shohyou'],['こうこくひ','Werbekosten','koukokuhi'],['しょうひしゃにーず','Kundenbedürfnisse','shouhisha niizu'],['あらりえき','Bruttogewinn','ararieki'],['けいぞく','Fortführung','keizoku']
+ ['かぶぬし',deText("de.6c980847ee2c"),'kabunushi'],['しほん','Kapital','shihon'],['しほんしゅぎ','Kapitalismus','shihonshugi'],['しゃさい','Unternehmensanleihe','shasai'],['じょうじょう',deText("de.57151847d157"),'joujou'],['はいとう','Dividende','haitou'],['しゅうえき',deText("de.b3579904de19"),'shuueki'],['しゅうえきせい',deText("de.4bd7ae8ce673"),'shuuekisei'],['そんえき',deText("de.d3cc67302ba3"),'son eki'],['そんえきけいさん',deText("de.b97c71c5c996"),'son eki keisan'],['しきん','Geldmittel','shikin'],['しきんちょうたつ','Kapitalbeschaffung','shikin choutatsu'],['けいえいしゃ','Unternehmer/in','keieisha'],['とりしまりやく','Vorstandsmitglied','torishimariyaku'],['かぶぬしそうかい','Hauptversammlung','kabunushi soukai'],['けいえいほうしん','Unternehmenspolitik','keiei houshin'],['ちゅうきけいかく','Mittelfristplan','chuuki keikaku'],['しんきじぎょう',deText("de.a9b028dbb59b"),'shinki jigyou'],['じぎょうけいかく',deText("de.3a3bf1ed2a20"),'jigyou keikaku'],['きぎょうしゅうえきせい',deText("de.8ed53e09ca9c"),'kigyou shuuekisei'],['ざいむしょひょう','Finanzbericht','zaimu shohyou'],['こうこくひ','Werbekosten','koukokuhi'],['しょうひしゃにーず',deText("de.25548ea751a8"),'shouhisha niizu'],['あらりえき','Bruttogewinn','ararieki'],['けいぞく',deText("de.76b3cf47d0cf"),'keizoku']
 );
 units.find(u=>u.id==='architecture').items.push(
- ['へきめん','Wandfläche','hekimen'],['ゆかめん','Bodenfläche','yukamen'],['てんじょう','Decke (Raum)','tenjou'],['まどわく','Fensterrahmen','madowaku'],['とびら','Tür','tobira'],['かべざい','Wandmaterial','kabezai'],['ゆかざい','Bodenbelag','yukazai'],['だんねつ','Wärmedämmung','dannetsu'],['ぼうおん','Schalldämmung','bouon'],['はいかん','Rohrleitung','haikan'],['でんせん','Stromleitung','densen'],['てっきん','Bewehrungsstahl','tekkin'],['てっこつ','Stahlrahmen','tekkotsu'],['もくぞう','Holzbau','mokuzou'],['てっきんこんくりーと','Stahlbeton','tekkin konkurito'],['こうぞうけいさん','Strukturberechnung','kouzou keisan'],['せこう','Bauausführung','sekou'],['せこうず','Ausführungszeichnung','sekouzu'],['けんちくか','Architekt/in','kenchikuka'],['せっけいしゃ','Entwurfsplaner/in','sekkeisha'],['かんとく','Bauleiter/in','kantoku'],['たてもの','Gebäude','tatemono'],['しゅうぜん','Renovierung','shuuzen'],['かいしゅう','Sanierung','kaishuu'],['たてかえ','Neubau nach Abriss','tatekae']
+ ['へきめん',deText("de.79e9e2ed5b13"),'hekimen'],['ゆかめん',deText("de.d428de0b3e85"),'yukamen'],['てんじょう','Decke (Raum)','tenjou'],['まどわく','Fensterrahmen','madowaku'],['とびら',deText("de.5b0f392a1aa6"),'tobira'],['かべざい','Wandmaterial','kabezai'],['ゆかざい','Bodenbelag','yukazai'],['だんねつ',deText("de.82c1813d70ff"),'dannetsu'],['ぼうおん',deText("de.4c2c3dd8cf1e"),'bouon'],['はいかん','Rohrleitung','haikan'],['でんせん','Stromleitung','densen'],['てっきん','Bewehrungsstahl','tekkin'],['てっこつ','Stahlrahmen','tekkotsu'],['もくぞう','Holzbau','mokuzou'],['てっきんこんくりーと','Stahlbeton','tekkin konkurito'],['こうぞうけいさん','Strukturberechnung','kouzou keisan'],['せこう',deText("de.c290075ead67"),'sekou'],['せこうず',deText("de.33a2c2dc3b35"),'sekouzu'],['けんちくか','Architekt/in','kenchikuka'],['せっけいしゃ','Entwurfsplaner/in','sekkeisha'],['かんとく','Bauleiter/in','kantoku'],['たてもの',deText("de.679152f3312c"),'tatemono'],['しゅうぜん','Renovierung','shuuzen'],['かいしゅう','Sanierung','kaishuu'],['たてかえ','Neubau nach Abriss','tatekae']
 );
 units.find(u=>u.id==='literature').items.push(
- ['びょうしゃほう','Erzähltechnik','byoushahou'],['ぶんたい','Schreibstil','buntai'],['ひっしゃ','Autor/in','hissha'],['さっか','Schriftsteller/in','sakka'],['しゅっぱんぶつ','Publikation','shuppanbutsu'],['しんかん','Neuerscheinung','shinkan'],['ふるほん','antiquarisches Buch','furuhon'],['ぶんこぼん','Taschenbuch','bunkobon'],['しょせき','Buchwerk','shoseki'],['げんこう','Manuskript','genkou'],['こうせい','Korrekturlesen','kousei'],['こうせいしゃ','Lektor/in','kouseisha'],['さくしゃ','Verfasser/in','sakusha'],['ほんやくしゃ','Übersetzer/in','honyakusha'],['ほんやく','Übersetzung','honyaku'],['かいせつ','Erläuterung','kaisetsu'],['ちゅうしゃく','Anmerkung','chuushaku'],['じょせつ','Einleitung','josetsu'],['しょうせつか','Romanautor/in','shousetsuka'],['れんさい','Fortsetzungsgeschichte','rensai'],['ぶんしょう','Text / Schriftstück','bunshou'],['せりふ','Dialogzeile','serifu'],['じのぶん','Erzähltext','jinobun'],['よみごたえ','Lesegenuss','yomigotae'],['どくしょかんそう','Leseeindruck','dokusho kansou']
+ ['びょうしゃほう',deText("de.ad2cab7ef1c7"),'byoushahou'],['ぶんたい','Schreibstil','buntai'],['ひっしゃ','Autor/in','hissha'],['さっか','Schriftsteller/in','sakka'],['しゅっぱんぶつ','Publikation','shuppanbutsu'],['しんかん','Neuerscheinung','shinkan'],['ふるほん','antiquarisches Buch','furuhon'],['ぶんこぼん','Taschenbuch','bunkobon'],['しょせき','Buchwerk','shoseki'],['げんこう','Manuskript','genkou'],['こうせい','Korrekturlesen','kousei'],['こうせいしゃ','Lektor/in','kouseisha'],['さくしゃ','Verfasser/in','sakusha'],['ほんやくしゃ',deText("de.1b2b8f92bf46"),'honyakusha'],['ほんやく',deText("de.1ea171a9036b"),'honyaku'],['かいせつ',deText("de.4b5f90c54c9f"),'kaisetsu'],['ちゅうしゃく','Anmerkung','chuushaku'],['じょせつ','Einleitung','josetsu'],['しょうせつか','Romanautor/in','shousetsuka'],['れんさい','Fortsetzungsgeschichte','rensai'],['ぶんしょう',deText("de.bc06e7947da1"),'bunshou'],['せりふ','Dialogzeile','serifu'],['じのぶん',deText("de.25f3182dc8aa"),'jinobun'],['よみごたえ','Lesegenuss','yomigotae'],['どくしょかんそう','Leseeindruck','dokusho kansou']
 );
 units.find(u=>u.id==='logic').items.push(
- ['ろんてん','Streitpunkt / Argument','ronten'],['ろんきょ','Begründung','ronkyo'],['しょうめい','Beweisführung','shoumei'],['はんしょう','Widerlegung','hanshou'],['ろんぱ','Entkräftung eines Arguments','ronpa'],['ぎろん','Debatte','giron'],['ろんそう','Auseinandersetzung / Streitgespräch','ronsou'],['すうがくてきろんり','mathematische Logik','suugakuteki ronri'],['きごうろんり','Symbolische Logik','kigou ronri'],['ていり','Theorem','teiri'],['こうり','Axiom','kouri'],['こうてい','Bejahung','koutei'],['ひてい','Verneinung','hitei'],['こうていぶん','bejahender Satz','kouteibun'],['じょうけん','Bedingung','jouken'],['ひつようじょうけん','notwendige Bedingung','hitsuyou jouken'],['じゅうぶんじょうけん','hinreichende Bedingung','juubun jouken'],['ゆえん','Grund / Ursache','yuen'],['けつごう','Konjunktion','ketsugou'],['せんげん','Deklaration / Behauptung','sengen'],['ぎゃく','Umkehrung','gyaku'],['たいぐう','Kontraposition','taiguu'],['ろんりしき','logischer Ausdruck','ronrishiki'],['しんぴょうせい','Glaubwürdigkeit','shinpyousei'],['せつめいりょく','Erklärungskraft','setsumeiryoku']
+ ['ろんてん','Streitpunkt / Argument','ronten'],['ろんきょ',deText("de.42bb2c6239d4"),'ronkyo'],['しょうめい',deText("de.88443079eff2"),'shoumei'],['はんしょう','Widerlegung','hanshou'],['ろんぱ',deText("de.7a68c895999a"),'ronpa'],['ぎろん','Debatte','giron'],['ろんそう',deText("de.e2fb73a06fb0"),'ronsou'],['すうがくてきろんり','mathematische Logik','suugakuteki ronri'],['きごうろんり','Symbolische Logik','kigou ronri'],['ていり','Theorem','teiri'],['こうり','Axiom','kouri'],['こうてい','Bejahung','koutei'],['ひてい','Verneinung','hitei'],['こうていぶん','bejahender Satz','kouteibun'],['じょうけん','Bedingung','jouken'],['ひつようじょうけん','notwendige Bedingung','hitsuyou jouken'],['じゅうぶんじょうけん','hinreichende Bedingung','juubun jouken'],['ゆえん','Grund / Ursache','yuen'],['けつごう','Konjunktion','ketsugou'],['せんげん','Deklaration / Behauptung','sengen'],['ぎゃく','Umkehrung','gyaku'],['たいぐう','Kontraposition','taiguu'],['ろんりしき','logischer Ausdruck','ronrishiki'],['しんぴょうせい',deText("de.c4838c76e3fa"),'shinpyousei'],['せつめいりょく',deText("de.4c8f516f922f"),'setsumeiryoku']
 );
 units.find(u=>u.id==='media').items.push(
- ['しゅざい','Berichterstattung / Recherche','shuzai'],['へんしゅうぶ','Redaktion','henshuubu'],['へんしゅうちょう','Chefredakteur/in','henshuuchou'],['とうこう','Beitrag / Einsendung','toukou'],['きしゃ','Reporter/in','kisha'],['きしゃかいけん','Pressekonferenz','kisha kaiken'],['ほうどう','Nachrichtenberichterstattung','houdou'],['ほうどうきかん','Nachrichtenmedium','houdou kikan'],['しゅざいきょひ','Verweigerung eines Interviews','shuzai kyohi'],['とくしゅう','Sonderbeitrag','tokushuu'],['れんさいきじ','Fortsetzungsartikel','rensai kiji'],['みだし','Überschrift','midashi'],['しゃしんきしゃ','Pressefotograf/in','shashin kisha'],['どくしゃ','Leser/in','dokusha'],['ちょうしゅうしゃ','Zuhörer/in','choushuusha'],['しちょうしゃ','Zuschauer/in','shichousha'],['こうこくぬし','Werbekunde','koukokunushi'],['ばんぐみひょう','Programmübersicht','bangumihyou'],['ほうそうきょく','Rundfunksender','housoukyoku'],['しゅうかんし','Wochenzeitschrift','shuukanshi'],['にっかんし','Tageszeitung','nikkanshi'],['けいさい','Veröffentlichung / Abdruck','keisai'],['ていきこうどく','Abonnement','teiki koudoku'],['はいしん','Streaming / Verbreitung','haishin'],['しちょうりつ','Einschaltquote','shichouritsu']
+ ['しゅざい','Berichterstattung / Recherche','shuzai'],['へんしゅうぶ','Redaktion','henshuubu'],['へんしゅうちょう','Chefredakteur/in','henshuuchou'],['とうこう','Beitrag / Einsendung','toukou'],['きしゃ','Reporter/in','kisha'],['きしゃかいけん','Pressekonferenz','kisha kaiken'],['ほうどう','Nachrichtenberichterstattung','houdou'],['ほうどうきかん','Nachrichtenmedium','houdou kikan'],['しゅざいきょひ','Verweigerung eines Interviews','shuzai kyohi'],['とくしゅう','Sonderbeitrag','tokushuu'],['れんさいきじ','Fortsetzungsartikel','rensai kiji'],['みだし',deText("de.891c251f43e9"),'midashi'],['しゃしんきしゃ','Pressefotograf/in','shashin kisha'],['どくしゃ','Leser/in','dokusha'],['ちょうしゅうしゃ',deText("de.afca569acbb6"),'choushuusha'],['しちょうしゃ','Zuschauer/in','shichousha'],['こうこくぬし','Werbekunde','koukokunushi'],['ばんぐみひょう',deText("de.aaea5ebe94bf"),'bangumihyou'],['ほうそうきょく','Rundfunksender','housoukyoku'],['しゅうかんし','Wochenzeitschrift','shuukanshi'],['にっかんし','Tageszeitung','nikkanshi'],['けいさい',deText("de.892a332b60bb"),'keisai'],['ていきこうどく','Abonnement','teiki koudoku'],['はいしん','Streaming / Verbreitung','haishin'],['しちょうりつ','Einschaltquote','shichouritsu']
 );
 units.find(u=>u.id==='communication2').items.push(
- ['いしそつう','Informationsaustausch','ishi sotsuu'],['いみあい','Bedeutungsnuance','imiai'],['ことばづかい','Wortwahl','kotobazukai'],['いいまわし','Ausdrucksweise','iimawashi'],['たとえ','Vergleich / Beispiel','tatoe'],['たとえはなし','Gleichnis','tatoebanashi'],['ゆうどう','Lenkung / Heranführung','yuudou'],['かくにん','Bestätigung','kakunin'],['さいかくにん','erneute Bestätigung','saikakunin'],['おうとう','Erwiderung','outou'],['はつげん','Äußerung','hatsugen'],['はつげんしゃ','Sprecher/in','hatsugensha'],['ちんもく','Schweigen','chinmoku'],['あいづち','zustimmende Zwischenlaute','aizuchi'],['はなしことば','gesprochene Sprache','hanashikotoba'],['かきことば','geschriebene Sprache','kakikotoba'],['けいご','Höflichkeitssprache','keigo'],['そんけいご','Ehrensprache','sonkeigo'],['けんじょうご','bescheidene Sprache','kenjougo'],['ひょうじゅんご','Standardsprache','hyoujungo'],['ほうげん','Dialekt','hougen'],['つうやく','Dolmetschen','tsuuyaku'],['つうやくしゃ','Dolmetscher/in','tsuuyakusha'],['でんたつ','Übermittlung','dentatsu'],['ないようかくにん','Inhaltsprüfung','naiyou kakunin']
+ ['いしそつう','Informationsaustausch','ishi sotsuu'],['いみあい','Bedeutungsnuance','imiai'],['ことばづかい','Wortwahl','kotobazukai'],['いいまわし','Ausdrucksweise','iimawashi'],['たとえ','Vergleich / Beispiel','tatoe'],['たとえはなし','Gleichnis','tatoebanashi'],['ゆうどう',deText("de.918ab717b538"),'yuudou'],['かくにん',deText("de.43687727b7ed"),'kakunin'],['さいかくにん',deText("de.ecb3d2078786"),'saikakunin'],['おうとう','Erwiderung','outou'],['はつげん',deText("de.935ed37048f5"),'hatsugen'],['はつげんしゃ','Sprecher/in','hatsugensha'],['ちんもく','Schweigen','chinmoku'],['あいづち','zustimmende Zwischenlaute','aizuchi'],['はなしことば','gesprochene Sprache','hanashikotoba'],['かきことば','geschriebene Sprache','kakikotoba'],['けいご',deText("de.b21b99f7ce27"),'keigo'],['そんけいご','Ehrensprache','sonkeigo'],['けんじょうご','bescheidene Sprache','kenjougo'],['ひょうじゅんご','Standardsprache','hyoujungo'],['ほうげん','Dialekt','hougen'],['つうやく','Dolmetschen','tsuuyaku'],['つうやくしゃ','Dolmetscher/in','tsuuyakusha'],['でんたつ',deText("de.5383eb894e67"),'dentatsu'],['ないようかくにん',deText("de.86516f80e79a"),'naiyou kakunin']
 );
 units.find(u=>u.id==='education3').items.push(
- ['こうとうきょういく','Hochschulbildung','koutou kyouiku'],['がくぶ','Fakultät','gakubu'],['がっか','Studienfach','gakka'],['こうざ','Kurs / Vorlesungsreihe','kouza'],['せんこうかもく','Wahlpflichtfach','senkou kamoku'],['ひっしゅうかもく','Pflichtfach','hisshuu kamoku'],['しゅうりょう','Abschluss eines Kurses','shuuryou'],['たんい','Leistungspunkt','tani'],['しゅうしょく','Arbeitsaufnahme','shuushoku'],['しゅうしょくかつどう','Jobsuche','shuushoku katsudou'],['きょういん','Lehrkraft (Schule)','kyouin'],['こうし','Dozent/in','koushi'],['がくちょう','Rektor/in','gakuchou'],['こうちょう','Schulleiter/in','kouchou'],['としょしつ','Schulbibliothek','toshoshitsu'],['きょうしつ','Klassenzimmer','kyoushitsu'],['こうない','Schulgelände','kounai'],['がくねん','Schuljahrgang','gakunen'],['しゅうがくりょこう','Klassenfahrt','shuugaku ryokou'],['りゅうがく','Auslandsstudium','ryuugaku'],['りゅうがくせい','Austauschstudent/in','ryuugakusei'],['きょういくかてい','Lehrplan','kyouiku katei'],['せいせきひょう','Zeugnis','seisekihyou'],['ひょうかきじゅん','Bewertungskriterien','hyouka kijun'],['そつぎょうろんぶん','Abschlussarbeit','sotsugyou ronbun']
+ ['こうとうきょういく','Hochschulbildung','koutou kyouiku'],['がくぶ',deText("de.bcde3ff19576"),'gakubu'],['がっか','Studienfach','gakka'],['こうざ','Kurs / Vorlesungsreihe','kouza'],['せんこうかもく','Wahlpflichtfach','senkou kamoku'],['ひっしゅうかもく','Pflichtfach','hisshuu kamoku'],['しゅうりょう','Abschluss eines Kurses','shuuryou'],['たんい','Leistungspunkt','tani'],['しゅうしょく','Arbeitsaufnahme','shuushoku'],['しゅうしょくかつどう','Jobsuche','shuushoku katsudou'],['きょういん','Lehrkraft (Schule)','kyouin'],['こうし','Dozent/in','koushi'],['がくちょう','Rektor/in','gakuchou'],['こうちょう','Schulleiter/in','kouchou'],['としょしつ','Schulbibliothek','toshoshitsu'],['きょうしつ','Klassenzimmer','kyoushitsu'],['こうない',deText("de.7133dfbb1b78"),'kounai'],['がくねん','Schuljahrgang','gakunen'],['しゅうがくりょこう','Klassenfahrt','shuugaku ryokou'],['りゅうがく','Auslandsstudium','ryuugaku'],['りゅうがくせい','Austauschstudent/in','ryuugakusei'],['きょういくかてい','Lehrplan','kyouiku katei'],['せいせきひょう','Zeugnis','seisekihyou'],['ひょうかきじゅん','Bewertungskriterien','hyouka kijun'],['そつぎょうろんぶん','Abschlussarbeit','sotsugyou ronbun']
 );
 units.find(u=>u.id==='relationships3').items.push(
- ['おたがい','einander / gegenseitig','otagai'],['しんみつ','vertraut / eng','shinmitsu'],['しんこう','Vertrautheit','shinkou'],['そっけない','kühl / abweisend','sokkenai'],['したしい','vertraut / nahestehend','shitashii'],['うちとける','sich öffnen / auftauen','uchitokeru'],['なれなれしい','aufdringlich vertraut','narenareshii'],['つきあい','Umgang / Beziehung','tsukiai'],['こうりゅうかい','Austauschtreffen','kouryuukai'],['しんぜんかい','geselliges Treffen','shinzenkai'],['かんげいかい','Willkommensfeier','kangeikai'],['そうべつかい','Abschiedsfeier','soubetsukai'],['なかだち','Vermittlung','nakadachi'],['しょうかいしゃ','Vermittler/in','shoukaisha'],['しんろう','Bräutigam','shinrou'],['しんぷ','Braut','shinpu'],['こんやく','Verlobung','konyaku'],['こんやくしゃ','Verlobte/r','konyakusha'],['どうきゅうせい','Mitschüler/in','doukyuusei'],['せんぱい','ältere/r Mitschüler/in / Kollege/in','senpai'],['こうはい','jüngere/r Mitschüler/in / Kollege/in','kouhai'],['ゆうじんかんけい','Freundschaftsbeziehung','yuujin kankei'],['しんらいかんけい','Vertrauensverhältnis','shinrai kankei'],['ふうふかんけい','Ehebeziehung','fuufu kankei'],['かぞくかんけい','familiäre Beziehung','kazoku kankei']
+ ['おたがい','einander / gegenseitig','otagai'],['しんみつ','vertraut / eng','shinmitsu'],['しんこう','Vertrautheit','shinkou'],['そっけない',deText("de.d62b1626580b"),'sokkenai'],['したしい','vertraut / nahestehend','shitashii'],['うちとける',deText("de.0c7a3b8ae484"),'uchitokeru'],['なれなれしい','aufdringlich vertraut','narenareshii'],['つきあい','Umgang / Beziehung','tsukiai'],['こうりゅうかい','Austauschtreffen','kouryuukai'],['しんぜんかい','geselliges Treffen','shinzenkai'],['かんげいかい','Willkommensfeier','kangeikai'],['そうべつかい','Abschiedsfeier','soubetsukai'],['なかだち','Vermittlung','nakadachi'],['しょうかいしゃ','Vermittler/in','shoukaisha'],['しんろう',deText("de.7e23d523921d"),'shinrou'],['しんぷ','Braut','shinpu'],['こんやく','Verlobung','konyaku'],['こんやくしゃ','Verlobte/r','konyakusha'],['どうきゅうせい',deText("de.2d2c125d7d80"),'doukyuusei'],['せんぱい',deText("de.fa63e8a04baf"),'senpai'],['こうはい',deText("de.34b4bef6c01b"),'kouhai'],['ゆうじんかんけい','Freundschaftsbeziehung','yuujin kankei'],['しんらいかんけい',deText("de.84dcf762e655"),'shinrai kankei'],['ふうふかんけい','Ehebeziehung','fuufu kankei'],['かぞくかんけい',deText("de.724a15c15d37"),'kazoku kankei']
 );
 units.find(u=>u.id==='jobs').items.push(
- ['かいごし','Pflegekraft','kaigoshi'],['ほいくし','Erzieher/in','hoikushi'],['きゅうしょくし','Ernährungsberater/in','kyuushokushi'],['やくざいし','Apotheker/in','yakuzaishi'],['りがくりょうほうし','Physiotherapeut/in','rigaku ryouhoshi'],['ほうそうさっか','Drehbuchautor/in','housou sakka'],['せいゆう','Synchronsprecher/in','seiyuu'],['しかいしゃ','Moderator/in','shikaisha'],['おんきょうか','Toningenieur/in','onkyouka'],['しょうぼうだんいん','Mitglied der Feuerwehr','shouboudan in'],['きゅうじょたい','Rettungskraft','kyuujo tai'],['けんきゅういん','Forschungsmitarbeiter/in','kenkyuuin'],['だいく','Zimmermann / Zimmerfrau','daiku'],['さかん','Stuckateur/in','sakan'],['でんきこう','Elektriker/in','denkikou'],['すいどうこう','Sanitärinstallateur/in','suidoukou'],['びようし','Friseur/in','biyoushi'],['りようし','Barbier','riyoushi'],['せいびし','Mechaniker/in','seibishi'],['うんそうぎょうしゃ','Transportunternehmen','unsougyousha'],['しいくいん','Tierpfleger/in','shiikuin'],['がいこうかん','Diplomat/in','gaikoukan'],['しゅわつうやくしゃ','Gebärdensprachdolmetscher/in','shuwa tsuuyakusha'],['ろうむたんとう','Personalverantwortliche/r','roumu tantou'],['きゅうめいし','Rettungssanitäter/in','kyuumeishi']
+ ['かいごし','Pflegekraft','kaigoshi'],['ほいくし','Erzieher/in','hoikushi'],['きゅうしょくし',deText("de.818ec7b3ef1a"),'kyuushokushi'],['やくざいし','Apotheker/in','yakuzaishi'],['りがくりょうほうし','Physiotherapeut/in','rigaku ryouhoshi'],['ほうそうさっか','Drehbuchautor/in','housou sakka'],['せいゆう','Synchronsprecher/in','seiyuu'],['しかいしゃ','Moderator/in','shikaisha'],['おんきょうか','Toningenieur/in','onkyouka'],['しょうぼうだんいん',deText("de.0fb2e22d5f66"),'shouboudan in'],['きゅうじょたい','Rettungskraft','kyuujo tai'],['けんきゅういん','Forschungsmitarbeiter/in','kenkyuuin'],['だいく','Zimmermann / Zimmerfrau','daiku'],['さかん','Stuckateur/in','sakan'],['でんきこう','Elektriker/in','denkikou'],['すいどうこう',deText("de.e1c72c654ce4"),'suidoukou'],['びようし','Friseur/in','biyoushi'],['りようし','Barbier','riyoushi'],['せいびし','Mechaniker/in','seibishi'],['うんそうぎょうしゃ','Transportunternehmen','unsougyousha'],['しいくいん','Tierpfleger/in','shiikuin'],['がいこうかん','Diplomat/in','gaikoukan'],['しゅわつうやくしゃ',deText("de.122472ab144f"),'shuwa tsuuyakusha'],['ろうむたんとう','Personalverantwortliche/r','roumu tantou'],['きゅうめいし',deText("de.fa3d5782f1ee"),'kyuumeishi']
 );
 units.find(u=>u.id==='home').items.push(
- ['おしいれ','Wandschrank','oshiire'],['ふすま','Schiebetür (Papier)','fusuma'],['しょうじ','Papier-Schiebetür','shouji'],['ろうか','Flur','rouka'],['かいだん','Treppe','kaidan'],['おしいれだな','Schrankregal','oshiire dana'],['ほんだな','Bücherregal','hondana'],['かべかけどけい','Wanduhr','kabekake dokei'],['でんしれんじ','Mikrowelle','denshi renji'],['でんきがま','Reiskocher','denki gama'],['せんめんだい','Waschbecken','senmendai'],['しゃわー','Dusche','shawaa'],['ゆぶね','Badewanne','yubune'],['せっけん','Seife','sekken'],['せんざい','Waschmittel','senzai'],['ぞうきん','Putztuch','zoukin'],['ちりとり','Kehrschaufel','chiritori'],['ほうき','Besen','houki'],['ものほし','Wäscheständer','monohoshi'],['かんそうき','Trockner','kansouki'],['しょっきだな','Geschirrschrank','shokkidana'],['みずきり','Abtropfgestell','mizukiri'],['すいどう','Wasserleitung','suidou'],['はいすいこう','Abfluss','haisuikou'],['かんきせん','Lüftungsanlage','kankisen']
+ ['おしいれ','Wandschrank','oshiire'],['ふすま',deText("de.a8f0bb29989d"),'fusuma'],['しょうじ',deText("de.6e948ff42b5c"),'shouji'],['ろうか','Flur','rouka'],['かいだん','Treppe','kaidan'],['おしいれだな','Schrankregal','oshiire dana'],['ほんだな',deText("de.3766bc217f1b"),'hondana'],['かべかけどけい','Wanduhr','kabekake dokei'],['でんしれんじ','Mikrowelle','denshi renji'],['でんきがま','Reiskocher','denki gama'],['せんめんだい','Waschbecken','senmendai'],['しゃわー','Dusche','shawaa'],['ゆぶね','Badewanne','yubune'],['せっけん','Seife','sekken'],['せんざい','Waschmittel','senzai'],['ぞうきん','Putztuch','zoukin'],['ちりとり','Kehrschaufel','chiritori'],['ほうき','Besen','houki'],['ものほし',deText("de.cb4898d810ea"),'monohoshi'],['かんそうき','Trockner','kansouki'],['しょっきだな','Geschirrschrank','shokkidana'],['みずきり','Abtropfgestell','mizukiri'],['すいどう','Wasserleitung','suidou'],['はいすいこう','Abfluss','haisuikou'],['かんきせん',deText("de.6b6608fe61af"),'kankisen']
 );
 units.find(u=>u.id==='transport').items.push(
- ['ふね','Schiff','fune'],['こうくうき','Flugzeug','koukuuki'],['へりこぷたー','Hubschrauber','herikoputaa'],['ろせんばす','Linienbus','rosenbasu'],['こうそくばす','Fernbus','kousoku basu'],['とっきゅう','Schnellzug','tokkyuu'],['しんかんせん','Hochgeschwindigkeitszug','shinkansen'],['ろめんでんしゃ','Straßenbahn','romen densha'],['もーたーさいくる','Motorrad','mootaa saikuru'],['でんどうじてんしゃ','Elektrofahrrad','dendou jitensha'],['じどうしゃどう','Autobahn','jidoushadou'],['しゃせん','Fahrspur','shasen'],['ほこうしゃ','Fußgänger/in','hokousha'],['じてんしゃどう','Radweg','jitenshadou'],['ふみきり','Bahnübergang','fumikiri'],['てつどう','Eisenbahn','tetsudou'],['うんこう','Betrieb (Verkehrsmittel)','unkou'],['うんきゅう','Betriebsausfall','unkyuu'],['じこくひょう','Fahrplan','jikokuhyou'],['のりおくれる','Verkehrsmittel verpassen','noriokureru'],['のりすごす','Haltestelle verpassen','norisugosu'],['おいこす','überholen','oikosu'],['ていしゃ','Halt (Zug)','teisha'],['しゅうてん','Endstation','shuuten'],['うんちん','Fahrpreis','unchin']
+ ['ふね','Schiff','fune'],['こうくうき','Flugzeug','koukuuki'],['へりこぷたー','Hubschrauber','herikoputaa'],['ろせんばす','Linienbus','rosenbasu'],['こうそくばす','Fernbus','kousoku basu'],['とっきゅう','Schnellzug','tokkyuu'],['しんかんせん','Hochgeschwindigkeitszug','shinkansen'],['ろめんでんしゃ',deText("de.aac3db17e211"),'romen densha'],['もーたーさいくる','Motorrad','mootaa saikuru'],['でんどうじてんしゃ','Elektrofahrrad','dendou jitensha'],['じどうしゃどう','Autobahn','jidoushadou'],['しゃせん','Fahrspur','shasen'],['ほこうしゃ',deText("de.404e5a532bc8"),'hokousha'],['じてんしゃどう','Radweg','jitenshadou'],['ふみきり',deText("de.e6279264161f"),'fumikiri'],['てつどう','Eisenbahn','tetsudou'],['うんこう','Betrieb (Verkehrsmittel)','unkou'],['うんきゅう','Betriebsausfall','unkyuu'],['じこくひょう','Fahrplan','jikokuhyou'],['のりおくれる','Verkehrsmittel verpassen','noriokureru'],['のりすごす','Haltestelle verpassen','norisugosu'],['おいこす',deText("de.11ec7d86f02a"),'oikosu'],['ていしゃ','Halt (Zug)','teisha'],['しゅうてん','Endstation','shuuten'],['うんちん','Fahrpreis','unchin']
 );
 units.find(u=>u.id==='animals2').items.push(
- ['かわせみ','Eisvogel','kawasemi'],['すずめ','Spatz','suzume'],['つばめ','Schwalbe','tsubame'],['からす','Krähe','karasu'],['きつつき','Specht','kitsutsuki'],['みみずく','Uhu','mimizuku'],['かもめ','Möwe','kamome'],['うみねこ','Japanmöwe','umineko'],['ぺりかん','Pelikan','perikan'],['きじ','Fasan','kiji'],['うぐいす','Japanischer Buschrohrsänger','uguisu'],['めじろ','Japanbrillenvogel','mejiro'],['つぐみ','Drossel','tsugumi'],['いのしし','Wildschwein','inoshishi'],['もぐら','Maulwurf','mogura'],['はりねずみ','Igel','harinezumi'],['こうもり','Fledermaus','koumori'],['かぴばら','Wasserschwein','kapibara'],['ももんが','Flughörnchen','momonga'],['やまあらし','Stachelschwein','yama arashi'],['あらいぐま','Waschbär','araiguma'],['かわうそ','Otter','kawauso'],['やぎ','Ziege','yagi'],['ひつじ','Schaf','hitsuji'],['あひる','Ente','ahiru'],['くじゃく','Pfau','kujaku'],['だちょう','Strauß','dachou']
+ ['かわせみ','Eisvogel','kawasemi'],['すずめ','Spatz','suzume'],['つばめ','Schwalbe','tsubame'],['からす',deText("de.f21c400f1558"),'karasu'],['きつつき','Specht','kitsutsuki'],['みみずく','Uhu','mimizuku'],['かもめ',deText("de.3caca4f8f3a9"),'kamome'],['うみねこ',deText("de.435a79290aff"),'umineko'],['ぺりかん','Pelikan','perikan'],['きじ','Fasan','kiji'],['うぐいす',deText("de.6b3c9dd80e0e"),'uguisu'],['めじろ','Japanbrillenvogel','mejiro'],['つぐみ','Drossel','tsugumi'],['いのしし','Wildschwein','inoshishi'],['もぐら','Maulwurf','mogura'],['はりねずみ','Igel','harinezumi'],['こうもり','Fledermaus','koumori'],['かぴばら','Wasserschwein','kapibara'],['ももんが',deText("de.eab0217e9a4d"),'momonga'],['やまあらし','Stachelschwein','yama arashi'],['あらいぐま',deText("de.6ffaf466c016"),'araiguma'],['かわうそ','Otter','kawauso'],['やぎ','Ziege','yagi'],['ひつじ','Schaf','hitsuji'],['あひる','Ente','ahiru'],['くじゃく','Pfau','kujaku'],['だちょう',deText("de.f8719e62c3fd"),'dachou']
 );
 units.find(u=>u.id==='politics2').items.push(
- ['せいじしきん','politische Finanzmittel','seiji shikin'],['せいじしきんきせいほう','Gesetz zur politischen Finanzkontrolle','seiji shikin kiseihou'],['こうしょくせんきょほう','Wahlgesetz für öffentliche Ämter','koushoku senkyo hou'],['こっかいぎいん','Parlamentsmitglied','kokkai giin'],['ほうあん','Gesetzesvorlage','houan'],['りっぽうかつどう','Gesetzgebungstätigkeit','rippou katsudou'],['せいさくていげん','politischer Vorschlag','seisaku teigen'],['せいさくけってい','politische Entscheidungsfindung','seisaku kettei'],['ぎょうせいしどう','behördliche Anleitung','gyousei shidou'],['ぎょうせいしょぶん','Verwaltungsakt','gyousei shobun'],['ふふくもうしたて','Widerspruch gegen einen Bescheid','fufuku moushitate'],['こうてききかん','öffentliche Institution','kouteki kikan'],['どくりつぎょうせいほうじん','unabhängige Verwaltungsbehörde','dokuritsu gyousei houjin'],['ちほうぶんけん','Dezentralisierung','chihou bunken'],['じゅうみんとうひょう','Bürgerentscheid','juumin touhyou'],['せいさくひょうめい','Grundsatzerklärung','seisaku hyoumei'],['こくさいきょうりょく','internationale Zusammenarbeit','kokusai kyouryoku'],['こくさいきかん','internationale Organisation','kokusai kikan'],['へいわいじ','Friedenssicherung','heiwa iji'],['がいこうせいさく','Außenpolitik','gaikou seisaku'],['なんみんしえん','Flüchtlingshilfe','nanmin shien'],['じんけんほご','Schutz der Menschenrechte','jinken hogo'],['こうむいんせいど','Beamtenwesen','koumuin seido'],['せいじさんか','politische Teilhabe','seiji sanka'],['こうきょうせい','Öffentlichkeit / Gemeinwohlorientierung','koukyousei']
+ ['せいじしきん','politische Finanzmittel','seiji shikin'],['せいじしきんきせいほう',deText("de.6fc05cc8e024"),'seiji shikin kiseihou'],['こうしょくせんきょほう',deText("de.d7f69ae02cd1"),'koushoku senkyo hou'],['こっかいぎいん','Parlamentsmitglied','kokkai giin'],['ほうあん','Gesetzesvorlage','houan'],['りっぽうかつどう',deText("de.401102d97606"),'rippou katsudou'],['せいさくていげん','politischer Vorschlag','seisaku teigen'],['せいさくけってい','politische Entscheidungsfindung','seisaku kettei'],['ぎょうせいしどう',deText("de.f3b2c43ea4fb"),'gyousei shidou'],['ぎょうせいしょぶん','Verwaltungsakt','gyousei shobun'],['ふふくもうしたて',deText("de.93f0f7df0fa8"),'fufuku moushitate'],['こうてききかん',deText("de.2fc017d4ca3a"),'kouteki kikan'],['どくりつぎょうせいほうじん',deText("de.89f382c1ca70"),'dokuritsu gyousei houjin'],['ちほうぶんけん','Dezentralisierung','chihou bunken'],['じゅうみんとうひょう',deText("de.9c563ad93d88"),'juumin touhyou'],['せいさくひょうめい',deText("de.8c95c0cef5ba"),'seisaku hyoumei'],['こくさいきょうりょく','internationale Zusammenarbeit','kokusai kyouryoku'],['こくさいきかん','internationale Organisation','kokusai kikan'],['へいわいじ','Friedenssicherung','heiwa iji'],['がいこうせいさく',deText("de.7f0f81a941f6"),'gaikou seisaku'],['なんみんしえん',deText("de.ce00b7c3a03c"),'nanmin shien'],['じんけんほご',deText("de.121c2227b2d4"),'jinken hogo'],['こうむいんせいど','Beamtenwesen','koumuin seido'],['せいじさんか','politische Teilhabe','seiji sanka'],['こうきょうせい',deText("de.faa74f69cec1"),'koukyousei']
 );
 units.find(u=>u.id==='legal').items.push(
- ['けんりぎむ','Rechte und Pflichten','kenri gimu'],['けいやくこうしょう','Vertragsverhandlung','keiyaku koushou'],['けいやくてきせきにん','vertragliche Haftung','keiyaku teki sekinin'],['そんがいがく','Schadenshöhe','songai gaku'],['かしつ','Fahrlässigkeit','kashitsu'],['こい','Vorsatz','koi'],['ちょさくぶつ','urheberrechtlich geschütztes Werk','chosakubutsu'],['ちょさくしゃ','Urheber/in','chosakusha'],['しょゆうけん','Eigentumsrecht','shoyuuken'],['しようけん','Nutzungsrecht','shiyouken'],['ちてきざいさん','geistiges Eigentum','chiteki zaisan'],['ひみつほじ','Geheimhaltung','himitsu hoji'],['こじんじょうほうほご','Schutz persönlicher Daten','kojin jouhou hogo'],['ほうてきはんい','rechtlicher Geltungsbereich','houteki hani'],['ゆうこうきげん','Gültigkeitsdauer','yuukou kigen'],['むこうか','Ungültigkeitserklärung','mukouka'],['しっこう','Vollstreckung','shikkou'],['さしおさえ','Pfändung','sashiosae'],['とうき','Registrierung (amtlich)','touki'],['こうしょうにん','Notar/in','koushounin'],['こうせいしょうしょ','notarielle Urkunde','kousei shousho'],['そしょうてつづき','Gerichtsverfahren','soshou tetsuzuki'],['しょうこほぜん','Beweissicherung','shouko hozen'],['ちょうていあん','Schlichtungsvorschlag','chouteian'],['さいばんひよう','Gerichtskosten','saiban hiyou']
+ ['けんりぎむ',deText("de.07db2efce7cc"),'kenri gimu'],['けいやくこうしょう','Vertragsverhandlung','keiyaku koushou'],['けいやくてきせきにん','vertragliche Haftung','keiyaku teki sekinin'],['そんがいがく',deText("de.b42d4bfa4d7b"),'songai gaku'],['かしつ',deText("de.83bb03893bd3"),'kashitsu'],['こい','Vorsatz','koi'],['ちょさくぶつ',deText("de.a0ee6fbc3a70"),'chosakubutsu'],['ちょさくしゃ','Urheber/in','chosakusha'],['しょゆうけん','Eigentumsrecht','shoyuuken'],['しようけん','Nutzungsrecht','shiyouken'],['ちてきざいさん','geistiges Eigentum','chiteki zaisan'],['ひみつほじ','Geheimhaltung','himitsu hoji'],['こじんじょうほうほご',deText("de.802a37f3bc5e"),'kojin jouhou hogo'],['ほうてきはんい','rechtlicher Geltungsbereich','houteki hani'],['ゆうこうきげん',deText("de.ea79a352c79a"),'yuukou kigen'],['むこうか',deText("de.6611871483fa"),'mukouka'],['しっこう','Vollstreckung','shikkou'],['さしおさえ',deText("de.68a0ac305759"),'sashiosae'],['とうき','Registrierung (amtlich)','touki'],['こうしょうにん','Notar/in','koushounin'],['こうせいしょうしょ','notarielle Urkunde','kousei shousho'],['そしょうてつづき','Gerichtsverfahren','soshou tetsuzuki'],['しょうこほぜん','Beweissicherung','shouko hozen'],['ちょうていあん','Schlichtungsvorschlag','chouteian'],['さいばんひよう','Gerichtskosten','saiban hiyou']
 );
 units.find(u=>u.id==='business').items.push(
- ['けいえいせきにん','Managementverantwortung','keiei sekinin'],['きぎょうりんり','Unternehmensethik','kigyou rinri'],['こーぽれーとがばなんす','Unternehmensführung / Corporate Governance','kooporeetogabanansu'],['じょうほうかいじ','Offenlegung von Informationen','jouhou kaiji'],['かぶぬしりえき','Aktionärsinteresse','kabunushi rieki'],['しじょうかかく','Marktpreis','shijou kakaku'],['かかくせってい','Preisgestaltung','kakaku settei'],['しょうひんかいはつ','Produktentwicklung','shouhin kaihatsu'],['しじょうしんにゅう','Markteintritt','shijou shinnyuu'],['きょうそうりょく','Wettbewerbsfähigkeit','kyousouryoku'],['うりあげだか','Umsatzsumme','uriagedaka'],['はんばいかつどう','Vertriebstätigkeit','hanbai katsudou'],['こくさいてんかい','internationale Expansion','kokusai tenkai'],['ぎょうむていたい','Betriebsunterbrechung','gyoumu teitai'],['きぎょうとうごう','Unternehmensfusion','kigyou tougou'],['きぎょうばいしゅう','Unternehmensübernahme','kigyou baishuu'],['しんきじょうじょう','Börsengang','shinki joujou'],['けいえいさいせい','Unternehmensrevitalisierung','keiei saisei'],['ぶんしゃか','Ausgliederung','bunshaka'],['かいしゃほう','Gesellschaftsrecht','kaishahou'],['こくさいかいけい','internationale Rechnungslegung','kokusai kaikei'],['しんようりすく','Kreditrisiko','shinyou risuku'],['けいえいじょうほう','Managementinformation','keiei jouhou'],['きょうきゅうもう','Liefernetzwerk','kyoukyuu mou'],['かちそうぞう','Wertschöpfung','kachisouzou']
+ ['けいえいせきにん','Managementverantwortung','keiei sekinin'],['きぎょうりんり','Unternehmensethik','kigyou rinri'],['こーぽれーとがばなんす',deText("de.927990d01a7d"),'kooporeetogabanansu'],['じょうほうかいじ',deText("de.e7501279dd65"),'jouhou kaiji'],['かぶぬしりえき',deText("de.351149b3e20e"),'kabunushi rieki'],['しじょうかかく','Marktpreis','shijou kakaku'],['かかくせってい','Preisgestaltung','kakaku settei'],['しょうひんかいはつ','Produktentwicklung','shouhin kaihatsu'],['しじょうしんにゅう','Markteintritt','shijou shinnyuu'],['きょうそうりょく',deText("de.c57285f115a7"),'kyousouryoku'],['うりあげだか','Umsatzsumme','uriagedaka'],['はんばいかつどう',deText("de.ddcfa3231941"),'hanbai katsudou'],['こくさいてんかい','internationale Expansion','kokusai tenkai'],['ぎょうむていたい','Betriebsunterbrechung','gyoumu teitai'],['きぎょうとうごう','Unternehmensfusion','kigyou tougou'],['きぎょうばいしゅう',deText("de.37245a793302"),'kigyou baishuu'],['しんきじょうじょう',deText("de.e6d219c9ebee"),'shinki joujou'],['けいえいさいせい','Unternehmensrevitalisierung','keiei saisei'],['ぶんしゃか','Ausgliederung','bunshaka'],['かいしゃほう','Gesellschaftsrecht','kaishahou'],['こくさいかいけい','internationale Rechnungslegung','kokusai kaikei'],['しんようりすく','Kreditrisiko','shinyou risuku'],['けいえいじょうほう','Managementinformation','keiei jouhou'],['きょうきゅうもう','Liefernetzwerk','kyoukyuu mou'],['かちそうぞう',deText("de.400fb144a964"),'kachisouzou']
 );
 units.find(u=>u.id==='science2').items.push(
- ['ぶんけい','Fachbereich Geisteswissenschaften','bunkei'],['りけい','Fachbereich Naturwissenschaften','rikei'],['かがくぎじゅつ','Wissenschaft und Technik','kagaku gijutsu'],['せんたんぎじゅつ','Spitzentechnologie','sentan gijutsu'],['かがくてきこんきょ','wissenschaftliche Grundlage','kagakuteki konkyo'],['けんしょうほうほう','Prüfverfahren','kenshou houhou'],['さいしゅうけっか','Endergebnis','saishuu kekka'],['とうけいてき','statistisch','toukeiteki'],['とうけいしょり','statistische Verarbeitung','toukei shori'],['かくりつぶんぷ','Wahrscheinlichkeitsverteilung','kakuritsu bunpu'],['へんすう','Variable','hensuu'],['かんすう','Funktion (Mathematik)','kansuu'],['ちょくせん','Gerade (Geometrie)','chokusen'],['きょくせん','Kurve','kyokusen'],['ほうていしき','Gleichung','houteishiki'],['びぶん','Differentialrechnung','bibun'],['せきぶん','Integralrechnung','sekibun'],['でんじは','elektromagnetische Welle','denjiha'],['こうし','Gitter / Gitterstruktur','koushi'],['ぶっしつ','Substanz','busshitsu'],['しゅうごう','Menge (Mathematik)','shuugou'],['かんきょうへんすう','Umgebungsvariable','kankyou hensuu'],['てきおう','Anpassung','tekiou'],['かんきょうおうとう','Umweltreaktion','kankyou outou'],['けんきゅうろんぶん','Forschungsarbeit','kenkyuu ronbun']
+ ['ぶんけい','Fachbereich Geisteswissenschaften','bunkei'],['りけい','Fachbereich Naturwissenschaften','rikei'],['かがくぎじゅつ',deText("de.bbd65795c743"),'kagaku gijutsu'],['せんたんぎじゅつ','Spitzentechnologie','sentan gijutsu'],['かがくてきこんきょ','wissenschaftliche Grundlage','kagakuteki konkyo'],['けんしょうほうほう',deText("de.4f925d5671f5"),'kenshou houhou'],['さいしゅうけっか','Endergebnis','saishuu kekka'],['とうけいてき','statistisch','toukeiteki'],['とうけいしょり','statistische Verarbeitung','toukei shori'],['かくりつぶんぷ','Wahrscheinlichkeitsverteilung','kakuritsu bunpu'],['へんすう','Variable','hensuu'],['かんすう','Funktion (Mathematik)','kansuu'],['ちょくせん','Gerade (Geometrie)','chokusen'],['きょくせん','Kurve','kyokusen'],['ほうていしき','Gleichung','houteishiki'],['びぶん','Differentialrechnung','bibun'],['せきぶん','Integralrechnung','sekibun'],['でんじは','elektromagnetische Welle','denjiha'],['こうし','Gitter / Gitterstruktur','koushi'],['ぶっしつ','Substanz','busshitsu'],['しゅうごう','Menge (Mathematik)','shuugou'],['かんきょうへんすう','Umgebungsvariable','kankyou hensuu'],['てきおう','Anpassung','tekiou'],['かんきょうおうとう','Umweltreaktion','kankyou outou'],['けんきゅうろんぶん','Forschungsarbeit','kenkyuu ronbun']
 );
 units.push(
-{id:'household4',icon:'🧺',title:'Haushalt und Werkzeuge',desc:'Alltagsgegenstände und kleine Reparaturen',items:[
-['ものほし','Wäscheständer','monohoshi'],['せんたくばさみ','Wäscheklammer','sentakubasami'],['ぞうきん','Putzlappen','zoukin'],['ほうき','Besen','houki'],['ちりとり','Kehrschaufel','chiritori'],['ごみぶくろ','Müllbeutel','gomibukuro'],['ごみばこ','Mülleimer','gomibako'],['せんざい','Waschmittel','senzai'],['せんめんき','Waschschüssel','senmenki'],['かがみだい','Spiegelkommode','kagamidai'],['かべかけどけい','Wanduhr','kabekakedokei'],['でんきゅう','Glühbirne','denkyuu'],['でんち','Batterie','denchi'],['のこぎり','Säge','nokogiri'],['かなづち','Hammer','kanazuchi'],['くぎぬき','Nagelzieher','kuginuki'],['ねじまわし','Schraubendreher','nejimawashi'],['ものさし','Lineal','monosashi'],['はさみ','Schere','hasami'],['せっちゃくざい','Klebstoff','setchakuzai'],['ぬいばり','Nähnadel','nuibari'],['いとまき','Garnspule','itomaki'],['ぬいめ','Naht','nuime'],['あなあけき','Locher','anaakeki'],['ひきだし','Schublade','hikidashi']
+{id:'household4',icon:'🧺',title:deText("de.ab6e230a0213"),desc:deText("de.67fea1ecc275"),items:[
+['ものほし',deText("de.cb4898d810ea"),'monohoshi'],['せんたくばさみ',deText("de.f5191d1e97d5"),'sentakubasami'],['ぞうきん','Putzlappen','zoukin'],['ほうき','Besen','houki'],['ちりとり','Kehrschaufel','chiritori'],['ごみぶくろ',deText("de.1e26bf1be14c"),'gomibukuro'],['ごみばこ',deText("de.e5f08dffb8a6"),'gomibako'],['せんざい','Waschmittel','senzai'],['せんめんき',deText("de.e8a223d5c0ce"),'senmenki'],['かがみだい','Spiegelkommode','kagamidai'],['かべかけどけい','Wanduhr','kabekakedokei'],['でんきゅう',deText("de.0f2069432f7c"),'denkyuu'],['でんち','Batterie','denchi'],['のこぎり',deText("de.a905946ec3c5"),'nokogiri'],['かなづち','Hammer','kanazuchi'],['くぎぬき','Nagelzieher','kuginuki'],['ねじまわし','Schraubendreher','nejimawashi'],['ものさし','Lineal','monosashi'],['はさみ','Schere','hasami'],['せっちゃくざい','Klebstoff','setchakuzai'],['ぬいばり',deText("de.20ed1d3b7672"),'nuibari'],['いとまき','Garnspule','itomaki'],['ぬいめ','Naht','nuime'],['あなあけき','Locher','anaakeki'],['ひきだし','Schublade','hikidashi']
 ]},
-{id:'citylife4',icon:'🏙️',title:'Stadtleben',desc:'Orte, Dienstleistungen und Einrichtungen',items:[
-['しやくしょ','Rathaus','shiyakusho'],['くやくしょ','Bezirksamt','kuyakusho'],['こうばん','Polizeiwache','kouban'],['しょうぼうしょ','Feuerwache','shoubousho'],['ほけんじょ','Gesundheitsamt','hokenjo'],['くりにっく','Klinik','kurinikku'],['しんりょうじょ','Arztpraxis','shinryoujo'],['やっきょく','Apotheke','yakkyoku'],['ほいくえん','Kindertagesstätte','hoikuen'],['ようちえん','Kindergarten','youchien'],['じどうかん','Jugendzentrum','jidoukan'],['こうみんかん','Bürgerhaus','kouminkan'],['たいいくかん','Sporthalle','taiikukan'],['りくじょうきょうぎじょう','Leichtathletikstadion','rikujou kyougijou'],['すいぞくかん','Aquarium','suizokukan'],['どうぶつえん','Zoo','doubutsuen'],['てんぼうだい','Aussichtsplattform','tenboudai'],['ちゅうしゃじょう','Parkplatz','chuushajou'],['じてんしゃおきば','Fahrradstellplatz','jitensha okiba'],['しんごうき','Ampel','shingouki'],['おうだんほどう','Zebrastreifen','oudan hodou'],['ほどうきょう','Fußgängerbrücke','hodoukyou'],['こうさてん','Kreuzung','kousaten'],['まちかど','Straßenecke','machikado'],['しょうてんがい','Einkaufsstraße','shoutengai']
+{id:'citylife4',icon:'🏙️',title:'Stadtleben',desc:deText("de.777ad8f89414"),items:[
+['しやくしょ','Rathaus','shiyakusho'],['くやくしょ','Bezirksamt','kuyakusho'],['こうばん','Polizeiwache','kouban'],['しょうぼうしょ','Feuerwache','shoubousho'],['ほけんじょ','Gesundheitsamt','hokenjo'],['くりにっく','Klinik','kurinikku'],['しんりょうじょ','Arztpraxis','shinryoujo'],['やっきょく','Apotheke','yakkyoku'],['ほいくえん',deText("de.f3bd910530d5"),'hoikuen'],['ようちえん','Kindergarten','youchien'],['じどうかん','Jugendzentrum','jidoukan'],['こうみんかん',deText("de.8fd1bf818474"),'kouminkan'],['たいいくかん','Sporthalle','taiikukan'],['りくじょうきょうぎじょう','Leichtathletikstadion','rikujou kyougijou'],['すいぞくかん','Aquarium','suizokukan'],['どうぶつえん','Zoo','doubutsuen'],['てんぼうだい','Aussichtsplattform','tenboudai'],['ちゅうしゃじょう','Parkplatz','chuushajou'],['じてんしゃおきば','Fahrradstellplatz','jitensha okiba'],['しんごうき','Ampel','shingouki'],['おうだんほどう','Zebrastreifen','oudan hodou'],['ほどうきょう',deText("de.84be5ad7706b"),'hodoukyou'],['こうさてん','Kreuzung','kousaten'],['まちかど',deText("de.5b3f1a9de6e3"),'machikado'],['しょうてんがい',deText("de.cbc14b421b07"),'shoutengai']
 ]},
-{id:'dailyactions4',icon:'🧹',title:'Alltagshandlungen',desc:'Nützliche Verben und Tätigkeiten',items:[
-['かたづける','aufräumen','katazukeru'],['しまう','wegräumen','shimau'],['とりだす','herausnehmen','toridasu'],['もちあげる','hochheben','mochiageru'],['おろす','herunternehmen','orosu'],['おちる','herunterfallen','ochiru'],['ころぶ','stürzen','korobu'],['すべる','ausrutschen','suberu'],['ぬれる','nass werden','nureru'],['かわかす','trocknen (lassen)','kawakasu'],['かわく','trocken werden','kawaku'],['こぼす','verschütten','kobosu'],['こぼれる','verschüttet werden','koboreru'],['まぜる','vermischen','mazeru'],['つつむ','einwickeln','tsutsumu'],['むすぶ','binden','musubu'],['ほどく','aufbinden / lösen','hodoku'],['はずす','abnehmen / lösen','hazusu'],['とりかえる','austauschen','torikaeru'],['なおす','reparieren','naosu'],['こわれる','kaputtgehen','kowareru'],['なおる','wieder in Ordnung kommen','naoru'],['ひろう','aufheben','hirou'],['すてる','wegwerfen','suteru'],['ならべる','nebeneinanderstellen','naraberu']
+{id:'dailyactions4',icon:'🧹',title:'Alltagshandlungen',desc:deText("de.d6e47411a897"),items:[
+['かたづける',deText("de.3a87a0b0d571"),'katazukeru'],['しまう',deText("de.d8d0d2a4c830"),'shimau'],['とりだす','herausnehmen','toridasu'],['もちあげる','hochheben','mochiageru'],['おろす','herunternehmen','orosu'],['おちる','herunterfallen','ochiru'],['ころぶ',deText("de.841b79e98de6"),'korobu'],['すべる','ausrutschen','suberu'],['ぬれる','nass werden','nureru'],['かわかす','trocknen (lassen)','kawakasu'],['かわく','trocken werden','kawaku'],['こぼす',deText("de.a75c3dba44f6"),'kobosu'],['こぼれる',deText("de.349d677710c7"),'koboreru'],['まぜる','vermischen','mazeru'],['つつむ','einwickeln','tsutsumu'],['むすぶ','binden','musubu'],['ほどく',deText("de.22ffb51f54e2"),'hodoku'],['はずす',deText("de.af1769e731ad"),'hazusu'],['とりかえる','austauschen','torikaeru'],['なおす','reparieren','naosu'],['こわれる','kaputtgehen','kowareru'],['なおる','wieder in Ordnung kommen','naoru'],['ひろう','aufheben','hirou'],['すてる','wegwerfen','suteru'],['ならべる','nebeneinanderstellen','naraberu']
 ]},
-{id:'communitylife4',icon:'🤝',title:'Gemeinschaft und Alltag',desc:'Zusammenleben und lokale Aktivitäten',items:[
-['ちょうないかい','Nachbarschaftsverein','chounaikai'],['かいらんばん','Rundschreiben in der Nachbarschaft','kairanban'],['ぼうさいくんれん','Katastrophenschutzübung','bousai kunren'],['ひなんばしょ','Evakuierungsort','hinan basho'],['ごみだし','Müllentsorgung','gomidashi'],['ぶんべつ','Mülltrennung','bunbetsu'],['しゅうしゅうび','Abholtag (Müll)','shuushuu bi'],['そうじとうばん','Putzdienst','souji touban'],['とうばん','Dienst / eingeteilte Aufgabe','touban'],['ちいきぎょうじ','Veranstaltung im Viertel','chiiki gyouji'],['ぼんおどり','Bon-Tanz','bon odori'],['うんどうかい','Sportfest','undoukai'],['えんそく','Schulausflug','ensoku'],['もちつき','Reiskuchenstampfen','mochitsuki'],['しょくいく','Ernährungsbildung','shokuiku'],['こそだて','Kindererziehung','kosodate'],['かいご','Pflege','kaigo'],['みまもり','Fürsorge / auf jemanden achten','mimamori'],['おくりむかえ','Bringen und Abholen','okurimukae'],['おさがり','weitergegebene gebrauchte Kleidung','osagari'],['おすそわけ','abgegebener Teil einer Gabe','osusowake'],['おみやげもの','Souvenirartikel','omiyagemono'],['おれい','Dank / Gegengeschenk','orei'],['おみまい','Besuch bei einer kranken Person','omimai'],['きんじょづきあい','Kontakt mit der Nachbarschaft','kinjozukiai']
+{id:'communitylife4',icon:'🤝',title:deText("de.936a41c6d8b9"),desc:deText("de.5b40cb998202"),items:[
+['ちょうないかい','Nachbarschaftsverein','chounaikai'],['かいらんばん',deText("de.6d8fc01fccda"),'kairanban'],['ぼうさいくんれん',deText("de.7a456cc923ee"),'bousai kunren'],['ひなんばしょ','Evakuierungsort','hinan basho'],['ごみだし',deText("de.ece1daacb942"),'gomidashi'],['ぶんべつ',deText("de.2abdcb259f62"),'bunbetsu'],['しゅうしゅうび',deText("de.29f75d24296c"),'shuushuu bi'],['そうじとうばん','Putzdienst','souji touban'],['とうばん','Dienst / eingeteilte Aufgabe','touban'],['ちいきぎょうじ',deText("de.1d29c77fc1ed"),'chiiki gyouji'],['ぼんおどり','Bon-Tanz','bon odori'],['うんどうかい','Sportfest','undoukai'],['えんそく','Schulausflug','ensoku'],['もちつき','Reiskuchenstampfen','mochitsuki'],['しょくいく',deText("de.62de0e6ce0ac"),'shokuiku'],['こそだて','Kindererziehung','kosodate'],['かいご','Pflege','kaigo'],['みまもり',deText("de.158a32736313"),'mimamori'],['おくりむかえ',deText("de.0fc9d77b1ebd"),'okurimukae'],['おさがり','weitergegebene gebrauchte Kleidung','osagari'],['おすそわけ','abgegebener Teil einer Gabe','osusowake'],['おみやげもの','Souvenirartikel','omiyagemono'],['おれい','Dank / Gegengeschenk','orei'],['おみまい','Besuch bei einer kranken Person','omimai'],['きんじょづきあい',deText("de.33528474435e"),'kinjozukiai']
 ]}
 );
 // Temporary fragment: one complete B1 package. Integrate before // Feste Wort-ID.
-const vocabFinalB1Raw = `
-さいがいへのそなえ|Vorsorge für Katastrophen
-ひなんけいろ|Evakuierungsweg
-きしょうじょうほう|Wetterwarnung
-こうずいよそく|Hochwasservorhersage
-つなみけいほう|Tsunamiwarnung
-ぼうさいたいさく|Katastrophenschutzmaßnahme
-じしんそくほう|Erdbebenfrühwarnung
-さいがいふっこう|Wiederaufbau nach einer Katastrophe
-きゅうえんぶっし|Hilfsgüter
-おうきゅうしょち|Erste Hilfe
-しょきしょうじょう|erste Symptome
-けんこうしんだん|Gesundheitsuntersuchung
-たいりょくづくり|Aufbau der körperlichen Fitness
-しょくせいかつ|Ernährungsweise
-すいぶんほきゅう|Flüssigkeitszufuhr
-えいようそ|Nährstoff
-しんたいそくてい|Körpermessung
-きゅうようじかん|Ruhezeit
-せいかつしゅうかん|Lebensgewohnheit
-はつねつ|Fieber
-せきこむ|stark husten
-ねつさまし|Fiebermittel
-かふんしょう|Heuschnupfen
-しんさつけん|Patientenkarte (Karte der Arztpraxis)
-
-こうきょうしせつ|öffentliche Einrichtung
-しみんだんたい|Bürgerorganisation
-ちいきかつどう|Aktivität in der Gemeinde
-せいねんかい|Jugendverein
-ろうじんくらぶ|Seniorenclub
-しゃかいさんか|gesellschaftliche Teilhabe
-せいかつしえん|Alltagshilfe
-こどもしょくどう|Gemeinschaftsküche für Kinder
-ぼらんてぃあかつどう|ehrenamtliche Tätigkeit
-きふきん|Geldspende / Spendenbetrag
-しえんきん|Unterstützungsgeld
-こうれいかしゃかい|alternde Gesellschaft
-しょうしか|sinkende Geburtenrate
-かぞくこうせい|Familienstruktur
-せたいぬし|Haushaltsvorstand
-ひとりぐらし|allein leben
-こそだてしえん|Unterstützung für Eltern
-いくじきゅうぎょう|Elternzeit
-せいかつひ|Lebenshaltungskosten
-しゅうにゅうげん|Einkommensquelle
-きんきゅうれんらくさき|Notfallkontakt
-みまもりたい|Betreuungsgruppe
-あんぜんかくにん|Sicherheitskontrolle
-ちいきこうりゅう|Austausch in der Gemeinde
-
-しょくばかんきょう|Arbeitsumfeld
-きんむじかん|Arbeitszeit
-ざんぎょうじかん|Überstunden
-ゆうきゅうきゅうか|bezahlter Urlaub
-きゅうけいしつ|Pausenraum
-しゅうぎょうきそく|Arbeitsordnung
-しょくむけいれき|Berufserfahrung
-しゅうしょくかつどう|Jobsuche
-さいようめんせつ|Bewerbungsgespräch
-おうぼしょるい|Bewerbungsunterlagen
-しょくぎょうくんれん|Berufsausbildung
-けんしゅうせいど|Weiterbildungssystem
-こうしんけいやく|Verlängerung eines Vertrags
-たんとうしゃ|zuständige Person
-れんらくたいせい|Kommunikationsstruktur
-しごとのてじゅん|Arbeitsablauf
-さぎょうこうりつ|Arbeitseffizienz
-きょうどうさぎょう|gemeinsame Arbeit
-しゅうちゅうりょく|Konzentrationsfähigkeit
-しんちょくじょうきょう|Fortschrittsstatus
-しめきりび|Abgabetermin
-しょるいせいり|Dokumentenablage
-しゅっきんりつ|Anwesenheitsquote
-きゅうよめいさい|Gehaltsabrechnung
-
-じゅぎょうないよう|Unterrichtsinhalt
-がくしゅうもくひょう|Lernziel
-きょうざいけんきゅう|Vorbereitung und Analyse von Unterrichtsmaterialien
-じしゅがくしゅう|selbstständiges Lernen
-がくしゅうけっか|Lernergebnis
-しゅくだいりょう|Umfang der Hausaufgaben
-しけんきかん|Prüfungszeitraum
-せいせきひょう|Zeugnis
-たんいしゅうとく|Erwerb von Leistungspunkten
-にゅうがくしけん|Aufnahmeprüfung
-そつぎょうけんきゅう|Abschlussarbeit
-きょういくかてい|Lehrplan
-がくねんべつ|nach Jahrgangsstufe
-きょういくひ|Bildungskosten
-りゅうがくせい|Austauschstudent/in
-せんたくかもく|Wahlfach
-ひっすかもく|Pflichtfach
-こうぎしつ|Hörsaal
-けんきゅうしつ|Forschungsraum
-がくない|auf dem Campus
-ほしゅうじゅぎょう|Förderunterricht
-がくしゅうしゃ|Lernende/r
-じゅこうしゃ|Kursteilnehmer/in
-こうしゅうかい|Seminar
-
-ほうどうきかん|Nachrichtenorganisation
-しゅざいかつどう|Recherchearbeit
-しゅざいげんば|Ort der Berichterstattung
-きしゃかいけん|Pressekonferenz
-ほうどうないよう|Berichterstattungsinhalt
-しゃしんきしゃ|Pressefotograf/in
-しんぶんこうこく|Zeitungsanzeige
-きじのないよう|Inhalt eines Artikels
-しゃせつらん|Leitartikel
-とうこうきじ|Leserbeitrag
-ばんぐみこうせい|Sendungsablauf
-しゅうろくずみ|bereits aufgezeichnet
-ほうそうじこく|Sendezeit
-ちゅうけいほうそう|Liveübertragung
-しちょうしゃすう|Zuschauerzahl
-とうこうしゃ|Einsender/in
-えつらんかいすう|Aufrufzahl
-はっしんもと|Quelle einer Nachricht
-じょうほうげん|Informationsquelle
-しんらいできる|vertrauenswürdig
-ないようをかくにん|den Inhalt überprüfen
-うわさばなし|Gerücht
-ひょうげんのしかた|Art des Ausdrucks
-しゃかいのはんのう|gesellschaftliche Reaktion
-
-しぜんほご|Naturschutz
-せいたいけい|Ökosystem
-しぜんかんきょう|natürliche Umwelt
-しげんのさいりよう|Wiederverwendung von Ressourcen
-ごみげんりょう|Abfallverringerung
-かんきょうきょういく|Umweltbildung
-かんきょうほぜん|Umwelterhaltung
-ちきゅうおんだんか|Erderwärmung
-たいきおせん|Luftverschmutzung
-すいしつおせん|Wasserverschmutzung
-しんりんほぜん|Walderhaltung
-しょくぶつのしゅるい|Pflanzenart
-どうぶつのせいそくち|Lebensraum von Tieren
-やせいどうぶつ|Wildtier
-ぜつめつきぐしゅ|vom Aussterben bedrohte Art
-せいぶつたようせい|Artenvielfalt
-かんばつ|Dürre
-ごうう|Starkregen
-かんきょうへのえいきょう|Umweltauswirkung
-しぜんさいがい|Naturkatastrophe
-かんきょうほう|Umweltgesetz
-しげんをまもる|Ressourcen schützen
-しぜんときょうぞん|im Einklang mit der Natur leben
-こうがいひがい|Umweltschaden
-
-いどうしゅだん|Fortbewegungsmittel
-のりかえじかん|Umsteigezeit
-うんこうじょうきょう|Betriebslage
-ていきけんうりば|Schalter für Pendlerkarten
-しゅうてんえき|Endbahnhof
-しはつでんしゃ|erster Zug des Tages
-さいしゅうでんしゃ|letzter Zug des Tages
-でんしゃのまどぐち|Bahnschalter
-きっぷうりば|Fahrkartenschalter
-うんちんひょう|Fahrpreistabelle
-じこくひょう|Fahrplan
-おくれじかん|Verspätungsdauer
-きゅうこうでんしゃ|Expresszug
-かくえきていしゃ|Zug mit Halt an allen Stationen
-ゆうせんせき|Vorrangsitz
-しゃないほうそう|Durchsage im Zug
-むじんえき|unbesetzter Bahnhof
-おりば|Ausstiegsstelle
-のりばばんごう|Bahnsteignummer
-こうつうじじょう|Verkehrslage
-つうきんけいろ|Arbeitsweg
-じゅうたいじょうほう|Stauinformation
-どうろこうじ|Straßenarbeiten
-あんぜんうんてん|sicheres Fahren
-うんてんしゅ|Fahrer/in
-
-ぶたいげいじゅつ|Bühnenkunst
-えんげきぶ|Theatergruppe
-しゅえんしゃ|Hauptdarsteller/in
-えんしゅつか|Regisseur/in
-こうえんかいじょう|Aufführungsort
-はっぴょうかい|Aufführung
-さくひんてん|Ausstellung von Werken
-おんがくきごう|Notenzeichen / musikalisches Zeichen
-がっそう|Ensemble-Spiel
-しきしゃ|Dirigent/in
-びじゅつさくひん|Kunstwerk
-ちょうこくか|Bildhauer/in
-すいさいが|Aquarell
-えんそうかい|Konzert
-げいじゅつぶんや|Kunstbereich
-そうさくかつどう|kreative Tätigkeit
-ひょうげんぎほう|Ausdruckstechnik
-かんしょうかい|gemeinsames Betrachten eines Kunstwerks
-げいじゅつてき|künstlerisch
-さくひんのてーま|Thema eines Werks
-しゅうろくさくひん|aufgenommenes Werk
-ぶんかこうりゅう|kultureller Austausch
-でんとうげいのう|traditionelle darstellende Kunst
-げいじゅつさい|Kunstfestival
-かいがてん|Kunstausstellung
-
-いしのそつう|gegenseitiges Verständnis
-いけんをつたえる|eine Meinung mitteilen
-あいてのたちば|Standpunkt des Gegenübers
-せつめいをくわえる|eine Erklärung ergänzen
-ごかいをまねく|ein Missverständnis hervorrufen
-はなしあいのば|Ort für ein Gespräch
-はなしをすすめる|ein Gespräch voranbringen
-あいてのはなしをきく|dem Gegenüber zuhören
-しつもんにこたえる|eine Frage beantworten
-おたがいにゆずる|einander entgegenkommen
-ことばをえらぶ|Worte auswählen
-ていねいなことばづかい|höfliche Ausdrucksweise
-いらいをうけいれる|eine Bitte annehmen
-いらいをことわる|eine Bitte ablehnen
-ほうこくをまとめる|einen Bericht zusammenfassen
-れんらくをとりあう|einander kontaktieren
-しゅちょうをのべる|eine Position darlegen
-はつげんのきかい|Gelegenheit zu sprechen
-はなしのないよう|Gesprächsinhalt
-はなしあいのけっか|Gesprächsergebnis
-ちゅういをうながす|auf etwas aufmerksam machen
-ごいりょく|Wortschatzkompetenz
-いいかえひょうげん|Paraphrase
-しゅうしょくご|Attribut / modifizierendes Wort
-
-じょうほうつうしん|Informationsübertragung
-むせんつうしん|drahtlose Kommunikation
-つうしんきろく|Kommunikationsprotokoll
-でんぱじょうきょう|Signalempfang
-でんししょせき|E-Book
-でんししゅっせき|digitale Anwesenheitserfassung
-あんごうかぎ|Verschlüsselungsschlüssel
-あんぜんせってい|Sicherheitseinstellung
-せきゅりてぃたいさく|Sicherheitsmaßnahme
-こじんじょうほう|persönliche Daten
-あくせすけんげん|Zugriffsberechtigung
-でーたのほぞん|Datenspeicherung
-でーたをふくげん|Daten wiederherstellen
-こしょうのげんいん|Fehlerursache
-しすてむのこうしん|Systemaktualisierung
-うんようじょうきょう|Betriebsstatus
-りようきろく|Nutzungsprotokoll
-せつぞくさき|Verbindungsziel
-こうしんつうち|Update-Benachrichtigung
-ひょうじせってい|Anzeigeeinstellung
-にゅうりょくらん|Eingabefeld
-がめんをきりかえる|den Bildschirm wechseln
-そうさほうほう|Bedienmethode
-でんししょるい|digitales Dokument
-
-きしょうかんそく|Wetterbeobachtung
-きおんへんか|Temperaturveränderung
-しつどけい|Hygrometer
-かんそうちゅういほう|Warnung vor trockener Luft
-こうすいりょう|Niederschlagsmenge
-ふうそく|Windgeschwindigkeit
-かぜむき|Windrichtung
-てんきのかいふく|Wetteraufklarung
-くもりぞら|bewölkter Himmel
-あめもよう|Anzeichen für Regen
-ゆきどけ|Schneeschmelze
-ひょうがふる|hageln
-かみなりぐも|Gewitterwolke
-にじがかかる|ein Regenbogen erscheint
-たいふうのしんろ|Zugbahn eines Taifuns
-きしょうよほう|Wettervorhersage
-かんそくきろく|Beobachtungsprotokoll
-きおんけい|Thermometer
-れいぼうびょう|Klimaanlagenkrankheit
-ねっちゅうしょうよぼう|Vorbeugung gegen Hitzschlag
-あまやどり|Schutz vor dem Regen suchen
-きせつのうつりかわり|Wechsel der Jahreszeiten
-しゅうかくじき|Erntezeit
-はるさき|Frühjahr
-
-しゅうかんづける|zur Gewohnheit machen
-こころがけ|bewusste Bemühung
-ふりかえり|Rückblick
-じこかんり|Selbstmanagement
-もくひょうたっせい|Zielerreichung
-けいかくをたてる|einen Plan aufstellen
-けいかくをみなおす|einen Plan überprüfen
-じかんをかくほする|Zeit freihalten
-ゆうせんじゅんい|Priorität
-じゅうなんなたいおう|flexible Reaktion
-じょうきょうをみきわめる|eine Lage richtig einschätzen
-せきにんをもつ|Verantwortung übernehmen
-やくそくをまもる|ein Versprechen halten
-しっぱいをいかす|aus einem Fehler lernen
-こうどうをかえる|das Verhalten ändern
-どりょくをかさねる|sich weiter bemühen
-けいけんをつむ|Erfahrung sammeln
-しんらいをえる|Vertrauen gewinnen
-きょうりょくをもとめる|um Unterstützung bitten
-じぶんでかんがえる|selbst nachdenken
-おちついてはんだんする|ruhig urteilen
-きもちをきりかえる|die Stimmung wechseln
-つよみをいかす|Stärken einsetzen
-かだいにとりくむ|eine Aufgabe angehen
-
-ひつようじょうほう|benötigte Information
-かんけいしょるい|zugehörige Dokumente
-しんせいないよう|Antragsinhalt
-しょるいのていしゅつ|Einreichen von Unterlagen
-てつづきのながれ|Ablauf eines Verfahrens
-まどぐちぎょうむ|Schalterdienst
-じゅりょうしょう|Empfangsbestätigung
-ていしゅつきげん|Einreichungsfrist
-ひつようしょるい|erforderliche Unterlagen
-かくにんじこう|zu prüfende Punkte
-きさいもれ|fehlende Angabe
-きにゅうらん|Ausfüllfeld
-ほんにんかくにん|Identitätsprüfung
-じゅうしょへんこう|Adressänderung
-てんしゅつとどけ|Abmeldung beim Umzug
-てんにゅうとどけ|Anmeldung beim Umzug
-こせきとうほん|vollständiger Auszug aus dem japanischen Familienregister
-しょうめいしょはっこう|Ausstellung einer Bescheinigung
-しょめんでのかくにん|schriftliche Bestätigung
-ゆうそうしょるい|Postunterlagen
-そうふさき|Empfängeradresse
-へんしんようふうとう|Rückumschlag
-しょるいほかん|Dokumentenaufbewahrung
-ほぞんきげん|Aufbewahrungsfrist
-
-こうきょうこうつう|öffentlicher Verkehr
-しゅうへんちず|Umgebungskarte
-かんこうあんない|Reiseinformation
-しゅっぱつじこく|Abfahrtszeit
-とうちゃくじこく|Ankunftszeit
-よやくへんこう|Reservierungsänderung
-よやくとりけし|Reservierungsstornierung
-りょこうにっき|Reisetagebuch
-みんしゅく|private Pension
-しゅくはくしせつ|Unterkunft
-へやのあきじょうきょう|Zimmerverfügbarkeit
-ちぇっくあうとじこく|Auscheckzeit
-しゅくはくりょう|Übernachtungspreis
-かんこうきゃく|Tourist/in
-りょこうけいかく|Reiseplan
-かいがいりょこう|Auslandsreise
-こくないりょこう|Inlandsreise
-こうくうけん|Flugticket
-くうこうびる|Flughafengebäude
-にもつあずけ|Gepäckaufgabe
-てにもつ|Handgepäck
-りょこうほけん|Reiseversicherung
-みやげえらび|Souvenirauswahl
-みちにまよう|sich verlaufen
-あんないひょうしき|Wegweiser / Orientierungsschild
-
-たようせいをみとめる|Vielfalt anerkennen
-かちかんのちがい|Unterschied der Wertvorstellungen
-たちばをりかいする|eine Position verstehen
-こうへいなあつかい|faire Behandlung
-ふとうなさべつ|unfaire Diskriminierung
-こうどうのせんたく|Verhaltensentscheidung
-じゆうなはつげん|freie Meinungsäußerung
-せいかつのしつ|Lebensqualität
-じぶんらしさ|eigene Persönlichkeit
-しゃかいのへんか|gesellschaftlicher Wandel
-せだいかんかくさ|Generationengefälle
-みらいへのきたい|Hoffnung auf die Zukunft
-せいかつのあんてい|Lebensstabilität
-しょくぎょうせんたく|Berufswahl
-はたらきかた|Arbeitsweise
-りょうりつさせる|miteinander vereinbaren
-かぞくとのじかん|Zeit mit der Familie
-やくわりぶんたん|Aufgabenteilung
-じぶんのいけん|eigene Meinung
-あいてをそんちょうする|das Gegenüber respektieren
-しんせつなたいおう|freundliche Behandlung
-むりをしない|sich nicht überfordern
-てきせつなきょり|angemessene Distanz
-きょうどうのせいかつ|gemeinschaftliches Leben
-
-せいかつしゅうかんびょう|Lebensstilkrankheit
-けつあつそくてい|Blutdruckmessung
-たいおんちょうせつ|Temperaturregulierung
-しんぱくすう|Pulsfrequenz
-きんにくつう|Muskelkater
-かんせつつう|Gelenkschmerz
-こっせつ|Knochenbruch
-すりきず|Schürfwunde
-ねんざ|Verstauchung
-しょくもつあれるぎー|Lebensmittelallergie
-しょくじりょう|Essensmenge
-あさのたいそう|Morgengymnastik
-うんどうしゅうかん|Bewegungsroutine
-すいみんぶそく|Schlafmangel
-ねむけざまし|Muntermacher / Mittel gegen Schläfrigkeit
-けんこうしょくひん|Gesundheitsnahrung
-せいかつりずむ|Tagesrhythmus
-いしゃのしじ|Anweisung des Arztes
-つういんかいすう|Anzahl der Arztbesuche
-しょうじょうがつづく|Symptome anhalten
-けんこうかんり|Gesundheitsmanagement
-しんりょうないよう|Behandlungsinhalt
-よぼうせっしゅ|Schutzimpfung
-けんさけっか|Untersuchungsergebnis
-
-がくしゅうしえん|Lernförderung
-しょうがくきんせいど|Stipendiensystem
-がくひめんじょ|Befreiung von Studiengebühren
-にゅうがくてつづき|Immatrikulationsverfahren
-しんがくさき|weiterführende Schule / Hochschule
-せんこうぶんや|Studienfach
-がくしゅうけいかく|Lernplan
-とくべつこうぎ|Sondervorlesung
-こうぎのしりょう|Vorlesungsunterlagen
-きょういんめんせつ|Lehrkraftgespräch
-せいとしどう|Schülerbetreuung
-がくしゅうじょうきょう|Lernstand
-にほんごしどう|Japanischunterricht
-がくしゅうしょうがい|Lernschwierigkeit
-きょういくそうだん|Bildungsberatung
-かていきょうし|Nachhilfelehrer/in
-じゅくこうし|Lehrkraft einer Nachhilfeschule
-しゅうがくりょこう|Klassenfahrt
-きょういくしせつ|Bildungseinrichtung
-じゅぎょうさんか|Unterrichtsteilnahme
-こうこうせいかつ|Oberschulalltag
-そつぎょうよてい|voraussichtlicher Abschluss
-がくせいしょう|Studierendenausweis
-せいせきかいじ|Notenbekanntgabe
-
-まちづくりけいかく|Stadtentwicklungsplan
-こうきょうじぎょう|öffentliches Bauprojekt
-こうきょうよさん|öffentlicher Haushalt
-じゅうみんいけん|Meinung der Anwohner
-ちいきかだい|lokale Herausforderung
-こうつうもう|Verkehrsnetz
-すみやすいまち|lebenswerte Stadt
-あんぜんなまち|sichere Stadt
-こうえんせいび|Parkanlage pflegen
-みどりのほぜん|Erhalt von Grünflächen
-ちゅうしんしがいち|Innenstadt
-こうがいじゅうたくち|Vorstadtsiedlung
-こうきょうしょくぎょう|öffentlicher Dienst
-しみんそうだん|Bürgerberatung
-せいさくへのさんか|Beteiligung an Politik
-せんきょかつどう|Wahlkampf
-とうひょうりつ|Wahlbeteiligung
-こうほしゃ|Kandidat/in
-せいじしきん|politische Mittel
-せいとうしじ|Parteienunterstützung
-こうきょうせい|Öffentlichkeit
-ちいきのじち|lokale Selbstverwaltung
-ぎかいしつもん|Anfrage im Parlament
-せいさくひょうめい|politische Erklärung
-
-つきあいかた|Art des Umgangs
-きんじょへのあいさつ|Gruß an die Nachbarschaft
-しょくばのふんいき|Atmosphäre am Arbeitsplatz
-あいてのきもち|Gefühle des Gegenübers
-しんらいかんけい|Vertrauensverhältnis
-いけんこうかん|Meinungsaustausch
-きょうりょくたいせい|Kooperationsstruktur
-ちょうせいやく|Koordinationsrolle
-しんちょうなたいど|vorsichtige Haltung
-おだやかなせいかく|ruhiger Charakter
-じぶんをみなおす|sich selbst überprüfen
-こうどうのりゆう|Grund für ein Verhalten
-ことばのうけとりかた|Interpretation einer Aussage
-かんじょうのあらわれ|Ausdruck von Gefühlen
-きまずいふんいき|unangenehme Stimmung
-しぜんなたいおう|natürliche Reaktion
-ほうふなけいけん|umfangreiche Erfahrung
-はんだんのめやす|Entscheidungsmaßstab
-あんしんかん|Gefühl der Sicherheit
-ゆうきづける|ermutigen
-おもいやりのこころ|Mitgefühl
-あやまりをうけいれる|eine Entschuldigung annehmen
-かんしゃをあらわす|Dankbarkeit ausdrücken
-こうどうにうつす|in die Tat umsetzen
-
-ちょうさほうこく|Untersuchungsbericht
-けんきゅうたいしょう|Forschungsgegenstand
-ちょうさきかん|Untersuchungszeitraum
-しりょうのしゅうしゅう|Materialsammlung
-ちょうさほうほう|Untersuchungsmethode
-ひかくたいしょう|Vergleichsgruppe
-かいとうしゃ|Befragte/r
-しゅうけいけっか|Auswertungsergebnis
-ひょうじゅんか|Standardisierung
-ぶんせきけっか|Analyseergebnis
-けんしょうけっか|Prüfungsergebnis
-けんきゅうのもくてき|Forschungsziel
-かせつをたてる|eine Hypothese aufstellen
-ろんぶんこうせい|Aufbau einer wissenschaftlichen Arbeit
-しゅってんめいき|Quellenangabe
-さんこうぶんけん|Literaturverzeichnis
-ちゅうかんほうこく|Zwischenbericht
-さいしゅうほうこく|Abschlussbericht
-こうひょうけっか|veröffentlichte Ergebnisse
-けんきゅうしえん|Forschungsförderung
-きょうどうけんきゅう|Gemeinschaftsforschung
-けんきゅうひ|Forschungskosten
-ちょうさひょう|Fragebogen
-かいしゅうりつ|Rücklaufquote
-
-しょくぶつさいばい|Pflanzenanbau
-どじょうかいりょう|Bodenverbesserung
-みずやりのりょう|Gießmenge
-ひりょうぶそく|Düngermangel
-しゅしをまく|Samen aussäen
-めがでる|keimen
-ねをはる|Wurzeln schlagen
-しゅうかくりょう|Erntemenge
-しゅうかくさぎょう|Erntearbeit
-かじゅえん|Obstgarten
-やさいばたけ|Gemüsebeet
-しゅっかじき|Auslieferungszeit
-のうさくぶつ|landwirtschaftliches Erzeugnis
-しゅうかくぶつ|Erntegut
-むのうやくさいばい|Anbau ohne Pestizide
-びにーるはうす|Folientunnel
-かんがいすい|Bewässerungswasser
-かちくしいく|Nutztierhaltung
-しいくかんきょう|Haltungsbedingungen
-えさのりょう|Futtermenge
-のうぎょうきかい|Landmaschine
-のうちほぜん|Erhalt von Ackerland
-しゅうかくき|Erntezeit
-のうぎょうぎじゅつ|Agrartechnik
-ちいきのめいさん|regionale Spezialität
-
-しゅうかつしえん|Unterstützung bei der Jobsuche
-しょくむないよう|Aufgabenbereich
-しょくばけんがく|Betriebsbesichtigung
-しごとをひきつぐ|eine Arbeit übernehmen
-ひきつぎしょるい|Übergabedokument
-しょくむぶんたん|Aufgabenteilung am Arbeitsplatz
-きんむたいせい|Arbeitszeitmodell
-ちょくき|Bereitschaftsschicht
-こうたいせい|Wechselschicht
-しごとのせきにん|berufliche Verantwortung
-ぶしょかんれんけい|Zusammenarbeit zwischen Abteilungen
-しょくばのあんぜん|Sicherheit am Arbeitsplatz
-ろうどうじょうけん|Arbeitsbedingungen
-ろうどうじかん|Arbeitszeit
-しょくぎょうあんてい|Arbeitsplatzsicherheit
-しょくばのいけん|Meinung aus dem Team
-ぎょうむかいぜん|Verbesserung von Arbeitsabläufen
-かいぎのしんこう|Leitung einer Besprechung
-しりょうさくせい|Erstellung von Unterlagen
-ていあんないよう|Vorschlagsinhalt
-きかくをまとめる|einen Plan ausarbeiten
-じむしょり|Büroarbeit
-しゅうりょうほうこく|Abschlussbericht
-せいかをあげる|Ergebnisse erzielen
-しごとにやくだつ|bei der Arbeit nützlich sein
-
-しぜんかんさつ|Naturbeobachtung
-こんちゅうさいしゅう|Insektensammeln
-やちょうかんさつ|Vogelbeobachtung
-ほしぞらかんさつ|Sternenhimmel beobachten
-しょくせい|Pflanzenwuchs
-みずべのいきもの|Wasserlebewesen
-かわのながれ|Flussströmung
-うみのしお|Meeresgezeiten
-さんちょうのきおん|Temperatur auf dem Gipfel
-ちけいのへんか|Geländeveränderung
-しぜんのめぐみ|Gaben der Natur
-しょくぶつのせいちょう|Pflanzenwachstum
-こんちゅうのせいたい|Insektenökologie
-どくしょくぶつ|Giftpflanze
-ほごく|Schutzgebiet
-しぜんかんきょうちょうさ|Umweltuntersuchung
-かんさつにっき|Beobachtungstagebuch
-いきもののすみか|Lebensraum eines Lebewesens
-しょくぶつのしゅうかく|Pflanzenernte
-しゅうへんのしぜん|Natur in der Umgebung
-しんりんのなか|im Wald
-やまみち|Bergpfad
-かせんしき|Flussufer
-みずうみのほとり|am Seeufer
-こうざんしょくぶつ|Alpenpflanze
-`.trim();
+const vocabFinalB1Raw = deText("de.250f91dff4f3").trim();
 const vocabFinalB1Candidates=vocabFinalB1Raw.split(/\r?\n/).map(x=>x.split('|')).filter(x=>x.length===2);
 const vocabFinalSeen=new Set(units.flatMap(u=>u.items.map(x=>x[0]))),vocabFinalB1Items=[];
 for(const x of vocabFinalB1Candidates)if(!vocabFinalSeen.has(x[0])){vocabFinalSeen.add(x[0]);vocabFinalB1Items.push(x);if(vocabFinalB1Items.length===354)break}
-if(vocabFinalB1Items.length!==354)throw Error('B1-Paket benötigt exakt 354 neue Einträge');
-const vocabKanaMap={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o'};
+if(vocabFinalB1Items.length!==354)throw Error(deText("de.c1d2bbe9ec9c"));
+const vocabKanaMap={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:deText("de.6fb3fb4c1df9"),ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:deText("de.6fb3fb4c1df9"),で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o'};
 const vocabYoon={き:{ゃ:'kya',ゅ:'kyu',ょ:'kyo'},ぎ:{ゃ:'gya',ゅ:'gyu',ょ:'gyo'},し:{ゃ:'sha',ゅ:'shu',ょ:'sho'},じ:{ゃ:'ja',ゅ:'ju',ょ:'jo'},ち:{ゃ:'cha',ゅ:'chu',ょ:'cho'},に:{ゃ:'nya',ゅ:'nyu',ょ:'nyo'},ひ:{ゃ:'hya',ゅ:'hyu',ょ:'hyo'},び:{ゃ:'bya',ゅ:'byu',ょ:'byo'},ぴ:{ゃ:'pya',ゅ:'pyu',ょ:'pyo'},み:{ゃ:'mya',ゅ:'myu',ょ:'myo'},り:{ゃ:'rya',ゅ:'ryu',ょ:'ryo'}};
 function vocabFinalRomaji(s){let out='';for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(c==='っ'){const next=(vocabKanaMap[n]||'').replace(/^(ch)/,'t$1');if(next)out+=next[0];continue}if(c==='て'&&n==='ぃ'){out+='ti';i++;continue}if(c==='ち'&&n==='ぇ'){out+='che';i++;continue}if(n==='ゃ'||n==='ゅ'||n==='ょ'){const pair=vocabYoon[c]?.[n];if(pair){out+=pair;i++;continue}}if(c==='ー'){const v=out.match(/[aeiou](?!.*[aeiou])/);if(v)out+=v[0];continue}out+=vocabKanaMap[c]??c}return out}
-const vocabFinalTitles=['Katastrophenschutz und Gesundheit','Gemeinschaft und Gesellschaft','Arbeit und Beruf','Bildung und Medien','Umwelt und Verkehr','Kunst und Kommunikation','Technik und Wetter','Alltag und Organisation','Reisen und Zusammenleben','Gesundheit und Lernen','Stadt und Beziehungen','Forschung und Landwirtschaft','Beruf und Natur','Beobachtung'];
-for(let i=0;i<vocabFinalB1Items.length;i+=25){const n=i/25|0,part=vocabFinalB1Items.slice(i,i+25);units.push({id:'b1final'+String(n+1).padStart(2,'0'),icon:'📘',title:vocabFinalTitles[n]||'B1 Wortschatz',desc:'Erweiterter Wortschatz auf B1-Niveau',items:part.map(([jp,de])=>[jp,de,vocabFinalRomaji(jp)])})}
+const vocabFinalTitles=[deText("de.e6e798ab89eb"),deText("de.0f76b3c01108"),deText("de.3b8078185606"),deText("de.f52986c55e85"),deText("de.72d6a438241c"),deText("de.519e456d56cc"),deText("de.f8eb9db493b5"),deText("de.e70f5e5d5f9c"),deText("de.cac77f6affed"),deText("de.5959cc4750d0"),deText("de.ab2cb49adc88"),deText("de.f48c4072ec32"),deText("de.eafa76fddb34"),'Beobachtung'];
+for(let i=0;i<vocabFinalB1Items.length;i+=25){const n=i/25|0,part=vocabFinalB1Items.slice(i,i+25);units.push({id:'b1final'+String(n+1).padStart(2,'0'),icon:'📘',title:vocabFinalTitles[n]||'B1 Wortschatz',desc:deText("de.0230874424b0"),items:part.map(([jp,de])=>[jp,de,vocabFinalRomaji(jp)])})}
 for(const u of units)for(const item of u.items)if(item[0]==='さいがいへのそなえ')item[2]='saigai e no sonae';
 // Temporary B2 vocabulary fragment. Integrate before // Feste Wort-ID.
-let vocabFinalB2Raw = `
-せいさくけってい|politische Entscheidungsfindung
-せいさくじっし|Umsetzung einer Politik
-せいさくひょうか|Politikevaluation
-せいさくもくひょう|politisches Ziel
-せいさくゆうこうせい|Wirksamkeit einer Politik
-せいさくひつようせい|Notwendigkeit einer Politik
-せいさくひかく|Politikvergleich
-せいさくけんきゅう|Politikforschung
-せいさくていげん|politischer Vorschlag
-ぎょうせいししつ|Verwaltungsqualität
-ぎょうせいそしき|Verwaltungsorganisation
-ぎょうせいせきにん|Verantwortung der Verwaltung
-こうきょうせいさく|öffentliche Politik
-こうきょうひよう|öffentliche Ausgaben
-せいじてきたいりつ|politischer Gegensatz
-せいじてきとうそう|politischer Konflikt
-せいじてきしゅどうけん|politische Führungsrolle
-せいじてきごうい|politischer Konsens
-せいじてきかいかく|politische Reform
-せいじてきせいとうせい|politische Legitimität
-せいじてきあんてい|politische Stabilität
-せいじてきとうめいせい|politische Transparenz
-せいじてきさんか|politische Beteiligung
-せいじてきこうどう|politisches Handeln
-こうきょうしげん|öffentliche Ressource
-
-にこくかんこうしょう|bilaterale Verhandlung
-こくさいかいぎ|internationale Konferenz
-こくさいきかん|internationale Organisation
-こくさいほう|internationales Recht
-こくさいじょうやく|internationaler Vertrag
-へいわいじかつどう|Friedenssicherungsmission
-なんみんうけいれ|Aufnahme von Geflüchteten
-こくさいきんちょう|internationale Spannung
-がいこうかんけい|diplomatische Beziehungen
-たいがいせいさく|Außenpolitik
-こくさいもんだい|internationale Angelegenheit
-じんどうてききき|humanitäre Krise
-なんみんしえん|Flüchtlingshilfe
-こくさいしゃかい|internationale Gemeinschaft
-こくさいきょうぎ|internationale Beratung
-ぼうえききょうてい|Handelsabkommen
-こうりゅうじぎょう|Austauschprogramm
-ぶんかてきりかい|kulturelles Verständnis
-こくさいてきひょうか|internationale Bewertung
-きょうつうもくひょう|gemeinsames Ziel
-かいはつえんじょ|Entwicklungshilfe
-せかいきぼ|weltweite Größenordnung / globaler Umfang
-こくさいせきにん|internationale Verantwortung
-ちいきあんぜんほしょう|regionale Sicherheit
-こくさいてききょうちょう|internationale Abstimmung
-
-ほうてきせきにん|rechtliche Verantwortung
-けいやくじょうけん|Vertragsbedingung
-けいやくかいじょ|Vertragsauflösung
-そんがいばいしょう|Schadensersatz
-ほうてきてつづき|rechtliches Verfahren
-さいばんけっか|Gerichtsurteil
-しょうこしゅうしゅう|Beweissammlung
-とうじしゃかん|zwischen den Parteien
-べんごしせんにん|Beauftragung einer Anwältin / eines Anwalts
-こうそてつづき|Berufungsverfahren
-ほうてきこうりょく|rechtliche Wirkung
-ほうれいじゅんしゅ|Einhaltung von Vorschriften
-きせいかんわ|Deregulierung
-きせいきょうか|Verschärfung der Regulierung
-ほうりつかいしゃく|Gesetzesauslegung
-ほうてきじょげん|Rechtsberatung
-けんりのしんがい|Verletzung eines Rechts
-こじんのけんり|individuelle / persönliche Rechte
-ほうてきほしょう|rechtliche Garantie
-さいばんかんのはんだん|richterliche Entscheidung
-ほうてきそち|rechtliche Maßnahme
-しょうめいせきにん|Beweislast
-そしょうひよう|Prozesskosten
-けいやくのこうしん|Vertragsverlängerung
-ほうてきなかいけつ|rechtliche Beilegung
-
-けいざいせいちょうりつ|Wirtschaftswachstumsrate
-こくないそうせいさん|Bruttoinlandsprodukt
-しほんしゅうし|Kapitalbilanz
-こくさいしゅうし|internationale Zahlungsbilanz
-かへいかち|Währungswert
-えんやす|schwacher Yen
-えんだか|starker Yen
-そうばへんどう|Wechselkursschwankung
-きんゆうしじょう|Finanzmarkt
-しじょうかくちょう|Marktausweitung
-しじょうしゅうちゅう|Marktkonzentration
-しょうひしゃしんり|Konsumentenverhalten
-しょうひしゃしこう|Konsumentenpräferenz
-じゅようよそく|Nachfrageprognose
-きょうきゅうりょう|Angebotsmenge
-こうぞうかいかく|Strukturreform
-けいざいかつどう|Wirtschaftstätigkeit
-けいきかいふく|Konjunkturerholung
-けいきこうたい|Konjunkturabschwung
-ぶっかじょうしょう|Preisanstieg
-ぶっかあんてい|Preisstabilität
-こくさいきょうそう|internationaler Wettbewerb
-かんぜいせいど|Zollsystem
-ゆしゅつきぼ|Exportumfang
-ゆにゅうぞう|Importanstieg
-きんりすいじゅん|Zinsniveau
-ちょうききんり|langfristiger Zinssatz
-こうきょうとうし|öffentliche Investition
-せいちょうせんりゃく|Wachstumsstrategie
-けいざいしひょう|Wirtschaftsindikator
-
-しきんちょうたつ|Kapitalbeschaffung
-とうしかいしゅう|Rückgewinnung / Amortisation einer Investition
-じこしほんひりつ|Eigenkapitalquote
-ざいむあんぜんせい|finanzielle Stabilität
-けっさんしょるい|Abschlussunterlagen
-ざいむしょひょう|Finanzübersicht
-りえきはいぶん|Gewinnverteilung
-じゅんしさん|Nettovermögen
-とうしかち|Investitionswert
-しさんかち|Vermögenswert
-しさんひょうか|Vermögensbewertung
-ざいむぶんせき|Finanzanalyse
-きぎょうかち|Unternehmenswert
-かぶしきひょうか|Aktienbewertung
-とうしりすく|Anlagerisiko
-りすくぶんさん|Risikostreuung
-とうしきん|Investmentfonds
-こうさいはっこう|Anleiheemission
-さいむふたん|Schuldenlast
-へんさいのうりょく|Rückzahlungsfähigkeit
-しはらいきげん|Zahlungsfrist
-しきんぐり|Liquiditätsplanung
-ざいむせいさく|Finanzpolitik
-とうしゆうぐう|Investitionsförderung / Investitionsanreiz
-きんゆうきせい|Finanzregulierung
-しきんじゅよう|Kapitalbedarf
-
-こくさいぶんぎょう|internationale Arbeitsteilung
-さんぎょうこうぞう|Industriestruktur
-じゅうこうぎょう|Schwerindustrie
-ちゅうしょうきぎょう|kleines oder mittleres Unternehmen
-きぎょうかんけい|Unternehmensbeziehungen
-しじょうしんらい|Marktvertrauen
-けいやくじっこう|Vertragserfüllung
-はんばいけいかく|Vertriebsplan
-しょうひんせんりゃく|Produktstrategie
-けいえいはんだん|unternehmerische Entscheidung
-ちょうたつせんりゃく|Beschaffungsstrategie
-せいさんきょてん|Produktionsstandort
-ぶひんちょうたつ|Beschaffung von Komponenten
-こくさいぶつりゅう|internationale Logistik
-はいそうもう|Versandnetz
-ざいこかんり|Lagerverwaltung
-しじょうしんにゅうせんりゃく|Markteintrittsstrategie
-きょうそうじょうきょう|Wettbewerbssituation
-きぎょうていけい|Unternehmensallianz
-きぎょうぶんか|Unternehmenskultur
-きぎょうかいけい|Unternehmensbuchhaltung
-しょうひんぶんせき|Produktanalyse
-きぎょうしゅうえき|Unternehmensertrag
-じぎょうきぼ|Geschäftsumfang
-けいえいしげん|Unternehmensressource
-
-ろうどうせいさんせい|Arbeitsproduktivität
-じんざいかいはつ|Personalentwicklung
-しょくばかいかく|Arbeitsplatzreform
-こうりつてきなうんえい|effizienter Betrieb
-そしきこうぞう|Organisationsstruktur
-そしきへんかく|Organisationswandel
-しょくむけんげん|berufliche Befugnis
-しょくいんけんしゅう|Mitarbeiterschulung
-じんじひょうか|Personalbeurteilung
-しょくいんていちゃく|Mitarbeiterbindung
-こうせいなさいよう|faire Einstellung
-しょくばのたようせい|Vielfalt am Arbeitsplatz
-しょくぎょうりんり|Berufsethik
-ぎょうむのがいぶいたく|Auslagerung von Geschäftsaufgaben
-ぎょうむてきせい|berufliche Eignung
-じんいんはいち|Personaleinsatz
-きょうぎのば|Verhandlungsplattform
-しゅうえきかくほ|Sicherung von Einnahmen
-じぎょうけいかくしょ|Geschäftsplan
-ちゅうきけいえい|mittelfristige Unternehmensführung
-きぎょうとうち|Unternehmensleitung
-しんきじぎょう|neues Geschäftsfeld
-かいしゃのほうしん|Unternehmenspolitik
-じぎょうけいぞく|Geschäftskontinuität
-けいえいかいぜん|Verbesserung der Unternehmensführung
-
-けんきゅうせいか|Forschungsergebnis
-じっけんけいかく|Versuchsplan
-さいげんせい|Reproduzierbarkeit
-けんきゅうりろん|Forschungstheorie
-けんきゅうしつもん|Forschungsfrage
-けんきゅうぶんや|Forschungsgebiet
-ろんぶんしんさ|Begutachtung einer Arbeit
-がくじゅつざっし|wissenschaftliche Zeitschrift
-ろんぶんしゅう|Sammelband wissenschaftlicher Arbeiten
-がくじゅつてきこうりゅう|wissenschaftlicher Austausch
-けんきゅうひょうか|Forschungsevaluation
-かがくてきしゅほう|wissenschaftliche Methode
-けんしょうてきしせい|kritische Haltung
-かせつけんしょう|Hypothesenprüfung
-ちょうさけっか|Befragungsergebnis
-ひかくぶんせき|vergleichende Analyse
-ろんりてきけつろん|logische Schlussfolgerung
-けんきゅうのしんてん|Forschungsfortschritt
-ちょうさたいしょうしゃ|Untersuchungsteilnehmer/in
-けんきゅうりんり|Forschungsethik
-あんぜんかんり|Sicherheitsmanagement
-けんきゅうしりょう|Forschungsmaterial
-しゅうしろんぶん|Masterarbeit
-はくしろんぶん|Dissertation
-がくかいはっぴょう|Vortrag auf einer Fachkonferenz
-
-じんこうちのう|künstliche Intelligenz
-きかいがくしゅう|maschinelles Lernen
-でーたかいせき|Datenanalyse
-じょうほうせいぎょ|Informationssteuerung / Informationskontrolle
-つうしんそくど|Übertragungsgeschwindigkeit
-でんししんごう|elektronisches Signal
-ほうしきへんかん|Formatumwandlung
-そうごうせい|Kompatibilität
-そうさせい|Bedienbarkeit
-じょうほうこうぞう|Datenstruktur
-あんごうつうしん|verschlüsselte Kommunikation
-ねっとわーくかんり|Netzwerkverwaltung
-でーたしゅうせき|Datenerhebung
-でーたぶんるい|Datenklassifizierung
-じどうかしょり|automatisierte Verarbeitung
-しすてむこうちく|Systemaufbau
-しすてむしょうがい|Systemausfall
-でんししょうめい|digitale Signatur
-こじんにんしょう|persönliche Authentifizierung
-つうしんひみつ|Kommunikationsgeheimnis
-でんしけいやく|elektronischer Vertrag
-じょうほうせきにん|Verantwortung für Informationen
-ぎじゅつかくしん|technologische Innovation
-でじたるか|Digitalisierung
-きょうつうきばん|gemeinsame Plattform
-
-でんりょくきょうきゅう|Stromversorgung
-さいせいかのうえねるぎー|erneuerbare Energie
-たいようこうはつでん|Solarstromerzeugung
-ふうりょくはつでん|Windkraft
-ちねつはつでん|Geothermie
-すいりょくはつでん|Wasserkraft
-かりょくはつでん|Wärmekraft
-げんしりょくはつでん|Kernkraft
-でんりょくしょうひ|Stromverbrauch
-しょうえねたいさく|Energiesparmaßnahme
-でんりょくこうりつ|Energieeffizienz
-ちくでんしすてむ|Speichersystem
-でんりょくじゆうか|Liberalisierung des Strommarkts
-はつでんせつび|Kraftwerksanlage
-そうでんせん|Stromleitung
-でんあつへんか|Spannungsänderung
-でんりょくふそく|Stromknappheit
-えねるぎーしげん|Energiequelle
-ねつこうりつ|Wirkungsgrad
-かんきょうふか|Umweltbelastung
-はいしゅつりょう|Ausstoßmenge
-にさんかたんそ|Kohlendioxid
-おんしつこうかがす|Treibhausgas
-せきたんしげん|Kohlevorkommen
-げんゆゆにゅう|Erdölimport
-
-こくさいきょうりょく|internationale Zusammenarbeit
-にこくかんこうしょう|bilaterale Verhandlung
-こくさいかいぎ|internationale Konferenz
-こくさいきかん|internationale Organisation
-こくさいほう|internationales Recht
-こくさいじょうやく|internationaler Vertrag
-へいわいじかつどう|Friedenssicherungsmission
-なんみんうけいれ|Aufnahme von Geflüchteten
-こくさいきんちょう|internationale Spannung
-がいこうかんけい|diplomatische Beziehungen
-たいがいせいさく|Außenpolitik
-こくさいもんだい|internationale Angelegenheit
-じんどうてききき|humanitäre Krise
-なんみんしえん|Flüchtlingshilfe
-こくさいしゃかい|internationale Gemeinschaft
-こくさいきょうぎ|internationale Beratung
-ぼうえききょうてい|Handelsabkommen
-こうりゅうじぎょう|Austauschprogramm
-ぶんかてきりかい|kulturelles Verständnis
-こくさいてきひょうか|internationale Bewertung
-きょうつうもくひょう|gemeinsames Ziel
-かいはつえんじょ|Entwicklungshilfe
-せかいきぼ|weltweite Größenordnung / globaler Umfang
-こくさいせきにん|internationale Verantwortung
-ちいきあんぜんほしょう|regionale Sicherheit
-
-こうきょうせいさく|öffentliche Politik
-せいさくけってい|politische Entscheidung
-せいさくひょうか|Politikevaluation
-せいどせっけい|institutionelle Gestaltung
-ぎょうせいかいかく|Verwaltungsreform
-せいどかいせい|Systemänderung
-しょとくさいぶんぱい|Einkommensumverteilung
-こうへいせいのかくほ|Gewährleistung von Fairness
-こうきょうのりえき|öffentliches Interesse
-せいじてきはんだん|politisches Urteil
-せいさくのゆうせん|Priorität einer Politik
-せいとうかんきょうそう|Parteienwettbewerb
-ぎかいせいど|Parlamentssystem
-こうむいんせいど|Beamtensystem
-せんきょせいど|Wahlsystem
-とうひょうこうどう|Wahlverhalten
-せいじさんか|politische Beteiligung
-しみんけん|Bürgerrecht
-こうきょうせきにん|öffentliche Verantwortung
-せいさくほうしん|politische Leitlinie
-ちほうざいせい|kommunale Finanzen
-こうきょうさーびす|öffentliche Dienstleistung
-せいじのとうめいせい|Transparenz in der Politik
-せいさくろんそう|politische Debatte
-こうきょうしげん|öffentliche Ressource
-
-いりょうけいざい|Gesundheitsökonomie
-いりょうしげん|medizinische Ressource
-いりょうひふたん|medizinische Kostenbelastung
-いりょうほけんせいど|Krankenversicherungssystem
-しんりょうひ|Behandlungskosten
-いりょうていきょうたいせい|medizinische Versorgungsstruktur
-ちいきいりょう|regionale Gesundheitsversorgung
-きゅうきゅういりょう|Notfallmedizin
-いりょうじんざい|medizinisches Fachpersonal
-こうれいしゃいりょう|Altenmedizin
-よぼういがく|Präventivmedizin
-かんせんしょうたいさく|Infektionsschutzmaßnahme
-けんこうかくさ|Gesundheitsgefälle
-いりょうぎじゅつ|Medizintechnik
-しんりょうがいどらいん|Behandlungsleitlinie
-かんじゃのけんり|Patientenrechte
-いりょうそうだん|medizinische Beratung
-しんりょうきろく|Behandlungsakte
-いりょうひせいさく|Gesundheitspolitik
-けんこうじょうたい|Gesundheitszustand
-いりょうきかん|medizinische Einrichtung
-しんさつたいせい|Sprechstundenmodell
-ちりょうのせんたく|Behandlungswahl
-いりょうひこうじょ|Steuerabzug für Krankheitskosten
-かんごたいせい|Pflegeversorgung
-
-ぶんかいさん|Kulturerbe
-ぶんかざいほご|Denkmalschutz
-でんとうぶんか|traditionelle Kultur
-ぶんかてきしゅうかん|kulturelle Gewohnheit
-ぶんかこうしょう|kultureller Austausch
-げいじゅつせい|künstlerischer Wert
-さくひんひょうか|Bewertung eines Werks
-ぶんげいひょうげん|literarischer Ausdruck
-ものがたりこうぞう|Erzählstruktur
-ぶんたい|Schreibstil
-ひょうげんのたようせい|Vielfalt des Ausdrucks
-しゅっぱんぶんか|Verlagswesen
-どくしゃそう|Leserschaft
-さくしゃのいと|Absicht des Autors
-ぶんがくし|Literaturgeschichte
-ひょうろんか|Kritiker/in
-ぶんかしせつ|Kultureinrichtung
-げいじゅつしじょう|Kunstmarkt
-さくひんのしゅっぱん|Veröffentlichung eines Werks
-ぶんかてきかち|kultureller Wert
-ちいきぶんか|regionale Kultur
-むけいぶんかざい|immaterielles Kulturgut
-げいじゅつきょういく|Kunstbildung
-ぶんかこうりゅうかん|Kulturaustauschzentrum
-でんとうのけいしょう|Weitergabe von Tradition
-
-すうがくてきもでる|mathematisches Modell
-ぶんせきてきしゅほう|analytische Methode
-すうりてきろんしょう|mathematischer Beweis
-ろんりてきこうせい|logischer Aufbau
-すうちかいせき|numerische Analyse
-とうけいもでる|statistisches Modell
-かくりつろんてき|wahrscheinlichkeitstheoretisch
-ひかくのきじゅん|Vergleichskriterium
-けいさんしゅほう|Berechnungsmethode
-すうがくてきせいしつ|mathematische Eigenschaft
-ろんりてきふごう|logischer Widerspruch
-りろんてきはいけい|theoretischer Hintergrund
-すうがくてきかんけい|mathematischer Zusammenhang
-すうりてきしゅうせい|mathematische Korrektur
-すうちけっか|numerisches Ergebnis
-へんすうのはんい|Variablenbereich
-すうがくてききそ|mathematische Grundlage
-かいせきもくてき|Analyseziel
-すうりもでる|mathematisches Modell
-ろんりてきすいてい|logische Schlussfolgerung
-じょうけんせってい|Festlegung der Bedingungen
-けいさんりょう|Rechenaufwand
-とうけいてきゆうい|statistische Signifikanz
-ぶんぷのかたち|Verteilungsform
-ひょうほんすう|Stichprobengröße
-
-しゃかいしんり|Sozialpsychologie
-にんちしんり|Kognitionspsychologie
-しんりてきはんのう|psychische Reaktion
-こうどうけいこう|Verhaltenstendenz
-にんちのへんよう|Veränderung der Wahrnehmung
-しんりてきあんてい|psychische Stabilität
-じこにんしき|Selbsterkenntnis
-じこひょうか|Selbsteinschätzung
-たいじんかんけい|zwischenmenschliche Beziehung
-しゃかいてきえいきょう|sozialer Einfluss
-しんりてきふたん|psychische Belastung
-すとれすたいしょ|Stressbewältigung
-かんじょうせいぎょ|Emotionsregulation
-しゅうだんしんり|Gruppenpsychologie
-たいじんきょり|zwischenmenschliche Distanz
-こうどうかんさつ|Verhaltensbeobachtung
-しんりてきよういん|psychologischer Faktor
-はんだんのかたより|Urteilsverzerrung
-にんしきのちがい|Unterschied der Wahrnehmung
-たいどへんよう|Einstellungsänderung
-しんらいのけいせい|Vertrauensbildung
-こうどうりゆう|Verhaltensgrund
-しんりてきしえん|psychologische Unterstützung
-しゃかいてききたい|soziale Erwartung
-こじんさ|individueller Unterschied
-
-ことばのいみ|Bedeutung eines Wortes
-いみのへんか|Bedeutungswandel
-ごいのせいり|Wortschatzordnung
-ぶんぽうこうぞう|grammatische Struktur
-ことばのしよう|Sprachgebrauch
-はつおんきごう|Lautschrift
-おんせいぶんせき|Sprachanalyse
-げんごしゅうとく|Spracherwerb
-だいにげんご|Zweitsprache
-ぼごしゅわ|Gebärdensprache
-ちいきげんご|Regionalsprache
-ほうげんさ|Dialektunterschied
-ことばのきょういく|Sprachbildung
-げんごせいさく|Sprachpolitik
-こくさいご|internationale Sprache
-やくご|übersetzter Ausdruck
-ほんやくぶん|Übersetzungstext
-ちゅうしょうご|abstrakter Begriff
-ごいりょう|Wortschatzumfang
-いみぶんるい|Bedeutungsklassifikation
-ぶんのこうぞう|Satzstruktur
-かいわのながれ|Gesprächsverlauf
-ぶんみゃくじょうほう|Kontextinformation
-ことばのてきせつさ|Angemessenheit einer Formulierung
-げんごのたようせい|sprachliche Vielfalt
-`;
-vocabFinalB2Raw += `
-じんこうこうぞう|Bevölkerungsstruktur
-じんこうすいじゅん|Bevölkerungsstand
-じんこうとうけい|Bevölkerungsstatistik
-しゅっしょうりつ|Geburtenrate
-しぼうりつ|Sterberate
-へいきんじゅみょう|durchschnittliche Lebenserwartung
-せだいこうたい|Generationenwechsel
-ろうどうりょくじんこう|Erwerbsbevölkerung
-こうれいかりつ|Alterungsrate
-じんこうへんどう|Bevölkerungsentwicklung
-じんこうよそく|Bevölkerungsprognose
-しゃかいほしょう|soziale Sicherung
-ねんきんせいど|Rentensystem
-かいごほけん|Pflegeversicherung
-いりょうほしょう|medizinische Absicherung
-しょうがいしゃしえん|Unterstützung für Menschen mit Behinderung
-しゃかいてきほうせつ|soziale Inklusion
-せいかつほご|Sozialhilfe
-しゃかいふくし|Sozialfürsorge
-ふくしせいさく|Sozialpolitik
-しゃかいふたん|gesellschaftliche Belastung
-こようきかい|Beschäftigungschance
-ひせいきこよう|prekäre Beschäftigung
-ひんこんりつ|Armutsquote
-しょとくさい|Einkommensunterschied
-
-としけいかく|Stadtplanung
-としこうぞう|Stadtstruktur
-としさいせい|Stadterneuerung
-とちりよう|Landnutzung
-とちかかく|Bodenpreis
-じゅうたくじじょう|Wohnungsmarktlage
-じゅうきょかんきょう|Wohnumfeld
-こうきょうじゅうたく|öffentlicher Wohnungsbau
-ちんたいじゅうたく|Mietwohnung
-じゅうたくきょうきゅう|Wohnungsangebot
-としこうつう|städtischer Verkehr
-こうきょうこうつうせいさく|Verkehrspolitik
-こうつうけいかく|Verkehrsplanung
-こうつうじゅよう|Verkehrsnachfrage
-こうつうりょう|Verkehrsaufkommen
-どうろもう|Straßennetz
-てつどうもう|Schienennetz
-こうつうしゅだん|Verkehrsmittel
-こうつうあんぜん|Verkehrssicherheit
-いどうせい|Mobilität
-かそちいき|strukturschwache Region
-としきのう|städtische Funktion
-ちほうぶんけん|regionale Dezentralisierung
-ちいきかっせいか|regionale Belebung
-こうがいか|Suburbanisierung
-
-きょういくせいど|Bildungssystem
-きょういくかいかく|Bildungsreform
-きょういくぎょうせい|Bildungsverwaltung
-こうとうきょういく|Hochschulbildung
-しょうがいがくしゅう|lebenslanges Lernen
-がくじゅつじゆう|akademische Freiheit
-だいがくかくさ|Unterschiede zwischen Hochschulen
-しんがくりつ|Quote für den Hochschulzugang
-だいがくいんせい|Postgraduierte/r
-せんこうかもく|Studienfach
-がくしゅうしどう|Lernbegleitung
-きょういくひょうか|Bildungsbewertung
-きょういくけんきゅう|Bildungsforschung
-きょういくほうしん|Bildungspolitik
-がくせいしえん|Studierendenförderung
-しょうがくきん|Stipendium
-こうとうせんもんがっこう|technische Hochschule
-にゅうがくしゃせんばつ|Auswahl der Studienanfänger
-がくしゅうしゃしゅたい|Eigenständigkeit der Lernenden
-きょういくきかい|Bildungschance
-がくりょくけんさ|Leistungstest
-しけんせいど|Prüfungssystem
-こうぎけいしき|Vorlesungsformat
-がくじゅつてきせいか|akademische Leistung
-きょういくかてい|Bildungsgang
-
-のうぎょうせいさく|Agrarpolitik
-しょくりょうじきゅう|Selbstversorgung mit Lebensmitteln
-しょくりょうあんぜん|Lebensmittelsicherheit
-こくないせいさん|Inlandsproduktion
-のうぎょうきばん|landwirtschaftliche Grundlage
-のうぎょうけいえい|landwirtschaftlicher Betrieb
-のうちしゅうせき|Zusammenlegung von Ackerland
-こうれいのうか|älterer landwirtschaftlicher Betrieb
-のうぎょうじんこう|landwirtschaftliche Bevölkerung
-しょくりょうゆにゅう|Lebensmittelimport
-しょくりょうじゅきゅう|Lebensmittelangebot und -nachfrage
-しゅうかくへんどう|Ernteschwankung
-きこうへんどう|Klimaschwankung
-のうぎょうぎじゅつかいはつ|Entwicklung landwirtschaftlicher Technik
-のうぎょうほじょ|Agrarsubvention
-ゆうきのうぎょう|ökologischer Landbau
-のうちりよう|Nutzung von Ackerland
-ちいきのうぎょう|regionale Landwirtschaft
-のうさくぶつひんしゅ|Erntesorte
-のうぎょうしゅうにゅう|landwirtschaftliches Einkommen
-しょくりょうはいぶん|Lebensmittelzuteilung / -verteilung
-しゅっかせいげん|Auslieferungsbeschränkung
-ちくさんぎょう|Viehwirtschaft
-ぎょぎょうしげん|Fischereibestand
-しょくりょうきき|Ernährungskrise
-
-けんちくせっけい|Architekturplanung
-けんちくこうぞう|Baukonstruktion
-たてもののたいしんせい|Erdbebensicherheit eines Gebäudes
-けんちくしざい|Baumaterial
-こうきょうけんちく|öffentlicher Bau
-じゅうたくせっけい|Wohnungsplanung
-けんちくかくにん|Baugenehmigungsprüfung
-たてものほぜん|Gebäudeerhaltung
-しゅうぜんけいかく|Sanierungsplan
-けんちくし|Architekt/in
-せっけいししょ|Planungsunterlage
-けんちくぶひん|Bauteil
-こうぞうけいさん|Strukturberechnung
-けんちくきじゅん|Baunorm
-けんちくせいげん|Baubeschränkung
-まちなみほぞん|Erhalt des Stadtbilds
-こうそうけんちく|Hochhausbau
-けんちくぶんか|Baukultur
-けんちくしゅほう|Baumethode
-たてもののようと|Gebäudenutzung
-けんちくこうじ|Bauarbeiten
-けんちくひよう|Baukosten
-けんちくけいかく|Bauplan
-けんちくてつづき|Bauverfahren
-こうぞうあんぜん|strukturelle Sicherheit
-
-せいぞうぎょう|verarbeitendes Gewerbe
-せいさんせつび|Produktionsanlage
-せいさんかてい|Produktionsprozess
-こうじょうかんり|Fabrikverwaltung
-せいさんりょう|Produktionsmenge
-せいさんこすと|Produktionskosten
-ひんしつかんり|Qualitätsmanagement
-ひんしつほしょう|Qualitätssicherung
-せいひんけんさ|Produktprüfung
-ざいりょうひ|Materialkosten
-ぶひんこうぞう|Bauteilstruktur
-ぎじゅついどう|Technologietransfer
-せいぞうぎじゅつ|Fertigungstechnik
-こうぎょうせいひん|Industrieprodukt
-こうぎょうちたい|Industriegebiet
-さんぎょうさいへん|industrielle Umstrukturierung
-こうじょうはいち|Fabrikstandort
-せいさんせいこうじょう|Produktivitätssteigerung
-せいさんちょうせい|Produktionsanpassung
-せいさんよそく|Produktionsprognose
-こうじょうじどうか|Fabrikautomatisierung
-せいぞうぶつせきにん|Produkthaftung
-せいひんきかく|Produktspezifikation
-せいひんかいしゅう|Produktrückruf
-さんぎょうきょうそうりょく|industrielle Wettbewerbsfähigkeit
-
-さいがいききかんり|Katastrophenmanagement
-ききかんりけいかく|Krisenmanagementplan
-さいがいきろく|Katastrophenbericht
-こうずいはんらん|Überschwemmung
-どしゃくずれ|Erdrutsch
-ひなんじょのうんえい|Betrieb einer Notunterkunft
-きゅうじょかつどう|Rettungseinsatz
-きゅうえんたいせい|Hilfsstruktur
-さいがいじょうほうもう|Katastropheninformationsnetz
-きしょうさいがい|Wetterkatastrophe
-しょうぼうかつどう|Feuerwehreinsatz
-かさいけいほう|Feueralarm
-けむりかんちき|Rauchmelder
-ひなんくんれん|Evakuierungsübung
-ぼうさいちしき|Katastrophenschutzwissen
-きゅうきゅうたいおう|Notfallreaktion
-さいがいふっきゅう|Katastrophenwiederherstellung
-ひさいしゃしえん|Hilfe für Betroffene
-ひさいち|Katastrophengebiet
-さいがいよぼう|Katastrophenvorbeugung
-きゅうじょぶっし|Rettungsmaterial
-ぼうさいせつび|Katastrophenschutzausrüstung
-ひなんけいかく|Evakuierungsplan
-さいがいじたい|Katastrophensituation
-さいがいふっこうけいかく|Wiederaufbauplan nach einer Katastrophe
-
-いでんがくけんきゅう|genetische Forschung
-さいせいりょうほう|Regenerationstherapie
-かんせんりょく|Ansteckungsfähigkeit
-いりょうでーた|medizinische Daten
-しんだんせいど|Diagnosesystem
-ちりょうせんたくし|Behandlungsoption
-びょういんうんえい|Krankenhausbetrieb
-かんじゃのあんぜん|Patientensicherheit
-いりょうりんり|medizinische Ethik
-いりょうのしつ|Qualität der medizinischen Versorgung
-けんこうきょういく|Gesundheitsbildung
-いりょうかくさ|Unterschiede in der Gesundheitsversorgung
-ちいきほけん|kommunales Gesundheitswesen
-びょういんかんり|Krankenhausverwaltung
-いりょうじゅうじしゃ|medizinisches Personal
-しんりょうほうしん|Behandlungsrichtlinie
-かんじゃのどうい|Einwilligung des Patienten
-しんりょうほうほう|Behandlungsmethode
-けんさぎじゅつ|Untersuchungstechnik
-いりょうほしょう|medizinische Absicherung
-びょういんのきのう|Aufgaben eines Krankenhauses
-ちりょうこうか|Behandlungserfolg
-びょうきのよぼう|Krankheitsprävention
-けんこうのしゃかいてきよういん|soziale Gesundheitsfaktoren
-いがくてきしんぽ|medizinischer Fortschritt
-
-じぞくかのうせい|Nachhaltigkeit
-かんきょうけいざい|Umweltökonomie
-かんきょうぜい|Umweltsteuer
-はいしゅつきせい|Emissionsregulierung
-かーぼんぷらいしんぐ|CO2-Bepreisung
-かんきょうほぜんひ|Kosten des Umweltschutzes
-しげんせいさんせい|Ressourcenproduktivität
-じゅんかんがたけいざい|Kreislaufwirtschaft
-りさいくるりつ|Recyclingquote
-しげんじゅんかん|Ressourcenkreislauf
-はいきぶつしょり|Abfallbehandlung
-さんぎょうはいきぶつ|Industrieabfall
-かんきょうきじゅん|Umweltstandard
-かんきょうひょうか|Umweltbewertung
-かんきょうほうこくしょ|Umweltbericht
-かんきょうかいけい|Umweltbilanzierung
-しぜんしほん|Naturkapital
-せいたいけいさーびす|Ökosystemleistung
-かんきょうふかのていげん|Verringerung der Umweltbelastung
-こうがいぼうし|Vermeidung von Umweltverschmutzung
-だつたんそしゃかい|dekarbonisierte Gesellschaft
-おんしつこうかがすさくげん|Reduzierung von Treibhausgasen
-かんきょうぎじゅつ|Umwelttechnik
-しげんのこうりつりよう|effiziente Ressourcennutzung
-かんきょうきょうりょく|Umweltkooperation
-`;
-vocabFinalB2Raw += `
-じんどうしえん|humanitäre Hilfe
-こうれいかしゃかい|alternde Gesellschaft
-しょうしか|sinkende Geburtenrate
-しゅっしょうすう|Zahl der Geburten
-しぼうすう|Zahl der Todesfälle
-せたいこうせい|Haushaltsstruktur
-かぞくせいさく|Familienpolitik
-ろうどうさんかりつ|Erwerbsbeteiligung
-じょせいしゅうぎょう|Erwerbstätigkeit von Frauen
-わかものこよう|Jugendbeschäftigung
-しょくぎょうくんれんせいど|Berufsausbildungssystem
-しょくばいしき|Arbeitsplatzbewusstsein
-しょくぎょうてんかん|Berufswechsel
-ろうどういどう|Arbeitsmobilität
-ちんぎんすいじゅん|Lohnniveau
-ろうどうじょうけん|Arbeitsbedingungen
-こうれいしゃふくし|Seniorenfürsorge
-しゃかいほしょうひ|Sozialausgaben
-ふくしせいど|Sozialsystem
-せいかつしゅうかん|Lebensgewohnheit
-しゃかいこうぞう|Gesellschaftsstruktur
-しゃかいしすてむ|gesellschaftliches System
-しゃかいかいそう|soziale Schicht
-しゃかいへんどう|gesellschaftlicher Wandel
-しゃかいてききょうせい|soziale Koexistenz
-
-こうきょうりえき|öffentliches Interesse
-ちいきじゅうみん|Einwohner der Region
-ちほうこうきょうだんたい|kommunale Körperschaft
-ちほうこうきょうきぎょう|kommunales öffentliches Unternehmen
-こうきょうしせつ|öffentliche Einrichtung
-こうきょうこうじ|öffentliche Bauarbeiten
-こうきょうじゅうたく|öffentlicher Wohnungsbau
-こうきょうぶもん|öffentlicher Sektor
-こうきょうふたん|öffentliche Belastung
-こうきょうざいせい|öffentliche Finanzen
-こうきょうしゅうえき|öffentliche Einnahmen
-こうきょうさい|Kommunalanleihe
-こうきょうほうそう|öffentlich-rechtlicher Rundfunk
-こうきょうきょういく|öffentliche Bildung
-こうきょういりょう|öffentliche Gesundheitsversorgung
-こうきょうあんぜん|öffentliche Sicherheit
-こうきょうこうつう|öffentlicher Verkehr
-こうきょうせいさく|öffentliche Politik
-こうきょうぎょうせい|öffentliche Verwaltung
-こうきょうきかん|öffentliche Institution
-こうきょうじぎょう|öffentliches Projekt
-こうきょうりょうきん|öffentliche Gebühr
-こうきょうしげん|öffentliche Ressource
-こうきょうせい|Gemeinwohlorientierung
-こうきょうせきにん|öffentliche Verantwortung
-
-こうがくぎじゅつ|Ingenieurtechnik
-きかいこうがく|Maschinenbau
-でんしこうがく|Elektroniktechnik
-せいぎょこうがく|Regelungstechnik
-じょうほうこうがく|Informationstechnik
-せいさんこうがく|Produktionstechnik
-せいみつこうがく|Präzisionstechnik
-こうがくけいさん|technische Berechnung
-こうがくてきせっけい|technische Konstruktion
-こうがくしけん|Ingenieurprüfung
-こうがくけんきゅう|Ingenieurforschung
-こうがくけい|Ingenieurwissenschaften
-かいろせっけい|Schaltungsentwurf
-でんしぶひん|elektronisches Bauteil
-きかいぶひん|Maschinenteil
-こうぎょうようろぼっと|Industrieroboter
-じどうせいぎょ|automatische Steuerung
-せいぎょそうち|Steuergerät
-こうがくしすてむ|technisches System
-ぎじゅつしよう|technische Spezifikation
-しんらいせいこうがく|Zuverlässigkeitstechnik
-こうじょうせっけい|Fabrikplanung
-せいぞうせつび|Fertigungsanlage
-ぎじゅつひょうじゅん|technischer Standard
-せっけいしんさ|Konstruktionsprüfung
-
-かんきょうりんり|Umweltethik
-どうぶつふくし|Tierschutz
-どうぶつじっけん|Tierversuch
-いでんしそうさ|Genmanipulation
-いでんしじょうほう|genetische Information
-せいめいりんり|Bioethik
-せいめいかがく|Biowissenschaften
-さいせいかのうしげん|erneuerbare Ressource
-しぜんほごく|Naturschutzgebiet
-しんりんさいせい|Waldregeneration
-うみのかんきょう|Meeresumwelt
-かいようしげん|Meeresressource
-かいようおせん|Meeresverschmutzung
-さんごしょうほご|Korallenschutz
-せいたいけいほぜん|Erhalt des Ökosystems
-しぜんさいせい|Renaturierung
-きこうへんどうたいさく|Klimaschutzmaßnahme
-かんきょうえいきょうひょうか|Umweltverträglichkeitsprüfung
-かんきょうりすく|Umweltrisiko
-しぜんかがく|Naturwissenschaft
-かがくぎじゅつせいさく|Wissenschafts- und Technologiepolitik
-かがくしゃりんり|Wissenschaftsethik
-かがくてきこんきょ|wissenschaftliche Grundlage
-かがくてきしょうめい|wissenschaftlicher Nachweis
-かがくけんきゅうひ|Forschungsausgaben
-`;
+let vocabFinalB2Raw = deText("de.38bdeea528a0");
+vocabFinalB2Raw += deText("de.93539e62cefe");
+vocabFinalB2Raw += deText("de.927e5cb1d29c");
 const vocabFinalB2Candidates=vocabFinalB2Raw.split(/\r?\n/).map(x=>x.split('|')).filter(x=>x.length===2);
 const vocabFinalB2Seen=new Set(units.flatMap(u=>u.items.map(x=>x[0]))),vocabFinalB2Items=[];
 for(const x of vocabFinalB2Candidates)if(!vocabFinalB2Seen.has(x[0])){vocabFinalB2Seen.add(x[0]);vocabFinalB2Items.push(x);if(vocabFinalB2Items.length===546)break}
-if(vocabFinalB2Items.length!==546)throw Error('B2-Paket benötigt exakt 546 neue globale Schreibweisen');
-const vocabB2KanaMap={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o'};
+if(vocabFinalB2Items.length!==546)throw Error(deText("de.4dd2337f6234"));
+const vocabB2KanaMap={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:deText("de.6fb3fb4c1df9"),ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:deText("de.6fb3fb4c1df9"),で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o'};
 const vocabB2Yoon={き:{ゃ:'kya',ゅ:'kyu',ょ:'kyo'},ぎ:{ゃ:'gya',ゅ:'gyu',ょ:'gyo'},し:{ゃ:'sha',ゅ:'shu',ょ:'sho'},じ:{ゃ:'ja',ゅ:'ju',ょ:'jo'},ち:{ゃ:'cha',ゅ:'chu',ょ:'cho'},に:{ゃ:'nya',ゅ:'nyu',ょ:'nyo'},ひ:{ゃ:'hya',ゅ:'hyu',ょ:'hyo'},び:{ゃ:'bya',ゅ:'byu',ょ:'byo'},ぴ:{ゃ:'pya',ゅ:'pyu',ょ:'pyo'},み:{ゃ:'mya',ゅ:'myu',ょ:'myo'},り:{ゃ:'rya',ゅ:'ryu',ょ:'ryo'}};
 function vocabB2Romaji(s){let out='';for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(c==='っ'){const next=(vocabB2KanaMap[n]||'').replace(/^(ch)/,'t$1');if(next)out+=next[0];continue}if(c==='て'&&n==='ぃ'){out+='ti';i++;continue}if(c==='ち'&&n==='ぇ'){out+='che';i++;continue}if(n==='ゃ'||n==='ゅ'||n==='ょ'){const pair=vocabB2Yoon[c]?.[n];if(pair){out+=pair;i++;continue}}if(c==='ー'){const v=out.match(/[aeiou](?!.*[aeiou])/);if(v)out+=v[0];continue}out+=vocabB2KanaMap[c]??c}return out}
-const vocabFinalB2Titles=['Politik und Verwaltung','Diplomatie','Recht und Institutionen','Wirtschaft','Finanzen','Unternehmen','Arbeit und Organisation','Forschung','Digitaltechnik','Energie','Internationale Beziehungen','Gesundheit','Kultur','Mathematik und Statistik','Psychologie','Sprache','Demografie','Stadtentwicklung','Bildung','Landwirtschaft','Architektur','Industrie'];
-for(let i=0;i<vocabFinalB2Items.length;i+=25){const n=i/25|0,part=vocabFinalB2Items.slice(i,i+25);units.push({id:'b2final'+String(n+1).padStart(2,'0'),icon:'📗',title:vocabFinalB2Titles[n]||'B2 Fachwortschatz',desc:'Erweiterter Wortschatz auf B2-Niveau',items:part.map(([jp,de])=>[jp,de,vocabB2Romaji(jp)])})}
+const vocabFinalB2Titles=[deText("de.72be15952737"),'Diplomatie',deText("de.af1bb825a447"),'Wirtschaft','Finanzen','Unternehmen',deText("de.5018389e8812"),'Forschung','Digitaltechnik','Energie','Internationale Beziehungen','Gesundheit','Kultur',deText("de.a8bb1becbe90"),'Psychologie','Sprache','Demografie','Stadtentwicklung','Bildung','Landwirtschaft','Architektur','Industrie'];
+for(let i=0;i<vocabFinalB2Items.length;i+=25){const n=i/25|0,part=vocabFinalB2Items.slice(i,i+25);units.push({id:'b2final'+String(n+1).padStart(2,'0'),icon:'📗',title:vocabFinalB2Titles[n]||'B2 Fachwortschatz',desc:deText("de.6f283a560edf"),items:part.map(([jp,de])=>[jp,de,vocabB2Romaji(jp)])})}
 // Alltags-Ausgleichspaket: 27 hochfrequente Alltagsthemen (reines Kana)
 const everydayPacks=[
- ['everyday_food','🍜','Restaurant & Café',`ちゅうもん|Bestellung|chuumon;おかいけい|Rechnung|okaikei;おすすめ|Empfehlung|osusume;ていくあうと|zum Mitnehmen|teikuauto;おかわり|Nachschlag / Nachfüllen|okawari;おしぼり|feuchtes Handtuch|oshibori;めのまえ|direkt davor|me no mae;ていしょく|Tagesmenü / Set|teishoku;どんぶり|Reisschüsselgericht|donburi;らーめん|Ramen-Nudelsuppe|raamen;うどん|Udon-Nudeln|udon;そば|Soba-Nudeln|soba;おにぎり|Reisball|onigiri;べんとう|Bento-Box|bentou;からあげ|frittiertes Hähnchen|karaage;とんかつ|paniertes Schweineschnitzel|tonkatsu;ぎょうざ|Teigtaschen|gyouza;おこのみやき|japanischer Pfannkuchen|okonomiyaki;たこやき|Oktopusbällchen|takoyaki;みそしる|Misosuppe|misoshiru;からい|scharf|karai;しょっぱい|salzig|shoppai;すっぱい|sauer|suppai;にがい|bitter|nigai;あまい|süß|amai;うまい|lecker (umgangsspr.)|umai;まずい|nicht lecker|mazui;おなかいっぱい|satt sein|onaka ippai;のどがかわく|Durst haben|nodo ga kawaku;あじ|Geschmack|aji;ざいりょう|Zutat|zairyou;あれるぎー|Allergie|arerugii;きつえんせき|Raucherplatz|kitsuenseki;きんえんせき|Nichtraucherplatz|kinenseki;よやくせき|reservierter Platz|yoyakuseki;まんせき|voll besetzt|manseki;まもなく|gleich / bald|mamonaku;すぷーん|Löffel|supuun;ふぉーく|Gabel|fooku;ないふ|Messer|naifu;はしおき|Stäbchenablage|hashioki;しょうゆ|Sojasauce|shoyu;わさび|Wasabi|wasabi;さとう|Zucker|satou;しお|Salz|shio;こしょう|Pfeffer|koshou;びーる|Bier|biiru;あいす|Eis / Eiskaffee|aisu;ほっと|heiß (Getränk)|hotto;べつべつに|getrennt (bezahlen)|betsubetsu ni`],
- ['everyday_digital','📱','Smartphone & Internet',`すまほ|Smartphone|sumaho;じゅうでん|Aufladen|juuden;じゅうでんき|Ladegerät|juudenki;ばってりー|Akku / Batterie|batterii;わいふぁい|WLAN|waifai;あぷり|App|apuri;ぱすわーど|Passwort|pasuwaado;あかうんと|Konto / Account|akaunto;ろぐいん|Anmelden|roguin;ろぐあうと|Abmelden|roguauto;へんしん|Antwort (Nachricht)|henshin;つうち|Benachrichtigung|tsuuchi;すくしょ|Screenshot|sukusho;けんさく|Suche|kensaku;どうが|Video|douga;がぞう|Bild / Grafik|gazo;こめんと|Kommentar|komento;ふぉろー|Folgen|foroo;いいね|Gefällt mir / Like|iine;しゃしんをとる|ein Foto machen|shashin o toru;そうしん|Senden|soushin;じゅしん|Empfangen|jushin;あっぷろーど|Hochladen|appuroodo;だうんろーど|Herunterladen|daunroodo;りんく|Link|rinku;ぶっくまーく|Lesezeichen|bukkumaaku;うぃるす|Virus|wirusu;ばっくあっぷ|Datensicherung|bakkuappu;あっぷでーと|Update|appudeeto;さいきどう|Neustart|saikidou;まなーもーど|Lautlos-Modus|manaamoodo;きないもーど|Flugmodus|kinaimoodo;おんせい|Ton / Audio|onsei;まいく|Mikrofon|maiku;いあほん|Kopfhörer|iahon;すぴーかー|Lautsprecher|supiikaa;がめん|Bildschirm|gamen;きーぼーど|Tastatur|kiiboodo;くりっく|Klick|kurikku;たっぷ|Tippen (Touch)|tappu;すくろーる|Scrollen|sukurooru;しぇあ|Teilen|shea;えらー|Fehler|eraa;せってい|Einstellungen|settei;めもり|Speicherplatz|memori;つうわ|Telefonat|tsuuwa;でんぱ|Empfang / Signal|denpa;けいたい|Handy|keitai;ちゃっと|Chat|chatto;おんらいん|Online|onrain`],
- ['everyday_smalltalk','💬','Smalltalk & Ausdrücke',`すごい|toll / krass|sugoi;やばい|krass / heftig (ugs.)|yabai;かっこいい|cool / gutaussehend|kakkoii;かわいい|niedlich|kawaii;はずかしい|peinlich / schüchtern|hazukashii;なつかしい|nostalgisch|natsukashii;めんどうくさい|lästig / umständlich|mendoukusai;もったいない|zu schade / Verschwendung|mottainai;さすが|typisch / wie erwartet!|sasuga;なるほど|aha / verstehe|naruhodo;たしかに|stimmt / tatsächlich|tashikani;ちなみに|übrigens|chinamini;とりあえず|erstmal|toriaezu;せっかく| extra / da man schon mal|sekkaku;やっぱり|wie gedacht / doch|yappari;まじで|echt jetzt? (ugs.)|majide;ほんとうに|wirklich|hontou ni;うそ|Lüge / echt nicht?|uso;すごいね|wow, toll!|sugoi ne;がんばって|gib dein Bestes!|ganbatte;おつかれ|gute Arbeit (ugs.)|otsukare;おだいじに|gute Besserung|odaiji ni;きをつけて|pass auf dich auf|ki o tsukete;おめでとう|Herzlichen Glückwunsch|omedetou;おかげさまで|dank dir / zum Glück|okagesama de;しょうがない|kann man nichts machen|shouganai;だいじょうぶ|alles okay|daijoubu;ざんねん|schade|zannen;たのしみ|ich freue mich drauf|tanoshimi;びっくり|überrascht|bikkuri;あんしん|erleichtert|anshin;しんぱい|besorgt|shinpai;むり|unmöglich / zu viel|muri;ちょうどいい|genau richtig|choudo ii;べつに|nicht besonders|betsu ni;まあまあ|so lala|maamaa;たぶん|vielleicht / wahrscheinlich|tabun;もちろん|natürlich|mochiron;じつは|ehrlich gesagt / eigentlich|jitsu wa;たとえば|zum Beispiel|tatoeba;やっぱりね|hab ich's doch gedacht|yappari ne;そうそう|ja genau|sousou;なるほどね|ah, verstehe|naruhodo ne;よかった|gut gelaufen / zum Glück|yokatta;たいへん|anstrengend / schwierig|taihen;ひま|nichts zu tun / frei|hima;いそがしい|beschäftigt|isogashii;ねむい|müde / schläfrig|nemui;つかれた|erschöpft|tsukareta;おなかすいた|ich habe Hunger|onaka suita;うらやましい|beneidenswert|urayamashii;やさしい|nett / sanft|yasashii;きびしい|streng|kibishii;おもしろい|lustig / interessant|omoshiroi;つまらない|langweilig|tsumaranai;うるさい|laut / nervig|urusai;しずか|ruhig|shizuka;きれい|hübsch / sauber|kirei;きたない|schmutzig|kitanai;ふしぎ|seltsam / rätselhaft|fushigi`],
- ['everyday_verbs','🏃','Wichtige Alltagsverben',`さがす|suchen|sagasu;みつける|finden|mitsukeru;おもいだす|sich erinnern|omoidasu;きめる|entscheiden|kimeru;かたづける|aufräumen|katazukeru;ならぶ|sich anstellen|narabu;まにあう|rechtzeitig ankommen|maniau;おくれる|zu spät kommen|okureru;のりかえる|umsteigen|norikaeru;あずける|abgeben / verwahren lassen|azukeru;ことわる|ablehnen|kotowaru;さそう|einladen|sasou;すてる|wegwerfen|suteru;ひろう|aufheben|hirou;ふく|abwischen|fuku;みがく|putzen (Zähne/Schuhe)|migaku;かわかす|trocknen|kawakasu;ぬれる|nass werden|nureru;たたむ|falten|tatamu;かける|aufhängen / anrufen|kakeru;とどける|liefern / bringen|todokeru;うけとる|entgegennehmen|uketoru;はらう|bezahlen|harau;かえす|zurückgeben|kaesu;かりる|ausleihen|kariru;かす|verleihen|kasu;なおす|reparieren / korrigieren|naosu;つかう|benutzen|tsukau;えらぶ|auswählen|erabu;くらべる|vergleichen|kuraberu;ためす|ausprobieren|tamesu;まぜる|mischen|mazeru;きる|schneiden|kiru;やく|braten / backen|yaku;にる|köcheln|niru;むす|dämpfen|musu;ひやす|kühlen|hiyasu;あたためる|aufwärmen|atatameru;わかす|aufkochen (Wasser)|wakasu;のる|einsteigen / fahren|noru;おりる|aussteigen|oriru;わたる|überqueren|wataru;まがる|abbiegen|magaru;すすむ|vorangehen|susumu;もどる|zurückkehren|modoru;とまる|stehen bleiben / übernachten|tomaru;あつめる|sammeln|atsumeru;わける|teilen / sortieren|wakeru;つづける|fortsetzen|tsuzukeru;やめる|aufhören / kündigen|yameru;なれる|sich gewöhnen|nareru;おぼえる|sich merken|oboeru;わすれる|vergessen|wasureru;てつだう|helfen|tetsudau;たのむ|bitten|tanomu;まもる|schützen / einhalten|mamoru;おくる|senden / begleiten|okuru;むかえる|abholen / begrüßen|mukaeru;ならう|lernen (von jemandem)|narau;おしえる|lehren / zeigen|oshieru`],
- ['everyday_health','🩺','Apotheke & Befinden',`ねつ|Fieber|netsu;せき|Husten|seki;はなみず|laufende Nase|hanamizu;かたこり|Schulterverspannung|katakori;ずつう|Kopfschmerzen|zutsuu;ふくつう|Bauchschmerzen|fukutsuu;のどのいたみ|Halsschmerzen|nodo no itami;めまい|Schwindel|memai;はきけ|Übelkeit|hakike;やけど|Verbrennung|yakedo;きりきず|Schnittwunde|kirikizu;あざ|blauer Fleck|aza;ばんそうこう|Pflaster|bansoukou;ほうたい|Verband|houtai;たいおんけい|Fieberthermometer|taionkei;かふんしょう|Heuschnupfen|kafunshou;かぜぐすり|Erkältungsmittel|kazegusuri;いたみどめ|Schmerzmittel|itamidome;めぐすり|Augentropfen|megusuri;うがいぐすり|Gurgellösung|ugaigusuri;しっぷ|Schmerzpflaster|shippu;しょほうせん|Rezept (Arzt)|shohousen;やっきょく|Apotheke|yakkyoku;ふつかよい|Kater (Alkohol)|futsukayoi;ねぶそく|Schlafmangel|nebusoku;たいちょう|körperliche Verfassung|taichou;たいちょうふりょう|Unwohlsein|taichou furyou;いんふるえんざ|Grippe|infuruenza;ねんざ|Verstauchung|nenza;こっせつ|Knochenbruch|kossetsu;じんましん|Nesselsucht|jinmashin;かゆい|juckend|kayui;しびれる|taub werden / kribbeln|shibireru;つる|einen Krampf haben|tsuru;くしゃみ|Niesen|kushami;あくび|Gähnen|akubi;いびき|Schnarchen|ibiki;しゃっくり|Schluckauf|shakkuri;おうと|Erbrechen|outo;げり|Durchfall|geri;べんぴ|Verstopfung|benpi;けんさ|Untersuchung|kensa;ちゅうしゃ|Spritze / Impfung|chuusha;わくちん|Impfstoff|wakuchin;しんだい|Krankenbett|shindai`],
- ['everyday_leisure','⚽','Sport, Freizeit & Kultur',`さっかー|Fußball|sakkaa;やきゅう|Baseball|yakyuu;ばすけっと|Basketball|basuketto;てにす|Tennis|tenisu;ばどみんとん|Badminton|badominton;たっきゅう|Tischtennis|takkyuu;じょぎんぐ|Joggen|jogingu;じむ|Fitnessstudio|jimu;とざん|Bergwandern|tozan;きゃんぷ|Camping|kyanpu;ぴくにっく|Picknick|pikunikku;さいくりんぐ|Radfahren|saikuringu;すいえい|Schwimmen|suiei;すきー|Skifahren|sukii;すのぼ|Snowboard|sunobo;まんが|Manga|manga;あにめ|Anime|anime;からおけ|Karaoke|karaoke;どらいぶ|Autofahrt / Ausflug|doraibu;さんぽ|Spaziergang|sanpo;しあい|Spiel / Match|shiai;ちーむ|Team|chiimu;せんしゅ|Sportler/in|senshu;れんしゅう|Training|renshuu;おうえん|Anfeuern|ouen;こうえん|Park|kouen;びじゅつかん|Kunstmuseum|bijutsukan;はくぶつかん|Museum|hakubutsukan;すいぞくかん|Aquarium|suizokukan;どうぶつえん|Zoo|doubutsuen;ゆうえんち|Freizeitpark|yuuenchi;えいがかん|Kino|eigakan;らいぶ|Live-Konzert|raibu;ふぇす|Festival|fesu;げーむ|Spiel / Videospiel|geemu;ぼーどげーむ|Brettspiel|boodogeemu;どくしょ|Lesen (Hobby)|dokusho;つり|Angeln|tsuri;りょこう|Reise|ryokou;おまつり|Volksfest|omatsuri;はなび|Feuerwerk|hanabi;はなみ|Kirschblüten-Schauen|hanami;もみじがり|Herbstlaub-Schauen|momijigari;おんせん|heiße Quelle|onsen;よが|Yoga|yoga`],
- ['everyday_home','🛒','Konbini & Haushalt',`こんびに|Convenience Store|konbini;れじ|Kasse|reji;れしーと|Kassenbon|reshiito;わりびき|Rabatt|waribiki;はんがく|halber Preis|hangaku;うりきれ|ausverkauft|urikire;しちゃく|Anprobe|shichaku;せいさん|Bezahlen / Abrechnung|seisan;ぽいんとかーど|Bonuskarte|pointokaado;えこばっぐ|Stofftasche|ekobaggu;せんたくき|Waschmaschine|sentakuki;そうじき|Staubsauger|soujiki;でんしれんじ|Mikrowelle|denshirenji;れいぞうこ|Kühlschrank|reizouko;すいはんき|Reiskocher|suihanki;えあこん|Klimaanlage|eakon;どらいやー|Föhn|doraiyaa;もえるごみ|brennbarer Müll|moeru gomi;もえないごみ|nicht brennbarer Müll|moenai gomi;しげんごみ|Wertstoffmüll|shigen gomi;たくはいびん|Paketdienst|takuhaibin;さいはいさつ|Neuzustellung|saihaitsu;ぽすと|Briefkasten|posuto;ゆうびんきょく|Postamt|yuubinkyoku;ぎんこう|Bank|ginkou;えーてぃーえむ|Geldautomat|eetiiemu;やちん|Miete|yachin;しききん|Kaution|shikikin;れいきん|Schlüsselgeld|reikin;すいどう|Wasserversorgung|suidou;がすだい|Gasrechnung|gasudai;でんきだい|Stromrechnung|denkidai;せんざい|Wasch-/Spülmittel|senzai;すぽんじ|Schwamm|suponji;てぃっしゅ|Taschentuch / Kosmetiktuch|tisshu;といれっとぺーぱー|Toilettenpapier|toirettopeepaa;しゃんぷー|Shampoo|shanpuu;はぶらし|Zahnbürste|haburashi;はみがきこ|Zahnpasta|hamigakiko;せっけん|Seife|sekken;ごみぶくろ|Müllbeutel|gomibukuro;ふとん|Futon|futon;まくら|Kissen|makura;しーつ|Bettlaken|shiitsu;かーてん|Vorhang|kaaten;こんせんと|Steckdose|konsento;すいっち|Schalter|suitchi;だんぼーる|Karton|danbooru;はさみ|Schere|hasami;のり|Klebstoff|nori`],
- ['everyday_travel','🚄','Bahn, Reisen & Hotel',`かいさつ|Ticketschranke|kaisatsu;しんかんせん|Shinkansen-Schnellzug|shinkansen;とっきゅう|Schnellzug (Limited Express)|tokkyuu;きゅうこう|Eilzug|kyuukou;かくえきていしゃ|Regionalzug (hält überall)|kakuekiteisha;しゅうでん|letzter Zug|shuuden;しはつ|erster Zug|shihatsu;まんいんでんしゃ|überfüllter Zug|man'in densha;じゆうせき|freier Sitzplatz|jiyuuseki;していせき|reservierter Sitzplatz|shiteiseki;ぐりーんしゃ|First-Class-Wagen|guriinsha;こいんろっかー|Münzschließfach|koin rokkaa;ろてんぶろ|Freiluftbad|rotenburo;ゆかた|Yukata (Sommerkimono)|yukata;おみやげ|Souvenir / Mitbringsel|omiyage;あんないじょ|Touristeninformation|annaijo;みちじゅん|Wegbeschreibung|michijun;とほ|zu Fuß|toho;ていきけん|Zeitkarte|teikiken;すいか|Suica / IC-Karte|suika;ちゃーじ|Aufladen (IC-Karte)|chaaji;まどぐち|Schalter|madoguchi;ほーむ|Bahnsteig|hoomu;のりば|Abfahrtsstelle|noriba;でぐち|Ausgang|deguchi;いりぐち|Eingang|iriguchi;りょうがえ|Geldwechsel|ryougae;ぱすぽーと|Reisepass|pasupooto;びざ|Visum|biza;にゅうこく|Einreise|nyuukoku;しゅっこく|Ausreise|shukkoku;ぜいかん|Zoll|zeikan;てにもつ|Handgepäck|tenimotsu;すーつけーす|Koffer|suutsukeesu;ちぇっくいん|Check-in|chekkuin;ちぇっくあうと|Check-out|chekkuauto;ふろんと|Rezeption|furonto;かーどきー|Schlüsselkarte|kaadokii;あめにてぃ|Hotel-Pflegeartikel|ameniti;ちょうしょく|Frühstück|choushoku;ばいきんぐ|Buffet|baikingu;えれべーたー|Aufzug|erebeetaa;えすかれーたー|Rolltreppe|esukareetaa;こうばん|Polizeiposten|kouban;とっきゅうちけっと|Zuschlagticket|tokkyuuchiketto`],
- ['everyday_anime','🎬','Anime & Manga',`しゅじんこう|Hauptfigur / Protagonist|shujinkou;きゃら|Charakter|kyara;せいゆう|Synchronsprecher/in|seiyuu;じまく|Untertitel|jimaku;ふきかえ|Synchronfassung|fukikae;おーぷにんぐ|Opening / Vorspann|oopuningu;えんでぃんぐ|Ending / Abspann|endingu;じかいよこく|Vorschau nächste Folge|jikai yokoku;わ|Folge / Episode|wa;まき|Band (Manga)|maki;さいしゅうかい|letzte Folge / Finale|saishuukai;ぞくへん|Fortsetzung|zokuhen;げきじょうばん|Kinofilm-Version|gekijouban;げんさく|Originalvorlage|gensaku;さくが|Animation / Zeichenstil|sakuga;こま|Panel (Manga)|koma;ふきだし|Sprechblase|fukidashi;おし|Lieblingscharakter / Favorit|oshi;おたく|Fan / Enthusiast|otaku;こすぷれ|Cosplay|kosupure;ぐっず|Merchandise|guzzu;ふぃぎゅあ|Sammelfigur|figyua;ぱろでぃ|Parodie|parodi;ねたばれ|Spoiler|netabare;せりふ|Dialogzeile / Spruch|serifu;めいげん|berühmtes Zitat|meigen;てき|Gegner / Feind|teki;ぼす|Boss / Endgegner|bosu;なかま|Kamerad / Verbündeter|nakama;ゆうじょう|Freundschaft|yuujou;らいばる|Rivale / Rivalin|raibaru;まほう|Magie|mahou;いせかい|andere Welt (Isekai)|isekai;しょうねん|Shōnen (Jungen-Genre)|shounen;しょうじょ|Shōjo (Mädchen-Genre)|shoujo;あいどる|Idol|aidoru;えいがのかんどー|bewegendes Ende|eiga no kandoo;わらえる|zum Lachen|waraeru;こわい|gruselig|kowai;せつない|bittersüß / wehmütig|setsunai;かんどう|tief bewegt|kandou;はまる|süchtig werden / eintauchen|hamaru;いっきみ|Binge-Watching|ikkimi;れんさい|Serie / Fortsetzungsreihe|rensai;かんけつ|abgeschlossen|kanketsu;しんさく|Neuerscheinung|shinsaku;だいほん|Drehbuch|daihon;えほん|Bilderbuch|ehon;まんがきっさ|Manga-Café|manga kissa;いべんと|Event / Convention|ibento`],
- ['everyday_gaming','🎮','Gaming & Esports',`こんとろーらー|Controller|kontorooraa;せーぶ|Speichern|seebu;ろーど|Laden|roodo;りせっと|Zurücksetzen|risetto;くりあ|Geschafft / Durchgespielt|kuria;げーむおーばー|Game Over|geemu oobaa;れべるあっぷ|Level-Up|reberu appu;けいけんち|Erfahrungspunkte (XP)|keikenchi;すきる|Fähigkeit / Skill|sukiru;あいてむ|Item / Gegenstand|aitemu;そうび|Ausrüstung|soubi;ぶき|Waffe|buki;ぼうぐ|Rüstung|bougu;たいりょく|Lebenspunkte (HP)|tairyoku;かいふく|Heilung|kaifuku;こうげき|Angriff|kougeki;ぼうぎょ|Verteidigung|bougyo;かいひ|Ausweichen|kaihi;だめーじ|Schaden|dameeji;だんじょん|Dungeon|danjon;くえすと|Quest / Aufgabe|kuesuto;みっしょん|Mission|misshon;がちゃ|Gacha / Ziehungsmechanik|gacha;れあ|selten (Rare)|rea;かきん|In-App-Kauf|kakin;まるちぷれい|Multiplayer|maruchipurei;そーろぷれい|Singleplayer|sooropurei;こーぷ|Koop-Modus|koopu;らんく|Rang / Rank|ranku;らんきんぐ|Rangliste|rankingu;れーと|Rating / Wertung|reeto;さーばー|Server|saabaa;らぐ|Lag / Verzögerung|ragu;ばぐ|Bug / Programmfehler|bagu;ちーと|Cheat|chiito;ぱっち|Patch / Update|patchi;はいしん|Livestream|haishin;じっきょう|Let's Play / Kommentar|jikkyou;ぷろげーまー|Pro-Gamer|purogeemaa;たーん|Spielzug / Runde|taan;かち|Sieg|kachi;まけ|Niederlage|make;ひきわけ|Unentschieden|hikiwake;ぎるど|Gilde / Clan|girudo;ぱーてぃー|Gruppe / Party|paatii;ぼいすちゃっと|Voice-Chat|boisu chatto;すきん|Skin / Aussehen|sukin;すてーじ|Stage / Level|steeji;すぽーん|Spawn / Erscheinen|supoon;りすぽーん|Respawn / Wiederbelebung|risupoon`],
- ['everyday_friends','🤝','Freunde, Treffen & Gefühle',`まちあわせ|Treffpunkt / Verabredung|machiawase;やくそく|Versprechen / Termin|yakusoku;れんらく|Kontakt / Nachricht|renraku;おつかれさま|gute Arbeit / danke für die Mühe|otsukaresama;おひさしぶり|lange nicht gesehen|ohisashiburi;またあした|bis morgen|mata ashita;またね|bis bald|mata ne;よろしく|freut mich / auf gute Zusammenarbeit|yoroshiku;ほんき|ernst gemeint|honki;じょうだん|Scherz / Witz|joudan;ひみつ|Geheimnis|himitsu;しんゆう|bester Freund / beste Freundin|shinyuu;なかよし|eng befreundet|nakayoshi;けんか|Streit|kenka;なかなおり|Versöhnung|nakanaori;あやまる|sich entschuldigen|ayamaru;ゆるす|verzeihen|yurusu;ほめる|loben|homeru;おこる|wütend werden|okoru;わらい|Lachen|warai;なみだ|Träne|namida;えがお|Lächeln|egao;きもち|Gefühl|kimochi;きぶん|Laune / Stimmung|kibun;ごきげん|gute Laune|gokigen;いじわる|gemein|ijiwaru;しんせつ|freundlich / hilfsbereit|shinsetsu;まじめ|ernst / fleißig|majime;のんき|sorglos|nonki;あかるい|fröhlich / offen|akarui;おとなしい|ruhig / zurückhaltend|otonashii;おもしろい|witzig / interessant|omoshiroi;つまらない|langweilig|tsumaranai;さみしい|einsam|samishii;うれしい|froh|ureshii;かなしい|traurig|kanashii;くやしい|ärgerlich / frustriert|kuyashii;うらやましい|neidisch / beneidenswert|urayamashii;ほっとする|erleichtert sein|hotto suru;あせる|nervös / in Eile sein|aseru;おちつく|sich beruhigen|ochitsuku;なぐさめる|trösten|nagusameru;はげます|aufmuntern|hagemasu;たのしむ|genießen|tanoshimu;よろこぶ|sich freuen|yorokobu;おどろく|staunen|odoroku;なつかしい|erinnert an früher|natsukashii;こいしい|vermissen / sehnsüchtig|koishii;きになる|interessiert sein / im Kopf haben|ki ni naru;すき|mögen|suki`],
- ['everyday_weather','🌦️','Wetter, Natur & Jahreszeiten',`てんきよほう|Wettervorhersage|tenki yohou;はれ|sonnig / klar|hare;くもり|bewölkt|kumori;こさめ|Nieselregen|kosame;おおあめ|Starkregen|ooame;ゆき|Schnee|yuki;ふぶき|Schneesturm|fubuki;かぜ|Wind|kaze;たいふう|Taifun|taifuu;かみなり|Donner / Blitz|kaminari;にじ|Regenbogen|niji;きり|Nebel|kiri;つゆ|Regenzeit|tsuyu;きおん|Temperatur|kion;しつど|Luftfeuchtigkeit|shitsudo;むしあつい|schwül|mushiatsui;すずしい|kühl / angenehm|suzushii;あたたかい|warm|atatakai;さむい|kalt|samui;つめたい|eisig / kalt (Berührung)|tsumetai;あつい|heiß|atsui;ひざし|Sonnenschein|hizashi;かげ|Schatten|kage;たいよう|Sonne|taiyou;つき|Mond|tsuki;ほし|Stern|hoshi;そら|Himmel|sora;くも|Wolke|kumo;うみ|Meer|umi;かわ|Fluss|kawa;みずうみ|See|mizuumi;やま|Berg|yama;もり|Wald|mori;はやし|Wäldchen|hayashi;たに|Tal|tani;しま|Insel|shima;かいがん|Küste / Strand|kaigan;さばく|Wüste|sabaku;たき|Wasserfall|taki;いけ|Teich|ike;はな|Blume|hana;さくら|Kirschblüte|sakura;もみじ|Ahorn / Herbstlaub|momiji;くさ|Gras|kusa;き|Baum|ki;はっぱ|Blatt|happa;いし|Stein|ishi;すな|Sand|suna;つち|Erde|tsuchi;ひかり|Licht|hikari`],
- ['everyday_jp_culture','⛩️','Japan-Urlaub & Kultur',`じんじゃ|Schrein|jinja;おてら|Tempel|otera;とりい|Torii (Schreintor)|torii;おみくじ|Orakelzettel|omikuji;おまもり|Glücksbringer|omamori;おせんこう|Räucherstäbchen|osenkou;ごしゅいんちょう|Stempelbuch (Schrein/Tempel)|goshuinchou;さどう|Teezeremonie|sadou;まっちゃ|Matcha (Grüntee)|matcha;きもの|Kimono|kimono;たたみ|Tatami-Matte|tatami;ふすま|Schiebetür (Papier/Holz)|fusuma;しょうじ|Shoji-Schiebetür|shouji;げんかん|Eingangsbereich|genkan;いざかや|Izakaya (japanische Kneipe)|izakaya;やたい|Straßenstand|yatai;よいち|Nachtmarkt|yoichi;おしろ|Burg|oshiro;ていえん|japanischer Garten|teien;でんとう|Tradition|dentou;まなー|Etikette / Benehmen|manaa;くつをぬぐ|Schuhe ausziehen|kutsu o nugu;おじぎ|Verbeugung|ojigi;ちっぷ|Trinkgeld|chippu;めんぜい|steuerfrei|menzei;おみやげや|Souvenirladen|omiyageya;じどうはんばいき|Getränkeautomat|jidouhanbaiki;がちゃぽん|Kapselspielzeug|gachapon;げーむせんたー|Spielhalle|geemu sentaa;ぷりくら|Fotobox (Purikura)|purikura;ねこかふぇ|Katzencafé|nekokafe;てんぼうだい|Aussichtsplattform|tenboudai;ひがえり|Tagesausflug|higaeri;しゅうゆう|Rundreise|shuuyuu;かんこうち|Sehenswürdigkeit|kankouchi;がいどぶっく|Reiseführer (Buch)|gaidobukku;ぱんふれっと|Prospekt / Flyer|panfuretto;えいぎょうじかん|Öffnungszeiten|eigyou jikan;ていきゅうび|Ruhetag|teikyuubi;にゅうじょうりょう|Eintrittsgeld|nyuujouryou;さつえいきんし|Fotoverbot|satsuei kinshi;ぎょうれつ|Warteschlange|gyouretsu;あなば|Geheimtipp|anaba;すたんぷ|Stempel|sutanpu;ちょうちん|Laterne|chouchin`],
- ['everyday_airport','✈️','Flughafen, Flug & Mietwagen',`くうこう|Flughafen|kuukou;たーみなる|Terminal|taaminaru;こうくうがいしゃ|Fluggesellschaft|koukuugaisha;ちょっこうびん|Direktflug|chokkoubin;のりつぎびん|Umsteigeflug|noritsugibin;びんめい|Flugnummer|binmei;とうじょうけん|Bordkarte|toujouken;とうじょうぐち|Flugsteig / Gate|toujouguchi;ほあんけんさ|Sicherheitskontrolle|hoan kensa;にもつあずけ|Gepäckaufgabe|nimotsu azuke;てにもつうけとりじょ|Gepäckausgabe|tenimotsu uketorijo;ちょうかにもつ|Übergepäck|chouka nimotsu;わすれものじょ|Fundbüro|wasuremonojo;ちえん|Verspätung|chien;けっこう|Flugausfall / Annullierung|kekkou;しゅっぱつ|Abflug / Abfahrt|shuppatsu;とうちゃく|Ankunft|touchaku;りりく|Start (Flugzeug)|ririku;ちゃくりく|Landung|chakuriku;まどがわせき|Fensterplatz|madogawaseki;つうろがわせき|Gangplatz|tsuurogawaseki;しーとべると|Sicherheitsgurt|shiitoberuto;きないしょく|Bordmahlzeit|kinaishoku;きゃくしつ|Flugzeugkabine|kyakushitsu;きゃくしつじょうむいん|Flugbegleiter/in|kyakushitsu joumuin;じさ|Zeitverschiebung|jisa;じさぼけ|Jetlag|jisaboke;めんぜいてん|Duty-Free-Shop|menzeiten;らうんじ|Lounge|raunji;れんたかー|Mietwagen|rentakaa;うんてんめんきょしょう|Führerschein|unten menkyoshou;こくさいめんきょ|internationaler Führerschein|kokusai menkyo;ほけん|Versicherung|hoken;かーなび|Navigationsgerät|kaanabi;がそりんすたんど|Tankstelle|gasorin sutando;まんたん|voller Tank|mantan;こうそくどうろ|Autobahn|kousoku douro;つうこうりょう|Mautgebühr|tsuukouryou;ちゅうしゃじょう|Parkplatz|chuushajou;ちゅうしゃりょう|Parkgebühr|chuusharyou;じゅうたい|Stau|juutai;いっぽうつうこう|Einbahnstraße|ippou tsuukou;ひだりがわつうこう|Linksverkehr|hidarigawa tsuukou;ちゃいるどしーと|Kindersitz|chairudoshiito;へんきゃく|Rückgabe|henkyaku`],
- ['everyday_cooking','🍳','Kochen, Zutaten & Supermarkt',`すーぱー|Supermarkt|suupaa;かーと|Einkaufswagen|kaato;かご|Einkaufskorb|kago;とくばい|Sonderangebot|tokubai;しょうみきげん|Mindesthaltbarkeitsdatum|shoumi kigen;しょうひきげん|Verbrauchsdatum|shouhi kigen;しんせん|frisch|shinsen;れいとうしょくひん|Tiefkühlkost|reitou shokuhin;おそうざい|Fertiggericht / Beilage|osouzai;にく|Fleisch|niku;ぎゅうにく|Rindfleisch|gyuuniku;ぶたにく|Schweinefleisch|butaniku;とりにく|Hähnchenfleisch|toriniku;さかな|Fisch|sakana;えび|Garnele|ebi;たまご|Ei|tamago;ぎゅうにゅう|Milch|gyuunyuu;ちーず|Käse|chiizu;ばたー|Butter|bataa;よーぐると|Joghurt|yooguruto;ぱん|Brot|pan;こめ|Reis (ungekocht)|kome;こむぎこ|Mehl|komugiko;やさい|Gemüse|yasai;たまねぎ|Zwiebel|tamanegi;にんじん|Karotte|ninjin;じゃがいも|Kartoffel|jagaimo;とまと|Tomate|tomato;きゅうり|Gurke|kyuuri;きゃべつ|Kohl|kyabetsu;にんにく|Knoblauch|ninniku;しょうが|Ingwer|shouga;くだもの|Obst|kudamono;りんご|Apfel|ringo;ばなな|Banane|banana;いちご|Erdbeere|ichigo;ふらいぱん|Bratpfanne|furaipan;なべ|Kochtopf|nabe;まないた|Schneidebrett|manaita;ほうちょう|Küchenmesser|houchou;ぼうる|Schüssel|bouru;さらだゆ|Speiseöl|saradayu;す|Essig|su;みそ|Miso-Paste|miso;れしぴ|Rezept|reshipi`],
- ['everyday_style','💈','Mode, Aussehen & Friseur',`びよういん|Friseursalon|biyouin;かっと|Haarschnitt|katto;からー|Haare färben|karaa;ぱーま|Dauerwelle|paama;まえがみ|Pony|maegami;けさきをきる|Spitzen schneiden|kesaki o kiru;しゃんぷー|Haare waschen / Shampoo|shanpuu;ぶろー|Föhnen|buroo;せっと|Styling|setto;かみがた|Frisur|kamigata;しょーと|kurze Haare|shooto;ろんぐ|lange Haare|rongu;すとれーと|glattes Haar|sutoreeto;くせげ|lockiges / welliges Haar|kusege;ひげ|Bart|hige;そる|rasieren|soru;めがね|Brille|megane;こんたくと|Kontaktlinsen|kontakuto;さんぐらす|Sonnenbrille|sangurasu;めいく|Make-up|meiku;くちべに|Lippenstift|kuchibeni;ひやけどめ|Sonnencreme|hiyakedome;こうすい|Parfüm|kousui;すきんけあ|Hautpflege|sukinkea;さいず|Größe|saizu;きつい|eng / zu straff|kitsui;ゆるい|locker / weit|yurui;にあう|gut stehen / passen|niau;おしゃれ|modisch / schick|oshare;かじゅある|lässig / casual|kajuaru;ふぉーまる|formell / elegant|foomaru;てぃーしゃつ|T-Shirt|tiishatsu;しゃつ|Hemd / Bluse|shatsu;せーたー|Pullover|seetaa;じゃけっと|Jacke|jaketto;こーと|Mantel|kooto;ずぼん|Hose|zubon;じーんず|Jeans|jiinzu;すかーと|Rock|sukaato;わんぴーす|Kleid|wanpiisu;すにーかー|Sneaker|suniikaa;ぶーつ|Stiefel|buutsu;かばん|Tasche|kaban;りゅっく|Rucksack|ryukku;あくせさりー|Accessoire|akusesarii`],
- ['everyday_work_uni','💻','Moderner Arbeits- & Uni-Alltag',`りもーとわーく|Homeoffice / Remote-Arbeit|rimooto waaku;てれわーく|Telearbeit|terewaaku;おんらいんかいぎ|Online-Meeting|onrain kaigi;がめんきょうゆう|Bildschirm teilen|gamen kyouyuu;みゅーと|stumm schalten|myuuto;しめきり|Frist / Deadline|shimekiri;たすく|Aufgabe / Task|tasuku;すけじゅーる|Zeitplan|sukejuuru;ぷれぜん|Präsentation|purezen;すらいど|Folien|suraido;ぎじろく|Protokoll|gijiroku;れぽーと|Bericht / Hausarbeit|repooto;そつろん|Abschlussarbeit|sotsuron;こうぎ|Vorlesung|kougi;ぜみ|Seminar|zemi;たんい|Leistungspunkt / Credit|tan'i;じかんわり|Stundenplan|jikanwari;きゅうこう|Vorlesungsausfall|kyuukou;どうきゅうせい|Kommilitone / Mitschüler|doukyuusei;きょうじゅ|Professor/in|kyouju;としょかん|Bibliothek|toshokan;がくしょく|Mensa|gakushoku;がくせいしょう|Studentenausweis|gakuseishou;ばいと|Nebenjob|baito;しふと|Schichtplan|shifuto;じきゅう|Stundenlohn|jikyuu;ざんぎょう|Überstunden|zangyou;ゆうきゅう|bezahlter Urlaub|yuukyuu;びょうけつ|Krankmeldung|byouketsu;きゅうけい|Pause|kyuukei;どうりょう|Kollege / Kollegin|douryou;じょうし|Vorgesetzter / Chef|joushi;いんたーん|Praktikum|intaan;おうぼ|Bewerbung|oubo;りれきしょ|Lebenslauf|rirekisho;めんせつ|Vorstellungsgespräch|mensetsu;ないてい|Jobzusage|naitei;きゅうりょう|Gehalt|kyuuryou;ぷろじぇくと|Projekt|purojekuto;しんちょく|Fortschritt|shinchoku;ふぃーどばっく|Feedback|fiidobakku;ぶれすと|Brainstorming|buresuto;ふぉるだ|Ordner|foruda;ふぁいる|Datei|fairu;てんぷ|Anhang|tenpu`],
- ['everyday_connectors','🔗','Füllwörter, Verbinder & Reaktionen',`えっと|ähm / mal sehen|etto;あのう|entschuldigen Sie / ähm|anou;まあ|naja / also|maa;なんか|irgendwie / so|nanka;ちょっと|kurz / ein bisschen / mal|chotto;つまり|also / mit anderen Worten|tsumari;ようするに|kurz gesagt / im Grunde|yousuru ni;しかも|außerdem / obendrein|shikamo;それに|dazu / überdies|soreni;だから|deshalb / deswegen|dakara;だって|weil / aber (begründend)|datte;それで|und dann / deshalb|sorede;だけど|aber / jedoch|dakedo;ところで|übrigens / à propos|tokorode;そもそも|überhaupt / von Anfang an|somosomo;さすがに|wirklich / wie zu erwarten|sasugani;まさか|unmöglich / doch nicht etwa|masaka;とにかく|jedenfalls / wie auch immer|tonikaku;いちおう|vorsichtshalber / erstmal|ichiou;わざわざ|extra / eigens|wazawaza;なんとなく|irgendwie (aus dem Bauch)|nantonaku;けっこう|ziemlich / nein danke|kekkou;わりと|relativ / ziemlich|warito;めちゃくちゃ|extrem / total (ugs.)|mechakucha;ぜんぜん|überhaupt nicht / total|zenzen;ほとんど|fast / meistens|hotondo;だいたい|ungefähr / größtenteils|daitai;たまに|manchmal / ab und zu|tamani;めったに|selten / kaum|mettani;いつも|immer|itsumo;そろそろ|langsam / bald (Zeit zu gehen)|sorosoro;やっと|endlich (erleichtert)|yatto;とうとう|schließlich / am Ende|toutou;いつのまにか|ehe man sich versieht|itsunomanika;たしか|wenn ich mich recht erinnere|tashika;きっと|bestimmt / sicher|kitto;ぜったい|auf jeden Fall / absolut|zettai;たぶんね|wahrscheinlich wohl|tabun ne;なるほど|aha / leuchtet ein|naruhodo;ほんとに|echt / wirklich|honto ni;そういえば|wo wir gerade davon sprechen|sou ieba;ちなみにね|übrigens noch|chinamini ne;たとえば|zum Beispiel|tatoeba;もちろん|natürlich / klar|mochiron;やっぱり|wie gedacht / doch|yappari`],
- ['everyday_adjectives','✨','Wichtige Alltags-Adjektive',`べんり|praktisch / bequem|benri;ふべん|unpraktisch|fuben;やすい|günstig / billig|yasui;たかい|teuer / hoch|takai;あたらしい|neu|atarashii;ふるい|alt (Dinge)|furui;おおきい|groß|ookii;ちいさい|klein|chiisai;ひろい|weit / geräumig|hiroi;せまい|eng / schmal|semai;おもい|schwer|omoi;かるい|leicht (Gewicht)|karui;はやい|schnell / früh|hayai;おそい|langsam / spät|osoi;ちかい|nah|chikai;とおい|weit entfernt|tooi;あかるい|hell / fröhlich|akarui;くらい|dunkel|kurai;やわらかい|weich|yawarakai;かたい|hart / fest|katai;ふとい|dick / kräftig|futoi;ほそい|dünn / schlank|hosoi;あつい|dick (Buch/Schicht) / heiß|atsui;うすい|dünn / schwach (Geschmack)|usui;ながい|lang|nagai;みじかい|kurz|mijikai;つよい|stark|tsuyoi;よわい|schwach|yowai;あぶない|gefährlich|abunai;あんぜん|sicher|anzen;かんたん|einfach|kantan;むずかしい|schwierig|muzukashii;とくべつ|besonders|tokubetsu;ふつう|normal / gewöhnlich|futsuu;ひつよう|notwendig|hitsuyou;たいせつ|wichtig / wertvoll|taisetsu;じゆう|frei|jiyuu;せいかく|genau / korrekt|seikaku;ていねい|höflich / sorgfältig|teinei;らく|bequem / mühelos|raku;きゅう|plötzlich / steil|kyuu;にぎやか|lebhaft / belebt|nigiyaka;じょうぶ|stabil / robust|joubu;へん|seltsam / komisch|hen;すてき|wunderbar / toll|suteki`],
- ['everyday_time_freq','⏰','Zeit, Häufigkeit & Alltagstermine',`いま|jetzt|ima;さっき|vorhin / gerade eben|sakki;あとで|später / nachher|atode;すぐ|sofort / gleich|sugu;もうすぐ|bald / gleich|mousugu;まえに|vor / bevor|mae ni;あと|nach / später|ato;けさ|heute Morgen|kesa;こんばん|heute Abend|konban;こんしゅう|diese Woche|konshuu;せんしゅう|letzte Woche|senshuu;らいしゅう|nächste Woche|raishuu;こんげつ|diesen Monat|kongetsu;せんげつ|letzten Monat|sengetsu;らいげつ|nächsten Monat|raigetsu;ことし|dieses Jahr|kotoshi;きょねん|letztes Jahr|kyonen;らいねん|nächstes Jahr|rainen;おととい|vorgestern|ototoi;あさって|übermorgen|asatte;まいにち|jeden Tag|mainichi;まいあさ|jeden Morgen|maiasa;まいばん|jeden Abend|maiban;まいしゅう|jede Woche|maishuu;まいつき|jeden Monat|maitsuki;まいとし|jedes Jahr|maitoshi;へいじつ|Werktag|heijitsu;しゅうまつ|Wochenende|shuumatsu;きゅうじつ|freier Tag / Feiertag|kyuujitsu;れんきゅう|verlängertes Wochenende / Ferien|renkyuu;しゅくじつ|gesetzlicher Feiertag|shukujitsu;よてい|Plan / Termin|yotei;ちこく|Verspätung (Erscheinen)|chikoku;そうたい|früher gehen|soutai;えんき|Verschiebung (Termin)|enki;ちゅうし|Absage / Abbruch|chuushi;かいし|Beginn / Start|kaishi;しゅうりょう|Ende / Abschluss|shuuryou;きげん|Frist / Ablaufdatum|kigen;じかんどおり|pünktlich|jikan doori;あさねぼう|Verschlafen|asanebou;よふかし|lange aufbleiben|yofukashi;ひるね|Mittagsschlaf|hirune;てつや|die ganze Nacht durchmachen|tetsuya;あきじかん|freie Zeit / Lücke im Plan|akijikan`],
- ['everyday_city_help','🏙️','Stadt, Orientierung & Notfälle',`こうさてん|Kreuzung|kousaten;しんごう|Ampel|shingou;おうだんほどう|Zebrastreifen|oudanhodou;ほどう|Gehweg / Bürgersteig|hodou;しゃどう|Fahrbahn|shadou;かど|Ecke|kado;つきあたり|Ende der Straße / Sackgasse|tsukiatari;まっすぐ|geradeaus|massugu;みぎ|rechts|migi;ひだり|links|hidari;ちかみち|Abkürzung|chikamichi;まわりみち|Umweg|mawarimichi;みちにまよう|sich verlaufen|michi ni mayou;ちず|Karte / Stadtplan|chizu;じゅうしょ|Adresse|juusho;ばんち|Hausnummer|banchi;ちか|Untergeschoss|chika;ちじょう|oberirdisch|chijou;いっかい|Erdgeschoss / 1. Stock (JP)|ikkai;おくじょう|Dachterrasse / Dach|okujou;きんし|verboten|kinshi;たちいりきんし|Betreten verboten|tachiiri kinshi;ひじょうぐち|Notausgang|hijouguchi;ひなんじょ|Evakuierungsstelle|hinanjo;じしん|Erdbeben|jishin;つなみ|Tsunami|tsunami;かじ|Feuer / Brand|kaji;きゅうきゅうしゃ|Krankenwagen|kyuukyuusha;しょうぼうしゃ|Feuerwehrauto|shoubousha;ぱとかー|Polizeiwagen|patokaa;けいさつしょ|Polizeiwache|keisatsusho;おとしもの|verlorener Gegenstand|otoshimono;ぬすまれる|bestohlen werden|nusumareru;こわれる|kaputtgehen|kowareru;うごかない|funktioniert nicht / bewegt sich nicht|ugokanai;ていでん|Stromausfall|teiden;だんすい|Wasserabschaltung|dansui;たすけて|Hilfe!|tasukete;だいじょうぶですか|Ist alles in Ordnung?|daijoubu desu ka;ちゅうい|Achtung / Vorsicht|chuui;あんない|Auskunft / Führung|annai;うけつけ|Empfang / Rezeption|uketsuke;ろびー|Lobby|robii;ばすてい|Bushaltestelle|basutei;たくしーのりば|Taxistand|takushii noriba`],
- ['everyday_money_shop','💳','Geld, Bezahlen & Online-Shopping',`げんきん|Bargeld|genkin;こぜに|Kleingeld / Münzen|kozeni;おさつ|Geldschein|osatsu;おつり|Wechselgeld|otsuri;りょうしゅうしょ|Quittung|ryoushuusho;くれじっとかーど|Kreditkarte|kurejitto kaado;でびっとかーど|Debitkarte|debitto kaado;でんしまねー|E-Geld|denshi manee;きゅーあーるけっさい|QR-Zahlung|kyuuaaru kessai;きゃっしゅれす|bargeldlos|kyasshuresu;たっちけっさい|kontaktloses Bezahlen|tatchi kessai;あんしょうばんごう|PIN / Geheimzahl|anshou bangou;ざんだか|Kontostand / Guthaben|zandaka;ひきだし|Abhebung|hikidashi;あずけいれ|Einzahlung|azukeire;ふりこみ|Überweisung|furikomi;てすうりょう|Gebühr|tesuuryou;ぜいこみ|inkl. Steuer|zeikomi;ぜいぬき|ohne Steuer|zeinuki;しょうひぜい|Mehrwertsteuer|shouhizei;むりょう|kostenlos|muryou;ゆうりょう|kostenpflichtig|yuuryou;そうりょう|Versandkosten|souryou;そうりょうむりょう|versandkostenfrei|souryou muryou;ねだん|Preis|nedan;ねびき|Preisnachlass|nebiki;せーる|Ausverkauf / Sale|seeru;くーぽん|Gutschein / Coupon|kuupon;ぽいんと|Bonuspunkte|pointo;へんぴん|Rücksendung|henpin;こうかん|Umtausch|koukan;へんきん|Rückerstattung|henkin;きゃんせる|Stornierung|kyanseru;ちゅうもんかくにん|Bestellbestätigung|chuumon kakunin;はっそう|Versand|hassou;はいたつ|Lieferung / Zustellung|haitatsu;とどく|ankommen (Paket)|todoku;おきはい|Ablage vor der Tür|okihai;ざいこあり|auf Lager|zaiko ari;ざいこぎれ|nicht vorrätig|zaiko gire;にゅうか|Wareneingang / wieder da|nyuuka;よやくはんばい|Vorbestellung|yoyaku hanbai;れびゅー|Bewertung / Review|rebyuu;おきにいり|Favorit / Wunschliste|okiniiri;かーとにいれる|in den Warenkorb legen|kaato ni ireru`],
- ['everyday_phrases','🗣️','Alltags-Redewendungen & Satzbausteine',`いらっしゃいませ|Willkommen! (im Laden)|irasshaimase;すみません|Entschuldigung / Danke|sumimasen;しつれいします|Entschuldigen Sie die Störung|shitsurei shimasu;おじゃまします|Störe ich? (beim Eintreten)|ojama shimasu;いただきます|Guten Appetit!|itadakimasu;ごちそうさま|Danke für das Essen!|gochisousama;ただいま|Ich bin wieder da!|tadaima;おかえり|Willkommen zurück!|okaeri;いってきます|Ich gehe los!|ittekimasu;いってらっしゃい|Mach's gut / Bis später!|itterasshai;おやすみ|Gute Nacht|oyasumi;おはよう|Guten Morgen|ohayou;こんにちは|Guten Tag / Hallo|konnichiwa;こんばんは|Guten Abend|konbanwa;ありがとう|Danke|arigatou;どういたしまして|Gern geschehen|douitashimashite;ごめんね|Tut mir leid (locker)|gomen ne;もうしわけありません|Es tut mir aufrichtig leid|moushiwake arimasen;ちょっとまって|Warte kurz|chotto matte;もういちど|Noch einmal bitte|mou ichido;ゆっくりはなして|Sprich bitte langsam|yukkuri hanashite;わかりました|Verstanden!|wakarimashita;わかりません|Ich verstehe nicht|wakarimasen;しりません|Ich weiß es nicht|shirimasen;どういういみ|Was bedeutet das?|dou iu imi;いくらですか|Wie viel kostet das?|ikura desu ka;これください|Das hier bitte|kore kudasai;だいじょうぶです|Es ist okay / Nein danke|daijoubu desu;けっこうです|Nein danke, das reicht|kekkou desu;おねがいします|Bitte sehr (bei Bitten)|onegaishimasu;たすかりました|Das war eine große Hilfe|tasukarimashita;すごいですね|Das ist ja toll!|sugoi desu ne;いいですね|Klingt gut!|ii desu ne;ほんとうですか|Wirklich?|hontou desu ka;そうなんですね|Ach so, das ist ja so|sou nan desu ne;きにしないで|Mach dir nichts draus|ki ni shinaide;がんばります|Ich gebe mein Bestes!|ganbarimasu;おつかれさまでした|Gute Arbeit / Vielen Dank!|otsukaresama deshita;またこんど|Bis zum nächsten Mal|mata kondo;よろしくおねがいします|Auf gute Zusammenarbeit / Freut mich|yoroshiku onegaishimasu;はじめまして|Freut mich, Sie kennenzulernen|hajimemashite;おげんきですか|Wie geht es Ihnen?|ogenki desu ka;おさきにしつれいします|Ich gehe schon mal vor|osaki ni shitsurei shimasu;しつれいしました|Entschuldigung (nachträglich)|shitsurei shimashita;おまたせしました|Danke fürs Warten|omatase shimashita`],
- ['everyday_family_pets','🏠','Familie, Nachbarn & Haustiere',`かぞく|Familie|kazoku;りょうしん|Eltern|ryoushin;ちち|Vater (eigener)|chichi;はは|Mutter (eigene)|haha;おとうさん|Vater (höflich / Papa)|otousan;おかあさん|Mutter (höflich / Mama)|okaasan;あに|älterer Bruder (eigener)|ani;あね|ältere Schwester (eigene)|ane;おとうと|jüngerer Bruder|otouto;いもうと|jüngere Schwester|imouto;おじいちゃん|Opa|ojiichan;おばあちゃん|Oma|obaachan;まご|Enkelkind|mago;しんせき|Verwandte|shinseki;おっと|Ehemann (eigener)|otto;つま|Ehefrau (eigene)|tsuma;こども|Kind|kodomo;あかちゃん|Baby|akachan;ふたご|Zwillinge|futago;ひとりっこ|Einzelkind|hitorikko;すえっこ|Nesthäkchen / Jüngste(r)|suekko;ちょうなん|ältester Sohn|chounan;ちょうじょ|älteste Tochter|choujo;かっぷる|Paar|kappuru;こいびと|Partner/in / Geliebte(r)|koibito;かれし|fester Freund|kareshi;かのじょ|feste Freundin|kanojo;こんやく|Verlobung|konyaku;けっこん|Heirat / Ehe|kekkon;りこん|Scheidung|rikon;となり|Nachbar / nebenan|tonari;ごきんじょ|Nachbarschaft|gokinjo;おおやさん|Vermieter/in|ooyasan;るーむめいと|Mitbewohner/in|ruumumeito;ぺっと|Haustier|petto;いぬ|Hund|inu;ねこ|Katze|neko;こいぬ|Welpe|koinu;こねこ|Kätzchen|koneko;うさぎ|Kaninchen|usagi;はむすたー|Hamster|hamusutaa;とり|Vogel|tori;きんぎょ|Goldfisch|kingyo;えさ|Tierfutter|esa;さんぽにいく|Gassi gehen / spazieren gehen|sanpo ni iku`],
- ['everyday_body_routine','🪥','Körper, Pflege & Tagesablauf',`おきる|aufwachen / aufstehen|okiru;かおをあらう|Gesicht waschen|kao o arau;はをみがく|Zähne putzen|ha o migaku;しゃわーをあびる|duschen|shawaa o abiru;おふろにはいる|baden / in die Wanne gehen|ofuro ni hairu;きがえる|sich umziehen|kigaeru;あさごはん|Frühstück|asagohan;ひるごはん|Mittagessen|hirugohan;ばんごはん|Abendessen|bangohan;しゅっきん|zur Arbeit gehen|shukkin;つうがく|zur Schule/Uni gehen|tsuugaku;きたく|nach Hause kommen|kitaku;せんたく|Wäsche waschen|sentaku;そうじ|Putzen / Saubermachen|souji;かいもの|Einkaufen|kaimono;りょうり|Kochen|ryouri;さらあらい|Geschirr spülen|sara arai;ごみだし|Müll rausbringen|gomidashi;ねる|schlafen / ins Bett gehen|neru;ゆめをみる|träumen|yume o miru;めざまし|Wecker|mezamashi;すぬーず|Schlummerfunktion / Snooze|sunuuzu;あたま|Kopf|atama;かみ|Haare|kami;め|Auge|me;みみ|Ohr|mimi;はな|Nase|hana;くち|Mund|kuchi;は|Zahn|ha;のど|Hals / Kehle|nodo;くび|Nacken / Hals|kubi;かた|Schulter|kata;うで|Arm|ude;て|Hand|te;ゆび|Finger / Zeh|yubi;つめ|Fingernagel|tsume;むね|Brust|mune;おなか|Bauch|onaka;せなか|Rücken|senaka;こし|Hüfte / unterer Rücken|koshi;あし|Bein / Fuß|ashi;ひざ|Knie|hiza;かかと|Ferse|kakato;はだ|Haut|hada;こえ|Stimme|koe`],
- ['everyday_music_media','🎧','Musik, Streaming & Social Media',`おんがく|Musik|ongaku;うた|Lied / Gesang|uta;きょく|Musikstück / Track|kyoku;かし|Liedtext|kashi;めろでぃ|Melodie|merodi;りずむ|Rhythmus|rizumu;ばんど|Band|bando;かしゅ|Sänger/in|kashu;ぼーかる|Gesang / Vocal|bookaru;ぎたー|Gitarre|gitaa;ぴあの|Klavier|piano;どらむ|Schlagzeug|doramu;べーす|Bass|beesu;ぷれいりすと|Playlist|pureirisuto;しゃっふる|Zufallswiedergabe|shaffuru;りぴーと|Wiederholung|ripiito;さいせい|Wiedergabe / Play|saisei;いちじていし|Pause|ichiji teishi;おんりょう|Lautstärke|onryou;いやほん|Ohrhörer|iyahon;へっどほん|Kopfhörer|heddohon;すとりーみんぐ|Streaming|sutoriimingu;さぶすく|Abo-Dienst|sabusuku;ぽっどきゃすと|Podcast|poddokyasuto;らじお|Radio|rajio;どらま|Serie / Drama|dorama;えいが|Film|eiga;どきゅめんたりー|Dokumentation|dokyumentarii;ばらえてぃ|Unterhaltungsshow|baraeti;にゅーす|Nachrichten|nyuusu;ちゃんねる|Kanal|channeru;とうろく|Abonnieren / Registrieren|touroku;つうちおん|Benachrichtigungston|tsuuchion;とうこう|Beitrag / Post|toukou;すとーりー|Story|sutoorii;りーる|Reel / Kurzvideo|riiru;はっしゅたぐ|Hashtag|hasshutagu;とれんど|Trend|torendo;ばずる|viral gehen|bazuru;えんじょう|Shitstorm / Empörung|enjou;ぶろっく|Blockieren|burokku;みゅーとせってい|Stummschaltung|myuuto settei;ぷろふぃーる|Profil|purofiiru;あいこん|Profilbild / Icon|aikon;ふぉろわー|Follower|forowaa`],
- ['everyday_hobbies_diy','🎨','Hobbys, Kreatives & Heimwerken',`しゅみ|Hobby|shumi;えをかく|zeichnen / malen|e o kaku;いらすと|Illustration|irasuto;すけっち|Skizze|suketchi;みずえ|Aquarell / Wasserfarbe|mizue;あくりる|Acrylfarbe|akuriru;ぺん|Stift|pen;えんぴつ|Bleistift|enpitsu;けしごむ|Radiergummi|keshigomu;のーと|Notizbuch|nooto;てちょう|Terminplaner / Taschenkalender|techou;にっき|Tagebuch|nikki;しゃしん|Foto|shashin;かめら|Kamera|kamera;れんず|Objektiv|renzu;さんきゃく|Stativ|sankyaku;ふぃるたー|Filter|firutaa;へんしゅう|Bearbeitung / Schnitt|henshuu;かこう|Bildbearbeitung|kakou;あみもの|Stricken / Häkeln|amimono;さいほう|Nähen|saihou;みしん|Nähmaschine|mishin;ぬの|Stoff|nuno;いと|Faden / Garn|ito;はり|Nadel|hari;ぼたん|Knopf|botan;おりがみ|Origami|origami;こうさく|Basteln|kousaku;もけい|Modellbau|mokei;ぷらもでる|Plastikmodell|puramoderu;がーでにんぐ|Gartenarbeit|gaadeningu;しょくぶつ|Pflanze|shokubutsu;たね|Samen|tane;みずやり|Gießen|mizuyari;はちうえ|Topfpflanze|hachiue;でぃーあいわい|Heimwerken / DIY|dii ai wai;どらいばー|Schraubenzieher|doraibaa;かなづち|Hammer|kanazuchi;くぎ|Nagel|kugi;ねじ|Schraube|neji;めじゃー|Maßband|mejaa;てーぷ|Klebeband|teepu;ぺんき|Farbe / Lack|penki;しゅうり|Reparatur|shuuri;りめいく|Umgestalten / Upcycling|rimeiku`],
- ['everyday_pronouns','👆','Pronomen, Fragen & Zeigewörter',`わたし|ich|watashi;ぼく|ich (männlich, locker)|boku;おれ|ich (männlich, sehr locker)|ore;あなた|du / Sie|anata;かれ|er|kare;わたしたち|wir|watashitachi;みんな|alle|minna;だれ|wer|dare;だれか|jemand|dareka;だれも|niemand (mit Verneinung)|daremo;これ|dieses hier|kore;それ|das da (bei dir)|sore;あれ|jenes dort drüben|are;どれ|welches|dore;この|dieser / diese / dieses (+ Nomen)|kono;その|jener / jene (+ Nomen, bei dir)|sono;あの|jener / jene dort (+ Nomen)|ano;どの|welcher / welche (+ Nomen)|dono;こちら|diese Richtung / diese Person (höflich)|kochira;そちら|dort (bei Ihnen, höflich)|sochira;あちら|dort drüben (höflich)|achira;どちら|welche Richtung / welches von beiden|dochira;こんな|solch ein (hier)|konna;そんな|solch ein (so etwas)|sonna;あんな|solch ein (dort drüben)|anna;どんな|was für ein|donna;なに|was|nani;なん|was (vor bestimmtem Laut/Zählwort)|nan;いつ|wann|itsu;なぜ|warum|naze;どうして|warum / wieso|doushite;いかが|wie (höflich)|ikaga;いくつ|wie viele / wie alt|ikutsu;いくら|wie viel (Preis)|ikura;どのくらい|wie lange / wie viel ungefähr|donokurai;どれくらい|wie viel / wie lange|dorekurai;なんじ|wie viel Uhr|nanji;なんようび|welcher Wochentag|nanyoubi`],
- ['everyday_core_verbs','⚡','Kernverben',`ある|existieren / haben (Dinge)|aru;いる|existieren / da sein (Lebewesen)|iru;なる|werden|naru;いう|sagen|iu;くれる|geben (mir/uns)|kureru;もらう|erhalten / bekommen|morau;はじまる|beginnen / anfangen (intr.)|hajimaru;つづく|andauern / weitergehen (intr.)|tsuzuku;あく|sich öffnen / offen sein|aku;しまる|sich schließen / geschlossen sein|shimaru;つく|angehen (Licht) / ankommen|tsuku;きえる|erlöschen / verschwinden|kieru;いれる|hineintun / einlegen|ireru;でる|hinausgehen / erscheinen|deru;だす|herausholen / abgeben|dasu;とめる|anhalten / stoppen (trans.)|tomeru;あう|treffen / passen|au;おとす|fallen lassen / verlieren|otosu;すむ|wohnen / leben|sumu;ひっこす|umziehen|hikkosu;けっこんする|heiraten|kekkon suru;いのる|beten / wünschen|inoru`],
- ['everyday_core_adj','✨','Kernadjektive',`よい|gut (gehobener als ii)|yoi;わるい|schlecht|warui;ひくい|niedrig / klein (Größe)|hikui;わかい|jung|wakai;おおい|viel / zahlreich|ooi;すくない|wenig|sukunai;たのしい|spaßig / erfreulich|tanoshii;ひどい|schlimm / grausam|hidoi;だいじ|wichtig / wertvoll|daiji;じゅうよう|wichtig / bedeutsam|juuyou;とくい|gut darin / Stärke|tokui;にがて|schlecht darin / nicht mögen|nigate;ゆうめい|berühmt / bekannt|yuumei;おなじ|gleich / derselbe|onaji;いろいろ|verschieden / allerlei|iroiro;さまざま|vielfältig / mannigfaltig|samazama;ふくざつ|kompliziert / komplex|fukuzatsu;だるい|schlapp / matt|darui`],
- ['everyday_core_time','⏰','Kern-Zeitwörter',`まだ|noch / noch nicht|mada;もう|schon / bereits|mou;ようやく|endlich / schließlich|youyaku;たいてい|meistens / in der Regel|taitei;ずっと|die ganze Zeit / viel (Vergleich)|zutto;しばらく|eine Weile|shibaraku;これから|von jetzt an / gleich|korekara;さきほど|vorhin (höflich)|sakihodo;いちど|einmal|ichido;なんども|oftmals / viele Male|nandomo;あいだ|zwischen / Zeitraum|aida;ころ|ungefähr (Zeitpunkt)|koro;ごろ|gegen (Uhrzeit)|goro`],
- ['everyday_core_conn','🔗','Kern-Adverbien & Konjunktionen',`あまり|nicht sehr (mit Verneinung)|amari;ちょうど|genau / punktgenau|choudo;だんだん|allmählich / nach und nach|dandan;ますます|immer mehr / zunehmend|masumasu;ちゃんと|ordentlich / richtig|chanto;きちんと|sorgfältig / ordentlich|kichinto;わざと|absichtlich|wazato;つい|unabsichtlich / aus Versehen|tsui;やはり|wie erwartet / doch|yahari;もしかして|etwa / vielleicht|moshikashite;それとも|oder (bei Fragen)|soretomo;かわりに|anstatt / stattdessen|kawarini;おかげで|dank|okagede;せいで|wegen (negativ)|seide;すべて|alles / sämtlich|subete;めっちゃ|mega / total (ugs.)|metcha;けれど|aber / jedoch|keredo;けれども|aber / obwohl (höflicher)|keredomo;したがって|folglich / daher|shitagatte;または|oder|matawa;あるいは|oder aber / möglicherweise|aruiwa;それなのに|trotzdem / obwohl|sorenanoni;そのうえ|darüber hinaus / obendrein|sonoue`],
- ['everyday_core_family_home','🏠','Kern-Familie & Alltag',`おとこ|Mann / männlich|otoko;おんな|Frau / weiblich|onna;おにいさん|älterer Bruder (höflich)|oniisan;おねえさん|ältere Schwester (höflich)|oneesan;おじいさん|Großvater / älterer Herr|ojiisan;おばあさん|Großmutter / ältere Dame|obaasan;うち|Zuhause / unser(e)|uchi;どあ|Tür|doa;がす|Gas|gasu;よこ|Seite / daneben|yoko;まんなか|Mitte / Zentrum|mannaka;おく|Hintergrund / hinten drin|oku;てまえ|vorne / diesseits|temae;いっこ|ein Stück (klein)|ikko;にこ|zwei Stück (klein)|niko;にかい|zweimal / 2. Stock|nikai;いっぱく|eine Übernachtung|ippaku`],
- ['everyday_core_nouns2','📌','Abstrakte Kern-Nomen',`こと|Sache / Angelegenheit (abstrakt)|koto;もの|Ding / Gegenstand|mono;ところ|Ort / Stelle|tokoro;とき|Zeit / Zeitpunkt|toki;ほう|Seite / Richtung / Vergleich|hou;ため|Zweck / Grund / für|tame;わけ|Grund / Sinn / Bedeutung|wake;はず|begründete Erwartung (sollte)|hazu;つもり|Absicht / Vorhaben|tsumori;ばあい|Fall / Situation|baai;ばしょ|Ort / Platz|basho;ばんごう|Nummer|bangou;とし|Jahr / Alter|toshi;しゅう|Woche|shuu;へんじ|Antwort / Rückmeldung|henji;にんげん|Mensch / Menschheit|ningen;くうき|Luft / Atmosphäre|kuuki;かず|Anzahl / Zahl|kazu;りょう|Menge / Quantität|ryou;きかい|Gelegenheit / Chance|kikai;いのち|Leben (Existenz)|inochi`],
- ['everyday_core_verbs2','⚡','Weitere Kernverben (N4/N3)',`みえる|sichtbar sein / sehen können|mieru;きこえる|hörbar sein / hören können|kikoeru;かんじる|fühlen / spüren|kanjiru;ちがう|anders sein / nicht stimmen|chigau;まちがえる|einen Fehler machen / verwechseln|machigaeru;まちがう|sich irren / falsch sein|machigau;こまる|in Schwierigkeiten sein / ratlos sein|komaru;びっくりする|überrascht sein / erschrecken|bikkuri suru;おす|drücken / schieben|osu;わたす|übergeben / reichen|watasu;さわる|berühren / anfassen|sawaru;かぞえる|zählen|kazoeru;あがる|steigen / hinaufgehen|agaru;さがる|sinken / zurückgehen|sagaru;さげる|senken / herunternehmen|sageru;あつまる|sich versammeln|atsumaru;わかれる|sich trennen / Abschied nehmen|wakareru;きをつける|aufpassen / vorsichtig sein|ki o tsukeru;がまんする|ertragen / durchhalten|gaman suru;えんりょする|sich zurückhalten / verzichten|enryo suru;まかせる|überlassen / anvertrauen|makaseru;おこす|wecken / verursachen|okosu;たおれる|umfallen / zusammenbrechen|taoreru;たおす|umwerfen / besiegen|taosu;こおる|gefrieren|kooru;とける|schmelzen / sich lösen|tokeru;もえる|brennen|moeru;わく|kochen (Wasser, intr.)|waku;ひえる|abkühlen / kalt werden|hieru;よごす|schmutzig machen|yogosu;のびる|wachsen / sich dehnen|nobiru;ひろがる|sich ausbreiten|hirogaru;ひろげる|ausbreiten / erweitern|hirogeru;もどす|zurückbringen / zurücksetzen|modosu;すすめる|voranbringen / empfehlen|susumeru;うらやむ|beneiden|urayamu;つたわる|übermittelt werden / ankommen|tsutawaru;すませる|erledigen / fertig machen|sumaseru`],
- ['everyday_core_places2','🏬','Läden & Orte',`れすとらん|Restaurant|resutoran;かふぇ|Café|kafe;でぱーと|Kaufhaus|depaato;しょっぴんぐもーる|Einkaufszentrum|shoppingu mooru;ぱんや|Bäckerei|panya;はなや|Blumenladen|hanaya;やおや|Gemüseladen|yaoya;にくや|Metzgerei|nikuya;さかなや|Fischladen|sakanaya;べんとうや|Bento-Laden|bentouya;くりーにんぐ|Textilreinigung|kuriiningu;きょうかい|Kirche|kyoukai;たいしかん|Botschaft|taishikan;ひろば|öffentlicher Platz|hiroba;とおり|Straße / Allee|toori;ろじ|Gasse / Seitengasse|roji;ちゅうしん|Zentrum / Mittelpunkt|chuushin`],
- ['everyday_core_adj2','✨','Weitere Adjektive & Ausdrücke',`おかしい|seltsam / lustig|okashii;めずらしい|selten / ungewöhnlich|mezurashii;しかたない|lässt sich nicht ändern|shikatanai;ありがたい|dankbar / willkommen|arigatai;もうしわけない|es tut mir sehr leid|moushiwakenai;あやしい|verdächtig / dubios|ayashii;おそろしい|furchtbar / schrecklich|osoroshii;くだらない|albern / sinnlos|kudaranai;くさい|stinkend / übelriechend|kusai;ぬるい|lauwarm|nurui;まぶしい|blendend / grell|mabushii;がっかり|enttäuscht|gakkari;ふわふわ|fluffig / weich|fuwafuwa;もちもち|weich-elastisch (z. B. Mochi)|mochimochi;さくさく|knusprig / flott|sakusaku;かりかり|kross / gereizt|karikari;そっくり|zum Verwechseln ähnlich|sokkuri;ばっちり|perfekt / sitzt genau|batchiri;きっちり|genau / akkurat|kitchiri;うろうろ|ziellos umherirren|urouro`],
- ['everyday_core_home2','🛋️','Alltags-Gegenstände',`そふぁ|Sofa / Couch|sofa;てーぶる|Tisch|teeburu;じゅうたん|Teppich|juutan;かれんだー|Kalender|karendaa;けとる|Wasserkocher|ketoru`],
+ ['everyday_food','🍜','Restaurant & Café',deText("de.937fe34ef972")],
+ ['everyday_digital','📱','Smartphone & Internet',deText("de.1128e31a62fb")],
+ ['everyday_smalltalk','💬',deText("de.4775a88a2309"),deText("de.d7e60957115d")],
+ ['everyday_verbs','🏃','Wichtige Alltagsverben',deText("de.62a8b73a61b9")],
+ ['everyday_health','🩺','Apotheke & Befinden',deText("de.bc1d63c3309c")],
+ ['everyday_leisure','⚽','Sport, Freizeit & Kultur',deText("de.ad121cd32419")],
+ ['everyday_home','🛒','Konbini & Haushalt',deText("de.5bb4c669846e")],
+ ['everyday_travel','🚄','Bahn, Reisen & Hotel',deText("de.51bf0396b66b")],
+ ['everyday_anime','🎬','Anime & Manga',deText("de.6ab59e647990")],
+ ['everyday_gaming','🎮','Gaming & Esports',deText("de.23bd9a69be89")],
+ ['everyday_friends','🤝',deText("de.76a7344e6ca0"),deText("de.4857726d5423")],
+ ['everyday_weather','🌦️','Wetter, Natur & Jahreszeiten',deText("de.bdd508deaaa6")],
+ ['everyday_jp_culture','⛩️','Japan-Urlaub & Kultur',deText("de.b16965d9fe3e")],
+ ['everyday_airport','✈️','Flughafen, Flug & Mietwagen',deText("de.d67ef3c38ee9")],
+ ['everyday_cooking','🍳','Kochen, Zutaten & Supermarkt',deText("de.e4e1d66259ac")],
+ ['everyday_style','💈','Mode, Aussehen & Friseur',deText("de.38286a373b6b")],
+ ['everyday_work_uni','💻','Moderner Arbeits- & Uni-Alltag',deText("de.350cd89cb078")],
+ ['everyday_connectors','🔗',deText("de.c4e9ae5c9afc"),deText("de.f6d2457332db")],
+ ['everyday_adjectives','✨','Wichtige Alltags-Adjektive',deText("de.f40eeb733aec")],
+ ['everyday_time_freq','⏰',deText("de.81b0498edb95"),deText("de.e06200b08666")],
+ ['everyday_city_help','🏙️',deText("de.3023bdf99763"),deText("de.5c7df74e2a43")],
+ ['everyday_money_shop','💳','Geld, Bezahlen & Online-Shopping',deText("de.04f5706a07e3")],
+ ['everyday_phrases','🗣️','Alltags-Redewendungen & Satzbausteine',deText("de.2f7b7c1de400")],
+ ['everyday_family_pets','🏠','Familie, Nachbarn & Haustiere',deText("de.296926a884ce")],
+ ['everyday_body_routine','🪥',deText("de.a7a6dc6b0d98"),deText("de.adf3aca67de9")],
+ ['everyday_music_media','🎧','Musik, Streaming & Social Media',deText("de.60c99fe9a0cd")],
+ ['everyday_hobbies_diy','🎨','Hobbys, Kreatives & Heimwerken',deText("de.d2441c9b9ce4")],
+ ['everyday_pronouns','👆',deText("de.c48c296b92be"),deText("de.bb84da232e5a")],
+ ['everyday_core_verbs','⚡','Kernverben',deText("de.556afc325e82")],
+ ['everyday_core_adj','✨','Kernadjektive',deText("de.af332fad835a")],
+ ['everyday_core_time','⏰',deText("de.deca233dd97c"),deText("de.c30cd0d43f2f")],
+ ['everyday_core_conn','🔗','Kern-Adverbien & Konjunktionen',deText("de.5b9ae10b59dd")],
+ ['everyday_core_family_home','🏠','Kern-Familie & Alltag',deText("de.88b39f5b8e65")],
+ ['everyday_core_nouns2','📌','Abstrakte Kern-Nomen',deText("de.b9fa699e24f4")],
+ ['everyday_core_verbs2','⚡','Weitere Kernverben (N4/N3)',deText("de.321ccac964b1")],
+ ['everyday_core_places2','🏬',deText("de.ad8513227e9c"),deText("de.f1bd38b4d3cf")],
+ ['everyday_core_adj2','✨',deText("de.c5e4ddd2be34"),deText("de.f805129ccc68")],
+ ['everyday_core_home2','🛋️',deText("de.200a0557ee83"),`そふぁ|Sofa / Couch|sofa;てーぶる|Tisch|teeburu;じゅうたん|Teppich|juutan;かれんだー|Kalender|karendaa;けとる|Wasserkocher|ketoru`],
  ['everyday_core_cloth2','🧥','Weitere Kleidung',`すーつ|Anzug|suutsu;まふらー|Schal|mafuraa;さんだる|Sandalen|sandaru;かっぱ|Regenmantel|kappa`],
- ['everyday_core_basics3','🌐','Weitere Basics',`がいこく|Ausland|gaikoku;がいこくじん|Ausländer/in|gaikokujin;かんじ|Kanji (Schriftzeichen)|kanji;みょうじ|Nachname / Familienname|myouji;ねんれい|Alter|nenrei;せいべつ|Geschlecht|seibetsu;しゅっしん|Herkunft / Geburtsort|shusshin;とくぎ|besondere Fähigkeit / Talent|tokugi;こんや|heute Abend / heute Nacht|konya;よなか|Mitternacht / mitten in der Nacht|yonaka`],
- ['everyday_core_food3','🧃','Weitere Speisen & Getränke',`じゅーす|Saft|juusu;おさけ|Alkohol / Sake|osake;わいん|Wein|wain;めん|Nudeln|men`],
- ['everyday_core_colors3','🎨','Weitere Farben & Maße',`きいろ|Gelb|kiiro;きんいろ|Gold / goldfarben|kiniro;ぎんいろ|Silber / silberfarben|giniro;おもさ|Gewicht|omosa;たかさ|Höhe|takasa;はやさ|Geschwindigkeit / Schnelligkeit|hayasa`],
- ['everyday_core_soc4','🤝','Weitere Sozial- & Alltagswörter',`じぶん|ich selbst / man selbst|jibun;たにん|andere Person / Fremde(r)|tanin;ぶか|Untergebene(r) / Mitarbeiter(in)|buka;きゃく|Gast / Kunde|kyaku;ぼーなす|Bonus / Sonderzahlung|boonasu;おくりもの|Geschenk / Gabe|okurimono;おいわい|Feier / Glückwunschgeschenk|oiwai`],
+ ['everyday_core_basics3','🌐','Weitere Basics',deText("de.daf967ed7fce")],
+ ['everyday_core_food3','🧃',deText("de.380071285c98"),`じゅーす|Saft|juusu;おさけ|Alkohol / Sake|osake;わいん|Wein|wain;めん|Nudeln|men`],
+ ['everyday_core_colors3','🎨',deText("de.ee4878ad861f"),deText("de.7200fff5c5c7")],
+ ['everyday_core_soc4','🤝',deText("de.d7302be7fd0e"),deText("de.ea7348566a59")],
  ['everyday_core_sport4','🏀','Weitere Sportarten',`ばすけ|Basketball|basuke;ごるふ|Golf|gorufu`],
  ['everyday_core_travel5','🚌','Weitere Verkehrsmittel & Unterkunft',`ばす|Bus|basu;たくしー|Taxi|takushii;みんしゅく|japanische Privatpension|minshuku`],
- ['everyday_core_char5','💭','Weitere Charaktereigenschaften',`ずぼら|schlampig / nachlässig|zubora;わがまま|eigensinnig / egoistisch|wagamama;がんこ|stur / dickköpfig|ganko;すなお|ehrlich / aufrichtig / gefügig|sunao`],
- ['everyday_core_kitchen5','🍳','Weitere Küchen- & Badartikel',`かみそり|Rasierer|kamisori;ごむてぶくろ|Gummihandschuhe|gomu tebukuro;ざる|Sieb / Bambussieb|zaru;へら|Pfannenwender / Spatel|hera;ぴーらー|Sparschäler|piiraa;おわん|Suppen-Schale (Lack)|owan;まぐかっぷ|Becher / Kaffeetasse|magukappu;ゆのみ|japanische Teetasse|yunomi`],
- ['everyday_core_geo5','🏞️','Weitere Landschaftsformen',`すなはま|Sandstrand|sunahama;いわ|Felsen / großer Stein|iwa;へいげん|Ebene / Flachland|heigen;じゃんぐる|Dschungel|janguru`],
- ['everyday_core_off5','📎','Weiteres Büromaterial',`ぼーるぺん|Kugelschreiber|boorupen;ほっちきす|Tacker / Hefter|hotchikisu;くりっぷ|Büroklammer|kurippu`],
- ['everyday_core_food6','🍣','Japanische Gerichte, Fisch & Süßes',`かき|Kaki / Persimone|kaki;ぱいなっぷる|Ananas|painappuru;もやし|Sojasprossen|moyashi;えだまめ|Edamame (junge Sojabohnen)|edamame;ごぼう|Klettenwurzel|gobou;れんこん|Lotuswurzel|renkon;うなぎ|Aal|unagi;さけ|Lachs|sake;まぐろ|Thunfisch|maguro;たい|Meerbrasse|tai;いわし|Sardine|iwashi;さしみ|Sashimi (roher Fisch)|sashimi;てんぷら|Tempura|tenpura;やきとり|Yakitori (Hähnchenspieße)|yakitori;かれー|Curry|karee;ちゃーはん|gebratener Reis|chaahan;もち|Mochi (Reiskuchen)|mochi;だんご|Dango (Reisklößchen)|dango;たいやき|Taiyaki (gefüllte Fischwaffel)|taiyaki;せんべい|Senbei (Reiscracker)|senbei;けーき|Kuchen|keeki;ちょこ|Schokolade|choko;くっきー|Keks|kukkii;ぷりん|Pudding|purin`],
+ ['everyday_core_char5','💭','Weitere Charaktereigenschaften',deText("de.289574ff083f")],
+ ['everyday_core_kitchen5','🍳',deText("de.6c4f56a3ec57"),deText("de.4d07520907f2")],
+ ['everyday_core_geo5','🏞️','Weitere Landschaftsformen',deText("de.0a97737a07ed")],
+ ['everyday_core_off5','📎',deText("de.92dc494799f3"),deText("de.d7eac1cce1d3")],
+ ['everyday_core_food6','🍣',deText("de.c7c7ad3d5b07"),deText("de.1deec0995839")],
  ['everyday_core_tech6','📺','Weitere Technik',`てれび|Fernseher|terebi;るーたー|Router|ruutaa;ぶるーとぅーす|Bluetooth|buruutuusu;ゆーえすびー|USB|yuuesubii`],
  ['everyday_core_bag6','👜','Weitere Taschen',`はんどばっぐ|Handtasche|handobaggu;とーとばっぐ|Tragetasche / Tote Bag|tootobaggu;ぽーち|Beutel / Kosmetiktasche|poochi`]
 ];
@@ -1750,14 +383,14 @@ const mergeTargets={
  everyday_weather:['nature','Natur, Wetter & Jahreszeiten'],
  everyday_verbs:['verbs2','Wichtige Alltagsverben'],
  everyday_adjectives:['adverbs','Adjektive & Adverbien'],
- everyday_cooking:['kitchen2','Küche, Kochen & Supermarkt'],
+ everyday_cooking:['kitchen2',deText("de.abc5ac5a2fc7")],
  everyday_home:['home','Zuhause, Konbini & Haushalt'],
- everyday_body_routine:['body','Körper, Pflege & Tagesablauf'],
+ everyday_body_routine:['body',deText("de.a7a6dc6b0d98")],
  everyday_family_pets:['family2','Familie, Nachbarn & Haustiere'],
  everyday_friends:['relationships','Freunde, Treffen & Beziehungen'],
- everyday_time_freq:['time2','Zeit, Häufigkeit & Termine'],
+ everyday_time_freq:['time2',deText("de.fc6a10858c39")],
  everyday_travel:['travel2','Bahn, Reisen & Hotel'],
- everyday_city_help:['citylife4','Stadt, Orientierung & Notfälle'],
+ everyday_city_help:['citylife4',deText("de.3023bdf99763")],
  everyday_leisure:['hobbies','Sport, Freizeit & Hobbys'],
  everyday_hobbies_diy:['hobbies','Sport, Freizeit & Hobbys'],
  everyday_style:['clothing','Kleidung, Mode & Friseur'],
@@ -1765,15 +398,15 @@ const mergeTargets={
  everyday_digital:['media','Medien, Musik & Smartphone'],
  everyday_music_media:['media','Medien, Musik & Smartphone'],
  everyday_money_shop:['shopping','Einkaufen, Geld & Online-Shopping'],
- everyday_work_uni:['office','Büro, Arbeit & Uni-Alltag'],
+ everyday_work_uni:['office',deText("de.39be52d2e677")],
  everyday_core_verbs:['verbs2','Wichtige Alltagsverben'],
  everyday_core_adj:['adverbs','Adjektive & Adverbien'],
- everyday_core_time:['time2','Zeit, Häufigkeit & Termine'],
- everyday_core_conn:['everyday_connectors','Füllwörter, Verbinder & Reaktionen'],
+ everyday_core_time:['time2',deText("de.fc6a10858c39")],
+ everyday_core_conn:['everyday_connectors',deText("de.c4e9ae5c9afc")],
  everyday_core_family_home:['family2','Familie, Nachbarn & Haustiere'],
  everyday_core_nouns2:['words','Vokabeln'],
  everyday_core_verbs2:['verbs2','Wichtige Alltagsverben'],
- everyday_core_places2:['citylife4','Stadt, Orientierung & Notfälle'],
+ everyday_core_places2:['citylife4',deText("de.3023bdf99763")],
  everyday_core_adj2:['adverbs','Adjektive & Adverbien'],
  everyday_core_home2:['home','Zuhause, Konbini & Haushalt'],
  everyday_core_cloth2:['clothing','Kleidung, Mode & Friseur'],
@@ -1783,10 +416,10 @@ const mergeTargets={
  everyday_core_soc4:['relationships','Freunde, Treffen & Beziehungen'],
  everyday_core_sport4:['hobbies','Sport, Freizeit & Hobbys'],
  everyday_core_travel5:['travel','Unterwegs'],
- everyday_core_char5:['feelings','Gefühle & Eigenschaften'],
- everyday_core_kitchen5:['kitchen2','Küche, Kochen & Supermarkt'],
+ everyday_core_char5:['feelings',deText("de.ec2535585570")],
+ everyday_core_kitchen5:['kitchen2',deText("de.abc5ac5a2fc7")],
  everyday_core_geo5:['nature','Natur, Wetter & Jahreszeiten'],
- everyday_core_off5:['office','Büro, Arbeit & Uni-Alltag'],
+ everyday_core_off5:['office',deText("de.39be52d2e677")],
  everyday_core_food6:['food','Essen & Trinken'],
  everyday_core_tech6:['media','Medien, Musik & Smartphone'],
  everyday_core_bag6:['clothing','Kleidung, Mode & Friseur']
@@ -1796,132 +429,132 @@ for(const [srcId,[dstId,newTitle]] of Object.entries(mergeTargets)){
  if(sIdx>=0&&dst){dst.items.push(...units[sIdx].items);dst.title=newTitle;units.splice(sIdx,1)}
 }
 const sentencePacks=[
- ['sent_daily','🏡','Alltagssätze: Zuhause & Routine','30 Sätze für den Tagesablauf',[
-  ['あさ しちじに おきます','Ich stehe morgens um sieben Uhr auf.','asa shichiji ni okimasu'],
-  ['かおを あらって はを みがきます','Ich wasche mein Gesicht und putze die Zähne.','kao o aratte ha o migakimasu'],
-  ['あさごはんは ぱんと たまごです','Zum Frühstück gibt es Brot und Ei.','asagohan wa pan to tamago desu'],
-  ['こーひーを いっぱい のみます','Ich trinke eine Tasse Kaffee.','koohii o ippai nomimasu'],
-  ['しごとに いく まえに しゃわーを あびます','Vor der Arbeit dusche ich.','shigoto ni iku mae ni shawaa o abimasu'],
-  ['きょうは どんな ふくを きようかな','Was soll ich heute wohl anziehen?','kyou wa donna fuku o kiyou ka na'],
-  ['かぎを わすれないように します','Ich passe auf, den Schlüssel nicht zu vergessen.','kagi o wasurenai you ni shimasu'],
-  ['ただいま かえりました','Ich bin wieder zu Hause.','tadaima kaerimashita'],
-  ['へやを すこし かたづけます','Ich räume mein Zimmer ein bisschen auf.','heya o sukoshi katazukemasu'],
-  ['せんたくきを まわして おきます','Ich stelle schon mal die Waschmaschine an.','sentakuki o mawashite okimasu'],
-  ['ごみを だすのを わすれていました','Ich hatte vergessen, den Müll rauszubringen.','gomi o dasu no o wasurete imashita'],
-  ['れいぞうこに ぎゅうにゅうが ありません','Im Kühlschrank ist keine Milch mehr.','reizouko ni gyuunyuu ga arimasen'],
-  ['こんやは うちで りょうりします','Heute Abend koche ich zu Hause.','konya wa uchi de ryouri shimasu'],
-  ['ごぜんちゅうに かいものに いきます','Vormittags gehe ich einkaufen.','gozenchuu ni kaimono ni ikimasu'],
-  ['でんきを けして ねます','Ich mache das Licht aus und schlafe.','denki o keshite nemasu'],
-  ['めざましを ろくじはんに せっとします','Ich stelle den Wecker auf halb sieben.','mezamashi o rokujihan ni setto shimasu'],
-  ['まどを あけて くうきを いれかえます','Ich öffne das Fenster und lüfte.','mado o akete kuuki o irekaemasu'],
-  ['おさらは あとで あらいます','Das Geschirr spüle ich später ab.','osara wa ato de araimasu'],
-  ['きょうは ゆっくり おふろに はいります','Heute nehme ich in Ruhe ein Bad.','kyou wa yukkuri ofuro ni hairimasu'],
-  ['ぱじゃまに きがえます','Ich ziehe meinen Schlafanzug an.','pajama ni kigaemasu'],
-  ['あしたの じゅんびを します','Ich bereite alles für morgen vor.','ashita no junbi o shimasu'],
-  ['てれびを みながら ごはんを たべます','Ich esse beim Fernsehen.','terebi o minagara gohan o tabemasu'],
-  ['いぬと こうえんを さんぽします','Ich gehe mit dem Hund im Park spazieren.','inu to kouen o sanpo shimasu'],
-  ['ねむいので もう ねます','Weil ich müde bin, gehe ich schon schlafen.','nemui node mou nemasu'],
-  ['さむいので えあこんを つけます','Weil es kalt ist, mache ich die Heizung an.','samui node eakon o tsukemasu'],
-  ['あつくて まどを あけました','Es war heiß, also habe ich das Fenster geöffnet.','atsukute mado o akemashita'],
-  ['はなみずが でて こまっています','Ich habe Schnupfen, das nervt.','hanamizu ga dete komatte imasu'],
-  ['しゅうまつに へやを そうじします','Am Wochenende putze ich die Wohnung.','shuumatsu ni heya o souji shimasu'],
-  ['かみを かわかして から ねます','Ich föhne meine Haare, bevor ich schlafe.','kami o kawakashite kara nemasu'],
-  ['あしたも いい いちにちに なりますように','Hoffentlich wird morgen auch ein guter Tag.','ashita mo ii ichinichi ni narimasu you ni']
+ ['sent_daily','🏡',deText("de.df3326a0e907"),deText("de.3295529b0e38"),[
+  ['あさ しちじに おきます',deText("de.b19eac2ccab3"),'asa shichiji ni okimasu'],
+  ['かおを あらって はを みがきます',deText("de.b7e50867486e"),'kao o aratte ha o migakimasu'],
+  ['あさごはんは ぱんと たまごです',deText("de.033c666ed3ad"),'asagohan wa pan to tamago desu'],
+  ['こーひーを いっぱい のみます',deText("de.15703179975a"),'koohii o ippai nomimasu'],
+  ['しごとに いく まえに しゃわーを あびます',deText("de.afc3cf39aa34"),'shigoto ni iku mae ni shawaa o abimasu'],
+  ['きょうは どんな ふくを きようかな',deText("de.860b5d37473d"),'kyou wa donna fuku o kiyou ka na'],
+  ['かぎを わすれないように します',deText("de.de83569d4084"),'kagi o wasurenai you ni shimasu'],
+  ['ただいま かえりました',deText("de.9ccce35eee0a"),'tadaima kaerimashita'],
+  ['へやを すこし かたづけます',deText("de.a814b6f71149"),'heya o sukoshi katazukemasu'],
+  ['せんたくきを まわして おきます',deText("de.eed964a0869a"),'sentakuki o mawashite okimasu'],
+  ['ごみを だすのを わすれていました',deText("de.b21ee2005546"),'gomi o dasu no o wasurete imashita'],
+  ['れいぞうこに ぎゅうにゅうが ありません',deText("de.9899bdf00298"),'reizouko ni gyuunyuu ga arimasen'],
+  ['こんやは うちで りょうりします',deText("de.4fd4e7d362fe"),'konya wa uchi de ryouri shimasu'],
+  ['ごぜんちゅうに かいものに いきます',deText("de.89c52643cf3c"),'gozenchuu ni kaimono ni ikimasu'],
+  ['でんきを けして ねます',deText("de.19518b60629a"),'denki o keshite nemasu'],
+  ['めざましを ろくじはんに せっとします',deText("de.5806b4c4dbe2"),'mezamashi o rokujihan ni setto shimasu'],
+  ['まどを あけて くうきを いれかえます',deText("de.4832aa0c1719"),'mado o akete kuuki o irekaemasu'],
+  ['おさらは あとで あらいます',deText("de.abb6dd8e94ae"),'osara wa ato de araimasu'],
+  ['きょうは ゆっくり おふろに はいります',deText("de.7332a3959b7d"),'kyou wa yukkuri ofuro ni hairimasu'],
+  ['ぱじゃまに きがえます',deText("de.869fd872d48e"),'pajama ni kigaemasu'],
+  ['あしたの じゅんびを します',deText("de.ade752e23291"),'ashita no junbi o shimasu'],
+  ['てれびを みながら ごはんを たべます',deText("de.f41294e24259"),'terebi o minagara gohan o tabemasu'],
+  ['いぬと こうえんを さんぽします',deText("de.2d51b4f06e54"),'inu to kouen o sanpo shimasu'],
+  ['ねむいので もう ねます',deText("de.76e6350990f6"),'nemui node mou nemasu'],
+  ['さむいので えあこんを つけます',deText("de.d9641dff2654"),'samui node eakon o tsukemasu'],
+  ['あつくて まどを あけました',deText("de.c6bee1f71897"),'atsukute mado o akemashita'],
+  ['はなみずが でて こまっています',deText("de.d8d64bb8b76a"),'hanamizu ga dete komatte imasu'],
+  ['しゅうまつに へやを そうじします',deText("de.ab5450a82cbd"),'shuumatsu ni heya o souji shimasu'],
+  ['かみを かわかして から ねます',deText("de.57f449f90692"),'kami o kawakashite kara nemasu'],
+  ['あしたも いい いちにちに なりますように',deText("de.1c00def33e03"),'ashita mo ii ichinichi ni narimasu you ni']
  ]],
- ['sent_out','🚶','Alltagssätze: Unterwegs & Treffen','30 Sätze für Café, Einkaufen & Verabredungen',[
+ ['sent_out','🚶',deText("de.08ee2054e0b9"),deText("de.8a8080cabebe"),[
   ['えきの きたぐちで まちましょう','Lass uns am Nordausgang des Bahnhofs warten.','eki no kitaguchi de machimashou'],
-  ['つぎの ばすに のりたいです','Ich möchte den nächsten Bus nehmen.','tsugi no basu ni noritai desu'],
-  ['かいさつを でたら みぎに あります','Wenn man durch die Schranke geht, ist es rechts.','kaisatsu o detara migi ni arimasu'],
-  ['きっぷを なくして しまいました','Ich habe meine Fahrkarte verloren.','kippu o nakushite shimaimashita'],
-  ['この せきは あいて いますか','Ist dieser Platz frei?','kono seki wa aite imasu ka'],
-  ['おしぼりを もう ひとつ ください','Bitte noch ein feuchtes Handtuch.','oshibori o mou hitotsu kudasai'],
-  ['しゃしんを もう いちまい とって ください','Bitte machen Sie noch ein Foto.','shashin o mou ichimai totte kudasai'],
-  ['ちょっと といれに いって きます','Ich gehe kurz auf die Toilette.','chotto toire ni itte kimasu'],
-  ['おかいけい べつべつで おねがいします','Bitte getrennte Rechnung.','okaikei betsubetsu de onegaishimasu'],
-  ['ふくろは ひとつ だけ おねがいします','Bitte nur eine Tüte.','fukuro wa hitotsu dake onegaishimasu'],
-  ['きっぷを かうのに ならんで います','Ich stehe an, um eine Fahrkarte zu kaufen.','kippu o kau no ni narande imasu'],
-  ['おみやげを さがして います','Ich suche ein Mitbringsel.','omiyage o sagashite imasu'],
-  ['この みせは いつも にぎやかです','Dieser Laden ist immer belebt.','kono mise wa itsumo nigiyaka desu'],
+  ['つぎの ばすに のりたいです',deText("de.b60f1d59329b"),'tsugi no basu ni noritai desu'],
+  ['かいさつを でたら みぎに あります',deText("de.e0ec6c0896d8"),'kaisatsu o detara migi ni arimasu'],
+  ['きっぷを なくして しまいました',deText("de.36ea261a05d6"),'kippu o nakushite shimaimashita'],
+  ['この せきは あいて いますか',deText("de.137ffd150181"),'kono seki wa aite imasu ka'],
+  ['おしぼりを もう ひとつ ください',deText("de.833e750002d3"),'oshibori o mou hitotsu kudasai'],
+  ['しゃしんを もう いちまい とって ください',deText("de.0dfbd83b890e"),'shashin o mou ichimai totte kudasai'],
+  ['ちょっと といれに いって きます',deText("de.2b7f85ff3aeb"),'chotto toire ni itte kimasu'],
+  ['おかいけい べつべつで おねがいします',deText("de.b1c35914d00a"),'okaikei betsubetsu de onegaishimasu'],
+  ['ふくろは ひとつ だけ おねがいします',deText("de.a152b6336f15"),'fukuro wa hitotsu dake onegaishimasu'],
+  ['きっぷを かうのに ならんで います',deText("de.005a86100214"),'kippu o kau no ni narande imasu'],
+  ['おみやげを さがして います',deText("de.1f96863ab767"),'omiyage o sagashite imasu'],
+  ['この みせは いつも にぎやかです',deText("de.77c1155e9b79"),'kono mise wa itsumo nigiyaka desu'],
   ['ちいさな あめが ふっています','Es nieselt leicht.','chiisana ame ga futte imasu'],
-  ['かさを かって おいて よかった','Gut, dass ich vorher einen Schirm gekauft habe.','kasa o katte oite yokatta'],
-  ['もうすぐ ごじに なりますよ','Es ist gleich fünf Uhr.','mousugu goji ni narimasu yo'],
-  ['ちょっと きゅうけい しませんか','Wollen wir eine kurze Pause machen?','chotto kyuukei shimasen ka'],
-  ['ここからの けしきが きれいですね','Die Aussicht von hier ist schön, oder?','koko kara no keshiki ga kirei desu ne'],
-  ['ちかくに やすい かふぇが ありますよ','In der Nähe gibt es ein günstiges Café.','chikaku ni yasui kafe ga arimasu yo'],
-  ['いま むかって います','Ich bin gerade auf dem Weg.','ima mukatte imasu'],
-  ['ごふん くらい おくれそうです','Ich komme wohl etwa fünf Minuten später.','gofun kurai okuresou desu'],
-  ['おまたせ して ごめんなさい','Entschuldige, dass du warten musstest.','omatase shite gomennasai'],
-  ['しゅうでんに まにあいそうですか','Schaffst du es noch zum letzten Zug?','shuuden ni maniaisou desu ka'],
-  ['たくしーで かえった ほうが いいかも','Vielleicht ist es besser, mit dem Taxi heimzufahren.','takushii de kaetta hou ga ii kamo'],
-  ['でんしゃが とまって いる みたいです','Der Zug scheint stehen geblieben zu sein.','densha ga tomatte iru mitai desu'],
-  ['こいんろっかーが いっぱい でした','Die Schließfächer waren alle voll.','koin rokkaa ga ippai deshita'],
-  ['にもつが おもくて あるきにくいです','Das Gepäck ist schwer und schlecht zu tragen.','nimotsu ga omokute arukinikui desu'],
-  ['また この みせに きたいですね','Ich möchte bald wiederkommen.','mata kono mise ni kitai desu ne'],
-  ['きょうは さそって くれて ありがとう','Danke, dass du mich heute eingeladen hast.','kyou wa sasotte kurete arigatou'],
-  ['うちに ついたら れんらくしてね','Schreib mir, wenn du zu Hause bist!','uchi ni tsuitara renraku shite ne']
+  ['かさを かって おいて よかった',deText("de.183c27af4129"),'kasa o katte oite yokatta'],
+  ['もうすぐ ごじに なりますよ',deText("de.7be986096267"),'mousugu goji ni narimasu yo'],
+  ['ちょっと きゅうけい しませんか',deText("de.55522f585c6b"),'chotto kyuukei shimasen ka'],
+  ['ここからの けしきが きれいですね',deText("de.ddb85bb67757"),'koko kara no keshiki ga kirei desu ne'],
+  ['ちかくに やすい かふぇが ありますよ',deText("de.aca5f70a1279"),'chikaku ni yasui kafe ga arimasu yo'],
+  ['いま むかって います',deText("de.040a78ff1e54"),'ima mukatte imasu'],
+  ['ごふん くらい おくれそうです',deText("de.b0221e63d93c"),'gofun kurai okuresou desu'],
+  ['おまたせ して ごめんなさい',deText("de.730b2f1d8cdf"),'omatase shite gomennasai'],
+  ['しゅうでんに まにあいそうですか',deText("de.2733bd4bc9d1"),'shuuden ni maniaisou desu ka'],
+  ['たくしーで かえった ほうが いいかも',deText("de.f20094fa4a2c"),'takushii de kaetta hou ga ii kamo'],
+  ['でんしゃが とまって いる みたいです',deText("de.b6921df9be34"),'densha ga tomatte iru mitai desu'],
+  ['こいんろっかーが いっぱい でした',deText("de.e61cf26a158f"),'koin rokkaa ga ippai deshita'],
+  ['にもつが おもくて あるきにくいです',deText("de.e3efaa1d8f1b"),'nimotsu ga omokute arukinikui desu'],
+  ['また この みせに きたいですね',deText("de.0de4960a199f"),'mata kono mise ni kitai desu ne'],
+  ['きょうは さそって くれて ありがとう',deText("de.c204fd71b4a5"),'kyou wa sasotte kurete arigatou'],
+  ['うちに ついたら れんらくしてね',deText("de.49a1eba01dde"),'uchi ni tsuitara renraku shite ne']
  ]],
- ['sent_opinions','💭','Alltagssätze: Gefühle & Meinungen','30 Sätze für Wünsche, Gründe & Pläne',[
-  ['わたしは こーひーより おちゃが すきです','Ich mag Tee lieber als Kaffee.','watashi wa koohii yori ocha ga suki desu'],
-  ['それは とても いい アイデアですね','Das ist eine sehr gute Idee!','sore wa totemo ii aidea desu ne'],
-  ['ちょっと むずかしいと おもいます','Ich denke, das ist etwas schwierig.','chotto muzukashii to omoimasu'],
-  ['きもちは よく わかります','Ich verstehe das Gefühl sehr gut.','kimochi wa yoku wakarimasu'],
-  ['きょうは なんだか つかれました','Heute bin ich irgendwie müde.','kyou wa nandaka tsukaremashita'],
-  ['ほんとうに うれしいです','Ich bin wirklich froh!','hontou ni ureshii desu'],
-  ['いっしょに いかれなくて ざんねんです','Schade, dass ich nicht mitkommen kann.','issho ni ikarenakute zannen desu'],
-  ['あしたの テストが しんぱいです','Ich mache mir Sorgen wegen des Tests morgen.','ashita no tesuto ga shinpai desu'],
-  ['うまく いって ほっと しました','Zum Glück hat es geklappt, ich bin erleichtert.','umaku itte hotto shimashita'],
-  ['そんな ことは ないですよ','Das stimmt doch gar nicht!','sonna koto wa nai desu yo'],
-  ['じつは まだ きめて いません','Ehrlich gesagt habe ich mich noch nicht entschieden.','jitsu wa mada kimete imasen'],
-  ['もうすこし かんがえて みても いいですか','Darf ich noch ein bisschen darüber nachdenken?','mou sukoshi kangaete mitemo ii desu ka'],
-  ['らいげつから おんらいんで ならいます','Ab nächsten Monat lerne ich online.','raigetsu kara onrain de naraimasu'],
-  ['にほんの はるに いって みたいです','Ich möchte im Frühling mal nach Japan reisen.','nihon no haru ni itte mitai desu'],
-  ['むり しないで くださいね','Überanstreng dich bitte nicht!','muri shinaide kudasai ne'],
-  ['できる だけ はやく やって みます','Ich versuche, es so schnell wie möglich zu machen.','dekiru dake hayaku yatte mimasu'],
-  ['じかんが たつのが はやいですね','Die Zeit vergeht so schnell, oder?','jikan ga tatsu no ga hayai desu ne'],
-  ['さいきん いそがしすぎて ひまが ありません','In letzter Zeit bin ich zu beschäftigt und habe keine Freizeit.','saikin isogashisugite hima ga arimasen'],
-  ['もっと にほんごを はなす ように したいです','Ich möchte versuchen, mehr Japanisch zu sprechen.','motto nihongo o hanasu you ni shitai desu'],
-  ['この うたを きくと げんきが でます','Wenn ich dieses Lied höre, bekomme ich gute Laune.','kono uta o kiku to genki ga demasu'],
-  ['おなじ きもちで いられて よかったです','Schön, dass wir genauso empfinden.','onaji kimochi de irarete yokatta desu'],
-  ['はじめて なので すこし きんちょうします','Weil es das erste Mal ist, bin ich etwas nervös.','hajimete nanode sukoshi kinchou shimasu'],
-  ['れんしゅう したら きっと できますよ','Wenn du übst, schaffst du es bestimmt!','renshuu shitara kitto dekimasu yo'],
-  ['きょうの けっかは わりと よかったです','Das Ergebnis heute war ziemlich gut.','kyou no kekka wa warito yokatta desu'],
-  ['ちがう ほうほうも ためして みましょう','Lass uns auch mal eine andere Methode probieren.','chigau houhou mo tameshite mimashou'],
-  ['きぶんを かえるために さんぽします','Für einen Tapetenwechsel gehe ich spazieren.','kibun o kaeru tame ni sanpo shimasu'],
-  ['わすれない うちに めもして おきます','Bevor ich es vergesse, schreibe ich es mir auf.','wasureru uchi ni memo shite okimasu'],
-  ['どちらでも かまいませんよ','Mir ist beides recht.','dochira demo kamaimasen yo'],
+ ['sent_opinions','💭',deText("de.5d2b36fb953a"),deText("de.3ec66f0b4ecd"),[
+  ['わたしは こーひーより おちゃが すきです',deText("de.48487e586290"),'watashi wa koohii yori ocha ga suki desu'],
+  ['それは とても いい アイデアですね',deText("de.bcf940330a97"),'sore wa totemo ii aidea desu ne'],
+  ['ちょっと むずかしいと おもいます',deText("de.600362fa7821"),'chotto muzukashii to omoimasu'],
+  ['きもちは よく わかります',deText("de.7b930480d43a"),'kimochi wa yoku wakarimasu'],
+  ['きょうは なんだか つかれました',deText("de.a5c35c8adca2"),'kyou wa nandaka tsukaremashita'],
+  ['ほんとうに うれしいです',deText("de.89acf7da84f7"),'hontou ni ureshii desu'],
+  ['いっしょに いかれなくて ざんねんです',deText("de.b98d04c48b68"),'issho ni ikarenakute zannen desu'],
+  ['あしたの テストが しんぱいです',deText("de.38ea4cbd1a3f"),'ashita no tesuto ga shinpai desu'],
+  ['うまく いって ほっと しました',deText("de.2b8053f25e47"),'umaku itte hotto shimashita'],
+  ['そんな ことは ないですよ',deText("de.dfd36fd6cf19"),'sonna koto wa nai desu yo'],
+  ['じつは まだ きめて いません',deText("de.c8524046f838"),'jitsu wa mada kimete imasen'],
+  ['もうすこし かんがえて みても いいですか',deText("de.0f36b43ea29b"),'mou sukoshi kangaete mitemo ii desu ka'],
+  ['らいげつから おんらいんで ならいます',deText("de.bfb95664f3f4"),'raigetsu kara onrain de naraimasu'],
+  ['にほんの はるに いって みたいです',deText("de.f0f9658a3f19"),'nihon no haru ni itte mitai desu'],
+  ['むり しないで くださいね',deText("de.b57fb30abbd6"),'muri shinaide kudasai ne'],
+  ['できる だけ はやく やって みます',deText("de.abed40aa4e50"),'dekiru dake hayaku yatte mimasu'],
+  ['じかんが たつのが はやいですね',deText("de.4268c90c1154"),'jikan ga tatsu no ga hayai desu ne'],
+  ['さいきん いそがしすぎて ひまが ありません',deText("de.21bca9763059"),'saikin isogashisugite hima ga arimasen'],
+  ['もっと にほんごを はなす ように したいです',deText("de.c4b652500e82"),'motto nihongo o hanasu you ni shitai desu'],
+  ['この うたを きくと げんきが でます',deText("de.cc6b8ad622b6"),'kono uta o kiku to genki ga demasu'],
+  ['おなじ きもちで いられて よかったです',deText("de.91bbb6ef60c8"),'onaji kimochi de irarete yokatta desu'],
+  ['はじめて なので すこし きんちょうします',deText("de.c4cd37692fcc"),'hajimete nanode sukoshi kinchou shimasu'],
+  ['れんしゅう したら きっと できますよ',deText("de.d9fc428b6b89"),'renshuu shitara kitto dekimasu yo'],
+  ['きょうの けっかは わりと よかったです',deText("de.ee73d558cd3b"),'kyou no kekka wa warito yokatta desu'],
+  ['ちがう ほうほうも ためして みましょう',deText("de.1bee3a6ac34c"),'chigau houhou mo tameshite mimashou'],
+  ['きぶんを かえるために さんぽします',deText("de.2e98cc876da1"),'kibun o kaeru tame ni sanpo shimasu'],
+  ['わすれない うちに めもして おきます',deText("de.cacccf7e63ab"),'wasureru uchi ni memo shite okimasu'],
+  ['どちらでも かまいませんよ',deText("de.bf64f2bf7ddb"),'dochira demo kamaimasen yo'],
   ['それは きっと たのしみに なりますね','Darauf kann man sich bestimmt freuen!','sore wa kitto tanoshimi ni narimasu ne'],
-  ['いろんな ことを けいけんしたいです','Ich möchte viele verschiedene Dinge erleben.','ironna koto o keiken shitai desu']
+  ['いろんな ことを けいけんしたいです',deText("de.661ad5518e82"),'ironna koto o keiken shitai desu']
  ]],
- ['sent_work','💼','Alltagssätze: Arbeit, Chat & Probleme','30 Sätze für Termine, Rückfragen & Lösungen',[
-  ['きょうの かいぎは なんじに おわりますか','Wann endet das Meeting heute?','kyou no kaigi wa nanji ni owarimasu ka'],
-  ['しりょうは もう おくりましたか','Haben Sie die Unterlagen schon geschickt?','shiryou wa mou okurimashita ka'],
-  ['すみません、もういちど かくにんしても いいですか','Entschuldigung, darf ich das noch einmal prüfen?','sumimasen, mou ichido kakunin shitemo ii desu ka'],
-  ['あしたの ごぜんちゅうに へんじを します','Ich antworte morgen Vormittag.','ashita no gozenchuu ni henji o shimasu'],
-  ['よていが かわったら れんらくします','Wenn sich der Plan ändert, melde ich mich.','yotei ga kawattara renraku shimasu'],
-  ['すけじゅーるを ちょうせいできますか','Können wir den Zeitplan anpassen?','sukejuuru o chousei dekimasu ka'],
-  ['いま ちょっと てが はなせません','Ich habe gerade keine Hand frei.','ima chotto te ga hanasemasen'],
-  ['あとで でんわしなおします','Ich rufe später zurück.','atode denwa shinaoshimasu'],
-  ['おてすうを おかけして すみません','Entschuldigung für die Umstände.','otesuu o okakeshite sumimasen'],
-  ['てつだって くれて たすかりました','Danke für deine Hilfe, das hat sehr geholfen.','tetsudatte kurete tasukarimashita'],
-  ['この ふぁいるが ひらけません','Diese Datei lässt sich nicht öffnen.','kono fairu ga hirakemasen'],
-  ['ねっとが つながらなく なりました','Die Internetverbindung ist weg.','netto ga tsunagaranaku narimashita'],
-  ['いちど さいきどう して みます','Ich starte es einmal neu.','ichido saikidou shite mimasu'],
-  ['がめんが きゅうに とまりました','Der Bildschirm ist plötzlich eingefroren.','gamen ga kyuu ni tomarimashita'],
-  ['ばっくあっぷを とって おいて よかったです','Gut, dass ich ein Backup gemacht habe.','bakkuappu o totte oite yokatta desu'],
-  ['しめきりに まにあわない かも しれません','Ich schaffe die Frist vielleicht nicht.','shimekiri ni maniawanai kamo shiremasen'],
-  ['なにか もんだいが あったら いつでも いってください','Sag jederzeit Bescheid, falls es ein Problem gibt.','nanika mondai ga attara itsudemo itte kudasai'],
-  ['つぎの かいぎは らいしゅうの げつようびです','Das nächste Meeting ist nächsten Montag.','tsugi no kaigi wa raishuu no getsuyoubi desu'],
-  ['おんらいんで さんか しても いいですか','Darf ich online teilnehmen?','onrain de sanka shitemo ii desu ka'],
-  ['じゅんびが できたら おしえて ください','Sag Bescheid, wenn du bereit bist.','junbi ga dekitara oshiete kudasai'],
-  ['まず だいじな ところから やりましょう','Fangen wir zuerst mit dem Wichtigen an.','mazu daiji na tokoro kara yarimashou'],
-  ['まだ とちゅう なので すこし まって ください','Ich bin noch mittendrin, bitte warte kurz.','mada tochuu nanode sukoshi matte kudasai'],
-  ['しごとが おわったら れんらくしますね','Ich melde mich, wenn ich fertig bin mit der Arbeit.','shigoto ga owattara renraku shimasu ne'],
-  ['きょうは りもーとで はたらきます','Heute arbeite ich im Homeoffice.','kyou wa rimooto de hatarakimasu'],
-  ['こまかい ところは あとで きめましょう','Die Details klären wir später.','komakai tokoro wa ato de kimemashou'],
-  ['おくりなおして いただけますか','Könnten Sie es noch einmal schicken?','okurinaoshite itadakemasu ka'],
+ ['sent_work','💼',deText("de.3e756e47f94b"),deText("de.0c59f8389199"),[
+  ['きょうの かいぎは なんじに おわりますか',deText("de.1549fc42111a"),'kyou no kaigi wa nanji ni owarimasu ka'],
+  ['しりょうは もう おくりましたか',deText("de.05d8afc27ddf"),'shiryou wa mou okurimashita ka'],
+  ['すみません、もういちど かくにんしても いいですか',deText("de.ea76189ad3b0"),'sumimasen, mou ichido kakunin shitemo ii desu ka'],
+  ['あしたの ごぜんちゅうに へんじを します',deText("de.2147db29226d"),'ashita no gozenchuu ni henji o shimasu'],
+  ['よていが かわったら れんらくします',deText("de.98682407721b"),'yotei ga kawattara renraku shimasu'],
+  ['すけじゅーるを ちょうせいできますか',deText("de.3ad1186fd5e7"),'sukejuuru o chousei dekimasu ka'],
+  ['いま ちょっと てが はなせません',deText("de.fd108353180f"),'ima chotto te ga hanasemasen'],
+  ['あとで でんわしなおします',deText("de.9d195afe5a67"),'atode denwa shinaoshimasu'],
+  ['おてすうを おかけして すみません',deText("de.d7daa95553cf"),'otesuu o okakeshite sumimasen'],
+  ['てつだって くれて たすかりました',deText("de.978ceecb3298"),'tetsudatte kurete tasukarimashita'],
+  ['この ふぁいるが ひらけません',deText("de.dbd42a229925"),'kono fairu ga hirakemasen'],
+  ['ねっとが つながらなく なりました',deText("de.87503d46b199"),'netto ga tsunagaranaku narimashita'],
+  ['いちど さいきどう して みます',deText("de.cb5521b3054b"),'ichido saikidou shite mimasu'],
+  ['がめんが きゅうに とまりました',deText("de.f2146f615726"),'gamen ga kyuu ni tomarimashita'],
+  ['ばっくあっぷを とって おいて よかったです',deText("de.1324bc4a730c"),'bakkuappu o totte oite yokatta desu'],
+  ['しめきりに まにあわない かも しれません',deText("de.13aff504acba"),'shimekiri ni maniawanai kamo shiremasen'],
+  ['なにか もんだいが あったら いつでも いってください',deText("de.c2fd31c4a07d"),'nanika mondai ga attara itsudemo itte kudasai'],
+  ['つぎの かいぎは らいしゅうの げつようびです',deText("de.dbe0db8b49bd"),'tsugi no kaigi wa raishuu no getsuyoubi desu'],
+  ['おんらいんで さんか しても いいですか',deText("de.761e6f9370c3"),'onrain de sanka shitemo ii desu ka'],
+  ['じゅんびが できたら おしえて ください',deText("de.0f7385bb4efd"),'junbi ga dekitara oshiete kudasai'],
+  ['まず だいじな ところから やりましょう',deText("de.e002a122c393"),'mazu daiji na tokoro kara yarimashou'],
+  ['まだ とちゅう なので すこし まって ください',deText("de.177b5e57c7cc"),'mada tochuu nanode sukoshi matte kudasai'],
+  ['しごとが おわったら れんらくしますね',deText("de.11314b6879ce"),'shigoto ga owattara renraku shimasu ne'],
+  ['きょうは りもーとで はたらきます',deText("de.cff440aa91d6"),'kyou wa rimooto de hatarakimasu'],
+  ['こまかい ところは あとで きめましょう',deText("de.2f4b80fcde0e"),'komakai tokoro wa ato de kimemashou'],
+  ['おくりなおして いただけますか',deText("de.ba0836ec0968"),'okurinaoshite itadakemasu ka'],
   ['りょうかいしました、ありがとう ございます','Verstanden, vielen Dank!','ryoukai shimashita, arigatou gozaimasu'],
-  ['おつかれさまでした、きをつけて かえって ください','Schönen Feierabend und komm gut heim!','otsukaresama deshita, ki o tsukete kaette kudasai'],
-  ['あしたも よろしく おねがいします','Auf gute Zusammenarbeit morgen!','ashita mo yoroshiku onegai shimasu'],
+  ['おつかれさまでした、きをつけて かえって ください',deText("de.302891f87506"),'otsukaresama deshita, ki o tsukete kaette kudasai'],
+  ['あしたも よろしく おねがいします',deText("de.f8d195924822"),'ashita mo yoroshiku onegai shimasu'],
   ['しゅうまつは ゆっくり やすんで くださいね','Erhol dich gut am Wochenende!','shuumatsu wa yukkuri yasunde kudasai ne']
  ]]
 ];
@@ -1936,7 +569,7 @@ function findItem(k){
   const index=customWords.findIndex(w=>w&&w.id===k.slice(4));
   if(index<0)return null;
   let items=null;
-  const unit={id:'customWords',icon:'✍️',title:L('Eigene Wörter','Custom words'),desc:'',get items(){if(!items)items=customWords.map(w=>[w.jp,w.de,w.rom||'',w.id]);return items}};
+  const unit={id:'customWords',icon:'✍️',title:tr("ui.28e5e9ff7bb4"),desc:'',get items(){if(!items)items=customWords.map(w=>[w.jp,w.de,w.rom||'',w.id]);return items}};
   return{unit,index};
  }
  const p=k.indexOf(':'),unit=units.find(u=>u.id===k.slice(0,p));if(!unit)return null;const index=unit.items.findIndex(x=>x[0]===k.slice(p+1));return index<0?null:{unit,index}
@@ -1944,23 +577,23 @@ function findItem(k){
 function vocabOverride(key){return(state.vocabOverrides&&state.vocabOverrides[key])||null}
 function hasVocabOverride(key){const o=vocabOverride(key);return!!(o&&(o.de||o.en||o.rom))}
 function isEn(){return state.uiLang==='en'}
-function L(de,en){return isEn()&&en!=null?en:de}
+function localePair(de,en){return isEn()&&en!=null?en:de}
 function EN(){return window.NIHONGO_EN||{}}
 function syncStaticChromeLang(){
- const en=isEn(),navLbl=(EN().nav)||{home:'Home',learn:'Learn',practice:'Practice',review:'Review',more:'More'};
+ const en=isEn();
  document.documentElement.lang=en?'en':'de';
- document.title=en?'Nihongo – Learn Japanese':'Nihongo – Japanisch lernen';
+ document.title=tr('shell.title');
  const nav=document.querySelector('nav.nav');
- if(nav)nav.setAttribute('aria-label',en?'Main navigation':'Hauptnavigation');
- const skip=document.querySelector('.skip-link');if(skip)skip.textContent=en?'Skip to content':'Zum Inhalt springen';
- const sub=document.querySelector('header .sub');if(sub)sub.textContent=en?'Offline-First Japanese Learning':'Offline-First Japanisch lernen';
- const lt=$('#langToggle');if(lt){lt.textContent=en?'EN':'DE';lt.setAttribute('aria-label',en?'Switch language (EN/DE)':'Sprache wechseln (DE/EN)');lt.title=en?'Switch to German':'Auf Englisch umschalten'}
- const ot=$('#openTutorial');if(ot){ot.setAttribute('aria-label',en?'Open app tour':'App-Tour öffnen');ot.title=en?'App tour':'App-Tour'}
- const os=$('#openSearch');if(os){os.setAttribute('aria-label',en?'Open quick search':'Schnellsuche öffnen');os.title=en?'Quick search (/)':'Schnellsuche (/)'}
- const th=$('#theme');if(th)th.setAttribute('aria-label',en?'Toggle theme':'Design wechseln');
- const deNav={home:'Start',learn:'Lernen',practice:'Praxis',review:'Üben',more:'Mehr'};
+ if(nav)nav.setAttribute('aria-label',tr('shell.navLabel'));
+ const skip=document.querySelector('.skip-link');if(skip)skip.textContent=tr('shell.skip');
+ const sub=document.querySelector('header .sub');if(sub)sub.textContent=tr('shell.subtitle');
+ const lt=$('#langToggle');if(lt){lt.textContent=en?'EN':'DE';lt.setAttribute('aria-label',tr('shell.language.aria'));lt.title=tr('shell.language.title')}
+ const ot=$('#openTutorial');if(ot){ot.setAttribute('aria-label',tr('shell.tutorial.aria'));ot.title=tr('shell.tutorial.title')}
+ const os=$('#openSearch');if(os){os.setAttribute('aria-label',tr('shell.search.aria'));os.title=tr('shell.search.title')}
+ const th=$('#theme');if(th)th.setAttribute('aria-label',tr('shell.theme.aria'));
+ const navKeys={home:'shell.nav.home',learn:'shell.nav.learn',practice:'shell.nav.practice',review:'shell.nav.review',more:'shell.nav.more'};
  const ico={home:'🏠',learn:'📚',practice:'🗣️',review:'🔁',more:'⚙️'};
- document.querySelectorAll('nav.nav button[data-tab]').forEach(b=>{const t=b.dataset.tab;b.innerHTML=`<span class="ni">${ico[t]||''}</span>${en?(navLbl[t]||deNav[t]||t):(deNav[t]||t)}`});
+ document.querySelectorAll('nav.nav button[data-tab]').forEach(b=>{const t=b.dataset.tab;b.innerHTML=`<span class="ni">${ico[t]||''}</span>${tr(navKeys[t])||t}`});
 }
 function toggleUiLang(nextLang){
  state.uiLang=nextLang?(nextLang==='en'?'en':'de'):(isEn()?'de':'en');
@@ -2017,7 +650,7 @@ function openVocabEditModal(key,onSaved){
  wrap.id='vocabEditModal';wrap.className='tut-bg';
  wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','veTitle');
  const enDefault=(window.NIHONGO_EN_VOCAB&&(window.NIHONGO_EN_VOCAB[key]||window.NIHONGO_EN_VOCAB[it[0]]))||'';
- wrap.innerHTML=`<div class="tut-card" style="max-width:440px"><div class="row" style="gap:8px;align-items:center"><span id="veTitle" class="pill" style="background:var(--accent-soft);color:var(--accent)">${L('✏️ Übersetzung korrigieren','✏️ Edit translation')}</span><button id="veClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${L('Schließen','Close')}">✕</button></div><div class="feedback" style="margin:10px 0;text-align:center"><div lang="ja" style="font-size:26px;font-weight:800">${esc(it[0])}</div><small class="muted">${u.icon} ${esc(unitTitle(u))} · ${esc(levelWithJlpt(lvl))}</small><div class="muted" style="font-size:12px;margin-top:4px">${L('Original:','Original:')} <b>${esc(it[1])}</b>${it[2]?` · ${esc(it[2])}`:''}</div></div><label style="display:block;margin:8px 0">${L('Deutsch (Bedeutung)','German (meaning)')}<br><input id="veDe" type="text" value="${esc((ov&&ov.de)||it[1])}" maxlength="200" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><label style="display:block;margin:8px 0">${L('Englisch (optional)','English (optional)')}<br><input id="veEn" type="text" value="${esc(wordMeaningEn(u,idx))}" maxlength="200" placeholder="${esc(enDefault||'English meaning…')}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><label style="display:block;margin:8px 0">Romaji (optional)<br><input id="veRom" type="text" value="${esc(wordRomaji(u,idx))}" maxlength="120" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><button id="veSave" type="button" class="btn wide">${L('💾 Speichern','💾 Save')}</button>${ov?`<button id="veReset" type="button" class="btn danger wide">${L('♻️ Auf Original zurücksetzen','♻️ Reset to original')}</button>`:''}<button id="veCancel" type="button" class="btn secondary wide">${L('Abbrechen','Cancel')}</button></div></div>`;
+ wrap.innerHTML=`<div class="tut-card" style="max-width:440px"><div class="row" style="gap:8px;align-items:center"><span id="veTitle" class="pill" style="background:var(--accent-soft);color:var(--accent)">${tr("ui.4f4ba726877c")}</span><button id="veClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${tr("ui.9738127012b7")}">✕</button></div><div class="feedback" style="margin:10px 0;text-align:center"><div lang="ja" style="font-size:26px;font-weight:800">${esc(it[0])}</div><small class="muted">${u.icon} ${esc(unitTitle(u))} · ${esc(levelWithJlpt(lvl))}</small><div class="muted" style="font-size:12px;margin-top:4px">${tr("ui.5f29e9757df3")} <b>${esc(it[1])}</b>${it[2]?` · ${esc(it[2])}`:''}</div></div><label style="display:block;margin:8px 0">${tr("ui.5b1be1d86b20")}<br><input id="veDe" type="text" value="${esc((ov&&ov.de)||it[1])}" maxlength="200" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><label style="display:block;margin:8px 0">${tr("ui.88eb76a92831")}<br><input id="veEn" type="text" value="${esc(wordMeaningEn(u,idx))}" maxlength="200" placeholder="${esc(enDefault||'English meaning…')}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><label style="display:block;margin:8px 0">Romaji (optional)<br><input id="veRom" type="text" value="${esc(wordRomaji(u,idx))}" maxlength="120" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><button id="veSave" type="button" class="btn wide">${tr("ui.a683d81eda6d")}</button>${ov?`<button id="veReset" type="button" class="btn danger wide">${tr("ui.d83d0f984d18")}</button>`:''}<button id="veCancel" type="button" class="btn secondary wide">${tr("ui.035b7526ccbf")}</button></div></div>`;
  const close=()=>closeManagedModal(wrap);
  wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
  wrap.querySelector('#veClose').onclick=close;
@@ -2041,11 +674,11 @@ function renderOverrides(){
  const all=Object.entries(state.vocabOverrides||{}).map(([key,ov])=>{const p=findItem(key);if(!p||!ov||typeof ov!=='object')return null;return{key,ov,u:p.unit,i:p.index,it:p.unit.items[p.index],lvl:wordLevel(p.unit,p.index)}}).filter(Boolean);
  const q=ovQuery.trim().toLowerCase();
  const shown=all.filter(x=>!q||(x.it[0]+' '+x.it[1]+' '+(x.it[2]||'')+' '+(x.ov.de||'')+' '+(x.ov.en||'')+' '+(x.ov.rom||'')+' '+x.u.title).toLowerCase().includes(q));
- view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card hero"><span class="pill">${L('✏️ Korrekturen','✏️ Edits')}</span><h2 style="margin-top:10px">${L('Korrigierte Übersetzungen','Edited Translations')}</h2><p class="muted">${L('Deine eigenen Anpassungen überschreiben die Standard-Übersetzungen überall in der App (Quiz, Karteikarten, Wörterbuch, Mini-Games &amp; Backup).','Your custom edits override the default translations everywhere in the app (quiz, flashcards, dictionary, mini-games &amp; backup).')}</p></section><section class="card"><div class="row" style="margin-bottom:8px"><b>${all.length} ${isEn()?`edit${all.length===1?'':'s'}`:`Anpassung${all.length===1?'':'en'}`}</b>${all.length?`<button id="ovResetAll" type="button" class="btn danger" style="min-height:36px;padding:6px 12px;font-size:13px">${L('🗑️ Alle zurücksetzen','🗑️ Reset all')}</button>`:''}</div>${all.length?`<input id="ovSearch" type="search" value="${esc(ovQuery)}" placeholder="${L('Korrekturen durchsuchen…','Search edits…')}" aria-label="${L('Korrekturen durchsuchen','Search edits')}" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:4px 0 10px">`:''}${shown.length?shown.map((x,n)=>`<div class="feedback" style="margin:8px 0;padding:12px"><div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:140px"><b lang="ja" style="font-size:18px">${esc(x.it[0])}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(x.lvl)}</span><small class="muted" style="display:block;margin-top:2px">${x.u.icon} ${esc(unitTitle(x.u))}</small><div style="margin-top:6px;font-size:13px"><span class="muted">${L('Original:','Original:')}</span> <s>${esc(x.it[1])}</s>${x.ov.rom&&x.it[2]?` <small class="muted">(${esc(x.it[2])})</small>`:''}</div><div style="font-size:14px;margin-top:2px"><span class="muted">${L('Korrigiert:','Edited:')}</span> <b>${esc(x.ov.de||x.it[1])}</b>${x.ov.en?`<br><small class="muted">EN: ${esc(x.ov.en)}</small>`:''}${x.ov.rom?`<br><small class="muted">Romaji: ${esc(x.ov.rom)}</small>`:''}</div></div><div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto"><button type="button" class="btn secondary" style="padding:6px 10px;min-height:36px" data-ov-say="${n}" aria-label="${L('Aussprechen','Speak')}">🔊</button><button type="button" class="btn secondary" style="padding:6px 10px;min-height:36px" data-ov-edit="${n}" aria-label="${L('Korrektur ändern','Edit correction')}">✏️</button><button type="button" class="btn danger" style="padding:6px 10px;min-height:36px" data-ov-del="${n}" aria-label="${L('Auf Original zurücksetzen','Reset to original')}">🗑️</button></div></div></div>`).join(''):all.length?`<p class="muted empty">${L('Keine passenden Korrekturen gefunden.','No matching edits found.')}</p>`:`<p class="muted empty">${L('Noch keine Übersetzungen korrigiert. Tippe im Wörterbuch, Quiz, bei Karteikarten oder in einer Lektion auf <b>✏️</b>, um ein Wort anzupassen.','No translations edited yet. Tap <b>✏️</b> in the dictionary, quiz, flashcards, or a lesson to customize a word.')}</p><button id="ovGoDict" type="button" class="btn secondary wide">${L('🔎 Im Wörterbuch nachschlagen','🔎 Look up in dictionary')}</button>`}</section>`;
+ view.innerHTML=`${subBackBtn('more')}<section class="card hero"><span class="pill">${tr("ui.0a0181ccb315")}</span><h2 style="margin-top:10px">${tr("ui.81254b3e1314")}</h2><p class="muted">${tr("ui.4ba43698f1e4")}</p></section><section class="card"><div class="row" style="margin-bottom:8px"><b>${all.length} ${isEn()?`edit${all.length===1?'':'s'}`:`Anpassung${all.length===1?'':'en'}`}</b>${all.length?`<button id="ovResetAll" type="button" class="btn danger" style="min-height:36px;padding:6px 12px;font-size:13px">${tr("ui.9b31dd9b2e4a")}</button>`:''}</div>${all.length?`<input id="ovSearch" type="search" value="${esc(ovQuery)}" placeholder="${tr("ui.416727461ef8")}" aria-label="${tr("ui.a41ea22a89eb")}" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:4px 0 10px">`:''}${shown.length?shown.map((x,n)=>`<div class="feedback" style="margin:8px 0;padding:12px"><div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:140px"><b lang="ja" style="font-size:18px">${esc(x.it[0])}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(x.lvl)}</span><small class="muted" style="display:block;margin-top:2px">${x.u.icon} ${esc(unitTitle(x.u))}</small><div style="margin-top:6px;font-size:13px"><span class="muted">${tr("ui.5f29e9757df3")}</span> <s>${esc(x.it[1])}</s>${x.ov.rom&&x.it[2]?` <small class="muted">(${esc(x.it[2])})</small>`:''}</div><div style="font-size:14px;margin-top:2px"><span class="muted">${tr("ui.8903267840ac")}</span> <b>${esc(x.ov.de||x.it[1])}</b>${x.ov.en?`<br><small class="muted">EN: ${esc(x.ov.en)}</small>`:''}${x.ov.rom?`<br><small class="muted">Romaji: ${esc(x.ov.rom)}</small>`:''}</div></div><div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto"><button type="button" class="btn secondary" style="padding:6px 10px;min-height:36px" data-ov-say="${n}" aria-label="${tr("ui.3f10085c5384")}">🔊</button><button type="button" class="btn secondary" style="padding:6px 10px;min-height:36px" data-ov-edit="${n}" aria-label="${tr("ui.53f041e6245b")}">✏️</button><button type="button" class="btn danger" style="padding:6px 10px;min-height:36px" data-ov-del="${n}" aria-label="${tr("ui.1a859a8bce01")}">🗑️</button></div></div></div>`).join(''):all.length?`<p class="muted empty">${tr("ui.5727e7da421c")}</p>`:`<p class="muted empty">${tr("ui.13721b51f97c")}</p><button id="ovGoDict" type="button" class="btn secondary wide">${tr("ui.f310eb454efb")}</button>`}</section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
  if($('#ovGoDict'))$('#ovGoDict').onclick=()=>{tab='dict';render()};
  if($('#ovSearch'))$('#ovSearch').oninput=e=>{ovQuery=e.target.value;const pos=e.target.selectionStart;renderOverrides();const ni=$('#ovSearch');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch{}}};
- if($('#ovResetAll'))$('#ovResetAll').onclick=()=>{if(confirm(L('Wirklich alle korrigierten Übersetzungen auf das Original zurücksetzen?','Really reset all edited translations back to the original?'))){state.vocabOverrides={};invalidateVocabCaches();save();renderOverrides()}};
+ if($('#ovResetAll'))$('#ovResetAll').onclick=()=>{if(confirm(tr("ui.2bc280a65bb0"))){state.vocabOverrides={};invalidateVocabCaches();save();renderOverrides()}};
  view.querySelectorAll('[data-ov-say]').forEach(b=>b.onclick=()=>speakJapanese(shown[Number(b.dataset.ovSay)].it[0]));
  view.querySelectorAll('[data-ov-edit]').forEach(b=>b.onclick=()=>openVocabEditModal(shown[Number(b.dataset.ovEdit)].key,()=>renderOverrides()));
  view.querySelectorAll('[data-ov-del]').forEach(b=>b.onclick=()=>{deleteVocabOverride(shown[Number(b.dataset.ovDel)].key);renderOverrides()});
@@ -2073,442 +706,25 @@ const kanjiLines=`{先月|せんげつ} {新|あたら}しい {町|まち}に {�
 では、{少|すこ}し {待|ま}ちましょう。`.split('\n');
 const kanjiMap=new Map(kanjiLines.map(l=>[l.replace(/\{[^|]+\|([^}]+)\}/g,'$1'),l]));
 let _b1KanjiRe=null;
-function kanjiHelp(text,level='B1-Ziel'){let l='';if(level==='B2-Ziel'){const map={...B2_KANJI,'ひとの せいかく':'{人|ひと}の {性格|せいかく}'};for(const k of ['し','こめ','いも','まめ','むぎ','ぎゃく','こうり','こうせい','こうてい','たいしょう','でんき','ゆえん','こい','とうき','むこう','わじ','こうそ','けいじ','みんじ','そがい','かしつ','しっこう','きそ','ちか','こうじ','かいそう','せこう','せりふ'])delete map[k];const converted=text.replace(new RegExp(Object.keys(map).filter(Boolean).sort((a,b)=>b.length-a.length).join('|'),'g'),k=>map[k]);if(converted!==text)l=converted}else if(state.kanjiHelp){l=kanjiMap.get(text)||'';if(!l){if(!_b1KanjiRe){const ks=Object.keys(B1_KANJI).filter(k=>k.length>=3).sort((a,b)=>b.length-a.length);_b1KanjiRe=ks.length?new RegExp(ks.join('|'),'g'):null}if(_b1KanjiRe){const conv=text.replace(_b1KanjiRe,k=>B1_KANJI[k]);if(conv!==text)l=conv}}}return l?`<div class="feedback" lang="ja" style="font-size:19px;line-height:2.2"><small>${L('Mit Kanji','With Kanji')}</small><br>${esc(l).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}</div>`:''}
+function kanjiHelp(text,level=deText("de.6fe47403b272")){let l='';if(level===deText("de.2b5b9b1b49df")){const map={...B2_KANJI,'ひとの せいかく':'{人|ひと}の {性格|せいかく}'};for(const k of ['し','こめ','いも','まめ','むぎ','ぎゃく','こうり','こうせい','こうてい','たいしょう','でんき','ゆえん','こい','とうき','むこう','わじ','こうそ','けいじ','みんじ','そがい','かしつ','しっこう','きそ','ちか','こうじ','かいそう','せこう','せりふ'])delete map[k];const converted=text.replace(new RegExp(Object.keys(map).filter(Boolean).sort((a,b)=>b.length-a.length).join('|'),'g'),k=>map[k]);if(converted!==text)l=converted}else if(state.kanjiHelp){l=kanjiMap.get(text)||'';if(!l){if(!_b1KanjiRe){const ks=Object.keys(B1_KANJI).filter(k=>k.length>=3).sort((a,b)=>b.length-a.length);_b1KanjiRe=ks.length?new RegExp(ks.join('|'),'g'):null}if(_b1KanjiRe){const conv=text.replace(_b1KanjiRe,k=>B1_KANJI[k]);if(conv!==text)l=conv}}}return l?`<div class="feedback" lang="ja" style="font-size:19px;line-height:2.2"><small>${tr("ui.9c052fffd13d")}</small><br>${esc(l).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}</div>`:''}
 // Beispielsätze: Themen-ID, dann je Zeile Wort|Satz|Übersetzung.
-const EXAMPLE_TEXT={words:`ねこ|ねこが います。|Da ist eine Katze.
-いぬ|いぬは かわいいです。|Der Hund ist süß.
-みず|みずを ください。|Wasser, bitte.
-おちゃ|おちゃを のみます。|Ich trinke Tee.
-ほん|ほんを よみます。|Ich lese ein Buch.
-やま|やまは たかいです。|Der Berg ist hoch.
-そら|そらは あおいです。|Der Himmel ist blau.
-ともだち|ともだちと あそびます。|Ich spiele mit Freunden.
-ありがとう|てつだってくれて ありがとう。|Danke, dass du mir geholfen hast.
-はい|はい、そうです。|Ja, so ist es.
-いいえ|いいえ、ちがいます。|Nein, das stimmt nicht.
-おはよう|せんせい、おはようございます。|Guten Morgen! (höflich, zur Lehrkraft)
-りんご|りんごを たべます。|Ich esse einen Apfel.
-みかん|この みかんは あまいです。|Diese Mandarine ist süß.
-ごはん|ごはんを つくります。|Ich mache Essen.
-さかな|さかなが すきです。|Ich mag Fisch.
-にく|にくは たべません。|Ich esse kein Fleisch.
-たまご|たまごを ふたつ ください。|Zwei Eier, bitte.
-やさい|まいにち やさいを たべます。|Ich esse jeden Tag Gemüse.
-くだもの|くだものを かいます。|Ich kaufe Obst.
-ぎゅうにゅう|あさ ぎゅうにゅうを のみます。|Morgens trinke ich Milch.
-くるま|くるまで いきます。|Ich fahre mit dem Auto.
-でんしゃ|でんしゃに のります。|Ich steige in den Zug.
-えき|えきは ちかいです。|Der Bahnhof ist nah.
-いえ|いえに かえります。|Ich gehe nach Hause.
-へや|わたしの へやは ちいさいです。|Mein Zimmer ist klein.
-がっこう|がっこうへ いきます。|Ich gehe zur Schule.
-せんせい|せんせいに ききます。|Ich frage die Lehrkraft.
-がくせい|あには がくせいです。|Mein älterer Bruder studiert.
-かぞく|かぞくは よにんです。|Wir sind eine vierköpfige Familie.
-はは|ははは りょうりが じょうずです。|Meine Mutter kocht gut.
-ちち|ちちは かいしゃに います。|Mein Vater ist in der Firma.
-あに|あには おおさかに います。|Mein älterer Bruder ist in Osaka.
-あね|あねは うたが すきです。|Meine ältere Schwester mag Lieder.
-おとうと|おとうとは ごさいです。|Mein jüngerer Bruder ist fünf.
-いもうと|いもうとと あそびます。|Ich spiele mit meiner jüngeren Schwester.
-あさ|あさ ろくじに おきます。|Ich stehe morgens um sechs auf.
-ひる|ひるに うどんを たべます。|Mittags esse ich Udon.
-よる|よる ほんを よみます。|Abends lese ich ein Buch.
-きょう|きょうは あついです。|Heute ist es heiß.
-あした|あした また きます。|Morgen komme ich wieder.
-きのう|きのうは あめでした。|Gestern hat es geregnet.
-いま|いま なんじですか。|Wie spät ist es jetzt?
-とけい|あたらしい とけいを かいました。|Ich habe eine neue Uhr gekauft.
-あか|わたしは あかが すきです。|Ich mag Rot.
-あお|しんごうは あおです。|Die Ampel ist grün (japanisch: „ao“).
-しろ|しろの しゃつを きます。|Ich ziehe ein weißes Hemd an.
-くろ|かばんの いろは くろです。|Die Farbe der Tasche ist Schwarz.
-おおきい|ぞうは おおきいです。|Elefanten sind groß.
-ちいさい|この ねこは ちいさいです。|Diese Katze ist klein.
-あたらしい|あたらしい くつです。|Das sind neue Schuhe.
-ふるい|この いえは ふるいです。|Dieses Haus ist alt.
-たかい|この ほんは たかいです。|Dieses Buch ist teuer.
-やすい|この みせは やすいです。|Dieser Laden ist günstig.
-あつい|なつは あついです。|Im Sommer ist es heiß.
-さむい|ふゆは さむいです。|Im Winter ist es kalt.
-おいしい|この すしは おいしいです。|Dieses Sushi ist lecker.
-はやい|しんかんせんは はやいです。|Der Shinkansen ist schnell.
-おそい|この ばすは おそいです。|Dieser Bus ist langsam.
-たべる|ぱんを たべます。|Ich esse Brot.
-のむ|こーひーを のみます。|Ich trinke Kaffee.
-みる|えいがを みます。|Ich sehe einen Film.
-きく|おんがくを ききます。|Ich höre Musik.
-よむ|しんぶんを よみます。|Ich lese Zeitung.
-かく|てがみを かきます。|Ich schreibe einen Brief.
-はなす|にほんごで はなします。|Ich spreche auf Japanisch.
-いく|こうえんへ いきます。|Ich gehe in den Park.
-くる|ともだちが きます。|Ein Freund kommt.
-かえる|ごじに かえります。|Ich gehe um fünf Uhr zurück.
-ねる|じゅういちじに ねます。|Ich gehe um elf schlafen.
-おきる|まいあさ しちじに おきます。|Ich stehe jeden Morgen um sieben auf.
-かう|きっぷを かいます。|Ich kaufe eine Fahrkarte.
-あるく|えきまで あるきます。|Ich gehe zu Fuß zum Bahnhof.
-はしる|こうえんで はしります。|Ich renne im Park.
-あそぶ|こどもが そとで あそびます。|Die Kinder spielen draußen.
-べんきょうする|まいにち にほんごを べんきょうします。|Ich lerne jeden Tag Japanisch.
-しごと|しごとは くじからです。|Die Arbeit beginnt um neun.
-やすみ|あしたは やすみです。|Morgen habe ich frei.
-てんき|きょうは いい てんきです。|Heute ist schönes Wetter.
-あめ|あめが ふります。|Es regnet.
-ゆき|ゆきが ふっています。|Es schneit gerade.
-かぜ|かぜが つよいです。|Der Wind ist stark.
-はな|きれいな はなですね。|Was für eine schöne Blume.
-き|おおきい きが あります。|Da steht ein großer Baum.
-うみ|なつに うみへ いきます。|Im Sommer fahre ich ans Meer.
-かわ|かわで およぎます。|Ich schwimme im Fluss.
-みち|この みちを まっすぐ いきます。|Gehen Sie diese Straße geradeaus.
-まち|この まちは しずかです。|Diese Stadt ist ruhig.
-みせ|あの みせに はいります。|Ich gehe in den Laden dort.
-あたま|あたまが いたいです。|Ich habe Kopfschmerzen.
-め|めが おおきいです。|Die Augen sind groß.
-みみ|うさぎの みみは ながいです。|Hasen haben lange Ohren.
-て|てを あらいます。|Ich wasche mir die Hände.
-あし|あしが いたいです。|Mein Bein tut weh.
-なまえ|なまえを かいてください。|Bitte schreib deinen Namen.
-ことば|この ことばは むずかしいです。|Dieses Wort ist schwierig.
-にほん|にほんへ いきたいです。|Ich möchte nach Japan reisen.
-にほんご|にほんごは おもしろいです。|Japanisch ist interessant.
-えいご|えいごが すこし わかります。|Ich verstehe ein wenig Englisch.
-ひと|あの ひとは だれですか。|Wer ist die Person dort?
-こども|こどもが ふたり います。|Ich habe zwei Kinder.
-おかね|おかねが ありません。|Ich habe kein Geld.
-かばん|かばんの なかに ほんが あります。|In der Tasche ist ein Buch.
-くつ|くつを ぬいでください。|Bitte zieh die Schuhe aus.
-ふく|ふくを せんたくします。|Ich wasche Kleidung.
-かさ|かさを わすれました。|Ich habe den Schirm vergessen.
-でんわ|ともだちに でんわを します。|Ich rufe einen Freund an.
-しゃしん|しゃしんを とります。|Ich mache ein Foto.
-おんがく|おんがくが だいすきです。|Ich liebe Musik.
-えいが|この えいがは ながいです。|Dieser Film ist lang.
-ゆうがた|ゆうがたに いえへ かえります。|Am frühen Abend gehe ich nach Hause.
-まいにち|まいにち にほんごを べんきょうします。|Ich lerne jeden Tag Japanisch.
-まいあさ|まいあさ みずを のみます。|Jeden Morgen trinke ich Wasser.
-まいばん|まいばん ほんを よみます。|Jeden Abend lese ich ein Buch.
-あさって|あさって ともだちに あいます。|Übermorgen treffe ich einen Freund.
-おととい|おととい えいがを みました。|Vorgestern habe ich einen Film gesehen.
-ひるやすみ|ひるやすみに ごはんを たべます。|In der Mittagspause esse ich.
-おやつ|こどもは おやつを たべます。|Das Kind isst einen Snack.
-ちかく|えきの ちかくに すんでいます。|Ich wohne in der Nähe des Bahnhofs.
-となり|となりに ともだちが います。|Neben mir ist ein Freund.
-まえ|いえの まえに くるまが あります。|Vor dem Haus steht ein Auto.
-うしろ|いすの うしろに かばんが あります。|Hinter dem Stuhl steht eine Tasche.
-うえ|つくえの うえに ほんが あります。|Auf dem Tisch liegt ein Buch.
-した|つくえの したに ねこが います。|Unter dem Tisch ist eine Katze.
-なか|かばんの なかに さいふが あります。|In der Tasche ist eine Geldbörse.
-そと|そとで ともだちと あそびます。|Draußen spiele ich mit Freunden.
-つぎ|つぎの でんしゃに のります。|Ich nehme den nächsten Zug.
-さいしょ|さいしょに なまえを かきます。|Zuerst schreibe ich meinen Namen.
-さいご|さいごに おちゃを のみます。|Zum Schluss trinke ich Tee.
-ひるごろ|ひるごろ がっこうへ いきます。|Gegen Mittag gehe ich zur Schule.
-よるごろ|よるごろ いえに かえります。|Gegen Abend gehe ich nach Hause.
-しずか|この へやは しずかです。|Dieses Zimmer ist ruhig.
-たいせつ|かぞくは たいせつです。|Die Familie ist wichtig.
-あかるい|この へやは あかるいです。|Dieses Zimmer ist hell.
-くらい|そとは もう くらいです。|Draußen ist es schon dunkel.
-はこ|この はこに ほんを いれます。|Ich lege das Buch in diese Schachtel.
-しんぶん|あさ、しんぶんを よみます。|Morgens lese ich die Zeitung.
-ざっし|ざっしを かいました。|Ich habe eine Zeitschrift gekauft.
-かみぶくろ|かみぶくろを ください。|Eine Papiertüte, bitte.
-えんぴつ|えんぴつで なまえを かきます。|Ich schreibe meinen Namen mit Bleistift.
-けしごむ|けしごむを つかいます。|Ich benutze einen Radiergummi.
-のーと|のーとに ことばを かきます。|Ich schreibe Wörter in mein Heft.
-はさみ|はさみで かみを きります。|Ich schneide Papier mit der Schere.
-じょうぎ|じょうぎで せんを ひきます。|Ich ziehe mit dem Lineal eine Linie.
-いろえんぴつ|いろえんぴつで はなを かきます。|Ich zeichne eine Blume mit Buntstiften.
-といれ|といれは あそこです。|Die Toilette ist dort drüben.
-せんめんじょ|せんめんじょで かおを あらいます。|Ich wasche mein Gesicht im Waschraum.
-すりっぱ|すりっぱを はきます。|Ich ziehe Hausschuhe an.
-くし|くしで かみを とかします。|Ich kämme meine Haare.
-かがみ|かがみを みます。|Ich sehe in den Spiegel.
-かぎ|かぎを かばんに いれます。|Ich stecke den Schlüssel in die Tasche.
-まど|まどを あけます。|Ich öffne das Fenster.
-いす|いすに すわります。|Ich setze mich auf den Stuhl.
-でんき|へやの でんきを つけます。|Ich schalte das Licht im Zimmer an.
-でんとう|でんとうを けしてください。|Bitte schalte die Lampe aus.
-いりぐち|いりぐちは こちらです。|Der Eingang ist hier.
-でぐち|でぐちは あそこです。|Der Ausgang ist dort drüben.
-くつべら|くつべらを つかいます。|Ich benutze einen Schuhlöffel.
-せっけん|せっけんで てを あらいます。|Ich wasche meine Hände mit Seife.
-ぞうきん|ぞうきんで つくえを ふきます。|Ich wische den Tisch mit einem Putztuch.
-てぬぐい|てぬぐいで てを ふきます。|Ich trockne meine Hände mit einem Handtuch.
-ふくろ|ふくろに りんごを いれます。|Ich lege Äpfel in den Beutel.
-たおる|たおるを つかいます。|Ich benutze ein Handtuch.
-こうちゃ|こうちゃを のみます。|Ich trinke schwarzen Tee.
-こめ|こめを あらいます。|Ich wasche den Reis.
-としょかん|としょかんで ほんを よみます。|Ich lese ein Buch in der Bibliothek.
-ぎんこう|ぎんこうへ いきます。|Ich gehe zur Bank.
-ゆうびんきょく|ゆうびんきょくで きってを かいます。|Ich kaufe Briefmarken bei der Post.`,
-numbers:`いち|いちから はじめます。|Wir fangen bei eins an.
-に|こたえは にです。|Die Antwort ist zwei.
-さん|さんばんの ばすです。|Es ist Bus Nummer drei.
-よん|よんかいに すんでいます。|Ich wohne im dritten Stock (japanisch: 4. Etage).
-ご|ごふん まってください。|Bitte warte fünf Minuten.
-ろく|さいころは ろくです。|Der Würfel zeigt eine Sechs.
-なな|ななかいへ いきます。|Ich fahre in den sechsten Stock (japanisch: 7. Etage).
-はち|はちばんの へやです。|Es ist Zimmer Nummer acht.
-きゅう|きゅうにんで あそびます。|Wir spielen zu neunt.
-じゅう|じゅうまで かぞえます。|Ich zähle bis zehn.
-じゅういち|じゅういちにん います。|Es sind elf Personen.
-じゅうに|たまごが じゅうに あります。|Es sind zwölf Eier da.
-にじゅう|いもうとは にじゅっさいです。|Meine jüngere Schwester ist zwanzig.
-さんじゅう|さんじゅっぷん かかります。|Es dauert dreißig Minuten.
-ひゃく|ひゃくえんです。|Das kostet hundert Yen.
-せん|せんえんを はらいます。|Ich bezahle tausend Yen.
-いちじ|いちじに あいましょう。|Treffen wir uns um eins.
-にじ|いま にじです。|Es ist jetzt zwei Uhr.
-さんじ|さんじに おちゃを のみます。|Um drei trinke ich Tee.
-よじ|よじに かえります。|Um vier gehe ich zurück.
-ごじ|ごじに しごとが おわります。|Um fünf endet die Arbeit.
-ろくじ|ろくじに おきます。|Ich stehe um sechs auf.
-しちじ|しちじに あさごはんを たべます。|Um sieben frühstücke ich.
-はちじ|はちじに いえを でます。|Um acht gehe ich aus dem Haus.
-くじ|みせは くじに あきます。|Der Laden öffnet um neun.
-じゅうじ|じゅうじに ねます。|Um zehn gehe ich schlafen.
-いちがつ|いちがつは さむいです。|Im Januar ist es kalt.
-にがつ|たんじょうびは にがつです。|Mein Geburtstag ist im Februar.
-さんがつ|さんがつに そつぎょうします。|Im März mache ich meinen Abschluss.
-しがつ|しがつに さくらが さきます。|Im April blühen die Kirschbäume.
-ごがつ|ごがつは あたたかいです。|Im Mai ist es warm.
-ろくがつ|ろくがつは あめが おおいです。|Im Juni regnet es viel.
-しちがつ|しちがつに まつりが あります。|Im Juli gibt es ein Fest.
-はちがつ|はちがつは とても あついです。|Im August ist es sehr heiß.
-くがつ|くがつに がっこうが はじまります。|Im September beginnt die Schule.
-じゅうがつ|じゅうがつに りょこうします。|Im Oktober verreise ich.
-じゅういちがつ|じゅういちがつは すずしいです。|Im November ist es kühl.
-じゅうにがつ|じゅうにがつに ゆきが ふります。|Im Dezember schneit es.`,
-travel:`ひこうき|ひこうきで にほんへ いきます。|Ich fliege nach Japan.
-くうこう|くうこうまで でんしゃで いきます。|Ich fahre mit dem Zug zum Flughafen.
-ちかてつ|ちかてつは べんりです。|Die U-Bahn ist praktisch.
-じてんしゃ|じてんしゃで がっこうへ いきます。|Ich fahre mit dem Rad zur Schule.
-きっぷ|きっぷは どこで かいますか。|Wo kauft man die Fahrkarte?
-ちず|ちずを みせてください。|Bitte zeig mir die Karte.
-みぎ|つぎを みぎに まがってください。|Bitte biegen Sie als Nächstes rechts ab.
-ひだり|ぎんこうは ひだりに あります。|Die Bank ist links.
-まっすぐ|まっすぐ いってください。|Bitte gehen Sie geradeaus.
-ここ|ここに すわります。|Ich setze mich hierher.
-そこ|そこに かぎが あります。|Da bei dir liegt der Schlüssel.
-あそこ|あそこは えきです。|Das da drüben ist der Bahnhof.
-どこ|といれは どこですか。|Wo ist die Toilette?
-ちかい|みせは ここから ちかいです。|Der Laden ist nah von hier.
-とおい|がっこうは とおいです。|Die Schule ist weit weg.
-はやく|はやく おきます。|Ich stehe früh auf.
-ゆっくり|ゆっくり あるきます。|Ich gehe langsam.
-のる|ばすに のります。|Ich steige in den Bus.
-りょこう|りょこうが すきです。|Ich reise gern.
-ほてる|ほてるは えきの まえです。|Das Hotel ist vor dem Bahnhof.`,
-food:`あさごはん|あさごはんに ぱんを たべます。|Zum Frühstück esse ich Brot.
-ひるごはん|ひるごはんは なんですか。|Was gibt es zu Mittag?
-ばんごはん|ばんごはんを つくります。|Ich koche das Abendessen.
-りょうり|にほんの りょうりが すきです。|Ich mag japanisches Essen.
-すし|すしを たべたいです。|Ich möchte Sushi essen.
-らーめん|らーめんは あついです。|Die Ramen sind heiß.
-うどん|うどんを ひとつ ください。|Einmal Udon, bitte.
-そば|ひるは そばに します。|Mittags nehme ich Soba.
-みそしる|まいあさ みそしるを のみます。|Jeden Morgen esse ich Misosuppe.
-とうふ|とうふは からだに いいです。|Tofu ist gesund.
-とりにく|とりにくを やきます。|Ich brate Hühnerfleisch.
-ぶたにく|ぶたにくの りょうりです。|Das ist ein Gericht mit Schweinefleisch.
-ぎゅうにく|ぎゅうにくは たかいです。|Rindfleisch ist teuer.
-しお|しおを すこし いれます。|Ich gebe etwas Salz dazu.
-さとう|こーひーに さとうを いれます。|Ich tue Zucker in den Kaffee.
-しょうゆ|しょうゆを とってください。|Reich mir bitte die Sojasoße.
-からい|この かれーは からいです。|Dieses Curry ist scharf.
-あまい|けーきは あまいです。|Kuchen ist süß.
-すっぱい|れもんは すっぱいです。|Zitronen sind sauer.
-にがい|この おちゃは にがいです。|Dieser Tee ist bitter.
-おなか|おなかが いたいです。|Ich habe Bauchschmerzen.
-おなかが すきました|おなかが すきましたね。なにか たべましょう。|Ich habe Hunger. Lass uns etwas essen.
-のどが かわきました|のどが かわきました。みずを ください。|Ich habe Durst. Wasser, bitte.
-おいしいです|この らーめんは おいしいです。|Diese Ramen schmecken gut.
-おかいけい おねがいします|すみません、おかいけい おねがいします。|Entschuldigung, die Rechnung bitte.
-もも|ももを ひとつ ください。|Einen Pfirsich, bitte.
-なし|なしを たべます。|Ich esse eine Birne.
-ぶどう|ぶどうが あまいです。|Die Trauben sind süß.
-いちご|いちごが すきです。|Ich mag Erdbeeren.
-すいか|すいかを たべましょう。|Lass uns Wassermelone essen.
-れもん|れもんを みずに いれます。|Ich gebe Zitrone ins Wasser.
-ばなな|あさごはんに ばななを たべます。|Zum Frühstück esse ich eine Banane.
-ぱん|ぱんと たまごを たべます。|Ich esse Brot und Ei.
-ちーず|ちーずを すこし ください。|Etwas Käse, bitte.
-こーひー|あさ こーひーを のみます。|Morgens trinke ich Kaffee.
-にんじん|にんじんを きります。|Ich schneide eine Karotte.
-きゅうり|きゅうりを ふたつ かいました。|Ich habe zwei Gurken gekauft.
-とまと|とまとを たべます。|Ich esse eine Tomate.
-おにぎり|おにぎりを ふたつ かいました。|Ich habe zwei Reisbällchen gekauft.
-やきそば|ひるごはんに やきそばを たべます。|Zum Mittagessen esse ich gebratene Nudeln.`,
-daily:`あらう|てを あらいます。|Ich wasche mir die Hände.
-りょうりする|まいばん りょうりします。|Ich koche jeden Abend.
-はたらく|ちちは ぎんこうで はたらいています。|Mein Vater arbeitet bei einer Bank.
-やすむ|すこし やすみましょう。|Ruhen wir uns kurz aus.
-あける|まどを あけてください。|Bitte mach das Fenster auf.
-しめる|どあを しめます。|Ich schließe die Tür.
-つける|でんきを つけます。|Ich mache das Licht an.
-けす|てれびを けしてください。|Bitte mach den Fernseher aus.
-すわる|いすに すわります。|Ich setze mich auf den Stuhl.
-たつ|せきを たちます。|Ich stehe von meinem Platz auf.
-まつ|えきで ともだちを まちます。|Ich warte am Bahnhof auf einen Freund.
-つかう|ぱそこんを つかいます。|Ich benutze den Computer.
-つくる|けーきを つくります。|Ich backe einen Kuchen.
-おしえる|にほんごを おしえてください。|Bitte bring mir Japanisch bei.
-わすれる|なまえを わすれました。|Ich habe den Namen vergessen.
-おぼえる|ことばを おぼえます。|Ich lerne Wörter auswendig.
-しる|その ひとを しっていますか。|Kennst du die Person?
-わかる|にほんごが すこし わかります。|Ich verstehe etwas Japanisch.
-すき|いぬが すきです。|Ich mag Hunde.
-きらい|むしが きらいです。|Ich mag keine Insekten.`,
-sentences:`こんにちは|こんにちは、たなかさん。|Guten Tag, Herr/Frau Tanaka.
-こんばんは|こんばんは。|Guten Abend.
-おやすみなさい|もう おそいです。おやすみなさい。|Es ist schon spät. Gute Nacht.
-おげんきですか|おげんきですか。|Wie geht es Ihnen?
-げんきです|はい、げんきです。|Ja, mir geht es gut.
-すみません|すみません、えきは どこですか。|Entschuldigung, wo ist der Bahnhof?
-おねがいします|みずを おねがいします。|Wasser, bitte.
-またね|またね、あした。|Bis bald, bis morgen.
-わかりません|すみません、わかりません。|Entschuldigung, ich verstehe es nicht.
-だいじょうぶです|はい、だいじょうぶです。|Ja, alles in Ordnung.
-おなまえは なんですか|おなまえは なんですか。|Wie heißen Sie?
-わたしは げんきです|わたしは げんきです。|Mir geht es gut.
-これは いくらですか|この りんごは いくらですか。|Wie viel kostet dieser Apfel?
-えきは どこですか|すみません、えきは どこですか。|Entschuldigung, wo ist der Bahnhof?
-もういちど おねがいします|もういちど おねがいします。|Noch einmal, bitte.
-ゆっくり はなしてください|ゆっくり はなしてください。|Bitte sprechen Sie langsam.
-にほんごは すこし わかります|にほんごは すこし わかります。|Ich verstehe ein wenig Japanisch.
-これを ください|これを ください。|Das hier, bitte.
-みずを ください|みずを ください。|Wasser, bitte.
-おてあらいは どこですか|おてあらいは どこですか。|Wo ist die Toilette?
-いってきます|いってきます。|Ich gehe jetzt und komme wieder.
-いってらっしゃい|いってらっしゃい。|Bis später! (zu jemandem, der geht)
-ただいま|ただいま。|Ich bin wieder da.
-おかえりなさい|おかえりなさい。|Willkommen zurück.
-いただきます|いただきます。|Guten Appetit! (vor dem Essen)
-ごちそうさまでした|ごちそうさまでした。|Danke für das Essen. (danach)
-はじめまして|はじめまして、すずきです。|Freut mich, ich heiße Suzuki.
-よろしく おねがいします|どうぞ よろしく おねがいします。|Ich freue mich auf gute Zusammenarbeit.
-おつかれさまです|きょうも おつかれさまです。|Danke für deine Arbeit heute.
-ちょっと まってください|ちょっと まってください。|Bitte warten Sie kurz.`,
-grammar:`わたしは がくせいです|わたしは がくせいです。|Ich bin Student/in.
-これは ほんです|これは にほんごの ほんです。|Das ist ein Japanischbuch.
-これは なんですか|これは なんですか。|Was ist das?
-ねこが います|にわに ねこが います。|Im Garten ist eine Katze.
-みずを のみます|まいあさ みずを のみます。|Jeden Morgen trinke ich Wasser.
-にほんごを べんきょうします|まいにち にほんごを べんきょうします。|Ich lerne jeden Tag Japanisch.
-これは わたしの ほんです|これは わたしの ほんです。|Das ist mein Buch.
-おちゃが すきです|わたしは おちゃが すきです。|Ich mag Tee.
-わたしは みずを のみます|わたしは みずを のみます。|Ich trinke Wasser.
-きょうは あついです|きょうは とても あついです。|Heute ist es sehr heiß.
-あした がっこうへ いきます|あした がっこうへ いきます。|Morgen gehe ich zur Schule.
-きのう えいがを みました|きのう えいがを みました。|Gestern habe ich einen Film gesehen.
-ねこは かわいいです|この ねこは かわいいです。|Diese Katze ist süß.
-この ほんは おもしろいです|この ほんは おもしろいです。|Dieses Buch ist interessant.
-あの ひとは せんせいです|あの ひとは にほんごの せんせいです。|Jene Person ist Japanischlehrer/in.
-わたしも いきます|わたしも ともだちと いきます。|Ich gehe auch mit Freunden.
-おちゃと みず|おちゃと みずを ください。|Tee und Wasser, bitte.
-ここに いぬが います|ここに いぬが います。|Hier ist ein Hund.
-つくえの うえに ほんが あります|つくえの うえに ほんが あります。|Auf dem Schreibtisch liegt ein Buch.
-まいにち にほんごを べんきょうします|まいにち にほんごを べんきょうします。|Ich lerne jeden Tag Japanisch.
-なにを たべますか|ひるごはんに なにを たべますか。|Was isst du zum Mittagessen?
-どこへ いきますか|にちようびに どこへ いきますか。|Wohin gehst du am Sonntag?
-なんじですか|いま なんじですか。|Wie spät ist es jetzt?
-いっしょに いきませんか|いっしょに えいがを みませんか。|Möchtest du mit mir einen Film sehen?
-わたしは いきません|きょうは がっこうへ いきません。|Heute gehe ich nicht zur Schule.
-おいしかったです|きのうの りょうりは おいしかったです。|Das Essen gestern war lecker.
-きょうは さむくないです|きょうは さむくないです。|Heute ist es nicht kalt.
-えいがを みたいです|にほんの えいがを みたいです。|Ich möchte einen japanischen Film sehen.`,
-colors:`あかい|あかい くるまが あります。|Es gibt ein rotes Auto.
-あおい|あおい そらが きれいです。|Der blaue Himmel ist schön.
-しろい|しろい ねこが います。|Da ist eine weiße Katze.
-くろい|くろい かばんを かいました。|Ich habe eine schwarze Tasche gekauft.
-きいろい|きいろい はなが さいています。|Eine gelbe Blume blüht.
-みどり|みどりが おおい こうえんです。|Das ist ein grüner Park.
-むらさき|むらさきの はなが すきです。|Ich mag violette Blumen.
-ちゃいろ|ちゃいろの いぬが います。|Da ist ein brauner Hund.
-はいいろ|はいいろの そらです。|Der Himmel ist grau.
-ぴんく|ぴんくの ぼうしを かいました。|Ich habe einen rosa Hut gekauft.
-おれんじ|おれんじの くだものを たべます。|Ich esse orangefarbenes Obst.
-いろ|この いろが すきです。|Ich mag diese Farbe.
-かたち|この かたちは おもしろいです。|Diese Form ist interessant.
-まる|かみに まるを かきます。|Ich zeichne einen Kreis auf das Papier.
-しかく|ここに しかくを かいてください。|Bitte zeichne hier ein Viereck.
-さんかく|さんかくを ふたつ かきます。|Ich zeichne zwei Dreiecke.
-せん|ながい せんを ひいてください。|Bitte ziehe eine lange Linie.
-てん|この てんを みてください。|Bitte sieh dir diesen Punkt an.
-おおきさ|この はこの おおきさは どうですか。|Wie groß ist diese Schachtel?
-ながさ|この みちの ながさを はかります。|Ich messe die Länge dieses Weges.
-ふとい|ふとい えんぴつを つかいます。|Ich benutze einen dicken Bleistift.
-ほそい|ほそい みちを あるきます。|Ich gehe eine schmale Straße entlang.
-ながい|ながい えいがを みました。|Ich habe einen langen Film gesehen.
-みじかい|みじかい えいがが すきです。|Ich mag kurze Filme.
-ひろい|ひろい へやに すんでいます。|Ich wohne in einem geräumigen Zimmer.
-せまい|この へやは せまいです。|Dieses Zimmer ist eng.
-おもい|おもい にもつを はこびます。|Ich trage schweres Gepäck.
-かるい|この かばんは かるいです。|Diese Tasche ist leicht.
-かたい|この ぱんは かたいです。|Dieses Brot ist hart.
-やわらかい|この いすは やわらかいです。|Dieser Stuhl ist weich.`,
-weekdays:`げつようび|げつようびに がっこうへ いきます。|Am Montag gehe ich zur Schule.
-かようび|かようびに ともだちに あいます。|Am Dienstag treffe ich einen Freund.
-すいようび|すいようびは しごとが あります。|Am Mittwoch muss ich arbeiten.
-もくようび|もくようびに にほんごを べんきょうします。|Am Donnerstag lerne ich Japanisch.
-きんようび|きんようびの よるに えいがを みます。|Am Freitagabend sehe ich einen Film.
-どようび|どようびに かいものを します。|Am Samstag gehe ich einkaufen.
-にちようび|にちようびは いえで やすみます。|Am Sonntag erhole ich mich zu Hause.
-しゅうまつ|しゅうまつに ともだちと あそびます。|Am Wochenende treffe ich Freunde.
-へいじつ|へいじつは まいあさ はやく おきます。|An Werktagen stehe ich jeden Morgen früh auf.
-きゅうじつ|きゅうじつに こうえんへ いきます。|An einem freien Tag gehe ich in den Park.
-しゅくじつ|しゅくじつは かぞくと すごします。|Den Feiertag verbringe ich mit meiner Familie.
-たんじょうび|きょうは ははの たんじょうびです。|Heute ist der Geburtstag meiner Mutter.
-きねんび|きょうは けっこんきねんびです。|Heute ist unser Hochzeitstag.
-ひづけ|この てがみに ひづけを かきます。|Ich schreibe das Datum auf diesen Brief.
-こよみ|こよみで やすみの ひを しらべます。|Ich schaue im Kalender nach freien Tagen.
-よていひょう|よていひょうに じかんを かきます。|Ich trage die Uhrzeit in den Terminplan ein.
-いちにち|いちにちに さんかい ごはんを たべます。|Ich esse dreimal am Tag.
-ふつか|ふつかかん りょこうします。|Ich reise zwei Tage lang.
-みっか|みっかかん ここに います。|Ich bin drei Tage hier.
-よっか|よっかに まちへ いきます。|Am vierten Tag gehe ich in die Stadt.
-いつか|ごがつ いつかに にほんへ いきます。|Am fünften Mai fahre ich nach Japan.
-むいか|むいか やすみます。|Ich mache sechs Tage frei.
-なのか|なのかかん かぞくと りょこうします。|Ich verreise sieben Tage lang mit meiner Familie.
-ようか|ようかかん とうきょうに います。|Ich bin acht Tage lang in Tokio.
-ここのか|ここのかかん ほてるに とまります。|Ich übernachte neun Tage lang im Hotel.
-とおか|とおかかん にほんごを べんきょうしました。|Ich habe zehn Tage lang Japanisch gelernt.
-はつか|はつかに しけんが あります。|Am 20. ist eine Prüfung.
-ついたち|ついたちに あたらしい しごとを はじめます。|Am Ersten fange ich eine neue Arbeit an.
-つき|この つきは あめが おおいです。|In diesem Monat regnet es viel.
-ねん|らいねん にほんへ いきます。|Nächstes Jahr fahre ich nach Japan.`,
-nature:`はる|はるに さくらが さきます。|Im Frühling blühen die Kirschblüten.
-なつ|なつは とても あついです。|Im Sommer ist es sehr heiß.
-あき|あきに こうえんを さんぽします。|Im Herbst mache ich einen Spaziergang im Park.
-ふゆ|ふゆは ゆきが ふります。|Im Winter schneit es.
-とり|きの うえに とりが います。|Auf dem Baum sitzt ein Vogel.`,
-home:`まど|まどを あけてください。|Bitte öffne das Fenster.
-いす|いすに すわります。|Ich setze mich auf den Stuhl.
-つくえ|つくえの うえに ほんが あります。|Auf dem Schreibtisch liegt ein Buch.
-べっど|べっどで ねます。|Ich schlafe im Bett.
-さら|さらを あらいます。|Ich wasche den Teller.
-こっぷ|こっぷに みずを いれます。|Ich fülle Wasser in das Glas.
-はし|はしで ごはんを たべます。|Ich esse Reis mit Stäbchen.`,
-body:`かお|あさ、かおを あらいます。|Morgens wasche ich mein Gesicht.
-はな|はなが きれいです。|Die Blumen sind schön.
-くち|くちを あけてください。|Bitte öffne den Mund.
-げんき|きょうも げんきです。|Heute bin ich auch fit.
-いしゃ|いしゃに みてもらいます。|Ich lasse mich von einem Arzt untersuchen.`,
-feelings:`うれしい|ともだちに あえて うれしいです。|Ich freue mich, meinen Freund zu sehen.
-かなしい|その はなしを きいて かなしいです。|Ich bin traurig, diese Geschichte zu hören.
-しずか|この へやは しずかです。|Dieses Zimmer ist ruhig.
-べんり|でんしゃは べんりです。|Der Zug ist praktisch.`,
-adverbs:`とても|この ほんは とても おもしろいです。|Dieses Buch ist sehr interessant.
-すこし|にほんごが すこし わかります。|Ich verstehe ein wenig Japanisch.
-ちょっと|ちょっと まってください。|Bitte warte kurz.
-たくさん|みずを たくさん のみました。|Ich habe viel Wasser getrunken.
-でも|いきたいです。でも、きょうは いそがしいです。|Ich möchte gehen. Aber heute bin ich beschäftigt.
-そして|あさごはんを たべました。そして、がっこうへ いきました。|Ich habe gefrühstückt und bin dann zur Schule gegangen.`};
+const EXAMPLE_TEXT={words:deText("de.08df64bd5610"),
+numbers:deText("de.78a7502d34a1"),
+travel:deText("de.2a97ed6e1f23"),
+food:deText("de.eb0fff30154e"),
+daily:deText("de.6c8fea520b69"),
+sentences:deText("de.cc3ea59e89db"),
+grammar:deText("de.be8649cd77c2"),
+colors:deText("de.9ed5a5629433"),
+weekdays:deText("de.2bb955ae7dee"),
+nature:deText("de.4a1c8400e23e"),
+home:deText("de.81e6aa42fea5"),
+body:deText("de.248e297d7192"),
+feelings:deText("de.b94af9dfbce7"),
+adverbs:deText("de.14f52f630ef3")};
 const exampleMap=new Map(Object.entries(EXAMPLE_TEXT).flatMap(([id,t])=>t.split('\n').map(l=>{const [w,jp,de]=l.split('|');return [id+':'+w,[jp,de]]})));
 function getExample(key){const x=exampleMap.get(key);if(!x)return null;const en=isEn()&&window.NIHONGO_EN_EXAMPLES&&window.NIHONGO_EN_EXAMPLES[key];return [x[0],en||x[1]]}
-function exampleHtml(u,i){const x=getExample(itemId(u,i));return x?`<div class="feedback"><small>${L('Beispiel','Example')}</small><br><b lang="ja">${esc(x[0])}</b><br><small>${esc(x[1])}</small></div>`:''}
+function exampleHtml(u,i){const x=getExample(itemId(u,i));return x?`<div class="feedback"><small>${tr("ui.54306967b860")}</small><br><b lang="ja">${esc(x[0])}</b><br><small>${esc(x[1])}</small></div>`:''}
 const defaults={v:2,uiLang:'de',kanjiHelp:false,enabledLevels:{A1:true,A2:true,B1:true,B2:true},xp:0,done:{},miss:{},total:0,correct:0,streak:0,bestStreak:0,lastDay:'',romaji:true,dark:false,difficulty:'normal',speed:0.85,voiceURI:'',mode:'mixed',startDate:'',weeks:{},journal:{},lessonDone:{},readDone:{},reviewSchedule:{},examResults:{},examDetails:{},examWriting:{},dialogDone:{},listenDone:{},writingDone:{},journalMeta:{},dailyGoal:20,dailyLog:{},weekActivity:{},weekBonus:{},adaptiveDifficulty:true,recentResults:[],bookmarks:{},autoBackupOnLeave:false,lastBackupAt:'',lastAutoBackupDay:'',lastManualBackupAt:'',backupRemindDays:14,backupRemindSnoozeUntil:'',customWords:[],vocabOverrides:{},streakFreezeWeek:'',imeEnabled:false,blitzBest:{},fontScale:1,highContrast:false,colorTheme:'sakura',appIcon:'default',appIconColor:'#f6bfca',seasonFx:'auto',easterEggs:{},neonUnlocked:false,holidayAppliedDay:'',preHolidayTheme:'',randomThemeDay:'',randomThemeId:'',installDismissed:false,setupHintDismissed:false,tutorialSeen:false,soundFx:true,haptics:true,scenarioDone:{},dailyQuests:{},gamePool:'all',gameHighs:{shiritori:0,memory:0,fall:0,tf:0,match5:0,sakura:0,anagram:0,wordle:0,snake:0,scrabble:0,suchsel:0,wabe:0,conn:0,cross:0,sushi:0,bombe:0,audioMem:0,ladder:0},customDecks:[],confusions:{},studyPlans:{},signsDone:{},simDone:{},flickBest:0,vacationMode:false,vacationSince:'',catchupLimit:0,focusSessions:0,homeCompact:true,practiceFavs:[],practiceRecent:[],practiceCollapsed:{},moreCollapsed:{},learnCollapsed:{},gamesCollapsed:{}};let state=structuredClone(defaults);const ALL_LEVELS=['A1','A2','B1','B2'];function normLevelCode(lv){const s=String(lv||'').toUpperCase();if(s.startsWith('A1'))return'A1';if(s.startsWith('A2'))return'A2';if(s.startsWith('B1'))return'B1';if(s.startsWith('B2'))return'B2';return''}function enabledLevelsMap(){const raw=state&&state.enabledLevels&&typeof state.enabledLevels==='object'?state.enabledLevels:{};const m={A1:raw.A1!==false,A2:raw.A2!==false,B1:raw.B1!==false,B2:raw.B2!==false};if(!m.A1&&!m.A2&&!m.B1&&!m.B2)return{A1:true,A2:true,B1:true,B2:true};return m}function enabledLevelList(){const m=enabledLevelsMap();return ALL_LEVELS.filter(l=>m[l])}function isAllLevelsEnabled(){return enabledLevelList().length===4}function activeLevelsLabel(){return isAllLevelsEnabled()?'A1–B2':enabledLevelList().join(' · ')}function isLevelEnabled(lv){const c=normLevelCode(lv);return c?!!enabledLevelsMap()[c]:true}function enabledItemIndices(u){if(!u||!Array.isArray(u.items))return[];if(u.id==='hira'||u.id==='kata')return u.items.map((_,i)=>i);return u.items.map((_,i)=>i).filter(i=>isLevelEnabled(wordLevel(u,i)))}function isUnitEnabled(u){if(!u)return false;if(u.id==='hira'||u.id==='kata')return true;return enabledItemIndices(u).length>0}function enabledUnits(){return units.filter(isUnitEnabled)}const DB_NAME='nihongo_db',DB_STORE='kv',BACKUP_SNAP_KEY='nihongo_backup_latest';let _dbP=null,dirtySinceBackup=false,lastAutoBackupMs=0,storagePersisted='checking',deferredInstallPrompt=null,idbAvailable=true;// Niveaus sind eine eigene Einschätzung (keine offizielle Liste): Themen-Niveau plus Ausnahmen.
 const UNIT_LEVEL={"everyday_pronouns":"A1","everyday_phrases":"A1","everyday_connectors":"A2","everyday_jp_culture":"A2","everyday_airport":"A2","everyday_anime":"A2","everyday_gaming":"A2","everyday_food":"A1","everyday_smalltalk":"A2","hira":"A1","kata":"A1","words":"A1","numbers":"A1","travel":"A1","food":"A1","daily":"A1","sentences":"A1","grammar":"A1","colors":"A1","weekdays":"A1","nature":"A2","home":"A2","body":"A2","feelings":"A2","clothing":"A2","transport":"A2","hobbies":"A2","shopping":"A2","time2":"A2","verbs2":"A2","adverbs":"A2","school2":"A2","quantities":"A2","kitchen2":"A2","jobs":"A2","animals2":"A2","housework":"A2","family2":"A2","travel2":"A2","media":"A2","relationships":"A2","appliances3":"A2","cityservices3":"A2","materials3":"A2","digital3":"B1","work":"B1","thinking":"B1","society":"B1","geography":"B1","cooking":"B1","office":"B1","emotions2":"B1","environment2":"B1","technology2":"B1","plants":"B1","health2":"B1","arts":"B1","weather2":"B1","language2":"B1","music2":"B1","community2":"B1","emergency":"B1","education3":"B1","relationships3":"B1","abstract":"B1","communication2":"B2","economy2":"B2","science2":"B2","politics2":"B2","legal":"B2","psychology":"B2","business":"B2","architecture":"B2","agriculture":"B2","literature":"B2","logic":"B2"};
 const WORD_LEVEL={"words":{"A2":["びょういん","くすり","からだ","すうじ","おとな"]},"sentences":{"A2":["おつかれさまです","いってらっしゃい","ごちそうさまでした","にほんごは すこし わかります"]},"grammar":{"A2":["きのう えいがを みました","いっしょに いきませんか","おいしかったです","きょうは さむくないです","えいがを みたいです"]},"nature":{"A1":["はる","なつ","あき","ふゆ","とり"],"B1":["そよかぜ","いなずま","むしあつい"]},"home":{"A1":["まど","いす","つくえ","べっど","さら","こっぷ","はし"]},"body":{"A1":["かお","はな","くち","げんき","いしゃ"]},"feelings":{"A1":["うれしい","かなしい","しずか","べんり"],"B1":["きんちょう","ふあん","たいくつ","ふしぎ","ざんねん"]},"colors":{"A2":["むらさき","はいいろ","さんかく","しかく","せん","てん","おおきさ","ながさ","ふとい","ほそい","ひろい","せまい","かたい","やわらかい"]},"travel":{"A2":["りょかん","よやく","にもつ","とまる","おりる"]},"daily":{"A2":["そうじする","ならう","じょうず","へた","たいへん"]},"school2":{"B1":["せんこう","ろんぶん","はっぴょう","よしゅう","あんき","せいせき","ごうかく","ふごうかく"]},"transport":{"B1":["こうそくどうろ","じゅうたい","じょうきゃく","はこぶ","くだる"]},"verbs2":{"B1":["そだてる","そだつ","ふやす","へらす","たしかめる","つたえる"]},"adverbs":{"A1":["とても","すこし","ちょっと","たくさん","でも","そして"],"B1":["おそらく","それで","しかし","さらに","ところで","じつは"]},"shopping":{"B1":["かかく","ひんしつ","ざいこ","りょうしゅうしょ","しょうひぜい"]},"work":{"A2":["かいしゃ","しつもん","こたえ","しけん","しゅくだい","じゅぎょう","きょうかしょ","じしょ","れんしゅう","よてい"]},"media":{"B1":["こうしん","ほうそう","ろくおん","ほぞん","さくじょ","つながる"]},"society":{"A2":["まつり","こうえん","としょかん","はくぶつかん","びじゅつかん","ゆうびんきょく","ぎんこう","けいさつ"],"B2":["せいふ","しみん","じんこう","ほうりつ","けんり","びょうどう"]},"thinking":{"A2":["かんがえる","おもう","えらぶ","もんだい","たぶん","もちろん","たとえば"],"B2":["うたがう","みとめる","きょうつう"]},"abstract":{"A2":["ゆめ","せかい"],"B2":["げんざい","じだい","しげん","しょうひ","せいさん","ちょうせん","りそう"]}};
@@ -3296,9 +1512,9 @@ Object.assign(B2_KANJI,{'ねんきんせいど':'{年金制度|ねんきんせ�
 Object.assign(B2_KANJI,{'のうさくぶつひんしゅ':'{農作物品種|のうさくぶつひんしゅ}','のうぎょうしゅうにゅう':'{農業収入|のうぎょうしゅうにゅう}','しょくりょうはいぶん':'{食料配分|しょくりょうはいぶん}','しゅっかせいげん':'{出荷制限|しゅっかせいげん}','ちくさんぎょう':'{畜産業|ちくさんぎょう}','ぎょぎょうしげん':'{漁業資源|ぎょぎょうしげん}','しょくりょうきき':'{食料危機|しょくりょうきき}','けんちくこうぞう':'{建築構造|けんちくこうぞう}','たてもののたいしんせい':'{建物|たてもの}の{耐震性|たいしんせい}','けんちくしざい':'{建築資材|けんちくしざい}','じゅうたくせっけい':'{住宅設計|じゅうたくせっけい}','しゅうぜんけいかく':'{修繕計画|しゅうぜんけいかく}','せっけいししょ':'{設計図書|せっけいししょ}','けんちくぶひん':'{建築部品|けんちくぶひん}','まちなみほぞん':'{町並|まちな}み{保存|ほぞん}','こうそうけんちく':'{高層建築|こうそうけんちく}','けんちくぶんか':'{建築文化|けんちくぶんか}','けんちくしゅほう':'{建築手法|けんちくしゅほう}','たてもののようと':'{建物|たてもの}の{用途|ようと}','けんちくこうじ':'{建築工事|けんちくこうじ}','けんちくひよう':'{建築費用|けんちくひよう}','けんちくけいかく':'{建築計画|けんちくけいかく}','けんちくてつづき':'{建築手続|けんちくてつづ}き','こうぞうあんぜん':'{構造安全|こうぞうあんぜん}','せいぞうぎょう':'{製造業|せいぞうぎょう}','せいさんせつび':'{生産設備|せいさんせつび}','せいさんかてい':'{生産過程|せいさんかてい}','こうじょうかんり':'{工場管理|こうじょうかんり}','せいさんりょう':'{生産量|せいさんりょう}','せいさんこすと':'{生産|せいさん}こすと','ひんしつかんり':'{品質管理|ひんしつかんり}','ひんしつほしょう':'{品質保証|ひんしつほしょう}','せいひんけんさ':'{製品検査|せいひんけんさ}','ざいりょうひ':'{材料費|ざいりょうひ}','ぶひんこうぞう':'{部品構造|ぶひんこうぞう}','ぎじゅついどう':'{技術移動|ぎじゅついどう}','せいぞうぎじゅつ':'{製造技術|せいぞうぎじゅつ}','こうぎょうせいひん':'{工業製品|こうぎょうせいひん}','こうぎょうちたい':'{工業地帯|こうぎょうちたい}','さんぎょうさいへん':'{産業再編|さんぎょうさいへん}','こうじょうはいち':'{工場配置|こうじょうはいち}','せいさんせいこうじょう':'{生産性向上|せいさんせいこうじょう}','せいさんちょうせい':'{生産調整|せいさんちょうせい}','せいさんよそく':'{生産予測|せいさんよそく}','こうじょうじどうか':'{工場自動化|こうじょうじどうか}','せいぞうぶつせきにん':'{製造物責任|せいぞうぶつせきにん}','せいひんきかく':'{製品規格|せいひんきかく}','せいひんかいしゅう':'{製品回収|せいひんかいしゅう}','さんぎょうきょうそうりょく':'{産業競争力|さんぎょうきょうそうりょく}','さいがいききかんり':'{災害危機管理|さいがいききかんり}','ききかんりけいかく':'{危機管理計画|ききかんりけいかく}','さいがいきろく':'{災害記録|さいがいきろく}','こうずいはんらん':'{洪水氾濫|こうずいはんらん}','どしゃくずれ':'{土砂崩|どしゃくず}れ','ひなんじょのうんえい':'{避難所|ひなんじょ}の{運営|うんえい}','きゅうじょかつどう':'{救助活動|きゅうじょかつどう}','きゅうえんたいせい':'{救援体制|きゅうえんたいせい}','さいがいじょうほうもう':'{災害情報網|さいがいじょうほうもう}','きしょうさいがい':'{気象災害|きしょうさいがい}','しょうぼうかつどう':'{消防活動|しょうぼうかつどう}','かさいけいほう':'{火災警報|かさいけいほう}','けむりかんちき':'{煙感知器|けむりかんちき}','ひなんくんれん':'{避難訓練|ひなんくんれん}','ぼうさいちしき':'{防災知識|ぼうさいちしき}','きゅうきゅうたいおう':'{救急対応|きゅうきゅうたいおう}','さいがいふっきゅう':'{災害復旧|さいがいふっきゅう}','ひさいしゃしえん':'{被災者支援|ひさいしゃしえん}','さいがいよぼう':'{災害予防|さいがいよぼう}','きゅうじょぶっし':'{救助物資|きゅうじょぶっし}','ぼうさいせつび':'{防災設備|ぼうさいせつび}','ひなんけいかく':'{避難計画|ひなんけいかく}','さいがいじたい':'{災害事態|さいがいじたい}','さいがいふっこうけいかく':'{災害復興計画|さいがいふっこうけいかく}','いでんがくけんきゅう':'{遺伝学研究|いでんがくけんきゅう}','さいせいりょうほう':'{再生療法|さいせいりょうほう}'});
 // B2-Kanji Paket 13: b2final20-22
 Object.assign(B2_KANJI,{'かんせんりょく':'{感染力|かんせんりょく}','いりょうでーた':'{医療|いりょう}でーた','しんだんせいど':'{診断制度|しんだんせいど}','ちりょうせんたくし':'{治療選択肢|ちりょうせんたくし}','びょういんうんえい':'{病院運営|びょういんうんえい}','かんじゃのあんぜん':'{患者|かんじゃ}の{安全|あんぜん}','いりょうりんり':'{医療倫理|いりょうりんり}','いりょうのしつ':'{医療|いりょう}の{質|しつ}','けんこうきょういく':'{健康教育|けんこうきょういく}','いりょうかくさ':'{医療格差|いりょうかくさ}','ちいきほけん':'{地域保健|ちいきほけん}','びょういんかんり':'{病院管理|びょういんかんり}','いりょうじゅうじしゃ':'{医療従事者|いりょうじゅうじしゃ}','しんりょうほうしん':'{診療方針|しんりょうほうしん}','かんじゃのどうい':'{患者|かんじゃ}の{同意|どうい}','しんりょうほうほう':'{診療方法|しんりょうほうほう}','けんさぎじゅつ':'{検査技術|けんさぎじゅつ}','びょういんのきのう':'{病院|びょういん}の{機能|きのう}','ちりょうこうか':'{治療効果|ちりょうこうか}','びょうきのよぼう':'{病気|びょうき}の{予防|よぼう}','けんこうのしゃかいてきよういん':'{健康|けんこう}の{社会的要因|しゃかいてきよういん}','いがくてきしんぽ':'{医学的進歩|いがくてきしんぽ}','じぞくかのうせい':'{持続可能性|じぞくかのうせい}','かんきょうけいざい':'{環境経済|かんきょうけいざい}','はいしゅつきせい':'{排出規制|はいしゅつきせい}','かんきょうほぜんひ':'{環境保全費|かんきょうほぜんひ}','しげんせいさんせい':'{資源生産性|しげんせいさんせい}','じゅんかんがたけいざい':'{循環型経済|じゅんかんがたけいざい}','りさいくるりつ':'りさいくる{率|りつ}','さんぎょうはいきぶつ':'{産業廃棄物|さんぎょうはいきぶつ}','かんきょうほうこくしょ':'{環境報告書|かんきょうほうこくしょ}','かんきょうかいけい':'{環境会計|かんきょうかいけい}','しぜんしほん':'{自然資本|しぜんしほん}','せいたいけいさーびす':'{生態系|せいたいけい}さーびす','かんきょうふかのていげん':'{環境負荷|かんきょうふか}の{低減|ていげん}','だつたんそしゃかい':'{脱炭素社会|だつたんそしゃかい}','おんしつこうかがすさくげん':'{温室効果|おんしつこうか}がす{削減|さくげん}','かんきょうぎじゅつ':'{環境技術|かんきょうぎじゅつ}','しげんのこうりつりよう':'{資源|しげん}の{効率利用|こうりつりよう}','しゅっしょうすう':'{出生数|しゅっしょうすう}','しぼうすう':'{死亡数|しぼうすう}','せたいこうせい':'{世帯構成|せたいこうせい}','かぞくせいさく':'{家族政策|かぞくせいさく}','ろうどうさんかりつ':'{労働参加率|ろうどうさんかりつ}','じょせいしゅうぎょう':'{女性就業|じょせいしゅうぎょう}','わかものこよう':'{若者雇用|わかものこよう}','しょくぎょうくんれんせいど':'{職業訓練制度|しょくぎょうくんれんせいど}','しょくばいしき':'{職場意識|しょくばいしき}','しょくぎょうてんかん':'{職業転換|しょくぎょうてんかん}','ろうどういどう':'{労働移動|ろうどういどう}','ちんぎんすいじゅん':'{賃金水準|ちんぎんすいじゅん}','しゃかいほしょうひ':'{社会保障費|しゃかいほしょうひ}','ふくしせいど':'{福祉制度|ふくしせいど}','しゃかいこうぞう':'{社会構造|しゃかいこうぞう}','しゃかいしすてむ':'{社会|しゃかい}しすてむ','しゃかいかいそう':'{社会階層|しゃかいかいそう}','しゃかいへんどう':'{社会変動|しゃかいへんどう}','しゃかいてききょうせい':'{社会的共生|しゃかいてききょうせい}','ちほうこうきょうきぎょう':'{地方公共企業|ちほうこうきょうきぎょう}','こうきょうこうじ':'{公共工事|こうきょうこうじ}','こうきょうぶもん':'{公共部門|こうきょうぶもん}','こうきょうふたん':'{公共負担|こうきょうふたん}','こうきょうざいせい':'{公共財政|こうきょうざいせい}','こうきょうしゅうえき':'{公共収益|こうきょうしゅうえき}','こうきょうほうそう':'{公共放送|こうきょうほうそう}','こうきょうきょういく':'{公共教育|こうきょうきょういく}','こうきょういりょう':'{公共医療|こうきょういりょう}','こうきょうあんぜん':'{公共安全|こうきょうあんぜん}','こうきょうぎょうせい':'{公共行政|こうきょうぎょうせい}','こうきょうきかん':'{公共機関|こうきょうきかん}'});
-function kanjiWordHelp(u,i){let level=wordLevel(u,i);if(level==='B1'&&!state.kanjiHelp)return'';let map=level==='B1'?B1_KANJI:level==='B2'?B2_KANJI:null,text=map&&map[u.items[i][0]];if(level==='B2'&&u.items[i][0]==='せいかく'&&u.items[i][1]==='Persönlichkeit')text='{性格|せいかく}';if(level==='B1'&&u.id==='geography'&&u.items[i][0]==='じしん')text='{地震|じしん}';if(level==='B1'&&u.id==='health2'&&u.items[i][0]==='はれ')text='{腫|は}れ';return text?'<div class="reading" lang="ja">Kanji: '+esc(text).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')+'</div>':''}
+function kanjiWordHelp(u,i){let level=wordLevel(u,i);if(level==='B1'&&!state.kanjiHelp)return'';let map=level==='B1'?B1_KANJI:level==='B2'?B2_KANJI:null,text=map&&map[u.items[i][0]];if(level==='B2'&&u.items[i][0]==='せいかく'&&u.items[i][1]===deText("de.b22382c1a9e6"))text='{性格|せいかく}';if(level==='B1'&&u.id==='geography'&&u.items[i][0]==='じしん')text='{地震|じしん}';if(level==='B1'&&u.id==='health2'&&u.items[i][0]==='はれ')text='{腫|は}れ';return text?'<div class="reading" lang="ja">Kanji: '+esc(text).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')+'</div>':''}
 let levelFilter='';
-function levelChips(){return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${['',...enabledLevelList()].map(l=>`<button class="btn ${l===levelFilter?'':'secondary'}" data-level="${l}" aria-pressed="${l===levelFilter}">${l?levelWithJlpt(l):L('Alle Themen','All topics')}</button>`).join('')}</div>`}
+function levelChips(){return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${['',...enabledLevelList()].map(l=>`<button class="btn ${l===levelFilter?'':'secondary'}" data-level="${l}" aria-pressed="${l===levelFilter}">${l?levelWithJlpt(l):tr("ui.fa5f75bab673")}</button>`).join('')}</div>`}
 function levelIndices(u){return u.items.map((_,i)=>i).filter(i=>wordLevel(u,i)===levelFilter)}
-function renderLevel(){if(levelFilter&&!isLevelEnabled(levelFilter)){levelFilter='';render();return}const list=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>({u,ix:levelIndices(u)})).filter(x=>x.ix.length);const learned=x=>x.ix.filter(i=>(state.done[x.u.id]||[]).includes(x.u.items[i][0])).length;view.innerHTML=`<section class="card"><h2>${L('📚 Wortschatz','📚 Vocabulary')} ${levelWithJlpt(levelFilter)}</h2>${levelChips()}<p class="muted">${list.reduce((n,x)=>n+x.ix.length,0)} ${L('Einträge. Ein Thema antippen startet eine Übungsrunde. Die Niveaus sind eine Einschätzung.','entries. Tap a topic to start a practice round. Levels are an estimate.')}</p><div class="grid">${list.map(x=>`<button class="lesson" data-practice="${x.u.id}"><span>${x.u.icon}</span><b>${esc(unitTitle(x.u))}</b>${progress(learned(x),x.ix.length)}<small>${learned(x)}/${x.ix.length} ${L('gelernt','learned')}</small></button>`).join('')}</div></section>`}
+function renderLevel(){if(levelFilter&&!isLevelEnabled(levelFilter)){levelFilter='';render();return}const list=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>({u,ix:levelIndices(u)})).filter(x=>x.ix.length);const learned=x=>x.ix.filter(i=>(state.done[x.u.id]||[]).includes(x.u.items[i][0])).length;view.innerHTML=`<section class="card"><h2>${tr("ui.b90c8612a144")} ${levelWithJlpt(levelFilter)}</h2>${levelChips()}<p class="muted">${list.reduce((n,x)=>n+x.ix.length,0)} ${tr("ui.19bde7394ac6")}</p><div class="grid">${list.map(x=>`<button class="lesson" data-practice="${x.u.id}"><span>${x.u.icon}</span><b>${esc(unitTitle(x.u))}</b>${progress(learned(x),x.ix.length)}<small>${learned(x)}/${x.ix.length} ${tr("ui.fa364dd441ce")}</small></button>`).join('')}</div></section>`}
 function practiceLevel(id){const u=units.find(x=>x.id===id),ix=levelIndices(u),open=ix.filter(i=>!(state.done[u.id]||[]).includes(u.items[i][0]));session={pairs:rand(open.length?open:ix).slice(0,10).map(index=>({unit:u,index})),pos:0,score:0,selected:null,review:true,mode:state.mode==='mixed'?'normal':state.mode};quiz()}

@@ -2,13 +2,17 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dist = Join-Path $root 'dist'
+& python (Join-Path $root 'check_i18n.py') --static
+if ($LASTEXITCODE -ne 0) {
+  throw 'Lokalisierungspruefung fehlgeschlagen. Sichtbare Texte muessen in lang-de.js oder lang-en.js liegen.'
+}
 $files = @(
   'index.html',
   'styles.css',
+  'lang-de.js',
   'lang-en.js',
   'en-vocab.js',
   'en-content1.js',
-  'en-content2.js',
   'data-core.js',
   'data-vocab.js',
   'app-practice.js',
