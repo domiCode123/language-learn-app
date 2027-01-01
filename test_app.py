@@ -687,7 +687,14 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         momiji_ok = page.evaluate("() => document.body.dataset.theme") == "momiji"
         check(
             "Themes, Schriftgroesse & Hochkontrast (71)",
-            ui_state["theme"] == "matcha" and ui_state["hc"] and bool(idb_ui) and idb_ui.get("colorTheme") == "matcha" and sw_cnt == 9 and momiji_ok,
+            ui_state["theme"] == "matcha"
+            and ui_state["hc"]
+            and bool(idb_ui)
+            and idb_ui.get("colorTheme") == "matcha"
+            and sw_cnt >= 9
+            and page.locator('[data-pick-theme="matcha"]').count() == 1
+            and page.locator('[data-pick-theme="momiji"]').count() == 1
+            and momiji_ok,
             f"{ui_state}, swatches={sw_cnt}, momiji={momiji_ok}",
         )
         # Wieder auf Standard zurücksetzen für sauberen Offline-Test
@@ -1645,8 +1652,23 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     }
                 }
                 const enVocabCount = Object.keys(window.NIHONGO_EN_VOCAB || {}).length;
-                return { totalEntries, dupUnitIds, dupItems, a12UnitKanji, a12StoryKanji, enVocabCount };
+                const storyPositions = (typeof stories !== 'undefined' ? stories : []).map(st =>
+                    Array.isArray(st[4]) ? st[4].indexOf(st[5]) : -1
+                );
+                const enStoryAligned = (typeof stories !== 'undefined' ? stories : []).every((st, i) => {
+                    const en = (window.NIHONGO_EN_STORIES || [])[i];
+                    return !en || !Array.isArray(en[1]) || en[1].length === st[4].length;
+                });
+                return { totalEntries, dupUnitIds, dupItems, a12UnitKanji, a12StoryKanji, enVocabCount, storyPositions, enStoryAligned };
             }"""
+        )
+        check(
+            "Lesetext-Antwortoptionen gemischt und EN-Optionen ausgerichtet",
+            data_audit["storyPositions"]
+            and all(pos >= 0 for pos in data_audit["storyPositions"])
+            and len(set(data_audit["storyPositions"])) > 1
+            and data_audit["enStoryAligned"],
+            f"stories={len(data_audit['storyPositions'])}, positions={len(set(data_audit['storyPositions']))}",
         )
         check(
             "Daten-Integritaet (0 Kanji in A1/A2 Vokabeln & Lesetexten, 0 Duplikate, EN-Lexikon)",
