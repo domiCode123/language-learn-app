@@ -1,5 +1,75 @@
 'use strict';
 let tab='home',session=null,selectedUnit=null,grammarPractice=null,sentencePractice=null,clozePractice=null,typingPractice=null,listeningPractice=null,shadowingPractice=null;const $=s=>document.querySelector(s),view=$('#view');
+const IMPORT_LIMITS=Object.freeze({
+ bytes:5000000,
+ customWords:2000,
+ customWordJp:200,
+ customWordMeaning:2000,
+ customWordRomaji:200,
+ customWordDeck:80,
+ decks:50,
+ deckKeys:500,
+ mapEntries:5000
+});
+function closeManagedModal(root,restoreFocus=true){
+ if(!root)return;
+ if(root._modalController){
+  root._modalController.close(restoreFocus);
+  return;
+ }
+ root.remove();
+}
+function bindModalA11y(root,{initialFocus='',onClose,onKey}={}){
+ const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
+ const selector='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+ const focusables=()=>[...root.querySelectorAll(selector)].filter(el=>!el.hidden&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none');
+ const focus=()=>{
+  const first=(initialFocus&&root.querySelector(initialFocus))||focusables()[0]||root;
+  if(first===root)root.setAttribute('tabindex','-1');
+  first.focus();
+ };
+ let closed=false;
+ const handleKey=e=>{
+  if(closed||!root.isConnected)return;
+  if(e.key==='Escape'){
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   if(typeof onClose==='function')onClose();
+   else closeManagedModal(root);
+   return;
+  }
+  if(e.key==='Tab'){
+   e.stopImmediatePropagation();
+   const list=focusables();
+   if(!list.length){e.preventDefault();root.focus();return}
+   const first=list[0],last=list[list.length-1],active=document.activeElement;
+   if(e.shiftKey&&(active===first||!root.contains(active))){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&(active===last||!root.contains(active))){e.preventDefault();first.focus()}
+   return;
+  }
+  if(typeof onKey==='function'&&onKey(e)===true)e.stopImmediatePropagation();
+ };
+ const controller={
+  focus,
+  close(restoreFocus=true){
+   if(closed)return;
+   closed=true;
+     document.removeEventListener('keydown',handleKey,true);
+   root.remove();
+   if(restoreFocus&&previous&&previous.isConnected&&typeof previous.focus==='function')previous.focus();
+  }
+ };
+ root._modalController=controller;
+ document.addEventListener('keydown',handleKey,true);
+ setTimeout(focus,20);
+ return controller;
+}
+function assertImportSize(value,label=L('Import','Import')){
+ const text=typeof value==='string'?value:JSON.stringify(value);
+ if(typeof TextEncoder!=='undefined'&&new TextEncoder().encode(text||'').length>IMPORT_LIMITS.bytes){
+  throw Error(L(`${label} ist zu groß.`,` ${label} is too large.`).trim())
+ }
+}
 // IndexedDB-Speicherschicht.
 function openDb(){if(_dbP)return _dbP;_dbP=new Promise((resolve,reject)=>{if(!('indexedDB' in window)){idbAvailable=false;reject(Error(L('IndexedDB nicht verfügbar','IndexedDB not available')));return}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>{idbAvailable=false;reject(req.error||Error(L('IndexedDB-Fehler','IndexedDB error')))}});return _dbP}
 function idbGet(k){return openDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(DB_STORE,'readonly'),r=tx.objectStore(DB_STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
@@ -93,13 +163,170 @@ function sanitizeGamesCollapsed(value){
 }
 function validateImportedData(data) {
   if (!data || typeof data !== 'object' || !Number.isFinite(data.xp) ||
-      !data.done || typeof data.done !== 'object' ||
-      !data.miss || typeof data.miss !== 'object') {
+      !data.done || typeof data.done !== 'object' || Array.isArray(data.done) ||
+      !data.miss || typeof data.miss !== 'object' || Array.isArray(data.miss)) {
     throw Error(L('Ungültiger Spielstand', 'Invalid save data'))
   }
+  assertImportSize(data,L('Backup','Backup'))
 }
 function importedRecord(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+}
+function safeImportedKey(key,maxLength=160){
+ return typeof key==='string'&&key.length>0&&key.length<=maxLength&&
+  !['__proto__','prototype','constructor'].includes(key)
+}
+function importedNumber(value,min=0,max=1000000,fallback=null){
+ return Number.isFinite(value)?Math.max(min,Math.min(max,Math.floor(value))):fallback
+}
+function sanitizeImportedBooleanMap(value,maxEntries=IMPORT_LIMITS.mapEntries){
+ const result={};
+ for(const [key,enabled] of Object.entries(importedRecord(value)).slice(0,maxEntries)){
+  if(enabled===true&&safeImportedKey(key))result[key]=true
+ }
+ return result
+}
+function sanitizeImportedWeeks(value){
+ const result={};
+ for(const [key,candidate] of Object.entries(importedRecord(value)).slice(0,IMPORT_LIMITS.mapEntries)){
+  const week=Number(key);
+  if(!Number.isInteger(week)||week<1||week>10000||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  const entry={};
+  for(const field of ['quiz','listen','write'])if(candidate[field]===true)entry[field]=true;
+  result[week]=entry
+ }
+ return result
+}
+function sanitizeImportedJournal(value){
+ const result={};
+ for(const [key,text] of Object.entries(importedRecord(value)).slice(0,IMPORT_LIMITS.mapEntries)){
+  const week=Number(key);
+  if(Number.isInteger(week)&&week>=1&&week<=10000&&typeof text==='string')result[week]=text.slice(0,15000)
+ }
+ return result
+}
+function sanitizeImportedReviewSchedule(value,customIds){
+ const result={};
+ for(const [key,candidate] of Object.entries(importedRecord(value)).slice(0,IMPORT_LIMITS.mapEntries)){
+  const validKey=!!findItem(key)||(key.startsWith('cw->')&&customIds.has(key.slice(4)));
+  if(!validKey||!candidate||typeof candidate!=='object'||Array.isArray(candidate)||!isValidDateKey(candidate.due))continue;
+  const entry={
+   step:importedNumber(candidate.step,0,100,0),
+   ease:Number.isFinite(candidate.ease)?Math.max(1.3,Math.min(2.8,candidate.ease)):2.2,
+   interval:importedNumber(candidate.interval,1,180,1),
+   lapses:importedNumber(candidate.lapses,0,999,0)
+  };
+  entry.due=candidate.due;
+  if(isValidDateKey(candidate.last))entry.last=candidate.last;
+  result[key]=entry
+ }
+ return result
+}
+function sanitizeImportedExamResults(value){
+ const result={};
+ const allowed=new Set(['A1','A2','B1-Ziel','B2-Ziel']);
+ for(const [level,pct] of Object.entries(importedRecord(value))){
+  if(allowed.has(level)&&Number.isFinite(pct))result[level]=Math.max(0,Math.min(100,Math.floor(pct)))
+ }
+ return result
+}
+function sanitizeImportedExamDetails(value){
+ const result={};
+ const allowed=new Set(['A1','A2','B1-Ziel','B2-Ziel']);
+ for(const [level,candidate] of Object.entries(importedRecord(value))){
+  if(!allowed.has(level)||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  result[level]={
+   vocab:importedNumber(candidate.vocab,0,100,0),
+   vocabTotal:importedNumber(candidate.vocabTotal,0,100,0),
+   listen:importedNumber(candidate.listen,0,100,0),
+   listenTotal:importedNumber(candidate.listenTotal,0,100,0),
+   read:importedNumber(candidate.read,0,100,0),
+   readTotal:importedNumber(candidate.readTotal,0,100,0),
+   writeScore:importedNumber(candidate.writeScore,0,100,0),
+   pct:importedNumber(candidate.pct,0,100,0),
+   passed:candidate.passed===true,
+   weakUnits:Array.isArray(candidate.weakUnits)?candidate.weakUnits.filter(id=>safeImportedKey(id,80)).slice(0,20):[],
+   date:isValidDateKey(candidate.date)?candidate.date:'',
+   timedOut:candidate.timedOut===true
+  }
+ }
+ return result
+}
+function sanitizeImportedTextMap(value,maxLength=10000,keys=null){
+ const result={};
+ const allowed=keys?new Set(keys):null;
+ for(const [key,text] of Object.entries(importedRecord(value)).slice(0,IMPORT_LIMITS.mapEntries)){
+  if((!allowed||allowed.has(key))&&safeImportedKey(key)&&typeof text==='string')result[key]=text.slice(0,maxLength)
+ }
+ return result
+}
+function sanitizeImportedWritingDone(value){
+ const result={};
+ for(const [key,candidate] of Object.entries(importedRecord(value)).slice(0,1000)){
+  if(!safeImportedKey(key,80)||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  result[key]={
+   text:typeof candidate.text==='string'?candidate.text.slice(0,5000):'',
+   score:importedNumber(candidate.score,0,100,0),
+   updatedAt:typeof candidate.updatedAt==='string'?candidate.updatedAt.slice(0,40):'',
+   xpAwarded:candidate.xpAwarded===true
+  }
+ }
+ return result
+}
+function sanitizeImportedJournalMeta(value){
+ const result={};
+ const moods=new Set(['gut','knifflig','motiviert','muede']);
+ for(const [key,candidate] of Object.entries(importedRecord(value)).slice(0,IMPORT_LIMITS.mapEntries)){
+  const week=Number(key);
+  if(!Number.isInteger(week)||week<1||week>10000||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  const entry={};
+  if(moods.has(candidate.mood))entry.mood=candidate.mood;
+  if(typeof candidate.updatedAt==='string')entry.updatedAt=candidate.updatedAt.slice(0,40);
+  result[week]=entry
+ }
+ return result
+}
+function sanitizeImportedDailyLog(value){
+ const result={};
+ for(const [day,candidate] of Object.entries(importedRecord(value)).slice(-90)){
+  if(!isValidDateKey(day)||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  result[day]={
+   answers:importedNumber(candidate.answers,0,100000,0),
+   xp:importedNumber(candidate.xp,0,1000000,0)
+  }
+ }
+ return result
+}
+function sanitizeImportedWeekActivity(value){
+ const result={};
+ for(const [key,candidate] of Object.entries(importedRecord(value)).slice(0,5000)){
+  const week=Number(key);
+  if(!Number.isInteger(week)||week<1||week>10000||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  const entry={};
+  for(const kind of ['answers','lessons','dialogues','readings','writings','listenings']){
+   if(Number.isFinite(candidate[kind]))entry[kind]=Math.max(0,Math.min(1000000,Math.floor(candidate[kind])))
+  }
+  result[week]=entry
+ }
+ return result
+}
+function sanitizeImportedDailyQuests(value){
+ const result={};
+ const metrics=new Set(['answers','games','drills','cards','reading','dialogue']);
+ const claimedIds=new Set(['ans5','game1','drill1','cards5','read1','dlg1']);
+ for(const [day,candidate] of Object.entries(importedRecord(value)).slice(-30)){
+  if(!isValidDateKey(day)||!candidate||typeof candidate!=='object'||Array.isArray(candidate))continue;
+  const progress={};
+  for(const [metric,count] of Object.entries(importedRecord(candidate.progress))){
+   if(metrics.has(metric)&&Number.isFinite(count))progress[metric]=Math.max(0,Math.min(10000,Math.floor(count)))
+  }
+  result[day]={
+   progress,
+   claimed:Array.isArray(candidate.claimed)?[...new Set(candidate.claimed.filter(id=>claimedIds.has(id)))]:[],
+   allClaimed:candidate.allClaimed===true
+  }
+ }
+ return result
 }
 function sanitizeImportedProgress(data) {
   const done = {};
@@ -116,28 +343,49 @@ function sanitizeImportedProgress(data) {
 }
 function sanitizeImportedBookmarks(value) {
   const bookmarks = {};
-  for (const [key, enabled] of Object.entries(importedRecord(value))) {
-    if (enabled && findItem(key)) bookmarks[key] = true
+  for (const [key, enabled] of Object.entries(importedRecord(value)).slice(0, IMPORT_LIMITS.mapEntries)) {
+    if (enabled === true && findItem(key)) bookmarks[key] = true
   }
   return bookmarks
 }
 function sanitizeImportedCustomWords(value) {
   if (!Array.isArray(value)) return [];
-  return value
-    .filter(word => word && typeof word.jp === 'string' && typeof word.de === 'string' &&
-      word.jp.trim() && word.de.trim())
-    .slice(0, 2000)
-    .map(word => ({
-      id: typeof word.id === 'string' ? word.id : 'cw_' + Math.random().toString(36).slice(2, 9),
-      jp: word.jp.trim(),
-      de: word.de.trim(),
-      rom: typeof word.rom === 'string' ? word.rom.trim() : '',
-      deck: typeof word.deck === 'string' && word.deck.trim() ? word.deck.trim() : 'Allgemein'
-    }))
+  const words=[],seenIds=new Set(),seenPairs=new Set();
+  for(const word of value){
+   if(!word||typeof word.jp!=='string'||typeof word.de!=='string')continue;
+   const jp=word.jp.trim().slice(0,IMPORT_LIMITS.customWordJp);
+   const de=word.de.trim().slice(0,IMPORT_LIMITS.customWordMeaning);
+   if(!jp||!de)continue;
+   const pair=jp+'\0'+de;
+   let id=safeImportedKey(word.id,80)?word.id:'cw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+   if(seenIds.has(id))id='cw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+   if(seenPairs.has(pair))continue;
+   words.push({
+    id,
+    jp,
+    de,
+    rom:typeof word.rom==='string'?word.rom.trim().slice(0,IMPORT_LIMITS.customWordRomaji):'',
+    deck:typeof word.deck==='string'&&word.deck.trim()?word.deck.trim().slice(0,IMPORT_LIMITS.customWordDeck):'Allgemein'
+   });
+   seenIds.add(id);seenPairs.add(pair);
+   if(words.length>=IMPORT_LIMITS.customWords)break
+  }
+  return words
+}
+function mergeImportedCustomWords(existing,incoming){
+ const before=sanitizeImportedCustomWords(existing);
+ const after=sanitizeImportedCustomWords([...before,...incoming.map(word=>({
+  id:word&&word.id,
+  jp:word&&word.jp,
+  de:word&&word.de,
+  rom:word&&word.rom,
+  deck:word&&word.deck
+ }))]);
+ return {words:after,added:after.length-before.length}
 }
 function sanitizeImportedVocabOverrides(value) {
   const overrides = {};
-  for (const [key, candidate] of Object.entries(importedRecord(value))) {
+  for (const [key, candidate] of Object.entries(importedRecord(value)).slice(0,2000)) {
     if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate) || !findItem(key)) continue;
     const override = {};
     if (typeof candidate.de === 'string' && candidate.de.trim()) override.de = candidate.de.trim().slice(0, 200);
@@ -188,12 +436,12 @@ function sanitizeImportedGameHighs(value) {
   const gameHighs = { ...defaults.gameHighs };
   for (const key of Object.keys(gameHighs)) {
     if (Number.isFinite(importedRecord(value)[key])) {
-      gameHighs[key] = Math.max(0, key === 'match5' ? value[key] : Math.floor(value[key]))
+      gameHighs[key] = Math.max(0, Math.min(1000000, key === 'match5' ? value[key] : Math.floor(value[key])))
     }
   }
   return gameHighs
 }
-function resetRuntimeAfterImport(next) {
+async function resetRuntimeAfterImport(next) {
   session = null;
   stopGames();
   stopExamTimer();
@@ -201,38 +449,39 @@ function resetRuntimeAfterImport(next) {
   window._reviewSubTab = 'practice';
   state = next;
   invalidateVocabCaches();
-  save();
+  const saved = await save();
+  if (!saved) throw Error(L('Import konnte nicht dauerhaft gespeichert werden.', 'Import could not be persisted.'));
   render();
   _lastSeason = '';
-  syncSeasonFx()
+  syncSeasonFx();
+  return true
 }
 function applyImportedData(data) {
   validateImportedData(data);
   const progress = sanitizeImportedProgress(data);
   const next = {
     ...structuredClone(defaults),
-    ...data,
-    xp: Math.max(0, Math.floor(data.xp)),
+    xp: Math.max(0, Math.min(1000000000, Math.floor(data.xp))),
     done: progress.done,
     miss: progress.miss
   };
-  next.startDate = typeof data.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? data.startDate : today();
-  next.weeks = data.weeks && typeof data.weeks === 'object' ? data.weeks : {};
-  next.journal = data.journal && typeof data.journal === 'object' ? data.journal : {};
-  next.lessonDone = data.lessonDone && typeof data.lessonDone === 'object' ? data.lessonDone : {};
-  next.readDone = data.readDone && typeof data.readDone === 'object' ? data.readDone : {};
-  next.reviewSchedule = data.reviewSchedule && typeof data.reviewSchedule === 'object' ? data.reviewSchedule : {};
-  next.examResults = data.examResults && typeof data.examResults === 'object' ? data.examResults : {};
-  next.examDetails = data.examDetails && typeof data.examDetails === 'object' ? data.examDetails : {};
-  next.examWriting = data.examWriting && typeof data.examWriting === 'object' ? data.examWriting : {};
-  next.dialogDone = data.dialogDone && typeof data.dialogDone === 'object' ? data.dialogDone : {};
-  next.listenDone = data.listenDone && typeof data.listenDone === 'object' ? data.listenDone : {};
-  next.writingDone = data.writingDone && typeof data.writingDone === 'object' ? data.writingDone : {};
-  next.journalMeta = data.journalMeta && typeof data.journalMeta === 'object' ? data.journalMeta : {};
+  next.startDate = isValidDateKey(data.startDate) ? data.startDate : today();
+  next.week = importedNumber(data.week,1,10000,today()===next.startDate?1:Math.max(1,Math.floor((Date.parse(today()+'T00:00:00Z')-Date.parse(next.startDate+'T00:00:00Z'))/604800000)+1));
+  next.weeks = sanitizeImportedWeeks(data.weeks);
+  next.journal = sanitizeImportedJournal(data.journal);
+  next.lessonDone = sanitizeImportedBooleanMap(data.lessonDone);
+  next.readDone = sanitizeImportedBooleanMap(data.readDone);
+  next.examResults = sanitizeImportedExamResults(data.examResults);
+  next.examDetails = sanitizeImportedExamDetails(data.examDetails);
+  next.examWriting = sanitizeImportedTextMap(data.examWriting,10000);
+  next.dialogDone = sanitizeImportedBooleanMap(data.dialogDone);
+  next.listenDone = sanitizeImportedBooleanMap(data.listenDone);
+  next.writingDone = sanitizeImportedWritingDone(data.writingDone);
+  next.journalMeta = sanitizeImportedJournalMeta(data.journalMeta);
   next.dailyGoal = [10, 20, 30, 50].includes(data.dailyGoal) ? data.dailyGoal : 20;
-  next.dailyLog = data.dailyLog && typeof data.dailyLog === 'object' ? data.dailyLog : {};
-  next.weekActivity = data.weekActivity && typeof data.weekActivity === 'object' ? data.weekActivity : {};
-  next.weekBonus = data.weekBonus && typeof data.weekBonus === 'object' ? data.weekBonus : {};
+  next.dailyLog = sanitizeImportedDailyLog(data.dailyLog);
+  next.weekActivity = sanitizeImportedWeekActivity(data.weekActivity);
+  next.weekBonus = sanitizeImportedBooleanMap(data.weekBonus);
   next.adaptiveDifficulty = data.adaptiveDifficulty !== false;
   next.recentResults = Array.isArray(data.recentResults) ? data.recentResults.slice(-20).map(Boolean) : [];
   next.bookmarks = sanitizeImportedBookmarks(data.bookmarks);
@@ -244,10 +493,17 @@ function applyImportedData(data) {
   next.backupRemindDays = [0, 7, 14, 30].includes(Number(data.backupRemindDays)) ? Number(data.backupRemindDays) : 14;
   next.backupRemindSnoozeUntil = typeof data.backupRemindSnoozeUntil === 'string' ? data.backupRemindSnoozeUntil : '';
   next.customWords = sanitizeImportedCustomWords(data.customWords);
+  const customIds=new Set(next.customWords.map(word=>word.id));
+  next.reviewSchedule = sanitizeImportedReviewSchedule(data.reviewSchedule,customIds);
   next.vocabOverrides = sanitizeImportedVocabOverrides(data.vocabOverrides);
   next.streakFreezeWeek = typeof data.streakFreezeWeek === 'string' ? data.streakFreezeWeek : '';
   next.imeEnabled = !!data.imeEnabled;
-  next.blitzBest = data.blitzBest && typeof data.blitzBest === 'object' ? data.blitzBest : {};
+  next.blitzBest = {};
+  for (const [key,score] of Object.entries(importedRecord(data.blitzBest))) {
+    if (['hira','kata','A1','A2','B1','B2'].includes(key) && Number.isFinite(score)) {
+      next.blitzBest[key] = importedNumber(score,0,10000,0)
+    }
+  }
   next.fontScale = [1, 1.15, 1.3].includes(Number(data.fontScale)) ? Number(data.fontScale) : 1;
   next.highContrast = !!data.highContrast;
   next.kanjiHelp = !!data.kanjiHelp;
@@ -256,24 +512,20 @@ function applyImportedData(data) {
   next.tutorialSeen = !!data.tutorialSeen;
   next.neonUnlocked = !!data.neonUnlocked;
   Object.assign(next, sanitizeImportedAppearance(data));
-  next.easterEggs = {};
-  if (data.easterEggs && typeof data.easterEggs === 'object') {
-    for (const [k, v] of Object.entries(data.easterEggs))
-      if (v && typeof k === 'string') next.easterEggs[k] = true
-  }
+  next.easterEggs = sanitizeImportedBooleanMap(data.easterEggs,50);
   next.holidayAppliedDay = typeof data.holidayAppliedDay === 'string' ? data.holidayAppliedDay : '';
-  next.dailyQuests = data.dailyQuests && typeof data.dailyQuests === 'object' ? data.dailyQuests : {};
+  next.dailyQuests = sanitizeImportedDailyQuests(data.dailyQuests);
   next.gamePool = ['all', 'learned', 'A1', 'A1A2', 'B1', 'B2'].includes(data.gamePool) ? data.gamePool : 'all';
   next.gameHighs = sanitizeImportedGameHighs(data.gameHighs);
   next.installDismissed = !!data.installDismissed;
   next.setupHintDismissed = !!data.setupHintDismissed;
   next.soundFx = data.soundFx !== false;
   next.haptics = data.haptics !== false;
-  next.scenarioDone = data.scenarioDone && typeof data.scenarioDone === 'object' ? data.scenarioDone : {};
-  next.customDecks = Array.isArray(data.customDecks) ? data.customDecks.filter(d => d && typeof d.id === 'string' && typeof d.name === 'string' && d.name.trim()).slice(0, 50).map(d => ({
+  next.scenarioDone = sanitizeImportedBooleanMap(data.scenarioDone);
+  next.customDecks = Array.isArray(data.customDecks) ? data.customDecks.filter(d => d && safeImportedKey(d.id,80) && typeof d.name === 'string' && d.name.trim()).slice(0, IMPORT_LIMITS.decks).map(d => ({
     id: d.id,
     name: d.name.trim().slice(0, 40),
-    keys: Array.isArray(d.keys) ? [...new Set(d.keys.filter(k => typeof k === 'string' && k.length > 0 && k.length < 120))].slice(0, 500) : []
+    keys: Array.isArray(d.keys) ? [...new Set(d.keys.filter(k => safeImportedKey(k,120)))].slice(0, IMPORT_LIMITS.deckKeys) : []
   })) : [];
   next.confusions = {};
   if (data.confusions && typeof data.confusions === 'object') {
@@ -288,30 +540,22 @@ function applyImportedData(data) {
   }
   next.studyPlans = {};
   if (data.studyPlans && typeof data.studyPlans === 'object') {
-    for (const [pid, pv] of Object.entries(data.studyPlans)) {
-      if (typeof pid === 'string' && pv && typeof pv === 'object') {
+    for (const [pid, pv] of Object.entries(importedRecord(data.studyPlans)).slice(0,20)) {
+      if (safeImportedKey(pid,80) && pv && typeof pv === 'object' && !Array.isArray(pv)) {
         next.studyPlans[pid] = {
-          startedAt: typeof pv.startedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pv.startedAt) ? pv.startedAt : today(),
-          doneDays: Array.isArray(pv.doneDays) ? [...new Set(pv.doneDays.filter(n => Number.isInteger(n) && n >= 1 && n <= 60))] : []
+          startedAt: isValidDateKey(pv.startedAt) ? pv.startedAt : today(),
+          doneDays: Array.isArray(pv.doneDays) ? [...new Set(pv.doneDays.filter(n => Number.isInteger(n) && n >= 1 && n <= 60))].slice(0,60) : []
         }
       }
     }
   }
-  next.signsDone = {};
-  if (data.signsDone && typeof data.signsDone === 'object') {
-    for (const [k, v] of Object.entries(data.signsDone))
-      if (v && typeof k === 'string') next.signsDone[k] = true
-  }
-  next.simDone = {};
-  if (data.simDone && typeof data.simDone === 'object') {
-    for (const [k, v] of Object.entries(data.simDone))
-      if (v && typeof k === 'string') next.simDone[k] = true
-  }
-  next.flickBest = Number.isFinite(data.flickBest) ? Math.max(0, Math.floor(data.flickBest)) : 0;
+  next.signsDone = sanitizeImportedBooleanMap(data.signsDone);
+  next.simDone = sanitizeImportedBooleanMap(data.simDone);
+  next.flickBest = importedNumber(data.flickBest,0,1000000,0);
   next.vacationMode = !!data.vacationMode;
   next.vacationSince = typeof data.vacationSince === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.vacationSince) ? data.vacationSince : '';
   next.catchupLimit = [0, 10, 20, 30].includes(Number(data.catchupLimit)) ? Number(data.catchupLimit) : 0;
-  next.focusSessions = Number.isFinite(data.focusSessions) ? Math.max(0, Math.floor(data.focusSessions)) : 0;
+  next.focusSessions = importedNumber(data.focusSessions,0,1000000,0);
   next.homeCompact = data.homeCompact !== false;
   next.autoNext = !!data.autoNext;
   next.reviewSubTab = 'practice';
@@ -337,19 +581,19 @@ function applyImportedData(data) {
     for (const [k, v] of Object.entries(data.learnCollapsed))
       if (typeof v === 'boolean' && typeof k === 'string' && k.length < 32) next.learnCollapsed[k] = v
   }
-  next.total = Number.isFinite(data.total) ? Math.max(0, Math.floor(data.total)) : 0;
+  next.total = importedNumber(data.total,0,1000000000,0);
   next.correct = Number.isFinite(data.correct) ? Math.max(0, Math.min(next.total, Math.floor(data.correct))) : 0;
-  next.streak = Number.isFinite(data.streak) ? Math.max(0, Math.floor(data.streak)) : 0;
+  next.streak = importedNumber(data.streak,0,100000,0);
   next.lastDay = isValidDateKey(data.lastDay) ? data.lastDay : '';
   if (!next.lastDay) next.streak = 0;
   next.gamesCollapsed = sanitizeGamesCollapsed(data.gamesCollapsed);
-  next.bestStreak = Math.max(Number.isFinite(data.bestStreak) ? Math.max(0, Math.floor(data.bestStreak)) : 0, next.streak);
+  next.bestStreak = Math.max(importedNumber(data.bestStreak,0,100000,0), next.streak);
   next.mode = ['mixed', 'normal', 'reverse', 'listening'].includes(data.mode) ? data.mode : 'mixed';
   next.speed = [0.7, 0.85, 1].includes(data.speed) ? data.speed : 0.85;
   next.dark = !!data.dark;
   next.romaji = !!data.romaji;
   next.difficulty = ['easy', 'normal', 'hard'].includes(data.difficulty) ? data.difficulty : 'normal';
-  resetRuntimeAfterImport(next)
+  return resetRuntimeAfterImport(next)
 }
 function updateNetStatus(){const el=$('#netStatus');if(!el)return;const on=navigator.onLine!==false;el.textContent=on?'● Online':'● Offline';el.classList.toggle('offline',!on)}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function level(){return Math.floor(state.xp/100)+1}function countDone(){let n=0;for(const u of units){const doneSet=new Set(state.done[u.id]||[]);if(!doneSet.size)continue;for(const i of enabledItemIndices(u))if(doneSet.has(u.items[i][0]))n++}return n}function totalItems(){return units.reduce((n,u)=>n+enabledItemIndices(u).length,0)}function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function isoWeekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil((((t-y)/86400000)+1)/7)).padStart(2,'0')}function activeStreak(){if(!state.streak||!state.lastDay)return 0;const d=today();if(state.lastDay===d)return state.streak;const yDt=new Date();yDt.setDate(yDt.getDate()-1);const y=[yDt.getFullYear(),String(yDt.getMonth()+1).padStart(2,'0'),String(yDt.getDate()).padStart(2,'0')].join('-');if(state.lastDay===y)return state.streak;const y2Dt=new Date();y2Dt.setDate(y2Dt.getDate()-2);const y2=[y2Dt.getFullYear(),String(y2Dt.getMonth()+1).padStart(2,'0'),String(y2Dt.getDate()).padStart(2,'0')].join('-');if(state.lastDay===y2&&state.streakFreezeWeek!==isoWeekKey())return state.streak;return 0}function streak(){const d=today();if(state.lastDay===d){state.bestStreak=Math.max(state.bestStreak||0,state.streak||0);return}const yDt=new Date();yDt.setDate(yDt.getDate()-1);const y=[yDt.getFullYear(),String(yDt.getMonth()+1).padStart(2,'0'),String(yDt.getDate()).padStart(2,'0')].join('-');const y2Dt=new Date();y2Dt.setDate(y2Dt.getDate()-2);const y2=[y2Dt.getFullYear(),String(y2Dt.getMonth()+1).padStart(2,'0'),String(y2Dt.getDate()).padStart(2,'0')].join('-');const wk=isoWeekKey();if(state.lastDay===y){state.streak=(state.streak||0)+1}else if(state.lastDay===y2&&state.streak>0&&state.streakFreezeWeek!==wk){state.streakFreezeWeek=wk;state.streak=(state.streak||0)+1}else{state.streak=1}state.bestStreak=Math.max(state.bestStreak||0,state.streak||0);state.lastDay=d}function rand(a){return [...a].sort(()=>Math.random()-.5)}function progress(n,d){return `<div class="progress"><div style="width:${Math.min(100,Math.round(100*n/Math.max(d,1)))}%"></div></div>`}function startGrammarPractice(){const order=rand(grammarNotes.map((_,i)=>i)).slice(0,Math.min(10,grammarNotes.length));grammarPractice={order,pos:0,correct:0,selected:null,options:null};renderGrammarPractice()}
 function renderGrammarPractice(){const p=grammarPractice;if(!p)return;if(p.pos>=p.order.length){view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${L('🧩 Grammatik-Übung abgeschlossen','🧩 Grammar practice complete')}</span><div style="font-size:48px;margin:14px">${p.correct>=Math.ceil(p.order.length*.8)?'🏆':'💪'}</div><h2>${p.correct} ${L('von','of')} ${p.order.length} ${L('richtig','correct')}</h2><p>${p.correct>=Math.ceil(p.order.length*.8)?L('Sehr gut! Du erkennst die Regeln sicher.','Great job! You recognize the rules well.'):L('Wiederhole die Regeln und versuche es noch einmal.','Review the rules and try again.')}</p><button id="grammarAgain" class="btn wide">${L('Neue Runde','New round')}</button><button id="grammarBack" class="btn secondary wide" style="margin-top:10px">${L('Zur Grammatikübersicht','Back to grammar')}</button></section>`;$('#grammarAgain').onclick=startGrammarPractice;$('#grammarBack').onclick=()=>{grammarPractice=null;render()};return}const index=p.order[p.pos],g=grammarEntry(index);if(!p.options){const distractors=rand(grammarNotes.map((x,i)=>({x,i})).filter(x=>x.i!==index));p.options=rand([index,...distractors.slice(0,3).map(x=>x.i)])}view.innerHTML=`<section class="card"><div class="row"><span class="pill">${L('🧩 Grammatik erkennen','🧩 Spot the grammar')}</span><span class="muted">${L('Frage','Question')} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}<p class="muted" style="text-align:center">${L('Welche Regel beschreibt den Beispielsatz?','Which rule matches the example sentence?')}</p><div class="question" lang="ja">${esc(g[2])}</div><div class="answers">${p.options.map(i=>`<button data-grammar-choice="${i}" class="answer ${p.selected!==null?(i===index?'correct':i===p.selected?'wrong':''):''}" ${p.selected!==null?'disabled':''}>${esc(grammarEntry(i)[0])}</button>`).join('')}</div>${p.selected!==null?`<div class="feedback"><b>${p.selected===index?L('✅ Richtig!','✅ Correct!'):L('💡 Gemeint ist: ','💡 Answer: ')+esc(g[0])}</b><br>${esc(g[1])}<br><small>${esc(g[3])}</small></div><button id="grammarNext" class="btn wide">${p.pos===p.order.length-1?L('Ergebnis ansehen','See result'):L('Weiter →','Next →')}</button>`:''}<button id="grammarExit" class="btn secondary wide" style="margin-top:10px">${L('Übung beenden','Exit practice')}</button></section>`;view.querySelectorAll('[data-grammar-choice]').forEach(b=>b.onclick=()=>{if(p.selected!==null)return;p.selected=Number(b.dataset.grammarChoice);const ok=p.selected===index;state.total++;if(ok){p.correct++;state.correct++;state.xp+=10}recordActivity('answers',1,ok?10:0);playFeedback(ok);streak();save();renderGrammarPractice();scheduleAutoNext(ok,'#grammarNext')});if($('#grammarNext'))$('#grammarNext').onclick=()=>{p.pos++;p.selected=null;p.options=null;renderGrammarPractice()};$('#grammarExit').onclick=()=>{grammarPractice=null;render()}}
@@ -1924,23 +2168,27 @@ function parseCsvLine(line,sep){
  }
  out.push(cur.trim());return out;
 }
-function importCsvText(text){
- const lines=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+async function importCsvText(text){
+ const source=String(text||'');
+ assertImportSize(source,L('CSV-/TSV-Import','CSV/TSV import'));
+ const lines=source.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
  if(!lines.length)return 0;
  const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
- state.customWords=state.customWords||[];
- let added=0;
- lines.forEach((line,idx)=>{
+ const incoming=[];
+ lines.slice(0,IMPORT_LIMITS.customWords+1).forEach((line,idx)=>{
   const cols=parseCsvLine(line,sep);
   if(cols.length<2)return;
   if(idx===0&&/^(japanisch|japanese)$/i.test(cols[0])&&/^(deutsch|english)$/i.test(cols[1]))return;
   const jp=cols[0],de=cols[1],rom=cols[2]||'',deck=cols[3]||'Import';
   if(!jp||!de)return;
-  if(state.customWords.some(w=>w.jp===jp&&w.de===de))return;
-  state.customWords.push({id:'cw_'+Date.now().toString(36)+'_'+idx,jp,de,rom,deck});
-  added++;
+  incoming.push({id:'cw_'+Date.now().toString(36)+'_'+idx,jp,de,rom,deck});
  });
- save();return added;
+ const merged=mergeImportedCustomWords(state.customWords,incoming);
+ state.customWords=merged.words;
+ if(!merged.added)return 0;
+ const saved=await save();
+ if(!saved)throw Error(L('Import konnte nicht gespeichert werden.','Import could not be persisted.'));
+ return merged.added;
 }
 function startCustomPractice(){
  const list=(state.customWords||[]).filter(w=>!customDeckFilter||w.deck===customDeckFilter);
@@ -2004,21 +2252,25 @@ function startDeckQuiz(deckId){
  }
 }
 function openDeckPickerModal(key){
- const old=$('#deckPickerModal');if(old)old.remove();
+ const old=$('#deckPickerModal');if(old)closeManagedModal(old,false);
  state.customDecks=state.customDecks||[];
  const wrap=document.createElement('div');
  wrap.id='deckPickerModal';
  wrap.className='deck-modal-bg';
+ let modalController=null;
+ const close=()=>closeManagedModal(wrap);
  const draw=()=>{
   const decks=state.customDecks||[];
   wrap.innerHTML=`<div class="deck-modal" role="dialog" aria-modal="true" aria-label="${L('Zu Lern-Liste hinzufügen','Add to deck')}"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">${L('📁 Lern-Listen','📁 Custom Decks')}</h3><button type="button" id="dkmClose" class="btn secondary" style="min-height:34px;padding:4px 10px">✕</button></div><div style="display:flex;gap:6px;margin-bottom:10px"><input id="dkmNew" type="text" placeholder="${L('Neue Liste (z. B. Reise)','New deck (e.g. Travel)')}" style="flex:1;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);color:inherit"><button type="button" id="dkmAdd" class="btn" style="min-height:38px;padding:6px 12px">＋</button></div>${decks.length?decks.map(d=>{const has=(d.keys||[]).includes(key);return `<button type="button" class="quest-row${has?' done':''}" data-dkm-tog="${esc(d.id)}"><span>${has?'✅':'⬜'} <b>${esc(d.name)}</b></span><small class="muted">${(d.keys||[]).length}</small></button>`}).join(''):`<p class="muted" style="font-size:13px">${L('Noch keine Lern-Listen angelegt.','No custom decks yet.')}</p>`}</div>`;
-  wrap.querySelector('#dkmClose').onclick=()=>wrap.remove();
+  wrap.querySelector('#dkmClose').onclick=close;
   wrap.querySelector('#dkmAdd').onclick=()=>{const nm=wrap.querySelector('#dkmNew').value;const nd=createCustomDeck(nm);if(nd){toggleKeyInDeck(nd.id,key);draw()}};
   wrap.querySelectorAll('[data-dkm-tog]').forEach(b=>b.onclick=()=>{toggleKeyInDeck(b.dataset.dkmTog,key);draw()});
+  if(modalController)setTimeout(modalController.focus,0);
  };
- wrap.onclick=e=>{if(e.target===wrap)wrap.remove()};
+ wrap.onclick=e=>{if(e.target===wrap)close()};
  document.body.appendChild(wrap);
  draw();
+ modalController=bindModalA11y(wrap,{initialFocus:'#dkmNew',onClose:close});
 }
 function renderCustom(){
  state.customWords=state.customWords||[];
@@ -2056,7 +2308,7 @@ function renderCustom(){
  view.querySelectorAll('[data-dk-share]').forEach(b=>b.onclick=()=>{const d=(state.customDecks||[]).find(x=>x.id===b.dataset.dkShare);if(!d)return;deckShareName=d.name;deckShareCode=encodeSingleDeckPayload(d.id);renderCustom()});
  if($('#closeDeckShare'))$('#closeDeckShare').onclick=()=>{deckShareCode='';deckShareName='';renderCustom()};
  if($('#deckShareCopy'))$('#deckShareCopy').onclick=()=>{const t=$('#deckShareOut');if(!t)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).catch(()=>{});showEePop(L('📋 Listen-Code kopiert!','📋 Deck code copied!'),1500)};
- if($('#deckImpBtn'))$('#deckImpBtn').onclick=()=>{try{const p=decodeTransferPayload($('#deckImpIn').value);const res=applyTransferPayload(p);showEePop(L(`✅ +${res.addedD} Liste(n) importiert!`,`✅ +${res.addedD} deck(s) imported!`),1700);renderCustom()}catch(err){alert(L('Import fehlgeschlagen: ','Import failed: ')+err.message)}};
+ if($('#deckImpBtn'))$('#deckImpBtn').onclick=async()=>{try{const p=decodeTransferPayload($('#deckImpIn').value);const res=await applyTransferPayload(p);showEePop(L(`✅ +${res.addedD} Liste(n) importiert!`,`✅ +${res.addedD} deck(s) imported!`),1700);renderCustom()}catch(err){alert(L('Import fehlgeschlagen: ','Import failed: ')+err.message)}};
  $('#cwAdd').onclick=()=>{const jp=$('#cwJp').value.trim(),de=$('#cwDe').value.trim(),rom=$('#cwRom').value.trim(),deck=$('#cwDeck').value.trim()||'Allgemein';if(!jp||!de){alert(L('Bitte Japanisch und Deutsch ausfüllen.','Please fill in Japanese and meaning.'));return}state.customWords.push({id:'cw_'+Date.now().toString(36),jp,de,rom,deck});save();renderCustom()};
  if($('#customPractice'))$('#customPractice').onclick=startCustomPractice;
  view.querySelectorAll('[data-cwdeck]').forEach(b=>b.onclick=()=>{customDeckFilter=b.dataset.cwdeck;renderCustom()});
@@ -2066,7 +2318,7 @@ function renderCustom(){
  $('#expCustomTsv').onclick=()=>exportWordsFile('custom','\t');
  $('#expBmCsv').onclick=()=>exportWordsFile('bm',',');
  $('#expProbCsv').onclick=()=>exportWordsFile('prob',',');
- $('#csvImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=importCsvText(await f.text());alert(L(`${n} neue Wörter importiert!`,`${n} new words imported!`));renderCustom()}catch(err){alert(L('Import fehlgeschlagen: ','Import failed: ')+err.message)}};
+ $('#csvImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>IMPORT_LIMITS.bytes)throw Error(L('Datei zu groß','File too large'));const n=await importCsvText(await f.text());alert(L(`${n} neue Wörter importiert!`,`${n} new words imported!`));renderCustom()}catch(err){alert(L('Import fehlgeschlagen: ','Import failed: ')+err.message)}};
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
 }
 function normalizeReminderTime(value){

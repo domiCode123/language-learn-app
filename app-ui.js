@@ -131,7 +131,7 @@ function isStandaloneMode(){return window.matchMedia('(display-mode: standalone)
 function detectInstallEnv(){const ua=navigator.userAgent||'';const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const isAndroid=/Android/i.test(ua);const isIOSSafari=isIOS&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);return{isIOS,isAndroid,isIOSSafari,isIOSOther:isIOS&&!isIOSSafari}}
 async function copyAppLink(btn){const url=location.href;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url)}else{throw Error('no-clip')}}catch{prompt(L('Link kopieren:','Copy link:'),url);return}if(btn){const old=btn.textContent;btn.textContent=L('✅ Kopiert!','✅ Copied!');setTimeout(()=>{btn.textContent=old},2200)}}
 function openInstallSheet(mode='ios'){
- const old=$('#installSheet');if(old)old.remove();
+ const old=$('#installSheet');if(old)closeManagedModal(old,false);
  const shareSvg='<svg class="ios-share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
  const wrap=document.createElement('div');wrap.id='installSheet';wrap.className='install-sheet-bg';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label',L('App-Installationsanleitung','App installation guide'));
  if(mode==='ios'){
@@ -139,10 +139,13 @@ function openInstallSheet(mode='ios'){
  }else{
   wrap.innerHTML=`<div class="install-sheet"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">${L('🤖 Auf Android installieren','🤖 Install on Android')}</h3><button type="button" id="closeInstallSheet" class="btn secondary" style="min-height:36px;padding:6px 12px">${L('Schließen','Close')}</button></div><p class="muted" style="margin:4px 0 10px">${L('Falls der direkte Install-Button noch nicht erscheint (Chrome / Edge, z. B. Pixel 10):','If the direct install button does not appear yet (Chrome / Edge, e.g. Pixel 10):')}</p><div class="ios-step"><span class="ios-num">1</span><div><b>${L('Menü (⋮) oben rechts öffnen','Open the menu (⋮) top right')}</b><br><small class="muted">${L('In Chrome oder Edge auf die drei Punkte tippen.','Tap the three dots in Chrome or Edge.')}</small></div></div><div class="ios-step"><span class="ios-num">2</span><div><b>${L('„App installieren“ / „Zum Startbildschirm“','“Install app” / “Add to Home screen”')}</b><br><small class="muted">${L('Bestätigen – danach startet Nihongo offline als App.','Confirm — Nihongo will then launch offline as an app.')}</small></div></div><button type="button" id="sheetCopyUrl" class="btn secondary wide" style="margin-top:12px">${L('🔗 Link kopieren','🔗 Copy link')}</button></div>`;
  }
+ let modalController=null;
+ const close=()=>closeManagedModal(wrap);
  document.body.appendChild(wrap);
- wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove()});
- const cl=wrap.querySelector('#closeInstallSheet');if(cl)cl.onclick=()=>wrap.remove();
+ wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
+ const cl=wrap.querySelector('#closeInstallSheet');if(cl)cl.onclick=close;
  const cp=wrap.querySelector('#sheetCopyUrl');if(cp)cp.onclick=()=>copyAppLink(cp);
+ modalController=bindModalA11y(wrap,{initialFocus:'#closeInstallSheet',onClose:close});
 }
 function renderHomeSetupBanner(){
  if(isStandaloneMode()||state.setupHintDismissed)return'';
@@ -251,16 +254,16 @@ function renderHomeTutorialBanner(){
  return `<section id="tutorialBanner" class="card tut-banner"><div class="ib-head"><b style="font-size:15px">${L('🎓 Neu hier? Ausführliche App-Tour','🎓 New here? Full App Tour')}</b><button id="dismissTutorial" type="button" class="ib-x" aria-label="${L('Tour-Hinweis ausblenden','Dismiss tour banner')}">×</button></div><p class="muted" style="margin:4px 0 10px">${L('In 10 kurzen Kapiteln siehst du genau, was jedes Feature kann – von Lektionen &amp; Karteikarten über Hörtrainer &amp; Canvas bis zu Prüfungen &amp; Backup.','In 10 short chapters, see what every feature does — from lessons &amp; flashcards to audio trainers, canvas, exams &amp; backup.')}</p><button id="startTutorialBtn" type="button" class="btn wide">${L('✨ App-Tour starten (10 Kapitel)','✨ Start App Tour (10 chapters)')}</button></section>`;
 }
 function openTutorial(startIdx=0){
- const old=$('#tutorialModal');if(old)old.remove();
+ const old=$('#tutorialModal');if(old)closeManagedModal(old,false);
  let idx=Math.max(0,Math.min(TUTORIAL_STEPS.length-1,startIdx));
  const enTut=(EN().tutorial)||[];
  const tabs=isEn()?[['home','🏠 Home'],['learn','📚 Learn'],['practice','🗣️ Practice'],['review','🔁 Review'],['more','⚙️ More']]:[['home','🏠 Start'],['learn','📚 Lernen'],['practice','🗣️ Praxis'],['review','🔁 Üben'],['more','⚙️ Mehr']];
  const wrap=document.createElement('div');
  wrap.id='tutorialModal';wrap.className='tut-bg';
  wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','tutTitle');
+ let modalController=null;
  const closeTutorial=(markSeen=true)=>{
-  document.removeEventListener('keydown',onKey);
-  if(wrap.parentNode)wrap.remove();
+  closeManagedModal(wrap);
   if(markSeen){state.tutorialSeen=true;save();const bn=$('#tutorialBanner');if(bn)bn.remove()}
  };
  const stepData=i=>{const base=TUTORIAL_STEPS[i];return(isEn()&&enTut[i])?{...base,...enTut[i]}:base};
@@ -292,17 +295,17 @@ function openTutorial(startIdx=0){
   wrap.querySelector('#tutNext').onclick=()=>{if(isLast)closeTutorial(true);else{idx++;draw()}};
   wrap.querySelector('#tutJump').onclick=()=>{const dest=st.tab;closeTutorial(true);stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;tab=dest;render()};
   wrap.querySelectorAll('[data-tut-dot]').forEach(b=>b.onclick=()=>{idx=Number(b.dataset.tutDot);draw()});
+  if(modalController)setTimeout(modalController.focus,0);
  };
  const onKey=e=>{
-  if(!document.body.contains(wrap)){document.removeEventListener('keydown',onKey);return}
-  if(e.key==='Escape'){e.preventDefault();closeTutorial(true)}
-  else if(e.key==='ArrowRight'&&idx<TUTORIAL_STEPS.length-1){e.preventDefault();idx++;draw()}
-  else if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();idx--;draw()}
+  if(e.key==='ArrowRight'&&idx<TUTORIAL_STEPS.length-1){e.preventDefault();idx++;draw();return true}
+  if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();idx--;draw();return true}
+  return false
  };
  wrap.addEventListener('click',e=>{if(e.target===wrap)closeTutorial(true)});
- document.addEventListener('keydown',onKey);
  draw();
  document.body.appendChild(wrap);
+ modalController=bindModalA11y(wrap,{initialFocus:'#tutClose',onClose:()=>closeTutorial(true),onKey});
 }
 function showSwToast(msg,actionLabel,onAction,autoHideMs=0){
  const old=$('#swToast');if(old)old.remove();
@@ -469,51 +472,59 @@ function decodeTransferPayload(raw){
  const hashM=s.match(/#transfer=(NH1:[A-Za-z0-9\-_]+)/);
  const code=hashM?hashM[1]:s;
  if(!code.startsWith('NH1:'))throw Error(L('Code muss mit NH1: beginnen.','Code must start with NH1:.'));
- const obj=JSON.parse(_b64uDec(code.slice(4)));
+ if(code.length>Math.ceil(IMPORT_LIMITS.bytes*4/3)+8)throw Error(L('Transfer-Code ist zu groß.','Transfer code is too large.'));
+ const decoded=_b64uDec(code.slice(4));
+ assertImportSize(decoded,L('Transfer','Transfer'));
+ const obj=JSON.parse(decoded);
  if(!obj||typeof obj!=='object'||obj.v!==1)throw Error(L('Ungültiges Code-Format.','Invalid code format.'));
  return obj;
 }
-function applyTransferPayload(p){
+async function applyTransferPayload(p){
+ if(!p||typeof p!=='object'||Array.isArray(p)||p.v!==1)throw Error(L('Ungültiges Transfer-Format.','Invalid transfer format.'));
+ assertImportSize(p,L('Transfer','Transfer'));
  let addedW=0,addedD=0;
  if(Array.isArray(p.cw)){
-  state.customWords=state.customWords||[];
-  const have=new Set(state.customWords.map(w=>w.jp));
-  for(const row of p.cw){
-   if(!Array.isArray(row)||!row[0]||!row[1])continue;
-   const jp=String(row[0]).trim(),de=String(row[1]).trim();
-   if(!jp||!de||have.has(jp))continue;
-   have.add(jp);
-   state.customWords.push({id:'cw_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),jp,de,rom:String(row[2]||''),deck:String(row[3]||'Allgemein')});
-   addedW++;
-  }
+  const incoming=p.cw.slice(0,IMPORT_LIMITS.customWords).filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&typeof row[1]==='string').map(row=>({
+   id:'cw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),
+   jp:row[0],
+   de:row[1],
+   rom:typeof row[2]==='string'?row[2]:'',
+   deck:typeof row[3]==='string'?row[3]:'Allgemein'
+  }));
+  const merged=mergeImportedCustomWords(state.customWords,incoming);
+  state.customWords=merged.words;
+  addedW=merged.added
  }
  if(Array.isArray(p.cd)){
   state.customDecks=state.customDecks||[];
-  for(const row of p.cd){
-   if(!Array.isArray(row)||!row[0])continue;
-   const name=String(row[0]).trim().slice(0,40),keys=Array.isArray(row[1])?row[1].filter(k=>typeof k==='string'):[];
+  for(const row of p.cd.slice(0,IMPORT_LIMITS.decks)){
+   if(!Array.isArray(row)||typeof row[0]!=='string')continue;
+   const name=row[0].trim().slice(0,40),keys=Array.isArray(row[1])?row[1].filter(k=>typeof k==='string'&&k.length>0&&k.length<120).slice(0,IMPORT_LIMITS.deckKeys):[];
    if(!name)continue;
    let existing=state.customDecks.find(d=>d.name===name);
+   if(!existing&&state.customDecks.length>=IMPORT_LIMITS.decks)continue;
    if(!existing){existing={id:'dk_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,keys:[]};state.customDecks.push(existing);addedD++}
-   existing.keys=[...new Set([...(existing.keys||[]),...keys])].slice(0,500);
+   existing.keys=[...new Set([...(existing.keys||[]),...keys])].slice(0,IMPORT_LIMITS.deckKeys);
   }
  }
- if(Number.isFinite(p.xp))state.xp=Math.max(state.xp||0,Math.floor(p.xp));
- if(Number.isFinite(p.sk)){const impSk=Math.max(0,Math.floor(p.sk));if(impSk>activeStreak()){state.streak=impSk;if(impSk>0&&!state.lastDay)state.lastDay=today()}}
- if(Number.isFinite(p.bs))state.bestStreak=Math.max(state.bestStreak||0,Math.floor(p.bs));
+ if(Number.isFinite(p.xp))state.xp=Math.max(state.xp||0,Math.min(1000000000,Math.floor(p.xp)));
+ if(Number.isFinite(p.sk)){const impSk=Math.max(0,Math.min(100000,Math.floor(p.sk)));if(impSk>activeStreak()){state.streak=impSk;if(impSk>0&&!state.lastDay)state.lastDay=today()}}
+ if(Number.isFinite(p.bs))state.bestStreak=Math.max(state.bestStreak||0,Math.min(100000,Math.floor(p.bs)));
  state.bestStreak=Math.max(state.bestStreak||0,state.streak||0);
- if(Array.isArray(p.bm)){state.bookmarks=state.bookmarks||{};for(const k of p.bm)if(typeof k==='string'&&findItem(k))state.bookmarks[k]=true}
- if(Array.isArray(p.sg)){state.signsDone=state.signsDone||{};for(const k of p.sg)if(typeof k==='string')state.signsDone[k]=true}
+ if(Array.isArray(p.bm)){state.bookmarks=state.bookmarks||{};for(const k of p.bm.slice(0,200))if(typeof k==='string'&&findItem(k))state.bookmarks[k]=true}
+ if(Array.isArray(p.sg)){state.signsDone=state.signsDone||{};for(const k of p.sg.slice(0,60))if(typeof k==='string'&&safeImportedKey(k))state.signsDone[k]=true}
  if(p.sp&&typeof p.sp==='object'){
   state.studyPlans=state.studyPlans||{};
-  for(const [pid,pv] of Object.entries(p.sp)){
-   if(!pv||!Array.isArray(pv.doneDays))continue;
+  for(const [pid,pv] of Object.entries(p.sp).slice(0,20)){
+   if(!safeImportedKey(pid,80)||!pv||!Array.isArray(pv.doneDays))continue;
    const cur=state.studyPlans[pid]||{startedAt:today(),doneDays:[]};
-   cur.doneDays=[...new Set([...cur.doneDays,...pv.doneDays.filter(n=>Number.isInteger(n))])];
+   cur.doneDays=[...new Set([...cur.doneDays,...pv.doneDays.filter(n=>Number.isInteger(n)&&n>=1&&n<=60)])].slice(0,60);
    state.studyPlans[pid]=cur;
   }
  }
- save();render();
+ const saved=await save();
+ if(!saved)throw Error(L('Transfer konnte nicht dauerhaft gespeichert werden.','Transfer could not be persisted.'));
+ render();
  return{addedW,addedD};
 }
 function renderQrSvg(text,size=176){
@@ -1462,10 +1473,10 @@ function renderSettingsTab() {
       }
       showEePop(L('📋 Transfer-Code kopiert!', '📋 Transfer code copied!'), 1600)
     };
-    if ($('#trImp')) $('#trImp').onclick = () => {
+    if ($('#trImp')) $('#trImp').onclick = async () => {
       try {
         const p = decodeTransferPayload($('#trIn').value);
-        const res = applyTransferPayload(p);
+        const res = await applyTransferPayload(p);
         alert(L(`Transfer erfolgreich! +${res.addedW} Wörter, +${res.addedD} Decks.`, `Transfer complete! +${res.addedW} words, +${res.addedD} decks.`))
       } catch (err) {
         alert(L('Transfer fehlgeschlagen: ', 'Transfer failed: ') + err.message)
@@ -1479,7 +1490,7 @@ function renderSettingsTab() {
           return
         }
         if (!confirm(L('Aktuellen Stand durch den letzten lokalen Snapshot ersetzen?', 'Replace current progress with the last local snapshot?'))) return;
-        applyImportedData(snap);
+        await applyImportedData(snap);
         alert(L('Lokaler Snapshot wiederhergestellt!', 'Local snapshot restored!'))
       } catch (err) {
         alert(L('Snapshot konnte nicht geladen werden: ', 'Could not load snapshot: ') + err.message)
@@ -1489,9 +1500,9 @@ function renderSettingsTab() {
       const file = e.target.files[0];
       if (!file) return;
       try {
-        if (file.size > 5000000) throw Error(L('Datei zu groß', 'File too large'));
+        if (file.size > IMPORT_LIMITS.bytes) throw Error(L('Datei zu groß', 'File too large'));
         const data = JSON.parse(await file.text());
-        applyImportedData(data);
+        await applyImportedData(data);
         alert(L('Backup erfolgreich geladen!', 'Backup loaded successfully!'))
       } catch (err) {
         alert(L('Import fehlgeschlagen: ', 'Import failed: ') + err.message)
@@ -1550,13 +1561,13 @@ function speakJapanese(text,rateOverride){
 }
 if('speechSynthesis' in window&&window.speechSynthesis.addEventListener){window.speechSynthesis.addEventListener('voiceschanged',()=>{if(tab!=='settings')return;const st=$('#speechStatus'),sel=$('#voice');if(st)st.textContent=speechStatus();if(sel){const vs=jaVoices();sel.innerHTML=`<option value="">${L('Automatisch','Automatic')}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=vs.some(v=>v.voiceURI===state.voiceURI)?state.voiceURI:''}})}
 function openGlobalSearch(){
- const old=$('#globalSearchModal');if(old)old.remove();
+ const old=$('#globalSearchModal');if(old)closeManagedModal(old,false);
  const wrap=document.createElement('div');
  wrap.id='globalSearchModal';wrap.className='tut-bg';
  wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label',L('Globale Schnellsuche','Global Quick Search'));
  wrap.innerHTML=`<div class="tut-card gs-card"><div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><h3 style="margin:0;font-size:16px">🔍 ${L('Schnellsuche','Quick Search')}</h3><button id="gsClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${L('Suche schließen','Close search')}">✕</button></div><input id="globalSearchInput" class="cat-search" type="search" style="margin:0 0 10px" placeholder="${L('Vokabel, Grammatik, Thema oder Tool suchen…','Search word, grammar, topic, or tool…')}"><div id="gsResults" class="gs-results"></div></div>`;
  document.body.appendChild(wrap);
- const close=()=>{document.removeEventListener('keydown',onKey);if(wrap.parentNode)wrap.remove()};
+ const close=()=>closeManagedModal(wrap);
  const navTo=(dest,unitObj=null,isPrac=false)=>{close();stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=unitObj;if(isPrac&&typeof trackPracticeRecent==='function')trackPracticeRecent(dest);tab=dest;render()};
  const moreTools=[
   {id:'dict',ico:'🔎',title:L('Wörterbuch & Lesezeichen','Dictionary & Bookmarks'),sub:L(`Alle ${totalItems().toLocaleString('de-DE')} Einträge durchsuchen`,`Search all ${totalItems().toLocaleString('en-US')} entries`)},
@@ -1617,14 +1628,12 @@ function openGlobalSearch(){
   resBox.querySelectorAll('[data-gs-speak]').forEach(b=>b.onclick=e=>{e.stopPropagation();speakJapanese(b.dataset.gsSpeak)});
   resBox.querySelectorAll('[data-gs-bm]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleBookmark(b.dataset.gsBm);const on=isBookmarked(b.dataset.gsBm);b.textContent=on?'⭐':'☆';b.setAttribute('aria-pressed',String(on))});
  };
- const onKey=e=>{if(!document.body.contains(wrap)){document.removeEventListener('keydown',onKey);return}if(e.key==='Escape'){e.preventDefault();close()}};
  wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
  wrap.querySelector('#gsClose').onclick=close;
  const inp=wrap.querySelector('#globalSearchInput');
  inp.oninput=e=>renderRes(e.target.value);
- document.addEventListener('keydown',onKey);
  renderRes('');
- setTimeout(()=>inp.focus(),20);
+ bindModalA11y(wrap,{initialFocus:'#globalSearchInput',onClose:close});
 }
 $('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;lastHubTab=b.dataset.tab;tab=b.dataset.tab;render()});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
 // Eigenes Icon für Themen, die sich sonst eines teilen.
@@ -1642,7 +1651,7 @@ let swipeStartX=0,swipeStartY=0;
 view.addEventListener('pointerdown',e=>{if(e.target.closest('canvas,.fc-card,.sn-board,input,textarea,select,button'))return;swipeStartX=e.clientX;swipeStartY=e.clientY},{passive:true});
 view.addEventListener('pointerup',e=>{if(!swipeStartX||e.target.closest('canvas,.fc-card,.sn-board,input,textarea,select'))return;const dx=e.clientX-swipeStartX,dy=e.clientY-swipeStartY;swipeStartX=0;swipeStartY=0;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const nextBtn=view.querySelector('#next,#drillNext,#mixNext,#lcNext,#examNext,#cvNext');const prevBtn=view.querySelector('#cvPrev');if(dx<0&&nextBtn&&!nextBtn.disabled)nextBtn.click();else if(dx>0&&prevBtn&&!prevBtn.disabled)prevBtn.click()},{passive:true});
 const _KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let _konamiPos=0;
-document.addEventListener('keydown',e=>{const tag=(document.activeElement&&document.activeElement.tagName)||'';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openGlobalSearch();return}if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;if(e.key==='/'){e.preventDefault();openGlobalSearch();return}if(e.key===_KONAMI[_konamiPos]||e.key.toLowerCase()===_KONAMI[_konamiPos]){_konamiPos++;if(_konamiPos===_KONAMI.length){_konamiPos=0;state.neonUnlocked=true;state.colorTheme='neon';unlockEasterEgg('neon',L('🏮 Konami-Code! Geheimes Theme „Neon Tokyo“ freigeschaltet!','🏮 Konami code! Secret theme “Neon Tokyo” unlocked!'));triggerConfetti('firework');render()}}else{_konamiPos=0}if(gameState&&gameState.kind==='snake'&&!gameState.over){if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();snakeSetDir(0,-1);return}if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();snakeSetDir(0,1);return}if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();snakeSetDir(-1,0);return}if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();snakeSetDir(1,0);return}if(e.code==='Space'){e.preventDefault();gameState.paused=!gameState.paused;renderSnake();return}}if(/^[1-6]$/.test(e.key)){const btns=[...view.querySelectorAll('.answer:not([disabled])')];const b=btns[Number(e.key)-1];if(b){e.preventDefault();b.click()}}else if(e.code==='Space'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const sp=view.querySelector('#speak,#cardSpeak,#lcPlay,#examAudio,#readingSpeak,#drillSpeak,#cvSpeak');if(sp){e.preventDefault();sp.click()}}else if(e.key==='Enter'){const nx=view.querySelector('#next,#drillNext,#mixNext,#lcNext,#examNext');if(nx&&!nx.disabled){e.preventDefault();nx.click()}}else if(e.key==='Escape'){const ex=view.querySelector('#quit,#drillExit,#mixExit,#lcExit,#kqExit,#cqExit,#examAbort');if(ex){e.preventDefault();ex.click()}}});
+document.addEventListener('keydown',e=>{if(document.querySelector('[aria-modal="true"]'))return;const tag=(document.activeElement&&document.activeElement.tagName)||'';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openGlobalSearch();return}if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;if(e.key==='/'){e.preventDefault();openGlobalSearch();return}if(e.key===_KONAMI[_konamiPos]||e.key.toLowerCase()===_KONAMI[_konamiPos]){_konamiPos++;if(_konamiPos===_KONAMI.length){_konamiPos=0;state.neonUnlocked=true;state.colorTheme='neon';unlockEasterEgg('neon',L('🏮 Konami-Code! Geheimes Theme „Neon Tokyo“ freigeschaltet!','🏮 Konami code! Secret theme “Neon Tokyo” unlocked!'));triggerConfetti('firework');render()}}else{_konamiPos=0}if(gameState&&gameState.kind==='snake'&&!gameState.over){if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();snakeSetDir(0,-1);return}if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();snakeSetDir(0,1);return}if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();snakeSetDir(-1,0);return}if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();snakeSetDir(1,0);return}if(e.code==='Space'){e.preventDefault();gameState.paused=!gameState.paused;renderSnake();return}}if(/^[1-6]$/.test(e.key)){const btns=[...view.querySelectorAll('.answer:not([disabled])')];const b=btns[Number(e.key)-1];if(b){e.preventDefault();b.click()}}else if(e.code==='Space'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const sp=view.querySelector('#speak,#cardSpeak,#lcPlay,#examAudio,#readingSpeak,#drillSpeak,#cvSpeak');if(sp){e.preventDefault();sp.click()}}else if(e.key==='Enter'){const nx=view.querySelector('#next,#drillNext,#mixNext,#lcNext,#examNext');if(nx&&!nx.disabled){e.preventDefault();nx.click()}}else if(e.key==='Escape'){const ex=view.querySelector('#quit,#drillExit,#mixExit,#lcExit,#kqExit,#cqExit,#examAbort');if(ex){e.preventDefault();ex.click()}}});
 async function initApp(){
  let loadFailed=false,snapshotRecovered=false;
  try{
@@ -1678,7 +1687,7 @@ async function initApp(){
  if(!Number.isFinite(state.bestStreak)||state.bestStreak<_curSk){state.bestStreak=_curSk;save()}
  if(state.streak>0&&activeStreak()===0){state.streak=0;save()}
  if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');save()}
- if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(L('Transfer-Daten im Link gefunden. Jetzt importieren?','Transfer data found in link. Import now?')))applyTransferPayload(p)}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(L('Transfer-Daten im Link gefunden. Jetzt importieren?','Transfer data found in link. Import now?')))await applyTransferPayload(p)}catch(err){alert(L('Transfer fehlgeschlagen: ','Transfer failed: ')+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
  const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();save()}
  if(state.seasonFx!=='off'&&Math.random()<0.01){const pick=RARE_BG_FX[Math.floor(Math.random()*RARE_BG_FX.length)];rareSeasonFx=pick[0];unlockEasterEgg('rareBg',L('✨ Seltenes Ereignis: ','✨ Rare event: ')+(isEn()?(pick[2]||pick[1]):pick[1]))}
  const _logoEl=document.querySelector('header .logo');if(_logoEl){_logoEl.style.cursor='pointer';_logoEl.onclick=()=>{const now=Date.now();window._lgTaps=(window._lgTaps||[]).filter(t=>now-t<2500);window._lgTaps.push(now);if(window._lgTaps.length>=5){window._lgTaps=[];showEePop(`🐱 <span>にゃー！${L('Maneki-Neko bringt Glück!','Maneki-Neko brings good luck!')}</span>`);triggerConfetti('sakura');unlockEasterEgg('maneki',L('🐱 Winkekatze entdeckt!','🐱 Lucky cat discovered!'),25)}}}
