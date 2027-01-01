@@ -121,7 +121,7 @@ window.NIHONGO_EN = {
       title: 'Flashcards & Smart Review (SRS)',
       intro: 'So you don’t forget what you learn, Nihongo schedules reviews automatically — and bundles flashcards & SRS cloze right here.',
       points: [
-        ['🃏', 'Flip & swipe flashcards', 'Tap to flip, swipe left = Again, swipe right = Good. Choose due cards, bookmarks, or A1–B2.'],
+        ['🃏', 'Flip & swipe flashcards', 'Tap to flip, swipe left = Again, swipe right = Good. Rate with Again, Hard, Good, or Easy. Choose due cards, bookmarks, or A1–B2.'],
         ['🔁', 'Smart SRS (SM-2) & Cloze', 'Tracks how confident you are for each word and offers due words as a dynamic SRS cloze quiz.'],
         ['🎯', 'Problem words, weakness & confusion radar', 'Highlights your 3 weakest topics and frequently mixed-up pairs — with instant duel launch.'],
         ['📊', '2 tabs: Practice now & Stats', '“Practice now” holds SRS, flashcards, cloze, forecast/vacation pause & radars — “Stats & Journey” holds the heatmap, streak record, Shinkansen map, JLPT compass, PDF report & 12+1 badges.']

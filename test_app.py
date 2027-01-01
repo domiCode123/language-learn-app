@@ -949,8 +949,12 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector("#fcCard")
         page.click("#fcFlip")
         flipped_ok = page.locator("#fcCard.flipped").count() == 1
+        quality_controls_ok = all(page.locator(f"#fc{quality}").count() == 1 for quality in ("Again", "Hard", "Good", "Easy"))
         page.click("#fcGood")
-        check("Karteikarten Flip & SRS-Bewertung (97)", flipped_ok and page.locator("#fcCard").count() == 1)
+        check(
+            "Karteikarten Flip & vier SRS-Bewertungen (97)",
+            flipped_ok and quality_controls_ok and page.locator("#fcCard").count() == 1,
+        )
 
         # 98: Endlos-Hörtrainer für Preise, Uhrzeiten & Daten
         page.click('nav.nav button[data-tab="practice"]')
@@ -1926,9 +1930,12 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 state.reviewSchedule = state.reviewSchedule || {};
                 delete state.reviewSchedule[k];
                 scheduleReview(k, true);
+                state.reviewSchedule[k].last = '2000-01-01';
                 scheduleReview(k, true);
+                state.reviewSchedule[k].last = '2000-01-01';
                 scheduleReview(k, true);
                 const after3 = { ...state.reviewSchedule[k] };
+                state.reviewSchedule[k].last = '2000-01-01';
                 scheduleReview(k, false);
                 const afterFail = { ...state.reviewSchedule[k] };
                 delete state.reviewSchedule[k];
@@ -1947,6 +1954,93 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             "SRS-Logik (SM-2 Intervall waechst bei richtig & faellt bei falsch zurueck)",
             srs_ok,
             f"after3={srs_audit['after3']}, afterFail={srs_audit['afterFail']}",
+        )
+        srs_quality = page.evaluate(
+            """() => {
+                const previous = state.reviewSchedule;
+                const qualities = {};
+                try {
+                    state.reviewSchedule = {};
+                    for (const quality of ['again', 'hard', 'good', 'easy']) {
+                        const key = '__srs_quality_' + quality + '__';
+                        state.reviewSchedule[key] = {
+                            step: 1, ease: 2.2, interval: 1, lapses: 0,
+                            due: '2000-01-01', last: '2000-01-01'
+                        };
+                        scheduleReview(key, quality);
+                        qualities[quality] = { ...state.reviewSchedule[key] };
+                    }
+                    const key = '__srs_same_day__';
+                    state.reviewSchedule[key] = {
+                        step: 1, ease: 2.2, interval: 3, lapses: 0,
+                        due: addDaysStr(3), last: '2000-01-01'
+                    };
+                    scheduleReview(key, 'good');
+                    const afterFirst = { ...state.reviewSchedule[key] };
+                    const acceptedSecond = scheduleReview(key, 'easy');
+                    const afterSecond = { ...state.reviewSchedule[key] };
+                    return { qualities, afterFirst, afterSecond, acceptedSecond };
+                } finally {
+                    state.reviewSchedule = previous;
+                }
+            }"""
+        )
+        srs_quality_ok = (
+            srs_quality["qualities"]["again"]["lapses"] == 1
+            and srs_quality["qualities"]["again"]["step"] == 0
+            and srs_quality["qualities"]["hard"]["step"] == 1
+            and srs_quality["qualities"]["good"]["step"] == 2
+            and srs_quality["qualities"]["easy"]["step"] == 2
+            and srs_quality["qualities"]["again"]["interval"] < srs_quality["qualities"]["good"]["interval"]
+            and srs_quality["qualities"]["good"]["interval"] < srs_quality["qualities"]["easy"]["interval"]
+            and not srs_quality["acceptedSecond"]
+            and srs_quality["afterFirst"] == srs_quality["afterSecond"]
+        )
+        check(
+            "Issue 3: Vier SRS-Qualitaetsstufen und kein mehrmaliger Tages-Boost",
+            srs_quality_ok,
+            f"ratings={srs_quality['qualities']}, sameDay={srs_quality['acceptedSecond']}",
+        )
+        custom_srs = page.evaluate(
+            """() => {
+                const oldWords = state.customWords;
+                const oldSchedule = state.reviewSchedule;
+                const oldSession = session, oldTab = tab;
+                const id = '__cw_srs_issue3__', key = 'cw->' + id;
+                let dueFirst = false, canStart = false, dueAgain = false, canRepeat = false;
+                try {
+                    state.customWords = [...(oldWords || []), {
+                        id, jp: 'しけんよう', de: 'Issue test', rom: 'shikenyou', deck: 'Reader'
+                    }];
+                    state.reviewSchedule = {
+                        [key]: { step: 0, ease: 2.2, interval: 1, lapses: 0, due: today(), last: '2000-01-01' }
+                    };
+                    dueFirst = dueKeys().includes(key);
+                    tab = 'review';
+                    startReview();
+                    canStart = !!(session && session.review &&
+                        session.pairs.some(pair => itemId(pair.unit, pair.index) === key));
+                    scheduleReview(key, 'good');
+                    state.reviewSchedule[key].due = today();
+                    state.reviewSchedule[key].last = '2000-01-01';
+                    dueAgain = dueKeys().includes(key);
+                    startReview();
+                    canRepeat = !!(session && session.review &&
+                        session.pairs.some(pair => itemId(pair.unit, pair.index) === key));
+                    return { dueFirst, canStart, dueAgain, canRepeat };
+                } finally {
+                    state.customWords = oldWords;
+                    state.reviewSchedule = oldSchedule;
+                    session = oldSession;
+                    tab = oldTab;
+                    render();
+                }
+            }"""
+        )
+        check(
+            "Issue 3: Reader-Custom-Words erscheinen im SRS und lassen sich erneut starten",
+            custom_srs["dueFirst"] and custom_srs["canStart"] and custom_srs["dueAgain"] and custom_srs["canRepeat"],
+            str(custom_srs),
         )
 
         # --- Check C: Negativ-Tests (kaputtes Backup-JSON & ungueltiger NH1:-Code) ---

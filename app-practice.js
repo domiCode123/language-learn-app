@@ -2807,36 +2807,39 @@ function renderFlashcards(){
  const pair=f.pairs[f.pos],u=pair.unit,idx=pair.index,item=u.items[idx],key=itemId(u,idx),lvl=wordLevel(u,idx),bm=isBookmarked(key);
  const surface=lvl==='B2'?b2KanjiSurface(item):item[0];
  const ex=getExample(key);
- view.innerHTML=`${subBackBtn('review','Üben')}<section class="card"><div class="row"><h2 style="margin:0">${L('🃏 Karteikarten','🃏 Flashcards')}</h2><span class="muted">${f.pos+1}/${f.pairs.length}</span></div>${pills}${progress(f.pos,f.pairs.length)}<div class="fc-stage"><div id="fcCard" class="fc-card${f.flipped?' flipped':''}" role="button" tabindex="0" aria-label="${L('Karte umdrehen','Flip card')}"><div class="fc-face fc-front"><span class="pill" style="margin-bottom:8px">${u.icon} ${esc(levelWithJlpt(lvl))}</span><div class="question" lang="ja" style="margin:8px 0">${esc(surface)}</div><small class="muted">${L('Antippen zum Umdrehen','Tap to flip')}</small></div><div class="fc-face fc-back"><div style="font-size:24px;font-weight:800;margin-bottom:6px">${esc(wordMeaning(u,idx))}</div><div class="muted" style="margin-bottom:6px">${esc(wordRomaji(u,idx))}</div>${lvl==='B2'?`<div style="margin-bottom:6px" lang="ja">${b2KanjiRubyHtml(item)}</div>`:(lvl==='B1'&&state.kanjiHelp?kanjiWordHelp(u,idx):'')}${ex?`<div style="font-size:13px;margin-top:6px"><b lang="ja">${esc(ex[0])}</b><br><small class="muted">${esc(ex[1])}</small></div>`:''}</div></div></div><div class="row" style="gap:8px;margin-top:10px"><button id="fcSpeak" type="button" class="btn secondary" style="flex:1">${L('🔊 Anhören','🔊 Listen')}</button><button id="fcBm" type="button" class="btn ${bm?'':'secondary'}" style="flex:1" aria-pressed="${bm}">${bm?L('⭐ Gemerkt','⭐ Saved'):L('☆ Merken','☆ Save')}</button><button id="fcEdit" type="button" class="btn secondary" aria-label="${L('Übersetzung korrigieren','Edit translation')}">✏️</button></div><button id="fcFlip" type="button" class="btn secondary wide" style="margin-top:10px">${f.flipped?L('↺ Vorderseite','↺ Front'):L('↻ Antwort zeigen','↻ Show answer')}</button><div class="grid" style="margin-top:10px"><button id="fcHard" type="button" class="btn danger">${L('🔁 Nochmal','🔁 Again')}</button><button id="fcGood" type="button" class="btn">${L('✅ Gewusst (+5 XP)','✅ Good (+5 XP)')}</button></div><p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">${L('Tipp: Wische nach links (Nochmal) oder rechts (Gewusst).','Tip: Swipe left (Again) or right (Good).')}</p></section>`;
+ view.innerHTML=`${subBackBtn('review','Üben')}<section class="card"><div class="row"><h2 style="margin:0">${L('🃏 Karteikarten','🃏 Flashcards')}</h2><span class="muted">${f.pos+1}/${f.pairs.length}</span></div>${pills}${progress(f.pos,f.pairs.length)}<div class="fc-stage"><div id="fcCard" class="fc-card${f.flipped?' flipped':''}" role="button" tabindex="0" aria-label="${L('Karte umdrehen','Flip card')}"><div class="fc-face fc-front"><span class="pill" style="margin-bottom:8px">${u.icon} ${esc(levelWithJlpt(lvl))}</span><div class="question" lang="ja" style="margin:8px 0">${esc(surface)}</div><small class="muted">${L('Antippen zum Umdrehen','Tap to flip')}</small></div><div class="fc-face fc-back"><div style="font-size:24px;font-weight:800;margin-bottom:6px">${esc(wordMeaning(u,idx))}</div><div class="muted" style="margin-bottom:6px">${esc(wordRomaji(u,idx))}</div>${lvl==='B2'?`<div style="margin-bottom:6px" lang="ja">${b2KanjiRubyHtml(item)}</div>`:(lvl==='B1'&&state.kanjiHelp?kanjiWordHelp(u,idx):'')}${ex?`<div style="font-size:13px;margin-top:6px"><b lang="ja">${esc(ex[0])}</b><br><small class="muted">${esc(ex[1])}</small></div>`:''}</div></div></div><div class="row" style="gap:8px;margin-top:10px"><button id="fcSpeak" type="button" class="btn secondary" style="flex:1">${L('🔊 Anhören','🔊 Listen')}</button><button id="fcBm" type="button" class="btn ${bm?'':'secondary'}" style="flex:1" aria-pressed="${bm}">${bm?L('⭐ Gemerkt','⭐ Saved'):L('☆ Merken','☆ Save')}</button><button id="fcEdit" type="button" class="btn secondary" aria-label="${L('Übersetzung korrigieren','Edit translation')}">✏️</button></div><button id="fcFlip" type="button" class="btn secondary wide" style="margin-top:10px">${f.flipped?L('↺ Vorderseite','↺ Front'):L('↻ Antwort zeigen','↻ Show answer')}</button><div class="grid" style="margin-top:10px"><button id="fcAgain" type="button" class="btn danger">${L('🔁 Nochmal','🔁 Again')}</button><button id="fcHard" type="button" class="btn secondary">${L('😓 Schwer (+3 XP)','😓 Hard (+3 XP)')}</button><button id="fcGood" type="button" class="btn">${L('✅ Gut (+5 XP)','✅ Good (+5 XP)')}</button><button id="fcEasy" type="button" class="btn">${L('⚡ Einfach (+7 XP)','⚡ Easy (+7 XP)')}</button></div><p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">${L('Tipp: Wische nach links (Nochmal) oder rechts (Gut).','Tip: Swipe left (Again) or right (Good).')}</p></section>`;
  bindCommon();
  const toggleFlip=()=>{f.flipped=!f.flipped;const c=$('#fcCard');if(c)c.classList.toggle('flipped',f.flipped);const fb=$('#fcFlip');if(fb)fb.textContent=f.flipped?L('↺ Vorderseite','↺ Front'):L('↻ Antwort zeigen','↻ Show answer')};
- const grade=ok=>{
-  scheduleReview(key,ok);
-  if(ok){
-   f.known++;state.xp+=5;state.total++;state.correct++;
+ const grade=quality=>{
+  scheduleReview(key,quality);
+  const known=quality!=='again',points=quality==='easy'?7:quality==='good'?5:quality==='hard'?3:0;
+  if(known){
+   f.known++;state.xp+=points;state.total++;state.correct++;
    if(!state.done[u.id])state.done[u.id]=[];
    if(!state.done[u.id].includes(item[0]))state.done[u.id].push(item[0]);
    if(state.miss[key]){state.miss[key]--;if(!state.miss[key])delete state.miss[key]}
-   recordActivity('answers',1,5);
+   recordActivity('answers',1,points);
   }else{
    f.again++;state.total++;state.miss[key]=(state.miss[key]||0)+1;
    recordActivity('answers',1,0);
   }
-  playFeedback(ok);streak();save();
+  playFeedback(known);streak();save();
   bumpDailyQuest('cards',1);save();f.pos++;f.flipped=false;renderFlashcards();
  };
  const card=$('#fcCard');
  let sx=0,sy=0,moved=false;
  card.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;moved=false};
- card.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){moved=true;grade(dx>0)}};
+ card.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){moved=true;grade(dx>0?'good':'again')}};
  card.onclick=()=>{if(!moved)toggleFlip();moved=false};
  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleFlip()}};
  $('#fcFlip').onclick=toggleFlip;
  $('#fcSpeak').onclick=()=>speakJapanese(item[0]);
  $('#fcBm').onclick=()=>{toggleBookmark(key);renderFlashcards()};
  $('#fcEdit').onclick=()=>openVocabEditModal(key,()=>renderFlashcards());
- $('#fcHard').onclick=()=>grade(false);
- $('#fcGood').onclick=()=>grade(true);
+ $('#fcAgain').onclick=()=>grade('again');
+ $('#fcHard').onclick=()=>grade('hard');
+ $('#fcGood').onclick=()=>grade('good');
+ $('#fcEasy').onclick=()=>grade('easy');
 }
 // Punkt 98: Endlos-Hörtrainer für Preise (Yen), Uhrzeiten & Daten (reines Kana)
 const _JP_DIG=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];

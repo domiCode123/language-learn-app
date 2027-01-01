@@ -740,29 +740,41 @@ const t=stories[readingIndex],se=storyEn(readingIndex),sQ=se?se[0]:t[3],sOpts=se
 // Verbessertes lokales Wiederholsystem (SM-2-ähnlich mit Ease-Faktor & Fehlern) + Aktivität, Ziele, Abzeichen & Adaptivität (Stufe 5).
 const reviewIntervals=[1,3,7,14,30,60];
 function addDaysStr(days){const d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function scheduleReview(key,correct){
+function scheduleReview(key,quality){
  state.reviewSchedule=state.reviewSchedule||{};
+ if(typeof quality==='boolean')quality=quality?'good':'again';
+ if(!['again','hard','good','easy'].includes(quality))throw new TypeError('Invalid review quality');
  const old=state.reviewSchedule[key]||{step:0,ease:2.2,interval:1,lapses:0};
+ const d=today();
+ if(old.last===d&&old.due>d)return false;
  let step=Number.isInteger(old.step)?old.step:0;
  let ease=Number.isFinite(old.ease)?old.ease:2.2;
  let interval=Number.isFinite(old.interval)&&old.interval>0?old.interval:(reviewIntervals[step]||1);
  let lapses=Number.isInteger(old.lapses)?old.lapses:0;
- if(correct){
-  step=step+1;
-  interval=step===1?1:step===2?3:Math.min(180,Math.round(interval*ease));
-  ease=Math.min(2.8,Math.round((ease+0.1)*100)/100);
- }else{
+ if(quality==='again'){
   step=step>2?step-2:0;
   interval=1;
   ease=Math.max(1.3,Math.round((ease-0.2)*100)/100);
   lapses++;
+ }else if(quality==='hard'){
+  interval=Math.min(180,Math.max(1,Math.round(interval*1.2)));
+  ease=Math.max(1.3,Math.round((ease-0.15)*100)/100);
+ }else if(quality==='good'){
+  step=step+1;
+  interval=step===1?1:step===2?3:Math.min(180,Math.round(interval*ease));
+  ease=Math.min(2.8,Math.round((ease+0.1)*100)/100);
+ }else{
+  step++;
+  interval=step===1?3:step===2?7:Math.min(180,Math.round(interval*(ease+0.3)));
+  ease=Math.min(2.8,Math.round((ease+0.15)*100)/100);
  }
- state.reviewSchedule[key]={step,due:addDaysStr(interval),ease,interval,lapses,last:today()};
+ state.reviewSchedule[key]={step,due:addDaysStr(interval),ease,interval,lapses,last:d};
+ return true;
 }
 function dueKeys(){
- const d=today();
+ const d=today(),customIds=new Set((state.customWords||[]).map(w=>w.id));
  return Object.entries(state.reviewSchedule||{})
-  .filter(([k,v])=>{if(!v||v.due>d)return false;const fi=findItem(k);return !!fi&&isLevelEnabled(wordLevel(fi.unit,fi.index))})
+  .filter(([k,v])=>{if(!v||v.due>d)return false;if(k.startsWith('cw->'))return customIds.has(k.slice(4));const fi=findItem(k);return !!fi&&isLevelEnabled(wordLevel(fi.unit,fi.index))})
   .sort((a,b)=>{
    const pA=(a[1].lapses||0)+(state.miss[a[0]]||0),pB=(b[1].lapses||0)+(state.miss[b[0]]||0);
    if(pB!==pA)return pB-pA;
@@ -771,12 +783,13 @@ function dueKeys(){
   .map(([k])=>k);
 }
 function problemKeys(){
+ const customIds=new Set((state.customWords||[]).map(w=>w.id));
  return Object.entries(state.reviewSchedule||{})
-  .filter(([k,v])=>{const fi=findItem(k);return !!fi&&isLevelEnabled(wordLevel(fi.unit,fi.index))&&(((v&&v.lapses)||0)>=2||((state.miss||{})[k]||0)>=2)})
+  .filter(([k,v])=>{if(k.startsWith('cw->'))return customIds.has(k.slice(4))&&(((v&&v.lapses)||0)>=2||((state.miss||{})[k]||0)>=2);const fi=findItem(k);return !!fi&&isLevelEnabled(wordLevel(fi.unit,fi.index))&&(((v&&v.lapses)||0)>=2||((state.miss||{})[k]||0)>=2)})
   .map(([k])=>k);
 }
 function reviewStats(){
- const d=today(),soon=addDaysStr(7),entries=Object.entries(state.reviewSchedule||{}).filter(([k,v])=>v&&findItem(k));
+ const d=today(),soon=addDaysStr(7),customIds=new Set((state.customWords||[]).map(w=>w.id)),entries=Object.entries(state.reviewSchedule||{}).filter(([k,v])=>v&&(k.startsWith('cw->')?customIds.has(k.slice(4)):findItem(k)));
  let mastered=0,learning=0,dueSoon=0;
  for(const [,v] of entries){if(v.step>=3)mastered++;else if(v.step>0)learning++;if(v.due>d&&v.due<=soon)dueSoon++}
  return{tracked:entries.length,due:dueKeys().length,mastered,learning,problems:problemKeys().length,dueSoon};
