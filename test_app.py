@@ -413,6 +413,123 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             f"dark={dark_after_reload}, bm={bm_after_reload}",
         )
 
+        save_queue_result = page.evaluate(
+            """async () => {
+                const originalXp = state.xp;
+                state.xp = originalXp + 1;
+                const first = save();
+                state.xp = originalXp + 2;
+                const second = save();
+                await Promise.all([first, second]);
+                const stored = await idbReadState();
+                state.xp = originalXp;
+                await save();
+                return stored.state.xp === originalXp + 2;
+            }"""
+        )
+        check("IndexedDB-Schreibwarteschlange bewahrt die Save-Reihenfolge", save_queue_result)
+
+        sync_context = browser.new_context(viewport={"width": 390, "height": 844})
+        try:
+            first_tab = sync_context.new_page()
+            second_tab = sync_context.new_page()
+            second_tab.on("dialog", lambda dlg: dlg.accept())
+            first_tab.goto(url, wait_until="networkidle")
+            first_tab.wait_for_selector("#view .hero")
+            second_tab.goto(url, wait_until="networkidle")
+            second_tab.wait_for_selector("#view .hero")
+            sync_result = first_tab.evaluate(
+                """async () => {
+                    const base = state.xp;
+                    state.xp = base + 1;
+                    const first = save();
+                    state.xp = base + 2;
+                    const second = save();
+                    await Promise.all([first, second]);
+                    return { base, stored: (await idbReadState()).state.xp };
+                }"""
+            )
+            second_tab.wait_for_function(f"() => state.xp === {sync_result['base'] + 2}")
+            second_tab.evaluate("() => storageChannel.close()")
+            first_value = first_tab.evaluate(
+                """async () => {
+                    state.xp += 11;
+                    await save();
+                    return state.xp;
+                }"""
+            )
+            second_tab.evaluate(
+                f"""async () => {{
+                    state.xp = {sync_result['base'] + 22};
+                    await save();
+                }}"""
+            )
+            second_tab.wait_for_function("() => persistenceBlocked")
+            final_value = read_idb_state(first_tab)
+            check(
+                "BroadcastChannel同步 Tabs; veralteter Tab kann neueren Stand nicht überschreiben",
+                sync_result["stored"] == sync_result["base"] + 2
+                and first_value == sync_result["base"] + 13
+                and bool(final_value)
+                and final_value.get("xp") == first_value,
+                f"sync={sync_result}, blocked={second_tab.evaluate('() => persistenceBlocked')}, "
+                f"stored={final_value.get('xp') if final_value else None}",
+            )
+        finally:
+            sync_context.close()
+
+        recovery_context = browser.new_context(viewport={"width": 390, "height": 844})
+        try:
+            recovery_page = recovery_context.new_page()
+            recovery_page.goto(url + "?test=1", wait_until="networkidle")
+            recovery_page.wait_for_selector("#view .hero")
+            seeded = recovery_page.evaluate(
+                """async () => {
+                    state.xp = 54321;
+                    await persistStateSnapshot(state, true, false);
+                    await idbDel(KEY);
+                    return true;
+                }"""
+            )
+            recovery_page.reload(wait_until="networkidle")
+            recovery_page.wait_for_function("() => state.xp === 54321")
+            recovered = read_idb_state(recovery_page)
+            check(
+                "BACKUP_SNAP_KEY stellt fehlenden Hauptspielstand wieder her",
+                seeded and bool(recovered) and recovered.get("xp") == 54321,
+                f"xp={recovered.get('xp') if recovered else None}",
+            )
+        finally:
+            recovery_context.close()
+
+        failure_context = browser.new_context(viewport={"width": 390, "height": 844})
+        try:
+            failure_page = failure_context.new_page()
+            failure_page.on("dialog", lambda dlg: dlg.accept())
+            failure_page.add_init_script(
+                """IDBFactory.prototype.open = function() {
+                    window.__idbOpenAttempts = (window.__idbOpenAttempts || 0) + 1;
+                    throw new DOMException('Blocked for storage safety test', 'SecurityError');
+                };"""
+            )
+            failure_page.goto(url + "?test=1", wait_until="networkidle")
+            failure_page.wait_for_selector("#view .hero")
+            failure_page.wait_for_function("() => persistenceBlocked")
+            failure_result = failure_page.evaluate(
+                """async () => {
+                    state.xp = 999;
+                    const saved = await save();
+                    return { blocked: persistenceBlocked, saved, attempts: window.__idbOpenAttempts };
+                }"""
+            )
+            check(
+                "IndexedDB-Ladefehler sperrt Speichern statt Defaults zu persistieren",
+                failure_result == {"blocked": True, "saved": False, "attempts": 1},
+                str(failure_result),
+            )
+        finally:
+            failure_context.close()
+
         # --- Backup-Download, Reset & JSON-Import ---
         page.click('nav.nav button[data-tab="more"]')
         page.click('button[data-go-tab="settings"]')
@@ -2455,7 +2572,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 state.streak = 9;
                 state.bestStreak = 0;
                 state.lastDay = [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
-                return idbSet(KEY, state);
+                return persistStateSnapshot(state);
             }""")
             tp.reload(wait_until="networkidle")
             tp.wait_for_selector("#view .hero")

@@ -936,7 +936,7 @@ $('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSear
 // Eigenes Icon für Themen, die sich sonst eines teilen.
 const ICONS={b2final01:'🗳️',b2final02:'🕊️',b2final03:'👮',b2final04:'🪙',b2final05:'💰',b2final06:'🏭',b2final07:'🗂️',b2final08:'🧪',b2final09:'💾',b2final10:'🔋',b2final11:'🌐',b2final12:'💊',b2final13:'🏺',b2final14:'🧮',b2final15:'🫂',b2final16:'🔠',b2final17:'👥',b2final18:'🚇',b2final19:'🏫',b2final20:'🐄',b2final21:'📐',b2final22:'⚙️',b1final01:'⛑️',b1final02:'🫱',b1final03:'👔',b1final04:'📰',b1final05:'🚲',b1final06:'🖌️',b1final07:'🌦️',b1final08:'🗓️',b1final09:'🚂',b1final10:'🧘',b1final11:'🌆',b1final12:'🔎',b1final13:'🌱',b1final14:'👀',b1final15:'📘',logic:'♟️',quantities:'🧷',citylife4:'🚏',psychology:'💡',communitylife4:'🫶',dailyactions4:'🪥'};
 units.forEach(u=>{if(ICONS[u.id])u.icon=ICONS[u.id]});
-function onLeaveBackup(){if(!dirtySinceBackup)return;idbSet(BACKUP_SNAP_KEY,state).catch(()=>{});const d=today();if(state.autoBackupOnLeave===true&&state.lastAutoBackupDay!==d){state.lastAutoBackupDay=d;downloadBackup(true)}else{dirtySinceBackup=false}}
+function onLeaveBackup(){if(!dirtySinceBackup)return;const d=today();if(state.autoBackupOnLeave===true&&state.lastAutoBackupDay!==d){state.lastAutoBackupDay=d;downloadBackup(true)}else{persistStateSnapshot(state,true,false).then(saved=>{if(saved)dirtySinceBackup=false})}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')onLeaveBackup()});
 window.addEventListener('pagehide',onLeaveBackup);
 window.addEventListener('online',updateNetStatus);
@@ -950,20 +950,42 @@ view.addEventListener('pointerup',e=>{if(!swipeStartX||e.target.closest('canvas,
 const _KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let _konamiPos=0;
 document.addEventListener('keydown',e=>{const tag=(document.activeElement&&document.activeElement.tagName)||'';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openGlobalSearch();return}if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;if(e.key==='/'){e.preventDefault();openGlobalSearch();return}if(e.key===_KONAMI[_konamiPos]||e.key.toLowerCase()===_KONAMI[_konamiPos]){_konamiPos++;if(_konamiPos===_KONAMI.length){_konamiPos=0;state.neonUnlocked=true;state.colorTheme='neon';unlockEasterEgg('neon',L('🏮 Konami-Code! Geheimes Theme „Neon Tokyo“ freigeschaltet!','🏮 Konami code! Secret theme “Neon Tokyo” unlocked!'));triggerConfetti('firework');render()}}else{_konamiPos=0}if(gameState&&gameState.kind==='snake'&&!gameState.over){if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();snakeSetDir(0,-1);return}if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();snakeSetDir(0,1);return}if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();snakeSetDir(-1,0);return}if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();snakeSetDir(1,0);return}if(e.code==='Space'){e.preventDefault();gameState.paused=!gameState.paused;renderSnake();return}}if(/^[1-6]$/.test(e.key)){const btns=[...view.querySelectorAll('.answer:not([disabled])')];const b=btns[Number(e.key)-1];if(b){e.preventDefault();b.click()}}else if(e.code==='Space'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const sp=view.querySelector('#speak,#cardSpeak,#lcPlay,#examAudio,#readingSpeak,#drillSpeak,#cvSpeak');if(sp){e.preventDefault();sp.click()}}else if(e.key==='Enter'){const nx=view.querySelector('#next,#drillNext,#mixNext,#lcNext,#examNext');if(nx&&!nx.disabled){e.preventDefault();nx.click()}}else if(e.key==='Escape'){const ex=view.querySelector('#quit,#drillExit,#mixExit,#lcExit,#kqExit,#cqExit,#examAbort');if(ex){e.preventDefault();ex.click()}}});
 async function initApp(){
+ let loadFailed=false,snapshotRecovered=false;
  try{
-  const saved=await idbGet(KEY);
-  if(saved&&typeof saved==='object'){
-   state={...structuredClone(defaults),...saved};
+  const stored=await idbReadState();
+  storageRevision=stored.revision;
+  if(stored.state&&typeof stored.state==='object'&&!Array.isArray(stored.state)){
+   state={...structuredClone(defaults),...structuredClone(stored.state)};
+  }else{
+   const snapshot=await idbGet(BACKUP_SNAP_KEY);
+   if(snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)){
+    state={...structuredClone(defaults),...structuredClone(snapshot)};
+    snapshotRecovered=true;
+   }
   }
  }catch(err){
-  console.warn('IndexedDB init fallback:',err);
+  loadFailed=true;
+  persistenceBlocked=true;
+  console.warn('IndexedDB init failed; persistence disabled:',err);
+  try{
+   const snapshot=await idbGet(BACKUP_SNAP_KEY);
+   if(snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)){
+    state={...structuredClone(defaults),...structuredClone(snapshot)};
+    snapshotRecovered=true;
+   }
+  }catch(snapshotErr){
+   console.warn('IndexedDB snapshot fallback failed:',snapshotErr);
+  }
  }
+ persistenceReady=true;
+ lastPersistedState=structuredClone(state);
+ if(snapshotRecovered&&!loadFailed)persistStateSnapshot(state,true,false);
  const _curSk=Number.isFinite(state.streak)?Math.max(0,Math.floor(state.streak)):0;
- if(!Number.isFinite(state.bestStreak)||state.bestStreak<_curSk)state.bestStreak=_curSk;
- if(state.streak>0&&activeStreak()===0){state.streak=0;idbSet(KEY,state).catch(()=>{})}
- if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');idbSet(KEY,state).catch(()=>{})}
+ if(!Number.isFinite(state.bestStreak)||state.bestStreak<_curSk){state.bestStreak=_curSk;save()}
+ if(state.streak>0&&activeStreak()===0){state.streak=0;save()}
+ if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');save()}
  if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(L('Transfer-Daten im Link gefunden. Jetzt importieren?','Transfer data found in link. Import now?')))applyTransferPayload(p)}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
- const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();idbSet(KEY,state).catch(()=>{})}
+ const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();save()}
  if(state.seasonFx!=='off'&&Math.random()<0.01){const pick=RARE_BG_FX[Math.floor(Math.random()*RARE_BG_FX.length)];rareSeasonFx=pick[0];unlockEasterEgg('rareBg',L('✨ Seltenes Ereignis: ','✨ Rare event: ')+(isEn()?(pick[2]||pick[1]):pick[1]))}
  const _logoEl=document.querySelector('header .logo');if(_logoEl){_logoEl.style.cursor='pointer';_logoEl.onclick=()=>{const now=Date.now();window._lgTaps=(window._lgTaps||[]).filter(t=>now-t<2500);window._lgTaps.push(now);if(window._lgTaps.length>=5){window._lgTaps=[];showEePop(`🐱 <span>にゃー！${L('Maneki-Neko bringt Glück!','Maneki-Neko brings good luck!')}</span>`);triggerConfetti('sakura');unlockEasterEgg('maneki',L('🐱 Winkekatze entdeckt!','🐱 Lucky cat discovered!'),25)}}}
  weekNumber();
@@ -972,7 +994,9 @@ async function initApp(){
  }else{storagePersisted='unavailable'}
  const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
  if(canSW){navigator.serviceWorker.register('./sw.js').then(reg=>{if(reg.waiting)showSwToast(L('✨ Neue Version verfügbar','✨ New version available'),L('Aktualisieren','Update'),()=>location.reload());reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'){if(navigator.serviceWorker.controller)showSwToast(L('✨ Neue Version verfügbar','✨ New version available'),L('Aktualisieren','Update'),()=>location.reload());else showSwToast(L('✅ Offline bereit','✅ Ready offline'),null,null,3500)}})})}).catch(()=>{})}
+ initStorageChannel();
  render();
+ if(loadFailed)notifyPersistenceBlocked(null,L('IndexedDB konnte nicht geladen werden. Der letzte lokale Snapshot wird verwendet, falls vorhanden; automatische Speicherung ist deaktiviert. Bitte exportiere deinen Stand als JSON.','IndexedDB could not be loaded. The last local snapshot is used if available; automatic saving is disabled. Export your progress as JSON.'));
 }
 /*DEV_TEST_START*/
 if(location.search.includes('test=1')&&(location.hostname==='localhost'||location.hostname==='127.0.0.1')){
