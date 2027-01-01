@@ -10,7 +10,8 @@ Leichtgewichtige, framework-freie **Progressive Web App (PWA)** für Android (in
 - **Motivation & Langzeitlernen:** SM-2-ähnliches SRS (**Üben-Tab in 2 Reitern:** *Jetzt üben* / *Statistik & Reise*), Tagesziele direkt unter dem schlanken Hero, **Kompakt-Startseite** (Wort/Fakt des Tages & Lernweg einklappbar), **Tägliche 3 Mini-Quests**, **Wort des Tages**, **Fakt des Tages (482 kuratierte Fakten)**, **Shinkansen-Reisekarte (SVG)**, **Verwechslungs-Radar & Duell**, **3 geführte Lernpläne („Roter Faden“)**, **eigene Lern-Listen/Decks (Lesezeichen 2.0)**, 12+1 Abzeichen, 12-Wochen-Heatmap, Schwächen-Radar, Streak-Schutz, `.ics`-Erinnerung, druckbarer Lernbericht, Lernjournal, eigene Vokabeln & CSV/Anki-Export/-Import, **Offline-Geräte-Transfer per Code/QR (`NH1:`)** sowie eine **10-Kapitel-App-Tour** (Mehr-Tab in 3 Gruppen)
 - **Design & Barrierefreiheit:** **Globale Stufen-Steuerung (`A1–B2` per Klick ein-/ausschaltbar, ohne Fortschritt zu verlieren)**, Dark Mode, Hochkontrast, **änderbares App-Icon** (10 Vorlagen inkl. Pastell-Rosa `#f6bfca`, freie Farbwahl & 512×512 PNG-Download), **8 japanische Farb-Themes** + **tägliches Zufalls-Theme** + **10 exklusive japanische Feiertags-Themes (mit Rückkehr zum vorherigen Theme)** + **saisonale Hintergrund-Effekte** + **visuelle Easter Eggs**, anpassbare Schriftgröße, Live-Romaji→Hiragana-IME, Sound-Effekte/Haptik, Wisch-Gesten & Tastatur-Shortcuts
 - **4-teilige Prüfungen (A1–B2 / JLPT N5–N2)** inkl. optionalem 15-Min-Timer
-- **Speicher & Backup:** rein **IndexedDB** (`nihongo_db`, ohne `localStorage`), `navigator.storage.persist()`, automatisches Backup beim Verlassen (optional, standardmäßig aus, max. 1×/Tag + lokaler Snapshot), manuelles Sichern/Teilen/Importieren & **Backup-Erinnerungs-Checker** (7/14/30 Tage oder Aus)
+- **Speicher & Backup:** rein **IndexedDB** (`nihongo_db`, ohne `localStorage`), `navigator.storage.persist()`, automatisches Backup beim Verlassen (optional, standardmäßig aus, max. 1×/Tag + lokaler Snapshot), manuelles Sichern/Teilen/Importieren & **Backup-Erinnerungs-Checker** (7/14/30 Tage oder Aus). Der Reset entfernt Hauptstand und lokalen Restore-Snapshot.
+- **Privater Sprachmodus:** Browser-Spracherkennung läuft nur mit explizit angeforderter lokaler Verarbeitung; TTS nutzt nur Stimmen mit `localService=true`. Ist keine lokale Verarbeitung verfügbar, wird die Funktion blockiert und manuelle Eingabe bleibt nutzbar.
 
 ## PWA-Dateien (17 Dateien für das Deployment)
 1. `index.html` (schlankes HTML-Grundgerüst)
@@ -31,6 +32,8 @@ Leichtgewichtige, framework-freie **Progressive Web App (PWA)** für Android (in
 16. `icon-192.png`
 17. `icon-512.png`
 
+Die Installationsmetadaten bleiben bewusst sprachneutral (`Nihongo – 日本語`, `DE / EN`) und sind im Browser- sowie Home-Bildschirm-Dialog unabhängig von der gewählten App-Sprache verständlich. Alle Manifest-Varianten lassen Portrait und Landscape zu.
+
 ## Deployment-Paket erstellen (ohne Testmodus, Tests & Doku)
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-dist.ps1
@@ -47,15 +50,16 @@ Danach liegt alles sauber im Ordner `dist/`:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start-local.ps1            # http://localhost:8080/
 powershell -ExecutionPolicy Bypass -File .\start-local.ps1 -TestMode  # lokales Testpanel (dev-test.js, nicht in dist/)
+python -m playwright install webkit                                   # einmalig für die Safari/WebKit-E2E-Prüfung
 python test_app.py                                                    # Automatisierte Python + Playwright E2E-Testsuite
 ```
 
 ## Entwicklung & Issue-Management
 - Die README beschreibt Produktstand, Architektur, Befehle und Release-Abläufe.
 - Neue Bugs, Audit-Befunde und offene Entwicklungsaufgaben werden als GitHub-Issues verwaltet.
-- Aktuelle Audit-Aufgaben: [Issue #1 – Offene Audit-Befunde](https://github.com/domiCode123/language-learn-app/issues/1).
-- Sichtbare Texte werden ausschließlich per `tr('key')`, `deText('key')` oder `enText('key')` aus `lang-de.js` / `lang-en.js` geladen; Inline-Textpaare und deutsche Literale im App-Code sind verboten.
-- `build-dist.ps1` führt `check_i18n.py --static` automatisch aus und bricht bei fehlenden Locale-Schlüsseln oder harten Texten ab.
+- Offene Audit-Aufgaben werden im [GitHub-Issue-Tracker](https://github.com/domiCode123/language-learn-app/issues) gepflegt.
+- Sichtbare UI-Metadaten, Tutorialtexte und Spielnamen werden per `tr('key')`, `deText('key')` oder `enText('key')` aus den Locale-Dateien geladen; neue Texte dürfen nicht direkt in `app-*.js` stehen. Lerninhalte und japanische Beispielsätze bleiben in ihren dafür vorgesehenen Datenkatalogen.
+- `build-dist.ps1` führt `check_i18n.py --static` automatisch aus. Der Check kombiniert Locale-Key-Vollständigkeit, Markup-/SVG- und UI-Metadaten-Scans, Inline-DE/EN-Erkennung sowie deutsche Laufzeitprüfung; er ersetzt keinen manuellen visuellen Blick auf neue Ansichten. Die breitere Laufzeitprüfung läuft mit `python check_i18n.py`.
 - Änderungen an `styles.css`, `data-*.js` oder `app-*.js`: App-Tour prüfen → `CACHE_NAME` in `sw.js` erhöhen → `build-dist.ps1` ausführen → `python test_app.py` → `python check_i18n.py`.
 
 ## Git-Repository & GitHub Pages
@@ -63,3 +67,15 @@ python test_app.py                                                    # Automati
 - **Live-URL (GitHub Pages):** https://domicode123.github.io/language-learn-app/
 - **Auto-Deployment:** [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) baut `dist/` (via `build-dist.ps1`, inkl. `.nojekyll`) bei jedem Push auf `main` und veröffentlicht die App automatisch auf GitHub Pages.
 - **Wichtig (Öffentliches Repo):** Niemals persönliche Daten, Passwörter, API-Keys, Tokens oder `.env`-Dateien in die App oder ins Repository aufnehmen! Alles in diesem Repo und im ausgelieferten Frontend-Code ist öffentlich einsehbar.
+
+## Manueller Geräte- und Sprach-Audit
+
+Automatisierte Viewport- und WebKit-Prüfungen ersetzen keine physischen Geräte. Vor einem Release zusätzlich je einmal dokumentieren:
+
+- **iPhone/Safari:** PWA-Installation, Safe-Area, Tastatur, Navigation, Backup-Import, Linkkopie aus In-App-Browsern sowie Offline-Neustart.
+- **Android/Chrome (z. B. Pixel):** Installationsprompt, Vibration, Browserstimmen, Mikrofonfreigabe, lokale Audiodatei, Offline-Neustart und externe Transfer-Links.
+- **iPad/Safari:** Portrait/Landscape, Split-View, virtuelle Tastatur, Touch-Targets und Modalfokus.
+- **Sprache/Mikrofon:** Berechtigung verweigert/erteilt, verfügbare lokale japanische Stimme, Karaoke, Pendler-Modus, Shadowing-Aufnahme, Speech-Recognition mit und ohne lokale Sprachmodelle.
+- **Screenreader:** Skip-Link, Tabreihenfolge, Dialoge, Kartenantworten, Einstellungen und Rücksprung nach Escape/Schließen.
+
+Dokumentation: Gerät/OS/Browser, Datum, getestete Sprache (DE/EN), Ergebnis und Screenshots bzw. kurze Notizen. Kein automatischer Test darf als Ersatz für diesen physischen Smoke-Test ausgegeben werden.

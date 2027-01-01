@@ -19,10 +19,16 @@ import http.server
 import json
 import os
 import re
+import shutil
+import socket
 import socketserver
+import struct
+import subprocess
 import sys
 import tempfile
 import threading
+import time
+import urllib.request
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -92,8 +98,205 @@ def start_server(directory: Path = ROOT) -> tuple[ReusableTCPServer, str]:
     return server, f"http://127.0.0.1:{port}/"
 
 
+def run_dev_server_abort_test() -> None:
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    if not shell:
+        check("start-local.ps1 uebersteht abgebrochenen Client", False, "PowerShell nicht gefunden")
+        return
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    cmd = [
+        shell,
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        str(ROOT / "start-local.ps1"),
+        "-Port",
+        str(port),
+        "-NoBrowser",
+    ]
+    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = f"http://localhost:{port}/"
+    ready = False
+    try:
+        deadline = time.monotonic() + 12
+        while time.monotonic() < deadline and proc.poll() is None:
+            try:
+                with urllib.request.urlopen(url, timeout=0.5) as response:
+                    response.read(1)
+                ready = True
+                break
+            except Exception:
+                time.sleep(0.15)
+        aborted = False
+        if ready:
+            client = socket.create_connection(("localhost", port), timeout=3)
+            client.settimeout(3)
+            client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh", 1, 0))
+            client.sendall(b"GET /app-ui.js HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            client.close()
+            time.sleep(0.25)
+            aborted = True
+        healthy = False
+        if ready and proc.poll() is None:
+            try:
+                with urllib.request.urlopen(url, timeout=3) as response:
+                    healthy = response.status == 200 and b"<html" in response.read(256).lower()
+            except Exception:
+                healthy = False
+        check(
+            "start-local.ps1 uebersteht abgebrochenen Client",
+            ready and aborted and healthy and proc.poll() is None,
+            f"ready={ready}, aborted={aborted}, healthy={healthy}, alive={proc.poll() is None}",
+        )
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+
+
+def audit_controls(page) -> dict:
+    return page.evaluate(
+        r"""() => {
+          const visible = el => {
+            if (!el || el.hidden || el.closest('[hidden], [aria-hidden="true"]')) return false;
+            const s = getComputedStyle(el), r = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+          };
+          const labelFor = el => {
+            const direct = el.getAttribute('aria-label') || el.getAttribute('alt') || el.getAttribute('title') || el.getAttribute('placeholder');
+            if (direct && direct.trim()) return direct.trim();
+            if (el.labels && el.labels.length) return [...el.labels].map(x => x.innerText.trim()).filter(Boolean).join(' ');
+            return (el.innerText || el.textContent || el.value || '').replace(/\s+/g, ' ').trim();
+          };
+          const controls = [...document.querySelectorAll('button,a[href],summary,input:not([type="hidden"]),select,textarea,[role="button"]')]
+            .filter(visible);
+          const small = [], unnamed = [];
+          for (const el of controls) {
+            const target = el.matches('input[type="checkbox"],input[type="radio"]') ? (el.closest('label') || el) : el;
+            const r = target.getBoundingClientRect();
+            if (r.width < 43.5 || r.height < 43.5) {
+              small.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}:${Math.round(r.width)}x${Math.round(r.height)}`);
+            }
+            if (!labelFor(el)) unnamed.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}`);
+          }
+          const rgb = value => {
+            const m = String(value).match(/rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\)/);
+            if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] == null ? 1 : Number(m[4])];
+            const c = String(value).match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+            return c ? [Number(c[1]) * 255, Number(c[2]) * 255, Number(c[3]) * 255, c[4] == null ? 1 : Number(c[4])] : null;
+          };
+          const bgFor = el => {
+            for (let cur = el; cur; cur = cur.parentElement) {
+              const c = rgb(getComputedStyle(cur).backgroundColor);
+              if (c && c[3] >= .99) return c;
+            }
+            return [255, 255, 255, 1];
+          };
+          const luminance = c => {
+            const v = c.slice(0, 3).map(n => {
+              n /= 255;
+              return n <= .03928 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4);
+            });
+            return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+          };
+          const lowContrast = [];
+          const textEls = [...document.querySelectorAll('#view .muted,#view .btn,#view button,#view summary,#view a[href]')].filter(visible);
+          for (const el of textEls) {
+            const style = getComputedStyle(el), fg = rgb(style.color), bg = bgFor(el);
+            if (!fg || fg[3] < .99 || !el.textContent.trim()) continue;
+            const a = luminance(fg), b = luminance(bg);
+            const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+            const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
+            if (ratio + .01 < (large ? 3 : 4.5)) {
+              lowContrast.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}:${ratio.toFixed(2)}`);
+            }
+          }
+          const focusTarget = controls.find(el => el.matches('button,summary,a[href],[role="button"]') && !el.disabled);
+          let focus = false;
+          if (focusTarget) {
+            focusTarget.focus();
+            const s = getComputedStyle(focusTarget);
+            focus = focusTarget.matches(':focus-visible') || parseFloat(s.outlineWidth) > 0 || s.boxShadow !== 'none';
+          }
+          const aria = [];
+          document.querySelectorAll('[role="tab"]').forEach(el => {
+            if (el.getAttribute('aria-selected') === null) aria.push(`${el.tagName.toLowerCase()}#${el.id}:missing-aria-selected`);
+          });
+          const ids = [...document.querySelectorAll('[id]')], seenIds = new Set(), duplicateIds = [];
+          ids.forEach(el => {
+            if (seenIds.has(el.id)) duplicateIds.push(el.id);
+            seenIds.add(el.id);
+          });
+          const unnamedMedia = [...document.querySelectorAll('img,svg[role="img"]')].filter(el => {
+            if (el.closest('[aria-hidden="true"]')) return false;
+            return !(el.getAttribute('alt') || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby'));
+          }).map(el => `${el.tagName.toLowerCase()}#${el.id || el.className.baseVal || el.className || '?'}`);
+          const hiddenFocusable = [...document.querySelectorAll('[aria-hidden="true"],[hidden]')].filter(root =>
+            root.querySelector('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')
+          ).map(el => `${el.tagName.toLowerCase()}#${el.id || el.className || '?'}`);
+          return {small, unnamed, lowContrast, focus, aria, duplicateIds, unnamedMedia, hiddenFocusable};
+        }"""
+    )
+
+
+def run_control_audit(page, where: str) -> None:
+    audit = audit_controls(page)
+    ok = (
+        not audit["small"]
+        and not audit["unnamed"]
+        and not audit["lowContrast"]
+        and audit["focus"]
+        and not audit["aria"]
+        and not audit["duplicateIds"]
+        and not audit["unnamedMedia"]
+        and not audit["hiddenFocusable"]
+    )
+    check(
+        f"Touch & A11y ({where})",
+        ok,
+        "; ".join(
+            [
+                f"small={audit['small'][:4]}",
+                f"unnamed={audit['unnamed'][:4]}",
+                f"contrast={audit['lowContrast'][:4]}",
+                f"focus={audit['focus']}",
+                f"aria={audit['aria'][:4]}",
+                f"duplicateIds={audit['duplicateIds'][:4]}",
+                f"unnamedMedia={audit['unnamedMedia'][:4]}",
+                f"hiddenFocusable={audit['hiddenFocusable'][:4]}",
+            ]
+        ),
+    )
+
+
 def run_static_checks() -> str | None:
     print("\n=== Teil 1: Statische PWA- & Inhalts-Checks ===", flush=True)
+    from check_i18n import direct_language_pairs, direct_ui_data_literals, direct_ui_literals, is_german
+
+    synthetic_tutorial = """const TUTORIAL_STEPS=[
+      {tab:'home',badge:'Start',points:[['🎯','Harter Titel','Beschreibung']]}
+    ];"""
+    synthetic_game = """const gCards=[
+      ['goTest','🎮','Hard title','Hard description',`score`]
+     ];"""
+    checker_catches_samples = (
+        bool(direct_ui_data_literals("app-ui.js", synthetic_tutorial))
+        and bool(direct_ui_data_literals("app-games.js", synthetic_game))
+        and bool(direct_language_pairs("app-ui.js", "const x=isEn()?'English label':'Deutsches Label'"))
+        and bool(direct_ui_literals("const x='<svg><text>Hard SVG label</text></svg>'"))
+    )
+    check(
+        "i18n-Checker erkennt harte Tutorial-, Game-, Sprach- und SVG-Literale",
+        checker_catches_samples,
+        str(checker_catches_samples),
+    )
     missing = [f for f in PWA_FILES if not (ROOT / f).is_file()]
     check(
         "PWA-Dateien vorhanden",
@@ -111,6 +314,25 @@ def run_static_checks() -> str | None:
         check("manifest.webmanifest gueltiges JSON & Icons vorhanden", False, str(exc))
 
     preset_ids = ["pastelPink", "sakura", "matcha", "lavender", "sky", "peach", "midnight"]
+    manifest_paths = [manifest_path, *(ROOT / "icons" / f"manifest-{pid}.webmanifest" for pid in preset_ids)]
+    manifest_meta_errors: list[str] = []
+    for path in manifest_paths:
+        try:
+            manifest_data = json.loads(path.read_text(encoding="utf-8"))
+            if any(is_german(str(manifest_data.get(field, ""))) for field in ("name", "short_name", "description")):
+                manifest_meta_errors.append(f"{path.name}: nicht sprachneutral")
+            if "lang" in manifest_data:
+                manifest_meta_errors.append(f"{path.name}: einsprachiges lang")
+            if manifest_data.get("orientation", "any") != "any":
+                manifest_meta_errors.append(f"{path.name}: orientation={manifest_data.get('orientation')}")
+        except Exception as exc:
+            manifest_meta_errors.append(f"{path.name}: {exc}")
+    check(
+        "PWA-Metadaten sprachneutral & Ausrichtung frei",
+        not manifest_meta_errors,
+        str(manifest_meta_errors) if manifest_meta_errors else f"{len(manifest_paths)} Manifeste",
+    )
+
     preset_errors: list[str] = []
     for pid in preset_ids:
         pm_path = ROOT / "icons" / f"manifest-{pid}.webmanifest"
@@ -273,6 +495,197 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         total_items = int(m_total.group(2)) if m_total else 0
         check("Umfang Lerninhalte >= 5000 (Start-Anzeige)", total_items >= 5000, f"{total_items} Eintraege")
 
+        first_start = page.evaluate(
+            """() => {
+                const saved = {
+                    holiday: _devHolidayId,
+                    lang: state.uiLang,
+                    setup: state.setupHintDismissed,
+                    install: state.installDismissed,
+                    tutorial: state.tutorialSeen
+                };
+                state.setupHintDismissed = false;
+                state.installDismissed = false;
+                state.tutorialSeen = false;
+                const bannerCount = () => document.querySelectorAll(
+                    '#jpHolidayBanner,#homeSetupBanner,#homeInstallBanner,#tutorialBanner,#backupRemindBanner'
+                ).length;
+                const result = {};
+                for (const lang of ['de', 'en']) {
+                    state.uiLang = lang;
+                    syncStaticChromeLang();
+                    _devHolidayId = 'hol-shogatsu';
+                    render();
+                    const withHoliday = bannerCount();
+                    _devHolidayId = 'none';
+                    render();
+                    const withoutHoliday = bannerCount();
+                    result[lang] = {
+                        withHoliday,
+                        withoutHoliday,
+                        continueVisible: document.querySelector('#continue').getBoundingClientRect().bottom <= innerHeight
+                    };
+                }
+                Object.assign(state, {
+                    uiLang: saved.lang,
+                    setupHintDismissed: saved.setup,
+                    installDismissed: saved.install,
+                    tutorialSeen: saved.tutorial
+                });
+                _devHolidayId = saved.holiday;
+                syncStaticChromeLang();
+                render();
+                return result;
+            }"""
+        )
+        check(
+            "Erststart priorisiert genau einen Hinweis in DE/EN und behält Weiterlernen sichtbar",
+            all(
+                info["withHoliday"] == 1
+                and info["withoutHoliday"] == 1
+                and info["continueVisible"]
+                for info in first_start.values()
+            ),
+            str(first_start),
+        )
+
+        toast_notice = page.evaluate(
+            """async () => {
+                const visible = selector => {
+                    const el = document.querySelector(selector);
+                    return !!el && getComputedStyle(el).display !== 'none';
+                };
+                const homeNotices =
+                    '#backupRemindBanner,#homeInstallBanner,#jpHolidayBanner,#homeSetupBanner,#tutorialBanner';
+                const oldToast = document.querySelector('#swToast');
+                if (oldToast) removeSwToast(oldToast);
+                state.setupHintDismissed = false;
+                state.installDismissed = false;
+                tab = 'home';
+                render();
+                const noticeBefore = visible(homeNotices);
+                const deferredInfoSkipped =
+                    showSwToast('Nicht überlagern', null, null, 50, true) === false;
+                const noticeKept = visible(homeNotices) && !document.querySelector('#swToast');
+                document.querySelectorAll(homeNotices).forEach(el => el.remove());
+                const pendingInfoSkipped =
+                    showSwToast('Noch nicht gerendert', null, null, 50, true) === false;
+                const pendingNoticeKept = !document.querySelector('#swToast');
+                render();
+                showSwToast('Kurzmeldung', null, null, 120);
+                const hiddenDuring = !visible(homeNotices);
+                showSwToast('Neue Kurzmeldung', null, null, 240);
+                await new Promise(resolve => setTimeout(resolve, 150));
+                const newerToastProtectsClass =
+                    !!document.querySelector('#swToast') && document.body.classList.contains('has-sw-toast');
+                await new Promise(resolve => setTimeout(resolve, 130));
+                const noticeAfter = visible(homeNotices);
+                const toastGone = !document.querySelector('#swToast');
+                const updateDeferred =
+                    showSwToast('Update warten', 'Aktualisieren', () => {}, 0, true, true) === false
+                    && !!pendingSwToast && !document.querySelector('#swToast');
+                tab = 'learn';
+                render();
+                const updateShownAfterLeavingHome =
+                    !pendingSwToast && !!document.querySelector('#swToast');
+                const queuedToast = document.querySelector('#swToast');
+                if (queuedToast) removeSwToast(queuedToast);
+                tab = 'home';
+                render();
+                return {
+                    noticeBefore,
+                    deferredInfoSkipped,
+                    noticeKept,
+                    pendingInfoSkipped,
+                    pendingNoticeKept,
+                    hiddenDuring,
+                    newerToastProtectsClass,
+                    noticeAfter,
+                    toastGone,
+                    updateDeferred,
+                    updateShownAfterLeavingHome
+                };
+            }"""
+        )
+        check(
+            "Optionale Home-Hinweise und Toasts werden nicht gleichzeitig angezeigt",
+            toast_notice["noticeBefore"]
+            and toast_notice["deferredInfoSkipped"]
+            and toast_notice["noticeKept"]
+            and toast_notice["pendingInfoSkipped"]
+            and toast_notice["pendingNoticeKept"]
+            and toast_notice["hiddenDuring"]
+            and toast_notice["newerToastProtectsClass"]
+            and toast_notice["noticeAfter"]
+            and toast_notice["toastGone"]
+            and toast_notice["updateDeferred"]
+            and toast_notice["updateShownAfterLeavingHome"],
+            str(toast_notice),
+        )
+
+        speech_security = page.evaluate(
+            """() => {
+                const ownSpeech = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+                const ownSR = Object.getOwnPropertyDescriptor(window, 'SpeechRecognition');
+                const oldAlert = window.alert;
+                let alerts = 0, speaks = 0;
+                const fakeSynth = {
+                    paused: false,
+                    getVoices: () => [{
+                        name: 'Cloud Japanese', voiceURI: 'cloud-ja', lang: 'ja-JP', localService: false
+                    }],
+                    cancel() {},
+                    resume() {},
+                    speak() { speaks += 1; },
+                    addEventListener() {},
+                    removeEventListener() {}
+                };
+                function CloudRecognition() {}
+                function LocalRecognition() {}
+                LocalRecognition.prototype.processLocally = false;
+                window.alert = () => { alerts += 1; };
+                try {
+                    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: fakeSynth });
+                    Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: CloudRecognition });
+                    const cloudRecognitionBlocked = localSpeechRecognizer() === null;
+                    speakJapanese('にほん');
+                    const remoteVoiceBlocked = speaks === 0 && alerts === 1;
+                    Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: LocalRecognition });
+                    const localRec = localSpeechRecognizer();
+                    const localRecognitionConfigured = !!localRec && localRec.processLocally === true;
+                    const karaokeScope = document.createElement('div');
+                    karaokeScope.dataset.kScope = 'security-test';
+                    document.querySelector('#view').appendChild(karaokeScope);
+                    startKaraoke(['にほんご'], 'security-test');
+                    const karaokeBlocked = karaokeState !== null && speaks === 0;
+                    stopKaraoke();
+                    karaokeScope.remove();
+                    return {
+                        cloudRecognitionBlocked,
+                        remoteVoiceBlocked,
+                        localRecognitionConfigured,
+                        karaokeBlocked,
+                        speaks,
+                        alerts
+                    };
+                } finally {
+                    window.alert = oldAlert;
+                    if (ownSpeech) Object.defineProperty(window, 'speechSynthesis', ownSpeech);
+                    else delete window.speechSynthesis;
+                    if (ownSR) Object.defineProperty(window, 'SpeechRecognition', ownSR);
+                    else delete window.SpeechRecognition;
+                }
+            }"""
+        )
+        check(
+            "Speech/TTS blockiert Cloud-Dienste und verlangt lokale Verarbeitung",
+            speech_security["cloudRecognitionBlocked"]
+            and speech_security["remoteVoiceBlocked"]
+            and speech_security["localRecognitionConfigured"]
+            and speech_security["karaokeBlocked"],
+            str(speech_security),
+        )
+
         # --- Navigation & Mobile-Viewport (390x844) ---
         overflow_issues: list[str] = []
         for tab_name in ["home", "learn", "practice", "review", "more"]:
@@ -283,10 +696,38 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             sw = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             if sw > 1:
                 overflow_issues.append(f"{tab_name}:overflow={sw}px")
+            run_control_audit(page, f"Tab {tab_name} (390x844)")
         check(
             "Alle 5 Bottom-Tabs & kein horizontales Ueberlaufen (390x844)",
             not overflow_issues,
             str(overflow_issues) if overflow_issues else "OK",
+        )
+
+        crawler_failures = []
+        for hub_name in ["practice", "more"]:
+            page.evaluate("(name) => { tab=name; render(); }", hub_name)
+            tool_ids = page.eval_on_selector_all(
+                "#view [data-go-tab]",
+                "els => [...new Set(els.map(el => el.dataset.goTab))]",
+            )
+            for tool_id in tool_ids:
+                try:
+                    page.evaluate("(name) => { tab=name; render(); }", hub_name)
+                    locator = page.locator(f'#view [data-go-tab="{tool_id}"]')
+                    if locator.count() != 1:
+                        crawler_failures.append(f"{hub_name}:{tool_id}:nicht eindeutig")
+                        continue
+                    locator.click()
+                    page.wait_for_timeout(35)
+                    if page.locator("#view > *").count() == 0:
+                        crawler_failures.append(f"{hub_name}:{tool_id}:leere Ansicht")
+                except Exception as exc:
+                    crawler_failures.append(f"{hub_name}:{tool_id}:{str(exc).splitlines()[0][:80]}")
+        page.evaluate("() => { stopGames(); selectedUnit=null; session=null; todayMixState=null; tab='home'; render(); }")
+        check(
+            "Klick-Crawler erreicht zentrale Praxis- und Mehr-Tools",
+            not crawler_failures,
+            str(crawler_failures[:6]) if crawler_failures else "OK",
         )
 
         # --- Praxis-Hub & Zähler dynamisch prüfen ---
@@ -587,10 +1028,16 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             page.click("#reset")
             page.wait_for_timeout(300)
             after_reset = read_idb_state(page)
+            snapshot_after_reset = read_idb_snapshot(page)
             check(
-                "Reset setzt Stand zurueck",
-                bool(after_reset) and after_reset.get("xp", -1) == 0 and len(after_reset.get("bookmarks", {})) == 0,
-                f"xp={after_reset.get('xp') if after_reset else None}, bm={len(after_reset.get('bookmarks', {})) if after_reset else None}",
+                "Reset setzt Stand zurueck und loescht lokalen Restore-Snapshot",
+                bool(after_reset)
+                and after_reset.get("xp", -1) == 0
+                and len(after_reset.get("bookmarks", {})) == 0
+                and snapshot_after_reset is None,
+                f"xp={after_reset.get('xp') if after_reset else None}, "
+                f"bm={len(after_reset.get('bookmarks', {})) if after_reset else None}, "
+                f"snapshot={snapshot_after_reset}",
             )
 
             page.set_input_files("#import", tmp_path)
@@ -1404,6 +1851,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         }""")
         page.click("#suHintBtn")
         su_sw = overflow_px()
+        run_control_audit(page, "Kana-Suchsel 8x8 (390x844)")
         page.click("#gameBackHub")
         check("Kana-Suchsel (8x8-Gitter, gleich gross, Tipp)", su_cells == 64 and su_diff <= 1.5 and su_sw <= 1, f"cells={su_cells}, diff={su_diff:.2f}px, overflow={su_sw}px")
 
@@ -1624,6 +2072,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
         # Visuelles App-Tutorial (10 Kapitel)
         page.click('nav.nav button[data-tab="home"]')
+        page.evaluate("() => { _devHolidayId='none'; state.setupHintDismissed=true; state.installDismissed=true; state.tutorialSeen=false; tab='home'; render(); }")
         page.wait_for_selector("#tutorialBanner")
         tut_entry_ok = page.locator("#openTutorial").count() == 1 and page.locator("#startTutorialBtn").count() == 1
         page.click("#startTutorialBtn")
@@ -1713,6 +2162,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector("#uiLang")
         ui_lang_opts = page.eval_on_selector_all("#uiLang option", "els => els.map(e => e.value)")
         idb_lang = (read_idb_state(page) or {}).get("uiLang")
+        run_control_audit(page, "Einstellungen (EN, 390x844)")
         page.click("#langToggle")
         page.wait_for_timeout(80)
         check(
@@ -1980,6 +2430,18 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             if sw > 1:
                 px_overflows.append(f"{tab_name}:{sw}px")
         check("Google Pixel 10 Viewport (412x915) ohne Overflow", not px_overflows, str(px_overflows) if px_overflows else "0px")
+
+        # --- iPad (dauerhafte Suite, Touch + Layout) ---
+        page.set_viewport_size({"width": 768, "height": 1024})
+        ipad_overflows = []
+        for tab_name in ["home", "learn", "practice", "review", "more"]:
+            page.click(f'nav.nav button[data-tab="{tab_name}"]')
+            sw = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            if sw > 1:
+                ipad_overflows.append(f"{tab_name}:{sw}px")
+        check("iPad-Viewport (768x1024) ohne Overflow", not ipad_overflows, str(ipad_overflows) if ipad_overflows else "0px")
+        page.evaluate("() => { tab='settings'; render(); }")
+        run_control_audit(page, "Einstellungen/Tools (iPad 768x1024)")
 
         # --- Check A: Daten- & Kanji-Integritaet auf allen Runtime-Daten ---
         data_audit = page.evaluate(
@@ -2250,8 +2712,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         context.close()
         browser.close()
 
-        # --- iOS Safari & In-App-Browser Simulation ---
-        ios_browser = p.chromium.launch(channel="msedge", headless=True)
+        # --- WebKit/Safari-Renderer für iOS & In-App-Simulation ---
+        ios_browser = p.webkit.launch(headless=True)
         try:
             ios_ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
             ios_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=ios_ua)
@@ -2263,6 +2725,40 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 ios_ok = ios_page.locator("#installSheet .ios-step").count() == 3
             ios_sw = ios_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             check("iOS Safari Install-Banner & 3-Schritt-Sheet", ios_ok and ios_sw <= 1, f"overflow={ios_sw}px")
+            ios_page.evaluate(
+                """() => {
+                    const sheet = document.querySelector('#installSheet');
+                    if (sheet) closeManagedModal(sheet, false);
+                    state.uiLang = 'en';
+                    syncStaticChromeLang();
+                    startScrabble();
+                }"""
+            )
+            scrabble_cells_en = ios_page.eval_on_selector_all(
+                "#scbBoard [aria-label]",
+                "els => els.map(el => el.getAttribute('aria-label'))",
+            )
+            ios_page.evaluate("() => openVocabEditModal(itemId(units[2], 0))")
+            vocab_modal_en = ios_page.evaluate(
+                """() => ({
+                    romaji: [...document.querySelectorAll('#vocabEditModal label')].some(el => el.textContent.includes('Romaji (optional)')),
+                    placeholder: document.querySelector('#veEn').getAttribute('placeholder')
+                })"""
+            )
+            ios_page.click("#veClose")
+            ios_page.evaluate("() => { tab='settings'; render(); }")
+            settings_en = ios_page.inner_text("#view")
+            run_control_audit(ios_page, "WebKit Safari: Einstellungen EN")
+            check(
+                "WebKit EN: Scrabble, Einstellungen & eigene Vokabeln lokalisiert",
+                len(scrabble_cells_en) > 0
+                and all(label.startswith("Cell ") for label in scrabble_cells_en)
+                and "Dark mode" in settings_en
+                and "Normal (100%)" in settings_en
+                and vocab_modal_en["romaji"]
+                and vocab_modal_en["placeholder"] != "Englische Bedeutung…",
+                f"cells={len(scrabble_cells_en)}, modal={vocab_modal_en}",
+            )
             inapp_ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0.0.0 Mobile/15E148 Safari/604.1"
             ia_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=inapp_ua)
             ia_page = ia_ctx.new_page()
@@ -2856,6 +3352,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
             # Stufe 37: Wegklickbarer Erststart-Einstellungshinweis vor dem Installieren
             tp.click('nav.nav button[data-tab="home"]')
+            tp.evaluate("() => { _devHolidayId='none'; render(); }")
             tp.wait_for_selector("#homeSetupBanner")
             sb_ov = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             tp.click("#openSetupSettings")
@@ -3328,6 +3825,7 @@ def run_dist_smoke_test(dist_url: str) -> None:
 
 def main() -> int:
     cache_name = run_static_checks()
+    run_dev_server_abort_test()
     server, url = start_server(ROOT)
     dist_dir = ROOT / "dist"
     dist_server = None

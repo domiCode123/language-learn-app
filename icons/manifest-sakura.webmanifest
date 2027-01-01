@@ -1,12 +1,10 @@
 {
-    "name":  "Nihongo – Japanisch lernen",
+    "name":  "Nihongo – 日本語",
     "short_name":  "Nihongo",
-    "description":  "Offline-First Japanisch-Lern-PWA: über 5.000 eindeutige Wörter, 200 Grammatikregeln, 110 Dialoge, 204 Lesetexte, Hören und Shadowing.",
-    "lang":  "de",
+    "description":  "Nihongo · Offline PWA · DE / EN · A1–B2",
     "start_url":  "../",
     "scope":  "../",
     "display":  "standalone",
-    "orientation":  "portrait-primary",
     "theme_color":  "#d6457b",
     "background_color":  "#faf7fc",
     "icons":  [

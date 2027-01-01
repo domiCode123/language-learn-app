@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 JS = ["data-core.js", "data-vocab.js", "app-practice.js", "app-games.js", "app-ui.js"]
+UI_BLOCKS = ("app-games.js", "app-ui.js")
 # Bewusst ohne "die", "was", "in", "an": auch englische Woerter.
 GERMAN = re.compile(
     r"[äöüÄÖÜß]|\b(der|das|und|nicht|ist|ein|eine|einen|mit|für|auf|zu|zum|zur|oder|bitte|kein|keine|"
@@ -26,6 +27,113 @@ GERMAN = re.compile(
 def is_german(text):
     text = re.sub(r"<[^>]*>", " ", text)
     return bool(GERMAN.search(text))
+
+
+UI_ATTR_RE = re.compile(
+    r"""\b(aria-label|title|placeholder|alt)\s*=\s*(['"])([^'"]*)\2""",
+    re.I,
+)
+UI_ATTR_PREFIX_RE = re.compile(
+    r"""\b(aria-label|title|placeholder|alt)\s*=\s*(['"])([^'"\n]*)$""",
+    re.I,
+)
+UI_TEXT_RE = re.compile(r">([^<>\n]{1,180})<")
+LATIN_TEXT_RE = re.compile(r"[A-Za-zÄÖÜäöüß]")
+UI_TECHNICAL_ALLOWLIST = {"NH1:…", "NH1:...", "XP", "SRS", "CSV", "TSV", "JSON", "PDF", "IME", "TTS", "JLPT"}
+
+
+def is_hard_ui_text(text):
+    candidate = text.strip()
+    if not candidate or candidate in UI_TECHNICAL_ALLOWLIST:
+        return False
+    if re.fullmatch(r"\[\[(?:ui|de|en)\.[^\]]+\]\]", candidate):
+        return False
+    if re.fullmatch(r"(?:A[12]|B[12]|N[25]|N[34]|[0-9]\d*)(?:\s*[·/–-]\s*(?:A[12]|B[12]|N[25]|N[34]|[0-9]\d*|[✨🔥]))*", candidate):
+        return False
+    if candidate in {"Hiragana", "Katakana"}:
+        return False
+    return bool(LATIN_TEXT_RE.search(candidate))
+
+
+def direct_ui_literals(src):
+    """Find literal user-facing text inside markup attributes and text nodes."""
+    hits = []
+    for pos, text, covered in literals(src):
+        if covered or "<" not in text:
+            continue
+        markup = text
+        for match in UI_ATTR_RE.finditer(markup):
+            value = match.group(3).strip()
+            if is_hard_ui_text(value):
+                hits.append((pos + match.start(3), f"{match.group(1)}={value!r}"))
+        for match in UI_ATTR_PREFIX_RE.finditer(markup):
+            value = match.group(3).strip()
+            if is_hard_ui_text(value):
+                hits.append((pos + match.start(3), f"{match.group(1)}={value!r}"))
+        for match in UI_TEXT_RE.finditer(markup):
+            value = match.group(1).strip()
+            if is_hard_ui_text(value):
+                hits.append((pos + match.start(1), value))
+    return hits
+
+
+UI_LANG_PAIR_RE = re.compile(
+    r"""(?:isEn\(\)|state\.uiLang\s*===\s*['"]en['"]|uiLang\s*===\s*['"]en['"])\s*\?\s*(['"])([^'"\n]+)\1\s*:\s*(['"])([^'"\n]+)\3"""
+)
+UI_LOCALE_CODES = {
+    "de-DE", "en-US", "de", "en", "true", "false", "normal", "reverse", "listening",
+}
+
+
+def direct_language_pairs(name, src):
+    """Reject literal DE/EN UI choices that should use locale catalogs."""
+    if name not in UI_BLOCKS:
+        return []
+    hits = []
+    for match in UI_LANG_PAIR_RE.finditer(src):
+        a, b = match.group(2).strip(), match.group(4).strip()
+        if a in UI_LOCALE_CODES and b in UI_LOCALE_CODES:
+            continue
+        if is_hard_ui_text(a) or is_hard_ui_text(b):
+            hits.append((match.start(2), f"{a!r} / {b!r}"))
+    return hits
+
+
+def direct_ui_data_literals(name, src):
+    """Find direct strings in known UI metadata blocks."""
+    hits = []
+    blocks = []
+    if name == "app-ui.js":
+        block = re.search(r"const\s+TUTORIAL_STEPS\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+        if block:
+            block_src, offset = block.group(1), block.start(1)
+            for match in re.finditer(r"""\b(badge|title|intro|tip|goLabel)\s*:\s*(['"])([^'"\n]+)\2""", block_src):
+                if is_hard_ui_text(match.group(3)):
+                    hits.append((offset + match.start(3), f"{match.group(1)}={match.group(3)!r}"))
+            for match in re.finditer(r"""\[\s*(['"])[^'"\n]*\1\s*,\s*(['"])([^'"\n]+)\2""", block_src):
+                if is_hard_ui_text(match.group(3)):
+                    hits.append((offset + match.start(3), match.group(3)))
+            blocks.append((block_src, offset))
+    if name == "app-games.js":
+        block = re.search(r"const\s+gCards\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+        if block:
+            block_src, offset = block.group(1), block.start(1)
+            for match in re.finditer(
+                r"""^\s*\[\s*['"]go[A-Za-z0-9]+['"]\s*,\s*['"][^'"]*['"]\s*,\s*(['"])([^'"]+)\1\s*,\s*(['"])([^'"]+)\3\s*,""",
+                block_src,
+                re.M,
+            ):
+                if is_hard_ui_text(match.group(2)):
+                    hits.append((offset + match.start(2), match.group(2)))
+                if is_hard_ui_text(match.group(4)):
+                    hits.append((offset + match.start(4), match.group(4)))
+            blocks.append((block_src, offset))
+    for block_src, offset in blocks:
+        for match in re.finditer(r"<text\b[^>]*>([^<]*)</text>", block_src, re.I):
+            value = match.group(1).strip()
+            if is_hard_ui_text(value):
+                hits.append((offset + match.start(1), value))
+    return hits
 
 
 def literals(src):
@@ -123,10 +231,35 @@ def static_check():
                 continue
             line = src.count("\n", 0, pos)
             hits.append(f"{name}:{line + 1}: {text.strip()[:90]!r}")
+        for pos, text in direct_ui_literals(src):
+            line = src.count("\n", 0, pos)
+            hits.append(f"{name}:{line + 1}: harter UI-Text {text[:100]!r}")
+        for pos, text in direct_language_pairs(name, src):
+            line = src.count("\n", 0, pos)
+            hits.append(f"{name}:{line + 1}: harte Inline-Sprachwahl {text[:100]!r}")
+        for pos, text in direct_ui_data_literals(name, src):
+            line = src.count("\n", 0, pos)
+            hits.append(f"{name}:{line + 1}: harte UI-Metadaten {text[:100]!r}")
     for lang, required in (("de", ("shell.title",)), ("en", ("shell.title",))):
         for key in required:
             if key not in locale_keys[lang]:
                 hits.append(f"lang-{lang}.js: Pflichtschluessel {key!r} fehlt")
+    manifests = [ROOT / "manifest.webmanifest", *(ROOT / "icons").glob("manifest-*.webmanifest")]
+    for manifest_path in manifests:
+        try:
+            import json
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            hits.append(f"{manifest_path.name}: ungueltiges Manifest ({exc})")
+            continue
+        for field in ("name", "short_name", "description"):
+            value = manifest.get(field, "")
+            if is_german(value):
+                hits.append(f"{manifest_path.name}: {field} ist nicht sprachneutral")
+        if "orientation" in manifest and manifest["orientation"] != "any":
+            hits.append(f"{manifest_path.name}: Ausrichtung ist nicht frei")
+        if "lang" in manifest:
+            hits.append(f"{manifest_path.name}: einsprachiges lang-Attribut")
     return hits, [f"{len(locale_refs)} gepruefte Locale-Referenzen"]
 
 

@@ -1,6 +1,7 @@
 param(
   [int]$Port = 8080,
-  [switch]$TestMode
+  [switch]$TestMode,
+  [switch]$NoBrowser
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -22,32 +23,56 @@ $listener.Prefixes.Add($prefix)
 $listener.Start()
 $openUrl = if ($TestMode) { "$prefix`?test=1" } else { $prefix }
 Write-Host "Nihongo PWA laeuft lokal unter $openUrl (Beenden mit Strg+C)"
-try {
-  Start-Process $openUrl | Out-Null
-} catch {}
+if (-not $NoBrowser) {
+  try {
+    Start-Process $openUrl | Out-Null
+  } catch {
+    Write-Warning "Browser konnte nicht geoeffnet werden: $($_.Exception.Message)"
+  }
+}
 
 try {
   while ($listener.IsListening) {
-    $ctx = $listener.GetContext()
-    $reqPath = $ctx.Request.Url.AbsolutePath.TrimStart('/')
-    if ([string]::IsNullOrEmpty($reqPath)) { $reqPath = 'index.html' }
-    $filePath = Join-Path $root $reqPath
-    $resolvedRoot = [System.IO.Path]::GetFullPath($root)
-    $resolvedFile = [System.IO.Path]::GetFullPath($filePath)
-    if (-not $resolvedFile.StartsWith($resolvedRoot) -or -not (Test-Path $resolvedFile -PathType Leaf)) {
-      $ctx.Response.StatusCode = 404
-      $ctx.Response.Close()
-      continue
+    try {
+      $ctx = $listener.GetContext()
+    } catch [System.ObjectDisposedException] {
+      break
+    } catch [System.Net.HttpListenerException] {
+      if (-not $listener.IsListening) { break }
+      throw
     }
-    $ext = [System.IO.Path]::GetExtension($resolvedFile).ToLowerInvariant()
-    $ctx.Response.ContentType = if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' }
-    $ctx.Response.Headers.Add('Cache-Control', 'no-cache')
-    $bytes = [System.IO.File]::ReadAllBytes($resolvedFile)
-    $ctx.Response.ContentLength64 = $bytes.Length
-    $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-    $ctx.Response.Close()
+    try {
+      $reqPath = $ctx.Request.Url.AbsolutePath.TrimStart('/')
+      if ([string]::IsNullOrEmpty($reqPath)) { $reqPath = 'index.html' }
+      $filePath = Join-Path $root $reqPath
+      $resolvedRoot = [System.IO.Path]::GetFullPath($root)
+      $resolvedFile = [System.IO.Path]::GetFullPath($filePath)
+      if (-not $resolvedFile.StartsWith($resolvedRoot, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path $resolvedFile -PathType Leaf)) {
+        $ctx.Response.StatusCode = 404
+        continue
+      }
+      $ext = [System.IO.Path]::GetExtension($resolvedFile).ToLowerInvariant()
+      $ctx.Response.ContentType = if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' }
+      $ctx.Response.Headers.Add('Cache-Control', 'no-cache')
+      $bytes = [System.IO.File]::ReadAllBytes($resolvedFile)
+      $ctx.Response.ContentLength64 = $bytes.Length
+      try {
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+      } catch [System.IO.IOException] {
+        Write-Warning "Client hat die Verbindung bei $reqPath geschlossen."
+      } catch [System.ObjectDisposedException] {
+        Write-Warning "Antwortstream fuer $reqPath wurde geschlossen."
+      }
+    } catch [System.Net.ProtocolViolationException] {
+      Write-Warning "Ungueltige oder abgebrochene Antwort fuer $reqPath."
+    } catch {
+      Write-Warning "Fehler bei $reqPath`: $($_.Exception.Message)"
+      try { $ctx.Response.StatusCode = 500 } catch {}
+    } finally {
+      try { $ctx.Response.Close() } catch {}
+    }
   }
 } finally {
-  $listener.Stop()
+  if ($listener.IsListening) { $listener.Stop() }
   $listener.Close()
 }
