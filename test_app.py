@@ -866,6 +866,71 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.click("#examAbort")
         check("JLPT N5-N2 & optionaler Pruefungs-Timer (100)", jlpt_ok and ":" in timer_txt, timer_txt)
 
+        exam_safety = page.evaluate(
+            """() => {
+                const savedState = structuredClone(state);
+                const savedExam = exam;
+                const task = { minSentences: 3, minChars: 25, targetParticles: ['は', 'が'] };
+                const repeatedWriting = evaluateJapaneseWriting('わたしは学生です。'.repeat(4), task);
+                const fillerWriting = evaluateJapaneseWriting('あ'.repeat(80) + '。', task);
+                const normalWriting = evaluateJapaneseWriting(
+                    'わたしはまりです。とうきょうからきました。しゅみはおんがくです。',
+                    task
+                );
+                const makeExam = () => ({
+                    plan: examPlans[0], stage: 'vocab', vocabQs: [], listenQs: [], readQs: [],
+                    vocabScore: 0, listenScore: 0, readScore: 0, wrongUnits: {}
+                });
+                let timeoutResult, bestResult;
+                try {
+                    state.examWriting = { ...(state.examWriting || {}), A1: 'わたしはまりです。とうきょうからきました。しゅみはおんがくです。' };
+                    state.examResults = { ...(state.examResults || {}) };
+                    state.examDetails = { ...(state.examDetails || {}) };
+                    delete state.examResults.A1;
+                    delete state.examDetails.A1;
+                    exam = makeExam();
+                    finishExam(true);
+                    timeoutResult = {
+                        writingCleared: state.examWriting.A1 === '',
+                        writeScore: state.examDetails.A1.writeScore,
+                        timedOut: state.examDetails.A1.timedOut
+                    };
+
+                    state.examResults.A1 = 90;
+                    state.examDetails.A1 = { ...state.examDetails.A1, pct: 90, writeScore: 88 };
+                    exam = makeExam();
+                    finishExam(false);
+                    bestResult = {
+                        score: state.examResults.A1,
+                        detailScore: state.examDetails.A1.pct,
+                        writeScore: state.examDetails.A1.writeScore
+                    };
+                } finally {
+                    stopExamTimer();
+                    state = savedState;
+                    exam = savedExam;
+                    save();
+                    if (exam) renderExam();
+                    else renderExams();
+                }
+                return { timeoutResult, bestResult, repeatedScore: repeatedWriting.score,
+                    fillerScore: fillerWriting.score, normalScore: normalWriting.score };
+            }"""
+        )
+        check(
+            "Issue 7: Timeout verwirft alte Schreibantwort; schlechtere Wiederholung erhält den Bestwert",
+            exam_safety["timeoutResult"] == {"writingCleared": True, "writeScore": 0, "timedOut": True}
+            and exam_safety["bestResult"] == {"score": 90, "detailScore": 90, "writeScore": 88},
+            str(exam_safety),
+        )
+        check(
+            "Issue 7: Wiederholungen und Fülltext erhalten keine gute Schreibwertung",
+            exam_safety["repeatedScore"] <= 50
+            and exam_safety["fillerScore"] <= 50
+            and exam_safety["normalScore"] >= 70,
+            str(exam_safety),
+        )
+
         # 102: Sound-Effekte & Haptik in Einstellungen (IndexedDB)
         page.click('nav.nav button[data-tab="more"]')
         page.click('button[data-go-tab="settings"]')
