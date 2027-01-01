@@ -658,6 +658,13 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 const updateShownAfterLeavingHome =
                     !pendingSwToast && !!document.querySelector('#swToast');
                 const queuedToast = document.querySelector('#swToast');
+                const actionButton = queuedToast && queuedToast.querySelector('button');
+                const toastRect = queuedToast && queuedToast.getBoundingClientRect();
+                const actionRect = actionButton && actionButton.getBoundingClientRect();
+                const updateToastFits = !!toastRect && !!actionRect
+                    && toastRect.left >= 0
+                    && toastRect.right <= innerWidth
+                    && actionRect.right <= toastRect.right;
                 if (queuedToast) removeSwToast(queuedToast);
                 tab = 'home';
                 render();
@@ -672,7 +679,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     noticeAfter,
                     toastGone,
                     updateDeferred,
-                    updateShownAfterLeavingHome
+                    updateShownAfterLeavingHome,
+                    updateToastFits
                 };
             }"""
         )
@@ -688,8 +696,28 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             and toast_notice["noticeAfter"]
             and toast_notice["toastGone"]
             and toast_notice["updateDeferred"]
-            and toast_notice["updateShownAfterLeavingHome"],
+            and toast_notice["updateShownAfterLeavingHome"]
+            and toast_notice["updateToastFits"],
             str(toast_notice),
+        )
+
+        holiday_window = page.evaluate(
+            """() => ({
+                jan1: todayJpHoliday(new Date(2027, 0, 1))?.id,
+                jan2: todayJpHoliday(new Date(2027, 0, 2))?.id,
+                jan3: todayJpHoliday(new Date(2027, 0, 3))?.id,
+                jan4: todayJpHoliday(new Date(2027, 0, 4))?.id || null
+            })"""
+        )
+        check(
+            "Shōgatsu-Theme ist absichtlich vom 1. bis 3. Januar aktiv",
+            holiday_window == {
+                "jan1": "hol-shogatsu",
+                "jan2": "hol-shogatsu",
+                "jan3": "hol-shogatsu",
+                "jan4": None,
+            },
+            str(holiday_window),
         )
 
         speech_security = page.evaluate(
