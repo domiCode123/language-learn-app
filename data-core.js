@@ -700,6 +700,24 @@ B2-Ziel|めいりょうな 議論|ちがう いけんを ぶつけあう ばあ�
 B2-Ziel|しごとの これから|でじたるかや じどうかが すすんでも、あいてへの きょうかんや たいわ、そして そうぞうてきな 課題解決の 価値は かわりません。ぎじゅつを どうぐとして いかしながら、にんげんらしい はたらきかたを つくりあげることが もとめられます。|Was bleibt trotz Automatisierung wertvoll?|Empathie, Dialog und kreatives Problemlösen;Nur monotone Routine;Ablehnung aller Technik|0
 `.trim();
 for(const l of extraStoriesRaw.split('\n')){const p=l.split('|');if(p.length!==6)continue;const opts=p[4].split(';');stories.push([p[0],p[1],p[2],p[3],opts,opts[Number(p[5])]])}
+// Die Lesetextantworten werden einmal beim Laden deterministisch gemischt.
+// Dieselbe Permutation wird auf die englischen Optionen angewandt, damit
+// Fragetext und Antwortindex in beiden Sprachen weiterhin zusammenpassen.
+for(let i=0;i<stories.length;i++){
+ const t=stories[i],opts=t[4],correctIndex=opts.indexOf(t[5]);
+ if(opts.length<2||correctIndex<0)continue;
+ const permutation=opts.map((_,index)=>index);
+ let seed=(i+1)*9301+49297;
+ for(let j=permutation.length-1;j>0;j--){
+  seed=(seed*49297+9301)%233280;
+  const k=seed%(j+1);
+  [permutation[j],permutation[k]]=[permutation[k],permutation[j]];
+ }
+ t[4]=permutation.map(index=>opts[index]);
+ t[5]=t[4][permutation.indexOf(correctIndex)];
+ const en=window.NIHONGO_EN_STORIES&&window.NIHONGO_EN_STORIES[i];
+ if(en&&Array.isArray(en[1])&&en[1].length===opts.length)en[1]=permutation.map(index=>en[1][index]);
+}
 // Vokabel-Index & interaktive Satzanalyse (Punkte 22 & 23), lazy aufgebaut aus dem 5.000-Wörter-Bestand.
 let _vocabIdx=null;
 function vocabIndex(){if(_vocabIdx)return _vocabIdx;const seen=new Map();for(const u of units){if(u.id==='hira'||u.id==='kata')continue;for(let i=0;i<u.items.length;i++){const it=u.items[i],jp=it[0];if(!jp||jp.length<2||jp.includes(' '))continue;if(!seen.has(jp))seen.set(jp,{jp,de:it[1],rom:it[2],lvl:wordLevel(u,i)})}}_vocabIdx=[...seen.values()].sort((a,b)=>b.jp.length-a.jp.length);return _vocabIdx}
