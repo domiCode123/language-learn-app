@@ -319,6 +319,9 @@ header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mix-sum-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);font-size:14px}
 /* Praxis-Hub Grouping, Favorites & Recent */
 .prac-toolbar{display:flex;gap:8px;align-items:center}
+.prac-toolbar .cat-search{min-width:0}
+.home-holiday-banner{padding:12px 14px;border:1.5px solid var(--accent)}
+.home-holiday-banner p{font-size:13px;line-height:1.45;margin:6px 0 0}
 .prac-quick{padding:12px 14px}
 .prac-quick-lbl{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
 .quick-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -334,6 +337,11 @@ details[open]>.prac-group-sum .prac-chev,details.cat-group[open]>summary .prac-c
 .hub-row .hub-item{flex:1;min-width:0;padding:12px;min-height:66px;box-shadow:none}
 .hub-fav{flex:0 0 42px;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft);color:var(--muted);font-size:18px;display:grid;place-items:center;padding:0}
 .hub-fav.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+@media(max-width:430px){
+  .prac-toolbar{flex-wrap:nowrap}
+  .prac-toolbar .cat-search{flex:1 1 0!important}
+  .home-holiday-banner p{font-size:12.5px}
+}
 /* Global Quick Search Modal */
 .gs-card{max-width:480px;max-height:84dvh;display:flex;flex-direction:column}
 .gs-results{overflow-y:auto;max-height:60dvh;padding-right:2px}

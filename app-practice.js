@@ -129,7 +129,7 @@ function backupFilename(){const d=new Date(),p=n=>String(n).padStart(2,'0');retu
 function buildBackupBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}
 function formatBackupDate(iso){if(!iso)return tr("ui.bf1e2a0ed9fc");try{const d=new Date(iso);return d.toLocaleString(isEn()?'en-US':'de-DE',{dateStyle:'medium',timeStyle:'short'})}catch{return iso}}
 function downloadBackup(silent=false){try{const blob=buildBackupBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=backupFilename();a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;if(!silent){state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil=''}persistStateSnapshot(state,true,false);if(!silent){const el=$('#backupStatus');if(el)el.innerHTML=`<b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove()}}catch(err){if(!silent)alert(tr("ui.6c9573b97190")+err.message)}}
-async function shareOrDownloadBackup(){const blob=buildBackupBlob(),name=backupFilename();try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Nihongo Backup',text:tr("ui.f188894e3649")});dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil='';await persistStateSnapshot(state,true,false);const el=$('#backupStatus');if(el)el.innerHTML=`<b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove();return}}catch(e){if(e&&e.name==='AbortError')return}downloadBackup(false)}
+async function shareOrDownloadBackup(){const blob=buildBackupBlob(),name=backupFilename();try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:tr("ui.backup.shareTitle"),text:tr("ui.f188894e3649")});dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil='';await persistStateSnapshot(state,true,false);const el=$('#backupStatus');if(el)el.innerHTML=`<b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove();return}}catch(e){if(e&&e.name==='AbortError')return}downloadBackup(false)}
 function addDaysKey(n){const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function backupReminderInfo(){
  const limit=Number(state.backupRemindDays??14);
@@ -616,7 +616,7 @@ const sentenceExercises=[
 {level:'A1',prompt:deText("de.e138228f32a4"),promptEn:enText("en.47f3fbc5d1f1"),parts:['いえに','ねこが','います。']},
 {level:'A1',prompt:deText("de.064cb018d369"),promptEn:enText("en.802ff8d50f77"),parts:['すーぱーで','りんごを','かいます。']},
 {level:'A1',prompt:deText("de.0d9a1bdcb381"),promptEn:enText("en.6abc5354a1e0"),parts:['といれは','どこ','ですか。']},
-{level:'A1',prompt:'Wie viel kostet diese Tasche?',promptEn:enText("en.d3ece2a713b3"),parts:['この','かばんは','いくら','ですか。']},
+{level:'A1',prompt:deText("de.issue19.sentence.bagCost"),promptEn:enText("en.d3ece2a713b3"),parts:['この','かばんは','いくら','ですか。']},
 {level:'A1',prompt:deText("de.48d05119237b"),promptEn:enText("en.dae1c5891221"),parts:['この','みずを','ください。']},
 {level:'A1',prompt:deText("de.a43948b0dabb"),promptEn:enText("en.7faf45824768"),parts:['にほんごを','すこし','はなします。']},
 {level:'A1',prompt:deText("de.d8e5c7c0a000"),promptEn:enText("en.1d03c3da7a2a"),parts:['えいごは','わかりません。']},
@@ -661,7 +661,7 @@ const sentenceExercises=[
 {level:'A2',prompt:deText("de.86afefe61cf8"),promptEn:enText("en.87a520d1db30"),parts:['みずを','もう','いっぱい','ください。']},
 {level:'A2',prompt:deText("de.d60bb1ef37f5"),promptEn:enText("en.99b4c9550070"),parts:['いえに','かえった','とき、','りょうりしました。']},
 {level:'A2',prompt:deText("de.972d384b4445"),promptEn:enText("en.9eff467f8845"),parts:['よめますが、','まだ','よく','はなせません。']},
-{level:'A2',prompt:'Mein Freund hat mir dieses Buch geliehen.',promptEn:enText("en.58adbc5ee514"),parts:['ともだちが','この','ほんを','かしてくれました。']},
+{level:'A2',prompt:deText("de.issue19.sentence.friendLentBook"),promptEn:enText("en.58adbc5ee514"),parts:['ともだちが','この','ほんを','かしてくれました。']},
 {level:'A2',prompt:deText("de.dc7c2bf906d6"),promptEn:enText("en.8a28fa1ab97c"),parts:['いちねんまえから','にほんごを','べんきょうして','います。']},
 {level:'A2',prompt:deText("de.428f4e17583e"),promptEn:enText("en.20072e95be93"),parts:['えきで','かれを','まちましょう。']},
 {level:'B1',prompt:deText("de.4e2ab4319467"),promptEn:enText("en.371f6d5bbd19"),parts:['この ことばについて','せつめいします。']},
@@ -685,7 +685,7 @@ const sentenceExercises=[
 {level:'B1',prompt:deText("de.e8016b44ad97"),promptEn:enText("en.377f12a1e2bd"),parts:['やさいが','きらいな','わけでは','ありません。']},
 {level:'B1',prompt:deText("de.04acbc1117a8"),promptEn:enText("en.338bee6313b7"),parts:['いまから','めーるを','かく','ところです。']},
 {level:'B1',prompt:deText("de.11df8afb9266"),promptEn:enText("en.dbdb88bd2168"),parts:['ひっこしてから','つうきんが','みじかく','なりました。']},
-{level:'B1',prompt:'Falls etwas passiert, sag mir sofort Bescheid.',promptEn:enText("en.3d30418df9b0"),parts:['なにか','あったら','すぐに','れんらくして','ください。']},
+{level:'B1',prompt:deText("de.issue19.sentence.contactImmediately"),promptEn:enText("en.3d30418df9b0"),parts:['なにか','あったら','すぐに','れんらくして','ください。']},
 {level:'B1',prompt:deText("de.49e0bc31a7de"),promptEn:enText("en.fb649c30c2bd"),parts:['おかいけいは','げんきんで','はらう','つもりです。']},
 {level:'B1',prompt:deText("de.e40120d45905"),promptEn:enText("en.9d0f12b80828"),parts:['もう','いちど','かくにんして','いただけますか。']},
 {level:'B1',prompt:deText("de.59489f5f52d9"),promptEn:enText("en.9276cd123ade"),parts:['この','みせは','やすいだけでなく','おいしいです。']},
@@ -861,18 +861,18 @@ function renderShadowingPractice(){
 }
 // Hörverständnis-Aufgaben (A1–B2): [id, level, title, jpText, deTranslation, question, options, correctIndex]
 const listeningTasks=[
- ['l_a1_1','A1',deText("de.0de264ae5401"),'おはようございます。いま はちじです。きょうは がっこうへ いきます。',deText("de.00bc9c19edcb"),deText("de.73cd29ded00f"),['Sieben Uhr','Acht Uhr','Neun Uhr','Zehn Uhr'],1],
- ['l_a1_2','A1',deText("de.6ba51535efd7"),'すみません、おちゃを ください。それから、あまい けーきも ひとつ おねがいします。',deText("de.6a35abaa09a8"),deText("de.c0a1d8d77fe1"),['Kaffee',deText("de.f9d96ea6c488"),deText("de.ff826843ffb4"),deText("de.ac2ceb7a01dd")],2],
- ['l_a1_3','A1','Familie','これは わたしの かぞくです。ちちは いしゃです。ははは せんせいです。',deText("de.6a970c974e38"),'Welchen Beruf hat die Mutter?',[deText("de.f2ac44d05d27"),'Lehrkraft',deText("de.92b7ef5258cd"),'Ingenieurin'],1],
- ['l_a2_1','A2','Am Bahnhof','つぎの でんしゃは さんばんせんから でます。とうきょうゆきは じゅうごふんに はっしゃします。',deText("de.a74b501a94b7"),deText("de.56a8756e2662"),['Gleis 1','Gleis 2','Gleis 3','Gleis 4'],2],
- ['l_a2_2','A2','Wochenendplan','あしたは あめかもしれません。ですから、こうえんへ いかないで、いえで えいがを みます。',deText("de.5b45255e9c1b"),'Was macht die Person morgen voraussichtlich?',[deText("de.466995fe641b"),deText("de.180717e92e38"),'Einkaufen fahren','Arbeiten'],1],
- ['l_a2_3','A2',deText("de.60c0db3b519b"),'この あおい かばんは いくらですか。さんぜんえん です。じゃ、それを ください。',deText("de.2735c21864fb"),'Wie viel kostet die blaue Tasche?',['1.000 Yen','2.000 Yen','3.000 Yen','5.000 Yen'],2],
- ['l_b1_1','B1',deText("de.c9aa34486673"),'すみません、あしたの かいぎですが、ごぜん じゅうじから ごご にじに かわりました。しりょうは まえの ひまでに おくってください。',deText("de.2eea0f5e91d0"),deText("de.33eeb6cb39b3"),['10 Uhr vormittags','12 Uhr mittags','14 Uhr nachmittags','16 Uhr nachmittags'],2],
- ['l_b1_2','B1','Arztpraxis','あしたは げつようびですが、びょういんは やすみです。かようびの あさ くじから うけつけを はじめます。',deText("de.df289a2c271c"),deText("de.450520e4b77f"),['Montag um 9 Uhr','Dienstag um 9 Uhr','Dienstag um 14 Uhr','Mittwoch um 8 Uhr'],1],
- ['l_b1_3','B1','Wetterbericht','きょうの ごごは かぜが つよくなり、よるには あめが ふるでしょう。でかける ときは かさを わすれないでください。',deText("de.c09f88fed765"),deText("de.5744b722520e"),['Sonnencreme mitzunehmen','Warme Schuhe anzuziehen',deText("de.776485144a82"),deText("de.9c8be13558d6")],2],
- ['l_b2_1','B2','Unternehmensmeldung','きぎょうの しゅうえきは さくねんに くらべて ぞうかしましたが、ざいりょうひの じょうしょうにより りえきりつは ていかしました。',deText("de.cc832f2a518d"),deText("de.e2c0f12e93fc"),['Wegen geringerer Nachfrage','Wegen steigender Materialkosten','Wegen neuer Steuern','Wegen fehlender Mitarbeiter'],1],
- ['l_b2_2','B2','Energiepolitik','せいふは さいせいかのうえねるぎーの きょうきゅうを かくだいする ほうしんを しめし、たいようこうはつでんと ふうりょくはつでんへの とうしを ふやす よていです。',deText("de.11386a857ed5"),deText("de.4232e6b69047"),['Kohleimporte',deText("de.4ac5c679df79"),'Strompreise','Die Zahl neuer Autobahnen'],1],
- ['l_b2_3','B2','Gesundheitsversorgung','ちいきいりょうの じんざいぶそくを かいぜんするため、びょういんは よぼういがくの けんしゅうと でーたぶんせきの かつようを すすめている。',deText("de.b18de924cefc"),deText("de.8e23b5dfb26e"),[deText("de.71d939aa653d"),deText("de.42127a001915"),deText("de.6c8f590e840c"),deText("de.1b3ff28a3cac")],1]
+ ['l_a1_1','A1',null,'おはようございます。いま はちじです。きょうは がっこうへ いきます。',null,null,null,1],
+ ['l_a1_2','A1',null,'すみません、おちゃを ください。それから、あまい けーきも ひとつ おねがいします。',null,null,null,2],
+ ['l_a1_3','A1',null,'これは わたしの かぞくです。ちちは いしゃです。ははは せんせいです。',null,null,null,1],
+ ['l_a2_1','A2',null,'つぎの でんしゃは さんばんせんから でます。とうきょうゆきは じゅうごふんに はっしゃします。',null,null,null,2],
+ ['l_a2_2','A2',null,'あしたは あめかもしれません。ですから、こうえんへ いかないで、いえで えいがを みます。',null,null,null,1],
+ ['l_a2_3','A2',null,'この あおい かばんは いくらですか。さんぜんえん です。じゃ、それを ください。',null,null,null,2],
+ ['l_b1_1','B1',null,'すみません、あしたの かいぎですが、ごぜん じゅうじから ごご にじに かわりました。しりょうは まえの ひまでに おくってください。',null,null,null,2],
+ ['l_b1_2','B1',null,'あしたは げつようびですが、びょういんは やすみです。かようびの あさ くじから うけつけを はじめます。',null,null,null,1],
+ ['l_b1_3','B1',null,'きょうの ごごは かぜが つよくなり、よるには あめが ふるでしょう。でかける ときは かさを わすれないでください。',null,null,null,2],
+ ['l_b2_1','B2',null,'きぎょうの しゅうえきは さくねんに くらべて ぞうかしましたが、ざいりょうひの じょうしょうにより りえきりつは ていかしました。',null,null,null,1],
+ ['l_b2_2','B2',null,'せいふは さいせいかのうえねるぎーの きょうきゅうを かくだいする ほうしんを しめし、たいようこうはつでんと ふうりょくはつでんへの とうしを ふやす よていです。',null,null,null,1],
+ ['l_b2_3','B2',null,'ちいきいりょうの じんざいぶそくを かいぜんするため、びょういんは よぼういがくの けんしゅうと でーたぶんせきの かつようを すすめている。',null,null,null,1]
 ];
 let listeningComp=null;
 function startListeningComp(levelFilterVal=''){const en=listeningTasks.filter(t=>isLevelEnabled(t[1])),base=en.length?en:listeningTasks,lv=levelFilterVal&&base.some(t=>t[1]===levelFilterVal)?levelFilterVal:'',pool=base.filter(t=>!lv||t[1]===lv);listeningComp={level:lv,order:rand(pool),pos:0,score:0,played:false,showText:false,selected:null};renderListeningComp()}
@@ -2114,7 +2114,7 @@ function startTodayMix(minutes=5){
  // Phase 3: Hören
  const ltEn=listeningTasks.filter(lt=>isLevelEnabled(lt[1])),ltPool=ltEn.length?ltEn:listeningTasks;
  for(const lt of rand(ltPool).slice(0,Math.min(cfg.listen,ltPool.length))){
-  const localized=isEn()&&typeof listeningEn==='function'?listeningEn(lt):null;
+  const localized=typeof listeningEn==='function'?listeningEn(lt):null;
   const opts=localized?localized[3]:lt[6],ans=opts[lt[7]];
   steps.push({phase:'listen',kind:tr("ui.97e9d58f6709"),prompt:'🎧 '+(localized?localized[0]:lt[2]),sub:localized?localized[2]:lt[5],answer:ans,options:rand(opts),audio:lt[3],note:localized?localized[1]:lt[4]});
  }

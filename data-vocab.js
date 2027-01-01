@@ -611,7 +611,7 @@ function scenarioEn(sc){const m=window.NIHONGO_EN_SCENARIOS;if(isEn()&&m&&m[sc.i
 function dialogueEn(idx){const m=window.NIHONGO_EN_DIALOGUES;if(isEn()&&m&&m[idx])return m[idx];return null}
 function storyEn(i){const m=window.NIHONGO_EN_STORIES;if(isEn()&&m&&m[i])return m[i];return null}
 function writingEn(t){const m=window.NIHONGO_EN_WRITING;if(isEn()&&m&&m[t.id])return m[t.id];return null}
-function listeningEn(t){const m=window.NIHONGO_EN_LISTENING;if(isEn()&&m&&m[t[0]])return m[t[0]];return null}
+function listeningEn(t){const m=isEn()?window.NIHONGO_EN_LISTENING:window.NIHONGO_DE_LISTENING;if(m&&m[t[0]])return m[t[0]];return null}
 function wordMeaning(u,i){
  const k=itemId(u,i),o=vocabOverride(k);
  if(isEn()){

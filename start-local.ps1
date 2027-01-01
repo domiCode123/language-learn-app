@@ -45,9 +45,11 @@ try {
       $reqPath = $ctx.Request.Url.AbsolutePath.TrimStart('/')
       if ([string]::IsNullOrEmpty($reqPath)) { $reqPath = 'index.html' }
       $filePath = Join-Path $root $reqPath
-      $resolvedRoot = [System.IO.Path]::GetFullPath($root)
+      $resolvedRoot = [System.IO.Path]::GetFullPath($root).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
       $resolvedFile = [System.IO.Path]::GetFullPath($filePath)
-      if (-not $resolvedFile.StartsWith($resolvedRoot, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path $resolvedFile -PathType Leaf)) {
+      $rootPrefix = $resolvedRoot + [System.IO.Path]::DirectorySeparatorChar
+      $insideRoot = $resolvedFile.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)
+      if (-not $insideRoot -or -not (Test-Path $resolvedFile -PathType Leaf)) {
         $ctx.Response.StatusCode = 404
         continue
       }

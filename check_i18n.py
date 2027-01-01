@@ -50,7 +50,7 @@ def is_hard_ui_text(text):
         return False
     if re.fullmatch(r"(?:A[12]|B[12]|N[25]|N[34]|[0-9]\d*)(?:\s*[·/–-]\s*(?:A[12]|B[12]|N[25]|N[34]|[0-9]\d*|[✨🔥]))*", candidate):
         return False
-    if candidate in {"Hiragana", "Katakana"}:
+    if candidate in {"Hiragana", "Katakana"} or re.fullmatch(r"[a-z]+_[a-z0-9_]+", candidate):
         return False
     return bool(LATIN_TEXT_RE.search(candidate))
 
@@ -103,7 +103,21 @@ def direct_ui_data_literals(name, src):
     """Find direct strings in known UI metadata blocks."""
     hits = []
     blocks = []
+    def inspect_fields(variable, fields):
+        block = re.search(rf"const\s+{variable}\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+        if not block:
+            return
+        block_src, offset = block.group(1), block.start(1)
+        for field in fields:
+            for match in re.finditer(rf"""\b{field}\s*:\s*(['"])([^'"\n]+)\1""", block_src):
+                if is_hard_ui_text(match.group(2)):
+                    hits.append((offset + match.start(2), f"{field}={match.group(2)!r}"))
+        blocks.append((block_src, offset))
+
     if name == "app-ui.js":
+        inspect_fields("COLOR_THEMES", ("sub", "desc"))
+        inspect_fields("JP_HOLIDAYS", ("sub", "msg"))
+        inspect_fields("APP_ICON_PRESETS", ("nameDe", "nameEn", "subDe", "subEn"))
         block = re.search(r"const\s+TUTORIAL_STEPS\s*=\s*\[(.*?)\n\s*\];", src, re.S)
         if block:
             block_src, offset = block.group(1), block.start(1)
@@ -115,6 +129,7 @@ def direct_ui_data_literals(name, src):
                     hits.append((offset + match.start(3), match.group(3)))
             blocks.append((block_src, offset))
     if name == "app-games.js":
+        inspect_fields("DAILY_QUEST_POOL", ("title", "desc"))
         block = re.search(r"const\s+gCards\s*=\s*\[(.*?)\n\s*\];", src, re.S)
         if block:
             block_src, offset = block.group(1), block.start(1)
@@ -127,6 +142,19 @@ def direct_ui_data_literals(name, src):
                     hits.append((offset + match.start(2), match.group(2)))
                 if is_hard_ui_text(match.group(4)):
                     hits.append((offset + match.start(4), match.group(4)))
+            blocks.append((block_src, offset))
+    if name == "app-practice.js":
+        inspect_fields("sentenceExercises", ("prompt", "promptEn"))
+        block = re.search(r"const\s+listeningTasks\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+        if block:
+            block_src, offset = block.group(1), block.start(1)
+            for pos, value, covered in literals(block_src):
+                if covered or not is_hard_ui_text(value):
+                    continue
+                candidate = value.strip()
+                if re.fullmatch(r"[a-z]+_[a-z0-9_]+", candidate):
+                    continue
+                hits.append((offset + pos, value))
             blocks.append((block_src, offset))
     for block_src, offset in blocks:
         for match in re.finditer(r"<text\b[^>]*>([^<]*)</text>", block_src, re.I):
@@ -226,6 +254,14 @@ def static_check():
                 for lang in expected_langs:
                     if key not in locale_keys[lang]:
                         hits.append(f"{name}: {helper}({key!r}) fehlt in {lang}")
+        for field, key in re.findall(
+            r"""\b(nameKey|subKey|msgKey|titleKey)\s*:\s*['"]((?:ui|de|en|shell)\.[^'"]+)['"]""",
+            src,
+        ):
+            locale_refs.add((name, field, key))
+            for lang in ("de", "en"):
+                if key not in locale_keys[lang]:
+                    hits.append(f"{name}: {field}={key!r} fehlt in {lang}")
         for pos, text, ok in literals(src):
             if ok or not is_german(text):
                 continue
@@ -279,6 +315,7 @@ DATA_JS = r"""() => {
   list('Lesetexte',stories,w.NIHONGO_EN_STORIES,(x,i)=>i);
   list('Schreibaufgaben',writingTasks,w.NIHONGO_EN_WRITING,x=>x.id);
   list('Hoertests',listeningTasks,w.NIHONGO_EN_LISTENING,x=>x[0]);
+  list('Hoertests-DE',listeningTasks,w.NIHONGO_DE_LISTENING,x=>x[0]);
   list('Szenarien',MINI_SCENARIOS,w.NIHONGO_EN_SCENARIOS,x=>x.id);
   if(typeof RARE_BG_FX!=='undefined')RARE_BG_FX.forEach(x=>{if(!x[2])add('RARE_BG_FX',x[0])});
   if(typeof MEDIA_TIPS!=='undefined')MEDIA_TIPS.forEach(x=>{if(!x.tipEn)add('MEDIA_TIPS',x.title)});

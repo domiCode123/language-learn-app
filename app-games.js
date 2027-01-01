@@ -251,19 +251,19 @@ function renderTfSprint(){
 }
 // === Stufe 17: Tägliche Mini-Quests, Kana-Drill, Satz-Zerleger, Karaoke & 4 neue Mini-Games ===
 const DAILY_QUEST_POOL=[
- {id:'ans5',metric:'answers',target:5,xp:15,ico:'✅',title:deText("de.ab06b2d61a8f"),tab:'review'},
- {id:'game1',metric:'games',target:1,xp:15,ico:'🎮',title:'1 Mini-Game spielen',tab:'games'},
- {id:'drill1',metric:'drills',target:1,xp:15,ico:'🎯',title:deText("de.6984e694b939"),tab:'drills'},
- {id:'cards5',metric:'cards',target:5,xp:15,ico:'🃏',title:deText("de.e1f239b992b8"),tab:'flashcards'},
- {id:'read1',metric:'reading',target:1,xp:15,ico:'📖',title:deText("de.048054e19350"),tab:'reading'},
- {id:'dlg1',metric:'dialogue',target:1,xp:15,ico:'🗣️',title:'1 Dialog meistern',tab:'dialogue'}
+ {id:'ans5',metric:'answers',target:5,xp:15,ico:'✅',titleKey:'ui.dailyQuest.ans5',tab:'review'},
+ {id:'game1',metric:'games',target:1,xp:15,ico:'🎮',titleKey:'ui.dailyQuest.game1',tab:'games'},
+ {id:'drill1',metric:'drills',target:1,xp:15,ico:'🎯',titleKey:'ui.dailyQuest.drill1',tab:'drills'},
+ {id:'cards5',metric:'cards',target:5,xp:15,ico:'🃏',titleKey:'ui.dailyQuest.cards5',tab:'flashcards'},
+ {id:'read1',metric:'reading',target:1,xp:15,ico:'📖',titleKey:'ui.dailyQuest.read1',tab:'reading'},
+ {id:'dlg1',metric:'dialogue',target:1,xp:15,ico:'🗣️',titleKey:'ui.dailyQuest.dlg1',tab:'dialogue'}
 ];
 function dqHash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function dailyQuestDefs(d){const pool=DAILY_QUEST_POOL.slice(),out=[];let h=dqHash('dq-'+d);while(out.length<3&&pool.length){out.push(pool.splice(h%pool.length,1)[0]);h=Math.imul((h^0x9e3779b9)>>>0,16777619)>>>0}return out}
 function ensureDailyQuestDay(d){if(!state.dailyQuests||typeof state.dailyQuests!=='object')state.dailyQuests={};if(!state.dailyQuests[d]){state.dailyQuests[d]={progress:{},claimed:[],allClaimed:false};const ks=Object.keys(state.dailyQuests).sort();if(ks.length>14)for(const k of ks.slice(0,ks.length-14))delete state.dailyQuests[k]}return state.dailyQuests[d]}
 function todayDailyQuests(){const d=today(),rec=(state.dailyQuests||{})[d]||{progress:{},claimed:[],allClaimed:false};const items=dailyQuestDefs(d).map(q=>{const cur=Math.min(q.target,(rec.progress||{})[q.metric]||0);return{...q,cur,done:cur>=q.target}});const doneCount=items.filter(x=>x.done).length;return{day:d,items,doneCount,allDone:doneCount===items.length}}
 function bumpDailyQuest(metric,n=1){const d=today(),rec=ensureDailyQuestDay(d);rec.progress[metric]=(rec.progress[metric]||0)+n;let bonus=0,all=true;for(const q of dailyQuestDefs(d)){if((rec.progress[q.metric]||0)>=q.target){if(!rec.claimed.includes(q.id)){rec.claimed.push(q.id);state.xp+=q.xp;bonus+=q.xp}}else all=false}if(all&&!rec.allClaimed){rec.allClaimed=true;state.xp+=25;bonus+=25}if(bonus>0){state.dailyLog=state.dailyLog||{};const dl=state.dailyLog[d]||{answers:0,xp:0};dl.xp=(dl.xp||0)+bonus;state.dailyLog[d]=dl}}
-function renderDailyQuestsCardHtml(){const dq=todayDailyQuests(),enQ=(EN().quests)||{};return `<section id="dailyQuestsCard" class="card"><div class="row"><h3 style="margin:0">${tr("ui.7728d7a39ef6")}</h3><span class="pill">${dq.allDone?tr("ui.da80e883fd5a"):dq.doneCount+'/3'}</span></div><p class="muted" style="font-size:13px;margin:6px 0 0">${tr("ui.4e120555d4ef")}</p>${dq.items.map(q=>`<button type="button" class="quest-row${q.done?' done':''}" data-quest-tab="${q.tab}"><span>${q.ico} <b>${esc(isEn()?(enQ[q.id]||q.title):q.title)}</b></span><small class="muted" style="white-space:nowrap">${q.done?'✅':q.cur+'/'+q.target} · +${q.xp} XP</small></button>`).join('')}</section>`}
+function renderDailyQuestsCardHtml(){const dq=todayDailyQuests();return `<section id="dailyQuestsCard" class="card"><div class="row"><h3 style="margin:0">${tr("ui.7728d7a39ef6")}</h3><span class="pill">${dq.allDone?tr("ui.da80e883fd5a"):dq.doneCount+'/3'}</span></div><p class="muted" style="font-size:13px;margin:6px 0 0">${tr("ui.4e120555d4ef")}</p>${dq.items.map(q=>`<button type="button" class="quest-row${q.done?' done':''}" data-quest-tab="${q.tab}"><span>${q.ico} <b>${esc(tr(q.titleKey))}</b></span><small class="muted" style="white-space:nowrap">${q.done?'✅':q.cur+'/'+q.target} · +${q.xp} XP</small></button>`).join('')}</section>`}
 
 // Kana-Verwechslungs- & Lautlängen-Drill
 const KANA_CONF_CHARS=[
