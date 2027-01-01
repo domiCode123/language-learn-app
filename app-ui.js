@@ -571,33 +571,32 @@ function renderQrSvg(text,size=176){
  return `<svg id="appQrSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="${size}" height="${size}" role="img" aria-label="${tr("ui.363db153bccb")}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#fff"/>${rects}</svg>`;
 }
 const COLOR_THEMES=[
- {id:'sakura',ico:'🌸',name:'Sakura',sub:deText("de.4032f6485747"),c1:'#d6457b',c2:'#f48fb1'},
- {id:'matcha',ico:'🍵',name:'Matcha',sub:deText("de.cd1ebd456e43"),c1:'#357a52',c2:'#74b987'},
- {id:'indigo',ico:'🌊',name:'Aizome',sub:'Indigo',c1:'#3949ab',c2:'#64b5f6'},
- {id:'momiji',ico:'🍁',name:'Momiji',sub:'Herbstlaub',c1:'#c94a29',c2:'#f59e0b'},
- {id:'midnight',ico:'🌌',name:'Yozora',sub:'Nachthimmel',c1:'#0284c7',c2:'#38bdf8'},
- {id:'fuji',ico:'💜',name:'Fuji',sub:'Glyzinie',c1:'#6c4ed6',c2:'#e87fb0'},
- {id:'yuzu',ico:'🍋',name:'Yuzu',sub:'Zitrus-Gold',c1:'#b46d00',c2:'#eab308'},
- {id:'torii',ico:'⛩️',name:'Torii',sub:'Zinnoberrot',c1:'#c62828',c2:'#ef6c00'}
+ {id:'sakura',ico:'🌸',name:'Sakura',subKey:'ui.theme.sakura',c1:'#d6457b',c2:'#f48fb1'},
+ {id:'matcha',ico:'🍵',name:'Matcha',subKey:'ui.theme.matcha',c1:'#357a52',c2:'#74b987'},
+ {id:'indigo',ico:'🌊',name:'Aizome',subKey:'ui.theme.indigo',c1:'#3949ab',c2:'#64b5f6'},
+ {id:'momiji',ico:'🍁',name:'Momiji',subKey:'ui.theme.momiji',c1:'#c94a29',c2:'#f59e0b'},
+ {id:'midnight',ico:'🌌',name:'Yozora',subKey:'ui.theme.midnight',c1:'#0284c7',c2:'#38bdf8'},
+ {id:'fuji',ico:'💜',name:'Fuji',subKey:'ui.theme.fuji',c1:'#6c4ed6',c2:'#e87fb0'},
+ {id:'yuzu',ico:'🍋',name:'Yuzu',subKey:'ui.theme.yuzu',c1:'#b46d00',c2:'#eab308'},
+ {id:'torii',ico:'⛩️',name:'Torii',subKey:'ui.theme.torii',c1:'#c62828',c2:'#ef6c00'}
 ];
 const JP_HOLIDAYS=[
- {m:1,d:[1,2,3],id:'hol-shogatsu',ico:'🎍',name:'Shōgatsu',sub:'お正月 · Neujahr',c1:'#b91c1c',c2:'#d97706',msg:deText("de.c85e11dfb473")},
- {m:2,d:[3],id:'hol-setsubun',ico:'👹',name:'Setsubun',sub:deText("de.b8272391f212"),c1:'#312e81',c2:'#d97706',msg:deText("de.76e96f127617")},
- {m:3,d:[3],id:'hol-hinamatsuri',ico:'🎎',name:'Hinamatsuri',sub:deText("de.4b04ec6231e4"),c1:'#e11d74',c2:'#10b981',msg:deText("de.f263fc5738d5")},
- {m:5,d:[5],id:'hol-kodomo',ico:'🎏',name:'Kodomo no Hi',sub:'こどもの日 · Kindertag',c1:'#1d4ed8',c2:'#7c3aed',msg:deText("de.222e1a65b81b")},
- {m:7,d:[7],id:'hol-tanabata',ico:'🎋',name:'Tanabata',sub:'七夕 · Sternenfest',c1:'#6d28d9',c2:'#eab308',msg:deText("de.f63b9a7c4c54")},
- {m:8,d:[13,14,15],id:'hol-obon',ico:'🏮',name:'Obon',sub:'お盆 · Laternenfest',c1:'#c2410c',c2:'#3b82f6',msg:deText("de.b4f261522482")},
- {m:9,d:[15],id:'hol-tsukimi',ico:'🌕',name:'Tsukimi',sub:'お月見 · Mondfest',c1:'#4338ca',c2:'#eab308',msg:deText("de.2f6a5c20fd0c")},
- {m:11,d:[3],id:'hol-bunka',ico:'🏛️',name:'Bunka no Hi',sub:deText("de.b7bb9da4d0ab"),c1:'#991b1b',c2:'#b45309',msg:deText("de.8d0f7030544a")},
- {m:12,d:[24,25],id:'hol-kurisumasu',ico:'🎄',name:'Kurisumasu',sub:'クリスマス · Winterlichter',c1:'#b91c1c',c2:'#15803d',msg:deText("de.4b1b972ff2c4")},
- {m:12,d:[31],id:'hol-omisoka',ico:'🔔',name:'Ōmisoka',sub:'大晦日 · Silvester',c1:'#374151',c2:'#ca8a04',msg:deText("de.fd79210e48f4")}
+ {m:1,d:[1,2,3],id:'hol-shogatsu',ico:'🎍',name:'Shōgatsu',subKey:'ui.holiday.shogatsu.subtitle',msgKey:'ui.holiday.shogatsu.message',c1:'#b91c1c',c2:'#d97706'},
+ {m:2,d:[3],id:'hol-setsubun',ico:'👹',name:'Setsubun',subKey:'ui.holiday.setsubun.subtitle',msgKey:'ui.holiday.setsubun.message',c1:'#312e81',c2:'#d97706'},
+ {m:3,d:[3],id:'hol-hinamatsuri',ico:'🎎',name:'Hinamatsuri',subKey:'ui.holiday.hinamatsuri.subtitle',msgKey:'ui.holiday.hinamatsuri.message',c1:'#e11d74',c2:'#10b981'},
+ {m:5,d:[5],id:'hol-kodomo',ico:'🎏',name:'Kodomo no Hi',subKey:'ui.holiday.kodomo.subtitle',msgKey:'ui.holiday.kodomo.message',c1:'#1d4ed8',c2:'#7c3aed'},
+ {m:7,d:[7],id:'hol-tanabata',ico:'🎋',name:'Tanabata',subKey:'ui.holiday.tanabata.subtitle',msgKey:'ui.holiday.tanabata.message',c1:'#6d28d9',c2:'#eab308'},
+ {m:8,d:[13,14,15],id:'hol-obon',ico:'🏮',name:'Obon',subKey:'ui.holiday.obon.subtitle',msgKey:'ui.holiday.obon.message',c1:'#c2410c',c2:'#3b82f6'},
+ {m:9,d:[15],id:'hol-tsukimi',ico:'🌕',name:'Tsukimi',subKey:'ui.holiday.tsukimi.subtitle',msgKey:'ui.holiday.tsukimi.message',c1:'#4338ca',c2:'#eab308'},
+ {m:11,d:[3],id:'hol-bunka',ico:'🏛️',name:'Bunka no Hi',subKey:'ui.holiday.bunka.subtitle',msgKey:'ui.holiday.bunka.message',c1:'#991b1b',c2:'#b45309'},
+ {m:12,d:[24,25],id:'hol-kurisumasu',ico:'🎄',name:'Kurisumasu',subKey:'ui.holiday.kurisumasu.subtitle',msgKey:'ui.holiday.kurisumasu.message',c1:'#b91c1c',c2:'#15803d'},
+ {m:12,d:[31],id:'hol-omisoka',ico:'🔔',name:'Ōmisoka',subKey:'ui.holiday.omisoka.subtitle',msgKey:'ui.holiday.omisoka.message',c1:'#374151',c2:'#ca8a04'}
 ];
 let _devHolidayId='';
 function todayJpHoliday(dt=new Date()){if(_devHolidayId)return JP_HOLIDAYS.find(h=>h.id===_devHolidayId)||null;const m=dt.getMonth()+1,d=dt.getDate();return JP_HOLIDAYS.find(h=>h.m===m&&h.d.includes(d))||null}
 function ownedBaseThemes(){
- const enT=(EN().themes)||{};
- const list=COLOR_THEMES.map(t=>isEn()&&enT[t.id]?{...t,sub:enT[t.id]}:t);
- if(state.neonUnlocked)list.push({id:'neon',ico:'🏮',name:'Neon Tokyo',sub:isEn()?(enT.neon||'Secret'):'Geheim',c1:'#ff2e93',c2:'#00e5ff'});
+ const list=COLOR_THEMES.map(t=>({...t,sub:tr(t.subKey)}));
+ if(state.neonUnlocked)list.push({id:'neon',ico:'🏮',name:'Neon Tokyo',sub:tr("ui.theme.neon"),c1:'#ff2e93',c2:'#00e5ff'});
  return list;
 }
 function isValidUserTheme(id){return id==='random'||ownedBaseThemes().some(t=>t.id===id)}
@@ -611,12 +610,11 @@ function pickDailyRandomTheme(forceNew=false){
 }
 function effectiveColorThemeId(){return state.colorTheme==='random'?pickDailyRandomTheme():(state.colorTheme||'sakura')}
 function availableColorThemes(){
- const enT=(EN().themes)||{},enH=(EN().holidays)||{};
  const list=ownedBaseThemes();
  const rndCur=state.colorTheme==='random'?ownedBaseThemes().find(x=>x.id===state.randomThemeId):null;
- list.push({id:'random',ico:'🎲',name:isEn()?(enT.randomName||'Daily Random'):deText("de.8eb500139f84"),sub:rndCur?(isEn()?`Today: ${rndCur.name}`:`Heute: ${rndCur.name}`):(isEn()?(enT.random||'New theme each day'):deText("de.3c2b491f2832")),c1:rndCur?rndCur.c1:'#d6457b',c2:rndCur?rndCur.c2:'#3949ab'});
+ list.push({id:'random',ico:'🎲',name:tr("ui.theme.randomName"),sub:rndCur?tr("ui.theme.randomToday",[rndCur.name],[rndCur.name]):tr("ui.theme.random"),c1:rndCur?rndCur.c1:'#d6457b',c2:rndCur?rndCur.c2:'#3949ab'});
  const hol=todayJpHoliday();
- if(hol){const eh=isEn()&&enH[hol.id];list.unshift({id:hol.id,ico:hol.ico,name:hol.name,sub:eh?eh[0]:hol.sub,c1:hol.c1,c2:hol.c2})}
+ if(hol)list.unshift({id:hol.id,ico:hol.ico,name:hol.name,sub:tr(hol.subKey),c1:hol.c1,c2:hol.c2});
  return list;
 }
 function timeGreeting(){
@@ -675,17 +673,34 @@ function unlockEasterEgg(id,msg,bonusXp=0){
  if(msg)showSwToast(isNew&&bonusXp?`${msg} (+${bonusXp} XP)`:msg,null,null,3600);
 }
 const APP_ICON_PRESETS=[
- {id:'default',nameDe:'Standard',nameEn:enText("en.808d7dca8a74"),subDe:'Lila → Rosa',subEn:enText("en.7e180516b897"),c1:'#7456d8',c2:'#9b78ea',c3:'#f38ab6',soft:false},
- {id:'pastelPink',nameDe:'Pastell-Rosa',nameEn:enText("en.ec40557218ab"),subDe:'#f6bfca · 3D-Schatten',subEn:enText("en.6611b76ce2dc"),c1:'#f6bfca',c2:'#f6bfca',c3:'#f2b3c0',soft:true},
- {id:'sakura',nameDe:'Sakura',nameEn:enText("en.88e683972915"),subDe:deText("de.4032f6485747"),subEn:enText("en.514f178853b1"),c1:'#d6457b',c2:'#e86c9a',c3:'#f48fb1',soft:false},
- {id:'matcha',nameDe:'Matcha',nameEn:enText("en.317a962c8afe"),subDe:deText("de.cd1ebd456e43"),subEn:enText("en.e66502703b4e"),c1:'#357a52',c2:'#559c6d',c3:'#74b987',soft:false},
- {id:'lavender',nameDe:'Lavendel',nameEn:enText("en.75c88f3a0072"),subDe:'Sanftes Lila',subEn:enText("en.39494dda4b0e"),c1:'#cbbef6',c2:'#c1b1f4',c3:'#b39ef0',soft:true},
- {id:'sky',nameDe:'Himmel',nameEn:enText("en.b3d97fd6dece"),subDe:'Pastell-Blau',subEn:enText("en.72da8490e595"),c1:'#a5d0fb',c2:'#91c4f9',c3:'#7ab6f6',soft:true},
- {id:'peach',nameDe:'Pfirsich',nameEn:enText("en.9d572da10245"),subDe:'Warmes Rosa',subEn:enText("en.3ff6e5c5aca7"),c1:'#fbc7b2',c2:'#f9b89f',c3:'#f6a68a',soft:true},
- {id:'midnight',nameDe:'Nacht',nameEn:enText("en.558287ddcc35"),subDe:'Dunkelblau',subEn:enText("en.53b754ad79e4"),c1:'#1e293b',c2:'#334155',c3:'#475569',soft:false},
- {id:'theme',nameDe:'Wie Farb-Theme',nameEn:enText("en.8668745e53ca"),subDe:'Dynamisch',subEn:enText("en.ceb739dfaa88"),c1:'#d6457b',c2:'#f48fb1',c3:'#f48fb1',soft:false},
- {id:'custom',nameDe:'Eigene Farbe',nameEn:enText("en.04644b6690e8"),subDe:deText("de.d4843919aaec"),subEn:enText("en.8c308bba3f38"),c1:'#f6bfca',c2:'#f6bfca',c3:'#f2b3c0',soft:true}
+ {id:'default',nameKey:'ui.icon.default.name',subKey:'ui.icon.default.subtitle',c1:'#7456d8',c2:'#9b78ea',c3:'#f38ab6',soft:false},
+ {id:'pastelPink',nameKey:'ui.icon.pastelPink.name',subKey:'ui.icon.pastelPink.subtitle',c1:'#f6bfca',c2:'#f6bfca',c3:'#f2b3c0',soft:true},
+ {id:'sakura',nameKey:'ui.icon.sakura.name',subKey:'ui.icon.sakura.subtitle',c1:'#d6457b',c2:'#e86c9a',c3:'#f48fb1',soft:false},
+ {id:'matcha',nameKey:'ui.icon.matcha.name',subKey:'ui.icon.matcha.subtitle',c1:'#357a52',c2:'#559c6d',c3:'#74b987',soft:false},
+ {id:'lavender',nameKey:'ui.icon.lavender.name',subKey:'ui.icon.lavender.subtitle',c1:'#cbbef6',c2:'#c1b1f4',c3:'#b39ef0',soft:true},
+ {id:'sky',nameKey:'ui.icon.sky.name',subKey:'ui.icon.sky.subtitle',c1:'#a5d0fb',c2:'#91c4f9',c3:'#7ab6f6',soft:true},
+ {id:'peach',nameKey:'ui.icon.peach.name',subKey:'ui.icon.peach.subtitle',c1:'#fbc7b2',c2:'#f9b89f',c3:'#f6a68a',soft:true},
+ {id:'midnight',nameKey:'ui.icon.midnight.name',subKey:'ui.icon.midnight.subtitle',c1:'#1e293b',c2:'#334155',c3:'#475569',soft:false},
+ {id:'theme',nameKey:'ui.icon.theme.name',subKey:'ui.icon.theme.subtitle',c1:'#d6457b',c2:'#f48fb1',c3:'#f48fb1',soft:false},
+ {id:'custom',nameKey:'ui.icon.custom.name',subKey:'ui.icon.custom.subtitle',c1:'#f6bfca',c2:'#f6bfca',c3:'#f2b3c0',soft:true}
 ];
+for(const item of COLOR_THEMES){
+ Object.defineProperty(item,'sub',{enumerable:true,get:()=>tr(item.subKey)});
+}
+for(const item of JP_HOLIDAYS){
+ Object.defineProperties(item,{
+  sub:{enumerable:true,get:()=>tr(item.subKey)},
+  msg:{enumerable:true,get:()=>tr(item.msgKey)}
+ });
+}
+for(const preset of APP_ICON_PRESETS){
+ Object.defineProperties(preset,{
+  nameDe:{enumerable:true,get:()=>deText(preset.nameKey)},
+  nameEn:{enumerable:true,get:()=>enText(preset.nameKey)},
+  subDe:{enumerable:true,get:()=>deText(preset.subKey)},
+  subEn:{enumerable:true,get:()=>enText(preset.subKey)}
+ });
+}
 let _lastAppIconKey='';
 const STATIC_APP_ICON_PRESETS=new Set(['pastelPink','sakura','matcha','lavender','sky','peach','midnight']);
 function staticAppIconPresetId(id=state.appIcon||'default'){
@@ -898,7 +913,9 @@ function renderHomeTab(hol) {
     const backupBanner = renderBackupReminderHtml();
     const installEnv = detectInstallEnv();
     const mobileInstallBanner = !isStandaloneMode()&&!state.installDismissed&&(installEnv.isIOS||installEnv.isAndroid)?renderHomeInstallBanner():'';
-    view.innerHTML = `<section class="card hero"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="homeLevelPill" type="button" class="pill" style="cursor:pointer">✨ Level ${level()}</button>${!isAllLevelsEnabled()?`<button id="homeActiveLevelsPill" type="button" class="pill" style="cursor:pointer;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent)">🎯 ${esc(activeLevelsLabel())}</button>`:''}</div><button id="homeCompactToggle" type="button" class="pill home-compact-btn${state.homeCompact?' on':''}" aria-pressed="${!!state.homeCompact}">${state.homeCompact?tr("ui.e41359efc013"):tr("ui.5d9343a359d4")}</button></div><h2 id="homeGreet" style="margin-top:12px;cursor:pointer">${timeGreeting()}</h2><p style="margin:4px 0 0">${tr("ui.01cdd77a0020")}</p><div class="stats"><div class="stat"><strong>${state.xp}</strong><small>XP</small></div><div class="stat"><strong>${activeStreak()} 🔥</strong><small>${tr("ui.d981bf7fdd61")}</small></div><div class="stat"><strong>${countDone()}/${totalItems()}</strong><small>${tr("ui.d7139a695ef0")}</small></div></div><p class="muted" style="font-size:12px;margin:2px 0 8px">🛡️ ${tr("ui.a9cf9790656b")}: ${state.streakFreezeWeek===isoWeekKey()?tr("ui.76c15da700cd"):tr("ui.cfa879507223")}</p><p class="muted">${tr("ui.2c79d4c8784b")} ${Math.round(countDone()/totalItems()*100)} %</p>${progress(countDone(),totalItems())}<button id="continue" class="btn wide">${tr("ui.9eecceb6dfbb")}</button><div class="mix-strip"><span class="mix-lbl">${tr("ui.e18d1ca1da42")}</span><button type="button" class="btn secondary mix-btn" data-mix-min="3">3 ${tr("ui.audit.minutes")}</button><button type="button" class="btn secondary mix-btn" data-mix-min="5">5 ${tr("ui.audit.minutes")}</button><button type="button" class="btn secondary mix-btn" data-mix-min="10">10 ${tr("ui.audit.minutes")}</button></div></section>${backupBanner||mobileInstallBanner||(hol?`<section id="jpHolidayBanner" class="card" style="padding:12px 14px;border:1.5px solid var(--accent)"><div class="row"><b>${hol.ico} ${esc(hol.name)}</b><span class="pill">${tr("ui.a5cbc8059086")}</span></div><p class="muted" style="font-size:13px;margin:6px 0 0">${esc(isEn()&&enH[hol.id]?enH[hol.id][1]:hol.msg)}</p></section>`:renderPriorityHomeBanner())}<section id="homeDailyGoalCard" class="card"><div class="row"><h3 style="margin:0">${tr("ui.e31f648c1077")}</h3><span class="pill">${tp.done?tr("ui.a2e601689687"):tp.count+'/'+tp.goal}</span></div>${progress(tp.count,tp.goal)}<p class="muted" style="font-size:13px;margin:6px 0 0">${tp.count} ${tr("ui.575747298c8d")} ${tp.goal} ${tr("ui.a119c4114ae5")} · ${tp.xp} XP · ${dueN} ${tr("ui.31873f58d53b")}</p>${dueN?`<button id="homeReview" class="btn secondary wide" style="margin-top:10px">🔁 ${dueN} ${tr("ui.d5d1dfb5898e")}</button>`:''}</section>${renderDailyQuestsCardHtml()}${(()=>{const sp=Object.entries(state.studyPlans||{}).find(([,v])=>v&&v.doneDays&&v.doneDays.length);if(!sp)return'';const pl=STUDY_PLANS.find(p=>p.id===sp[0]);if(!pl)return'';return `<section class="card" style="padding:12px 14px"><div class="row"><span>${pl.icon} <b>${esc(isEn()?pl.titleEn:pl.titleDe)}</b></span><span class="pill">${sp[1].doneDays.length}/${pl.days.length}</span></div><button id="homePlanBtn" type="button" class="btn secondary wide" style="margin-top:8px">🧭 ${tr("ui.8aa865e00b48")}</button></section>`})()}${homeExtraHtml}`;
+    const priorityBanner = backupBanner||mobileInstallBanner||renderPriorityHomeBanner();
+    const holidayBanner = hol&&!priorityBanner?`<section id="jpHolidayBanner" class="card home-holiday-banner"><div class="row"><b>${hol.ico} ${esc(hol.name)}</b><span class="pill">${tr("ui.a5cbc8059086")}</span></div><p class="muted">${esc(tr(hol.msgKey))}</p></section>`:'';
+    view.innerHTML = `<section class="card hero"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="homeLevelPill" type="button" class="pill" style="cursor:pointer">✨ Level ${level()}</button>${!isAllLevelsEnabled()?`<button id="homeActiveLevelsPill" type="button" class="pill" style="cursor:pointer;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent)">🎯 ${esc(activeLevelsLabel())}</button>`:''}</div><button id="homeCompactToggle" type="button" class="pill home-compact-btn${state.homeCompact?' on':''}" aria-pressed="${!!state.homeCompact}">${state.homeCompact?tr("ui.e41359efc013"):tr("ui.5d9343a359d4")}</button></div><h2 id="homeGreet" style="margin-top:12px;cursor:pointer">${timeGreeting()}</h2><p style="margin:4px 0 0">${tr("ui.01cdd77a0020")}</p><div class="stats"><div class="stat"><strong>${state.xp}</strong><small>XP</small></div><div class="stat"><strong>${activeStreak()} 🔥</strong><small>${tr("ui.d981bf7fdd61")}</small></div><div class="stat"><strong>${countDone()}/${totalItems()}</strong><small>${tr("ui.d7139a695ef0")}</small></div></div><p class="muted" style="font-size:12px;margin:2px 0 8px">🛡️ ${tr("ui.a9cf9790656b")}: ${state.streakFreezeWeek===isoWeekKey()?tr("ui.76c15da700cd"):tr("ui.cfa879507223")}</p><p class="muted">${tr("ui.2c79d4c8784b")} ${Math.round(countDone()/totalItems()*100)} %</p>${progress(countDone(),totalItems())}<button id="continue" class="btn wide">${tr("ui.9eecceb6dfbb")}</button><div class="mix-strip"><span class="mix-lbl">${tr("ui.e18d1ca1da42")}</span><button type="button" class="btn secondary mix-btn" data-mix-min="3">3 ${tr("ui.audit.minutes")}</button><button type="button" class="btn secondary mix-btn" data-mix-min="5">5 ${tr("ui.audit.minutes")}</button><button type="button" class="btn secondary mix-btn" data-mix-min="10">10 ${tr("ui.audit.minutes")}</button></div></section>${priorityBanner}<section id="homeDailyGoalCard" class="card"><div class="row"><h3 style="margin:0">${tr("ui.e31f648c1077")}</h3><span class="pill">${tp.done?tr("ui.a2e601689687"):tp.count+'/'+tp.goal}</span></div>${progress(tp.count,tp.goal)}<p class="muted" style="font-size:13px;margin:6px 0 0">${tp.count} ${tr("ui.575747298c8d")} ${tp.goal} ${tr("ui.a119c4114ae5")} · ${tp.xp} XP · ${dueN} ${tr("ui.31873f58d53b")}</p>${dueN?`<button id="homeReview" class="btn secondary wide" style="margin-top:10px">🔁 ${dueN} ${tr("ui.d5d1dfb5898e")}</button>`:''}</section>${renderDailyQuestsCardHtml()}${holidayBanner}${(()=>{const sp=Object.entries(state.studyPlans||{}).find(([,v])=>v&&v.doneDays&&v.doneDays.length);if(!sp)return'';const pl=STUDY_PLANS.find(p=>p.id===sp[0]);if(!pl)return'';return `<section class="card" style="padding:12px 14px"><div class="row"><span>${pl.icon} <b>${esc(isEn()?pl.titleEn:pl.titleDe)}</b></span><span class="pill">${sp[1].doneDays.length}/${pl.days.length}</span></div><button id="homePlanBtn" type="button" class="btn secondary wide" style="margin-top:8px">🧭 ${tr("ui.8aa865e00b48")}</button></section>`})()}${homeExtraHtml}`;
     if ($('#homeCompactToggle')) $('#homeCompactToggle').onclick = () => {
       state.homeCompact = !state.homeCompact;
       save();

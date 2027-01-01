@@ -120,6 +120,16 @@ def run_dev_server_abort_test() -> None:
     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://localhost:{port}/"
     ready = False
+    outside = tempfile.NamedTemporaryFile(
+        mode="w",
+        prefix=f"{ROOT.name}-path-boundary-",
+        suffix=".txt",
+        dir=ROOT.parent,
+        delete=False,
+        encoding="utf-8",
+    )
+    outside.write("private boundary probe")
+    outside.close()
     try:
         deadline = time.monotonic() + 12
         while time.monotonic() < deadline and proc.poll() is None:
@@ -131,6 +141,7 @@ def run_dev_server_abort_test() -> None:
             except Exception:
                 time.sleep(0.15)
         aborted = False
+        traversal_blocked = False
         if ready:
             client = socket.create_connection(("localhost", port), timeout=3)
             client.settimeout(3)
@@ -139,6 +150,27 @@ def run_dev_server_abort_test() -> None:
             client.close()
             time.sleep(0.25)
             aborted = True
+            probe = socket.create_connection(("localhost", port), timeout=3)
+            probe.settimeout(3)
+            probe.sendall(
+                (
+                    f"GET /..%2F{outside.name.replace(str(ROOT.parent) + os.sep, '')} "
+                    "HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+                ).encode("ascii")
+            )
+            response = b""
+            try:
+                while True:
+                    chunk = probe.recv(4096)
+                    if not chunk:
+                        break
+                    response += chunk
+            except socket.timeout:
+                pass
+            finally:
+                probe.close()
+            status_line = response.split(b"\r\n", 1)[0]
+            traversal_blocked = b"private boundary probe" not in response
         healthy = False
         if ready and proc.poll() is None:
             try:
@@ -148,8 +180,8 @@ def run_dev_server_abort_test() -> None:
                 healthy = False
         check(
             "start-local.ps1 uebersteht abgebrochenen Client",
-            ready and aborted and healthy and proc.poll() is None,
-            f"ready={ready}, aborted={aborted}, healthy={healthy}, alive={proc.poll() is None}",
+            ready and aborted and healthy and traversal_blocked and proc.poll() is None,
+            f"ready={ready}, aborted={aborted}, healthy={healthy}, traversal={traversal_blocked}, alive={proc.poll() is None}",
         )
     finally:
         if proc.poll() is None:
@@ -159,6 +191,10 @@ def run_dev_server_abort_test() -> None:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=5)
+        try:
+            Path(outside.name).unlink()
+        except FileNotFoundError:
+            pass
 
 
 def audit_controls(page) -> dict:
@@ -286,9 +322,25 @@ def run_static_checks() -> str | None:
     synthetic_game = """const gCards=[
       ['goTest','🎮','Hard title','Hard description',`score`]
      ];"""
+    synthetic_theme = """const COLOR_THEMES=[
+      {id:'test',name:'Aizome',sub:'Hard subtitle'}
+     ];"""
+    synthetic_quest = """const DAILY_QUEST_POOL=[
+      {id:'test',title:'Hard quest title'}
+     ];"""
+    synthetic_prompt = """const sentenceExercises=[
+      {level:'A1',prompt:'Hard German prompt',parts:['かな']}
+     ];"""
+    synthetic_listening = """const listeningTasks=[
+      ['listen_1','A1',null,'かな',null,null,['Hard listening option'],0]
+     ];"""
     checker_catches_samples = (
         bool(direct_ui_data_literals("app-ui.js", synthetic_tutorial))
         and bool(direct_ui_data_literals("app-games.js", synthetic_game))
+        and bool(direct_ui_data_literals("app-ui.js", synthetic_theme))
+        and bool(direct_ui_data_literals("app-games.js", synthetic_quest))
+        and bool(direct_ui_data_literals("app-practice.js", synthetic_prompt))
+        and bool(direct_ui_data_literals("app-practice.js", synthetic_listening))
         and bool(direct_language_pairs("app-ui.js", "const x=isEn()?'English label':'Deutsches Label'"))
         and bool(direct_ui_literals("const x='<svg><text>Hard SVG label</text></svg>'"))
     )
@@ -512,6 +564,9 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 ).length;
                 const result = {};
                 for (const lang of ['de', 'en']) {
+                    state.setupHintDismissed = false;
+                    state.installDismissed = false;
+                    state.tutorialSeen = false;
                     state.uiLang = lang;
                     syncStaticChromeLang();
                     _devHolidayId = 'hol-shogatsu';
@@ -520,10 +575,22 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     _devHolidayId = 'none';
                     render();
                     const withoutHoliday = bannerCount();
+                    state.setupHintDismissed = true;
+                    state.installDismissed = true;
+                    state.tutorialSeen = true;
+                    _devHolidayId = 'hol-shogatsu';
+                    render();
+                    const holidayOnlyOrder = {
+                        dailyGoalBeforeHoliday: !!document.querySelector('#homeDailyGoalCard') && !!document.querySelector('#jpHolidayBanner')
+                            && !!(document.querySelector('#homeDailyGoalCard').compareDocumentPosition(document.querySelector('#jpHolidayBanner')) & Node.DOCUMENT_POSITION_FOLLOWING),
+                        questsBeforeHoliday: !!document.querySelector('#dailyQuestsCard') && !!document.querySelector('#jpHolidayBanner')
+                            && !!(document.querySelector('#dailyQuestsCard').compareDocumentPosition(document.querySelector('#jpHolidayBanner')) & Node.DOCUMENT_POSITION_FOLLOWING)
+                    };
                     result[lang] = {
                         withHoliday,
                         withoutHoliday,
-                        continueVisible: document.querySelector('#continue').getBoundingClientRect().bottom <= innerHeight
+                        continueVisible: document.querySelector('#continue').getBoundingClientRect().bottom <= innerHeight,
+                        ...holidayOnlyOrder
                     };
                 }
                 Object.assign(state, {
@@ -544,6 +611,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 info["withHoliday"] == 1
                 and info["withoutHoliday"] == 1
                 and info["continueVisible"]
+                and info["dailyGoalBeforeHoliday"]
+                and info["questsBeforeHoliday"]
                 for info in first_start.values()
             ),
             str(first_start),
@@ -702,17 +771,48 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             not overflow_issues,
             str(overflow_issues) if overflow_issues else "OK",
         )
+        toolbar_issues = []
+        for hub_name, input_id, button_id in (
+            ("practice", "practiceFilter", "practiceToggleAll"),
+            ("more", "moreFilter", "moreToggleAll"),
+            ("games", "gamesFilter", "gamesToggleAll"),
+        ):
+            page.click(f'nav.nav button[data-tab="{"practice" if hub_name == "games" else hub_name}"]')
+            if hub_name == "games":
+                page.click('button[data-go-tab="games"]')
+            page.wait_for_selector(f"#{input_id}")
+            toolbar = page.evaluate(
+                """ids => {
+                    const input = document.querySelector('#' + ids[0]);
+                    const button = document.querySelector('#' + ids[1]);
+                    const ir = input.getBoundingClientRect(), br = button.getBoundingClientRect();
+                    return {
+                        inputWidth: ir.width,
+                        buttonWidth: br.width,
+                        overlap: ir.right > br.left + 1,
+                        overflow: document.documentElement.scrollWidth - innerWidth
+                    };
+                }""",
+                [input_id, button_id],
+            )
+            if toolbar["inputWidth"] < 190 or toolbar["overlap"] or toolbar["overflow"] > 1:
+                toolbar_issues.append(f"{hub_name}:{toolbar}")
+        check(
+            "Filter-Toolbar bleibt bei 390 px breit, getrennt und ohne Overflow",
+            not toolbar_issues,
+            str(toolbar_issues) if toolbar_issues else "OK",
+        )
 
         crawler_failures = []
         for hub_name in ["practice", "more"]:
-            page.evaluate("(name) => { tab=name; render(); }", hub_name)
+            page.click(f'nav.nav button[data-tab="{hub_name}"]')
             tool_ids = page.eval_on_selector_all(
                 "#view [data-go-tab]",
                 "els => [...new Set(els.map(el => el.dataset.goTab))]",
             )
             for tool_id in tool_ids:
                 try:
-                    page.evaluate("(name) => { tab=name; render(); }", hub_name)
+                    page.click(f'nav.nav button[data-tab="{hub_name}"]')
                     locator = page.locator(f'#view [data-go-tab="{tool_id}"]')
                     if locator.count() != 1:
                         crawler_failures.append(f"{hub_name}:{tool_id}:nicht eindeutig")
@@ -725,9 +825,58 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     crawler_failures.append(f"{hub_name}:{tool_id}:{str(exc).splitlines()[0][:80]}")
         page.evaluate("() => { stopGames(); selectedUnit=null; session=null; todayMixState=null; tab='home'; render(); }")
         check(
-            "Klick-Crawler erreicht zentrale Praxis- und Mehr-Tools",
+            "Sichtbarer Klick-Crawler erreicht zentrale Praxis- und Mehr-Tools",
             not crawler_failures,
             str(crawler_failures[:6]) if crawler_failures else "OK",
+        )
+
+        page.click('nav.nav button[data-tab="practice"]')
+        page.fill("#practiceFilter", "zzzz-kein-treffer")
+        practice_empty = page.locator("#view .empty").count() == 1
+        page.fill("#practiceFilter", "")
+        page.click('nav.nav button[data-tab="more"]')
+        page.fill("#moreFilter", "zzzz-kein-treffer")
+        more_empty = page.locator("#view .empty").count() == 1
+        page.fill("#moreFilter", "")
+        check(
+            "Praxis- und Mehr-Suche zeigen einen klaren leeren Zustand",
+            practice_empty and more_empty,
+            f"practice={practice_empty}, more={more_empty}",
+        )
+
+        page.evaluate(
+            """() => {
+                window.__issue19SpeechDescriptor = Object.getOwnPropertyDescriptor(window, 'SpeechRecognition');
+                function DeniedRecognition() { this.processLocally = false; }
+                DeniedRecognition.prototype.start = function () {
+                    setTimeout(() => this.onerror && this.onerror({error:'not-allowed'}), 0);
+                };
+                DeniedRecognition.prototype.stop = function () {};
+                Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: DeniedRecognition });
+            }"""
+        )
+        page.click('nav.nav button[data-tab="practice"]')
+        page.click('button[data-go-tab="shadowing"]')
+        page.click('button[data-sub-mode="speechCheck"]')
+        page.click("#scMicBtn")
+        page.wait_for_timeout(80)
+        mic_denied = (
+            page.locator("#scManualIn").is_enabled()
+            and len(page.locator("#view").inner_text()) > 80
+            and "not-allowed" in page.locator("#view").inner_text()
+        )
+        page.evaluate(
+            """() => {
+                const descriptor = window.__issue19SpeechDescriptor;
+                if (descriptor) Object.defineProperty(window, 'SpeechRecognition', descriptor);
+                else delete window.SpeechRecognition;
+                delete window.__issue19SpeechDescriptor;
+            }"""
+        )
+        check(
+            "Mikrofon-Verweigerung meldet Fehler und erhält manuelle Eingabe",
+            mic_denied,
+            f"manual={mic_denied}",
         )
 
         # --- Praxis-Hub & Zähler dynamisch prüfen ---
@@ -1350,7 +1499,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.click("#bzStart")
         page.wait_for_selector("#bzTime")
         page.locator("[data-bzans]").first.click()
-        check("60s-Blitzrunde startet & zaehlt (66)", page.locator("#bzTime").count() == 1)
+        blitz_ok = page.locator("#bzTime").count() == 1
+        check("60s-Blitzrunde startet & zaehlt (66)", blitz_ok)
         page.click("#bzStop")
 
         # 65 & 67: Hör-Diktat mit Live-IME & Diff
@@ -1839,7 +1989,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.click("#gameBackHub")
         check("Solo-Scrabble (7x7-Brett, gleich gross, 7 Steine, Tipp, Legen & Undo)", scb_cells == 49 and scb_diff <= 1.5 and scb_tiles == 7 and scb_hint_ok and scb_staged == 1 and scb_cleared == 0 and scb_sw <= 1, f"cells={scb_cells}, diff={scb_diff:.2f}px, tiles={scb_tiles}, hint={scb_hint_ok}, staged={scb_staged}/{scb_cleared}, overflow={scb_sw}px")
 
-        # Stufe 19: 8 weitere Offline-Mini-Games (insgesamt 18)
+        # Stufe 19: 8 weitere Offline-Mini-Games (insgesamt 19)
         page.wait_for_selector("#goSuchsel")
         page.click("#goSuchsel")
         page.wait_for_selector(".su-grid .su-cell")
@@ -1926,6 +2076,33 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         ld_sw = overflow_px()
         page.click("#gameBackHub")
         check("Wort-Leiter (2 Slots & Tipp)", ld_cnt == 2 and ld_sw <= 1, f"slots={ld_cnt}, overflow={ld_sw}px")
+        all_game_states = [
+            blitz_ok,
+            shiri_ok,
+            mem_ok,
+            fall_ok,
+            tf_ok,
+            m5_cnt == 10 and m5_sel,
+            sak_ok,
+            ana_ok,
+            wd_ok,
+            sn_cells == 81 and sn_diff <= 1.5 and sn_paused and sn_sw <= 1,
+            scb_cells == 49 and scb_diff <= 1.5 and scb_tiles == 7 and scb_hint_ok
+                and scb_staged == 1 and scb_cleared == 0 and scb_sw <= 1,
+            su_cells == 64 and su_diff <= 1.5 and su_sw <= 1,
+            wb_cnt == 7 and wb_sw <= 1,
+            cn_cnt == 16 and cn_sw <= 1,
+            cr_cnt == 36 and cr_diff <= 1.5 and cr_sw <= 1,
+            sush_ok and sush_sw <= 1,
+            bm_cnt == 6 and bm_fill and bm_sw <= 1,
+            am_cnt == 12 and am_flip and am_sw <= 1,
+            ld_cnt == 2 and ld_sw <= 1,
+        ]
+        check(
+            "Alle 19 Mini-Games erreichen per sichtbarem Klick einen gültigen Zustand",
+            len(all_game_states) == 19 and all(all_game_states),
+            f"games={sum(all_game_states)}/19",
+        )
 
         # Stufe 20: Fakt des Tages & Saisonale Effekte
         page.click('nav.nav button[data-tab="home"]')
@@ -2430,6 +2607,19 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             if sw > 1:
                 px_overflows.append(f"{tab_name}:{sw}px")
         check("Google Pixel 10 Viewport (412x915) ohne Overflow", not px_overflows, str(px_overflows) if px_overflows else "0px")
+        page.click('nav.nav button[data-tab="practice"]')
+        pixel_toolbar = page.evaluate(
+            """() => {
+                const input = document.querySelector('#practiceFilter').getBoundingClientRect();
+                const button = document.querySelector('#practiceToggleAll').getBoundingClientRect();
+                return {width: input.width, overlap: input.right > button.left + 1};
+            }"""
+        )
+        check(
+            "Filter-Toolbar bei 412 px lesbar und nicht abgeschnitten",
+            pixel_toolbar["width"] >= 200 and not pixel_toolbar["overlap"],
+            str(pixel_toolbar),
+        )
 
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
@@ -2759,6 +2949,50 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 and vocab_modal_en["placeholder"] != "Englische Bedeutung…",
                 f"cells={len(scrabble_cells_en)}, modal={vocab_modal_en}",
             )
+            ipad_ua = "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+            ipad_failures = []
+            for orientation, viewport in (
+                ("portrait", {"width": 768, "height": 1024}),
+                ("landscape", {"width": 1024, "height": 768}),
+            ):
+                ipad_ctx = ios_browser.new_context(
+                    viewport=viewport,
+                    user_agent=ipad_ua,
+                    has_touch=True,
+                )
+                ipad_page = ipad_ctx.new_page()
+                ipad_page.set_default_timeout(10000)
+                ipad_page.goto(url, wait_until="networkidle")
+                for tab_name in ("home", "learn", "practice", "review", "more"):
+                    ipad_page.click(f'nav.nav button[data-tab="{tab_name}"]')
+                    if ipad_page.locator("#view > *").count() == 0:
+                        ipad_failures.append(f"{orientation}:{tab_name}:empty")
+                    overflow = ipad_page.evaluate(
+                        "() => document.documentElement.scrollWidth - innerWidth"
+                    )
+                    if overflow > 1:
+                        ipad_failures.append(
+                            f"{orientation}:{tab_name}:overflow={overflow}px"
+                        )
+                ipad_page.click('nav.nav button[data-tab="practice"]')
+                ipad_page.fill("#practiceFilter", "Audio")
+                filtered = ipad_page.locator(
+                    "#practiceGroupsWrap [data-go-tab]"
+                ).count()
+                ipad_page.fill("#practiceFilter", "")
+                restored = ipad_page.locator(
+                    "#practiceGroupsWrap [data-go-tab]"
+                ).count()
+                if filtered == 0 or restored <= filtered:
+                    ipad_failures.append(
+                        f"{orientation}:practice-filter={filtered}/{restored}"
+                    )
+                ipad_ctx.close()
+            check(
+                "WebKit iPad Portrait/Landscape: Tabs, Filter & Overflow",
+                not ipad_failures,
+                str(ipad_failures) if ipad_failures else "OK",
+            )
             inapp_ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0.0.0 Mobile/15E148 Safari/604.1"
             ia_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=inapp_ua)
             ia_page = ia_ctx.new_page()
@@ -2784,8 +3018,19 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.wait_for_selector("#devTestPanel:not(.hidden)")
             tp.click('[data-dev-rare="lanterns"]')
             rare_ok = tp.locator("#seasonBg.s-lanterns .s-pt").count() == 16
+            tp.evaluate(
+                "() => { state.setupHintDismissed=true; state.installDismissed=true; state.tutorialSeen=true; render(); }"
+            )
             tp.click('[data-dev-hol="hol-tanabata"]')
             hol_ok = tp.evaluate("() => document.body.dataset.theme") == "hol-tanabata" and tp.locator("#jpHolidayBanner").count() == 1
+            tp.evaluate(
+                """async () => {
+                    state.setupHintDismissed=false;
+                    state.installDismissed=false;
+                    state.tutorialSeen=false;
+                    await save();
+                }"""
+            )
             tp.click("#devHc")
             tb = tp.locator("#devTestToggle").bounding_box()
             hc_ok = bool(tb) and tb["y"] < 844

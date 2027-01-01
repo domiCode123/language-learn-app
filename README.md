@@ -54,12 +54,14 @@ python -m playwright install webkit                                   # einmalig
 python test_app.py                                                    # Automatisierte Python + Playwright E2E-Testsuite
 ```
 
+Die E2E-Suite crawlt Praxis und Mehr über sichtbare Klicks, führt alle 19 Mini-Games bis zu einem gültigen Spielzustand aus und deckt leere Zustände, abgebrochene Prüfungen, Offline-Reload, Importfehler sowie verweigerte Mikrofonberechtigung ab. WebKit läuft dauerhaft mit iPhone sowie iPad Portrait/Landscape; der 390/412-px-Toolbar-, Feiertags- und Overflow-Check ist ebenfalls Teil der Suite.
+
 ## Entwicklung & Issue-Management
 - Die README beschreibt Produktstand, Architektur, Befehle und Release-Abläufe.
 - Neue Bugs, Audit-Befunde und offene Entwicklungsaufgaben werden als GitHub-Issues verwaltet.
 - Offene Audit-Aufgaben werden im [GitHub-Issue-Tracker](https://github.com/domiCode123/language-learn-app/issues) gepflegt.
 - Sichtbare UI-Metadaten, Tutorialtexte und Spielnamen werden per `tr('key')`, `deText('key')` oder `enText('key')` aus den Locale-Dateien geladen; neue Texte dürfen nicht direkt in `app-*.js` stehen. Lerninhalte und japanische Beispielsätze bleiben in ihren dafür vorgesehenen Datenkatalogen.
-- `build-dist.ps1` führt `check_i18n.py --static` automatisch aus. Der Check kombiniert Locale-Key-Vollständigkeit, Markup-/SVG- und UI-Metadaten-Scans, Inline-DE/EN-Erkennung sowie deutsche Laufzeitprüfung; er ersetzt keinen manuellen visuellen Blick auf neue Ansichten. Die breitere Laufzeitprüfung läuft mit `python check_i18n.py`.
+- `build-dist.ps1` führt `check_i18n.py --static` automatisch aus. Der Check kombiniert Locale-Key-Vollständigkeit, Markup-/SVG- und UI-Metadaten-Scans (inkl. Theme, Feiertag, App-Icon, Quest, Satzbau und Hörtest-Datenblöcke), Inline-DE/EN-Erkennung sowie deutsche Laufzeitprüfung; er ersetzt keinen manuellen visuellen Blick auf neue Ansichten. Die breitere Laufzeitprüfung läuft mit `python check_i18n.py`.
 - Änderungen an `styles.css`, `data-*.js` oder `app-*.js`: App-Tour prüfen → `CACHE_NAME` in `sw.js` erhöhen → `build-dist.ps1` ausführen → `python test_app.py` → `python check_i18n.py`.
 
 ## Git-Repository & GitHub Pages
