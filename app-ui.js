@@ -883,13 +883,26 @@ function renderActiveFlow() {
   }
   return false
 }
+let lastRenderedRouteTab=null,lastRenderedRouteFlow=null;
+function activeNavigationFlow(){return lesson||selectedUnit||session||todayMixState||null}
+function finishNavigationRender(routeChanged,focusWasInView){
+ lastRenderedRouteTab=tab;
+ lastRenderedRouteFlow=activeNavigationFlow();
+ if(!routeChanged)return;
+ window.scrollTo(0,0);
+ if(focusWasInView&&document.activeElement!==view)view.focus({preventScroll:true})
+}
 function render() {
+  const focusWasInView=view.contains(document.activeElement);
+  const routeChanged=lastRenderedRouteTab!==tab||lastRenderedRouteFlow!==activeNavigationFlow();
   const hol = syncRenderChrome();
   if (renderActiveFlow()) {
+    finishNavigationRender(routeChanged,focusWasInView);
     return
   }
   renderCurrentTab(hol);
-  bindGlobalBackNavigation()
+  bindGlobalBackNavigation();
+  finishNavigationRender(routeChanged,focusWasInView)
 }
 function bindGlobalBackNavigation() {
   view.querySelectorAll('[data-hub-back]').forEach(b => b.onclick = () => {
@@ -1701,7 +1714,7 @@ function openGlobalSearch(){
  renderRes('');
  bindModalA11y(wrap,{initialFocus:'#globalSearchInput',onClose:close});
 }
-$('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;lastHubTab=b.dataset.tab;tab=b.dataset.tab;render()});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
+$('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;lastHubTab=b.dataset.tab;tab=b.dataset.tab;render();window.scrollTo(0,0)});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
 // Eigenes Icon für Themen, die sich sonst eines teilen.
 const ICONS={b2final01:'🗳️',b2final02:'🕊️',b2final03:'👮',b2final04:'🪙',b2final05:'💰',b2final06:'🏭',b2final07:'🗂️',b2final08:'🧪',b2final09:'💾',b2final10:'🔋',b2final11:'🌐',b2final12:'💊',b2final13:'🏺',b2final14:'🧮',b2final15:'🫂',b2final16:'🔠',b2final17:'👥',b2final18:'🚇',b2final19:'🏫',b2final20:'🐄',b2final21:'📐',b2final22:'⚙️',b1final01:'⛑️',b1final02:'🫱',b1final03:'👔',b1final04:'📰',b1final05:'🚲',b1final06:'🖌️',b1final07:'🌦️',b1final08:'🗓️',b1final09:'🚂',b1final10:'🧘',b1final11:'🌆',b1final12:'🔎',b1final13:'🌱',b1final14:'👀',b1final15:'📘',logic:'♟️',quantities:'🧷',citylife4:'🚏',psychology:'💡',communitylife4:'🫶',dailyactions4:'🪥'};
 units.forEach(u=>{if(ICONS[u.id])u.icon=ICONS[u.id]});

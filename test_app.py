@@ -824,6 +824,39 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             not overflow_issues,
             str(overflow_issues) if overflow_issues else "OK",
         )
+        scroll_failures = []
+        for source_tab, target_tab in (
+            ("practice", "home"),
+            ("home", "learn"),
+            ("learn", "practice"),
+            ("practice", "review"),
+            ("review", "more"),
+        ):
+            page.click(f'nav.nav button[data-tab="{source_tab}"]')
+            page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+            page.wait_for_timeout(50)
+            page.click(f'nav.nav button[data-tab="{target_tab}"]')
+            page.wait_for_timeout(50)
+            scroll_y = page.evaluate("() => scrollY")
+            if scroll_y > 0:
+                scroll_failures.append(f"{source_tab}->{target_tab}:{scroll_y}px")
+        for hub_name in ("practice", "more"):
+            page.click(f'nav.nav button[data-tab="{hub_name}"]')
+            page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+            tool_id = page.eval_on_selector(
+                "#view [data-go-tab]",
+                "el => el.dataset.goTab",
+            )
+            page.click(f'#view [data-go-tab="{tool_id}"]')
+            page.wait_for_timeout(50)
+            scroll_y = page.evaluate("() => scrollY")
+            if scroll_y > 0:
+                scroll_failures.append(f"{hub_name}->{tool_id}:{scroll_y}px")
+        check(
+            "Tab- und Tool-Navigation setzt die Scrollposition auf 0",
+            not scroll_failures,
+            str(scroll_failures) if scroll_failures else "OK",
+        )
         toolbar_issues = []
         for hub_name, input_id, button_id in (
             ("practice", "practiceFilter", "practiceToggleAll"),
@@ -2972,7 +3005,22 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 ios_page.click("#openIosGuide")
                 ios_ok = ios_page.locator("#installSheet .ios-step").count() == 3
             ios_sw = ios_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
-            check("iOS Safari Install-Banner & 3-Schritt-Sheet", ios_ok and ios_sw <= 1, f"overflow={ios_sw}px")
+            ios_page.evaluate(
+                """() => {
+                    const sheet = document.querySelector('#installSheet');
+                    if (sheet) closeManagedModal(sheet, false);
+                    tab = 'more';
+                    render();
+                    window.scrollTo(0, document.documentElement.scrollHeight);
+                }"""
+            )
+            ios_page.click('nav.nav button[data-tab="home"]')
+            ios_scroll_y = ios_page.evaluate("() => scrollY")
+            check(
+                "iOS Safari Install-Banner & 3-Schritt-Sheet",
+                ios_ok and ios_sw <= 1 and ios_scroll_y == 0,
+                f"overflow={ios_sw}px, scrollY={ios_scroll_y}px",
+            )
             ios_page.evaluate(
                 """() => {
                     const sheet = document.querySelector('#installSheet');
