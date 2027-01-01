@@ -366,12 +366,15 @@ function evaluateJapaneseWriting(text,task=null){
  const latin=(raw.match(/[A-Za-z]/g)||[]).length;
  const jaCount=hira+kata+kanji;
  const segs=raw.split(/[。？！\n]+/).map(x=>x.trim()).filter(Boolean);
- const sentences=segs.length;
+ const uniqueSegs=[...new Set(segs.map(x=>x.replace(/[\s。、，,.!?！？…]+/g,'').toLowerCase()).filter(Boolean))];
+ const sentences=uniqueSegs.length;
  const pList=['は','が','を','に','で','へ','と','も','の','から','ので','けど','か'];
  const particles=pList.filter(p=>raw.includes(p));
  const polite=(raw.match(/(?:でした|ませんでした|ました|ません|ます|です|ください|たいです)/g)||[]).length;
  const vocab=typeof extractStoryVocab==='function'?extractStoryVocab(raw).length:0;
  const minS=task?task.minSentences:2,minC=task?task.minChars:20;
+ const content=Array.from(raw.replace(/[\s。、，,.!?！？…]+/g,''));
+ const repetitive=uniqueSegs.length<segs.length||(content.length>=minC&&new Set(content).size/content.length<0.35);
  const good=[],tips=[];let score=0;
  if(jaCount===0){tips.push(L('Es wurden noch keine japanischen Zeichen (Hiragana, Katakana oder Kanji) erkannt.','No Japanese characters (hiragana, katakana or kanji) detected yet.'))}
  else{
@@ -398,6 +401,10 @@ function evaluateJapaneseWriting(text,task=null){
  if(task&&task.level==='B2-Ziel'&&kanji===0)tips.push(L('Für B2-Ziel kannst du zusätzlich bekannte Kanji einbauen.','For B2 you can also include kanji you know.'));
  else if(task&&(task.level==='A1'||task.level==='A2')&&kanji===0&&jaCount>0)good.push(L('Super für dein Niveau: reines Kana reicht auf A1/A2 völlig aus.','Great for your level: kana only is perfectly fine at A1/A2.'));
  if(vocab>=2)good.push(L(`${vocab} bekannte Wörter aus deinem Wortschatz erkannt.`,`${vocab} familiar words from your vocabulary detected.`));
+ if(repetitive){
+  score=Math.min(score,50);
+  tips.push(L('Viele Wiederholungen oder sehr wenig Zeichenvielfalt erkannt; die Bewertung wurde begrenzt.','Many repetitions or very little character variety detected; the score is capped.'));
+ }
  return{score:Math.min(100,score),stats:{chars,sentences,hira,kata,kanji,latin,particles,polite,vocab},good,tips};
 }
 function renderWritingFeedbackHtml(fb){
@@ -885,8 +892,8 @@ function finishExam(autoTimeout=false){
  const e=exam;if(!e||e.stage==='result')return;
  stopExamTimer();
  const wt=e.plan.writeTask;
- const inp=$('#examWriting');
- const txt=(inp?inp.value:(state.examWriting||{})[e.plan.level]||'').slice(0,10000);
+ const inp=e.stage==='writing'?$('#examWriting'):null;
+ const txt=(inp?inp.value:'').slice(0,10000);
  const fb=evaluateJapaneseWriting(txt,wt);
  const mcTotal=e.vocabQs.length+e.listenQs.length+e.readQs.length;
  const mcScore=e.vocabScore+e.listenScore+e.readScore;
@@ -894,8 +901,13 @@ function finishExam(autoTimeout=false){
  const passed=pct>=70;
  const weakUnits=Object.entries(e.wrongUnits).sort((a,b)=>b[1]-a[1]).map(([id])=>id);
  const detail={vocab:e.vocabScore,vocabTotal:e.vocabQs.length,listen:e.listenScore,listenTotal:e.listenQs.length,read:e.readScore,readTotal:e.readQs.length,writeScore:fb.score,pct,passed,weakUnits,date:today(),timedOut:autoTimeout};
- state.examResults=state.examResults||{};state.examResults[e.plan.level]=pct;
- state.examDetails=state.examDetails||{};state.examDetails[e.plan.level]=detail;
+ state.examResults=state.examResults||{};state.examDetails=state.examDetails||{};
+ const previousBest=Math.max(
+  Number.isFinite(state.examResults[e.plan.level])?Math.max(0,Math.min(100,state.examResults[e.plan.level])):-1,
+  Number.isFinite(state.examDetails[e.plan.level]?.pct)?Math.max(0,Math.min(100,state.examDetails[e.plan.level].pct)):-1
+ );
+ state.examResults[e.plan.level]=Math.max(previousBest,pct);
+ if(pct>=previousBest)state.examDetails[e.plan.level]=detail;
  state.examWriting=state.examWriting||{};state.examWriting[e.plan.level]=txt;
  const xpGain=passed?40:15;state.xp+=xpGain;recordActivity('answers',mcTotal,xpGain);streak();save();
  e.writeScore=fb.score;e.writeFb=fb;e.detail=detail;e.stage='result';renderExam();
