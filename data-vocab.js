@@ -1928,8 +1928,19 @@ const sentencePacks=[
 for(const [id,icon,title,desc,items] of sentencePacks)units.push({id,icon,title,desc,items});
 {const seenWords=new Set();for(const u of units){if(u.id==='hira'||u.id==='kata')continue;u.items=u.items.filter(x=>{if(seenWords.has(x[0]))return false;seenWords.add(x[0]);return true})}}
 // Feste Wort-ID = Themen-ID + japanische Schreibweise.
-function itemId(u,i){return u.id+':'+u.items[i][0]}
-function findItem(k){const p=k.indexOf(':'),unit=units.find(u=>u.id===k.slice(0,p));if(!unit)return null;const index=unit.items.findIndex(x=>x[0]===k.slice(p+1));return index<0?null:{unit,index}}
+function itemId(u,i){const item=u.items[i];return u.id==='customWords'&&typeof item[3]==='string'?'cw->'+item[3]:u.id+':'+item[0]}
+function findItem(k){
+ if(typeof k!=='string')return null;
+ if(k.startsWith('cw->')){
+  const customWords=Array.isArray(state.customWords)?state.customWords:[];
+  const index=customWords.findIndex(w=>w&&w.id===k.slice(4));
+  if(index<0)return null;
+  let items=null;
+  const unit={id:'customWords',icon:'✍️',title:L('Eigene Wörter','Custom words'),desc:'',get items(){if(!items)items=customWords.map(w=>[w.jp,w.de,w.rom||'',w.id]);return items}};
+  return{unit,index};
+ }
+ const p=k.indexOf(':'),unit=units.find(u=>u.id===k.slice(0,p));if(!unit)return null;const index=unit.items.findIndex(x=>x[0]===k.slice(p+1));return index<0?null:{unit,index}
+}
 function vocabOverride(key){return(state.vocabOverrides&&state.vocabOverrides[key])||null}
 function hasVocabOverride(key){const o=vocabOverride(key);return!!(o&&(o.de||o.en||o.rom))}
 function isEn(){return state.uiLang==='en'}
