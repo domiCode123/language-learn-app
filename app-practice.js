@@ -3,14 +3,63 @@ let tab='home',session=null,selectedUnit=null,grammarPractice=null,sentencePract
 // IndexedDB-Speicherschicht.
 function openDb(){if(_dbP)return _dbP;_dbP=new Promise((resolve,reject)=>{if(!('indexedDB' in window)){idbAvailable=false;reject(Error(L('IndexedDB nicht verfügbar','IndexedDB not available')));return}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>{idbAvailable=false;reject(req.error||Error(L('IndexedDB-Fehler','IndexedDB error')))}});return _dbP}
 function idbGet(k){return openDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(DB_STORE,'readonly'),r=tx.objectStore(DB_STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
-function idbSet(k,v){return openDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(DB_STORE,'readwrite'),r=tx.objectStore(DB_STORE).put(v,k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)}))}
 function idbDel(k){return openDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(DB_STORE,'readwrite'),r=tx.objectStore(DB_STORE).delete(k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)}))}
-function save(){dirtySinceBackup=true;idbSet(KEY,state).catch(err=>{console.warn('IndexedDB save failed:',err);if(!save._warned){save._warned=true;alert(L('Speichern in IndexedDB fehlgeschlagen. Bitte lade sicherheitshalber ein JSON-Backup herunter.','Saving to IndexedDB failed. Please download a JSON backup to be safe.'))}})}
+const PERSIST_REV_KEY=KEY+'_revision';
+let saveQueue=Promise.resolve(),persistenceReady=false,persistenceBlocked=false,persistenceWarned=false,lastPersistedState=null,storageRevision=0,storageChannel=null;
+const storageTabId=`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+function idbReadState(){return openDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),store=tx.objectStore(DB_STORE),stateReq=store.get(KEY),revisionReq=store.get(PERSIST_REV_KEY);let saved,revision=0;stateReq.onsuccess=()=>{saved=stateReq.result};revisionReq.onsuccess=()=>{revision=Number.isSafeInteger(revisionReq.result)?revisionReq.result:0};tx.oncomplete=()=>resolve({state:saved,revision});tx.onabort=()=>reject(tx.error||Error('IndexedDB state read aborted'))}))}
+function idbWriteState(value,includeSnapshot,expectedRevision){return openDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),revisionReq=store.get(PERSIST_REV_KEY);let nextRevision=0,stale=false;revisionReq.onsuccess=()=>{const current=Number.isSafeInteger(revisionReq.result)?revisionReq.result:0;if(current!==expectedRevision){stale=true;tx.abort();return}nextRevision=current+1;try{store.put(value,KEY);store.put(nextRevision,PERSIST_REV_KEY);if(includeSnapshot)store.put(value,BACKUP_SNAP_KEY)}catch(err){tx.abort();reject(err)}};tx.oncomplete=()=>resolve(nextRevision);tx.onabort=()=>{const err=stale?Object.assign(Error('IndexedDB state changed in another tab'),{code:'STALE_WRITE'}):tx.error||Error('IndexedDB state write aborted');reject(err)}}))}
+function statesEqual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function notifyPersistenceBlocked(err,message){persistenceBlocked=true;if(err)console.warn('IndexedDB persistence blocked:',err);if(!persistenceWarned){persistenceWarned=true;alert(message||L('Der Spielstand hat sich in einem anderen Tab geändert. Speichern wurde zum Schutz vor Datenverlust angehalten. Exportiere bei Bedarf ein JSON-Backup und lade die Seite neu.','Progress changed in another tab. Saving has been paused to prevent data loss. Export a JSON backup if needed, then reload the page.'))}}
+function adoptPersistedState(saved,revision){state={...structuredClone(defaults),...structuredClone(saved)};storageRevision=revision;lastPersistedState=structuredClone(state);dirtySinceBackup=true;render()}
+function initStorageChannel(){if(!('BroadcastChannel'in window))return;storageChannel=new BroadcastChannel('nihongo-state-v2');storageChannel.onmessage=async event=>{const message=event.data;if(!message||message.type!=='saved'||message.source===storageTabId||!Number.isSafeInteger(message.revision)||message.revision<=storageRevision||persistenceBlocked)return;try{const latest=await idbReadState();if(latest.revision<=storageRevision||!latest.state||typeof latest.state!=='object'||Array.isArray(latest.state))return;if(!statesEqual(state,lastPersistedState)){notifyPersistenceBlocked(null);return}adoptPersistedState(latest.state,latest.revision)}catch(err){notifyPersistenceBlocked(err,L('Der Spielstand konnte nach einer Änderung in einem anderen Tab nicht erneut geladen werden. Speichern wurde angehalten.','Progress could not be reloaded after a change in another tab. Saving has been paused.'))}}}
+function persistStateSnapshot(snapshot,includeSnapshot=false,markDirty=true){
+ if(markDirty)dirtySinceBackup=true;
+ if(!persistenceReady||persistenceBlocked)return Promise.resolve(false);
+ const copy=structuredClone(snapshot);
+ saveQueue=saveQueue.then(async()=>{
+  if(persistenceBlocked)return false;
+  try{
+   const revision=await idbWriteState(copy,includeSnapshot,storageRevision);
+   storageRevision=revision;
+   lastPersistedState=copy;
+   if(storageChannel){
+    try{storageChannel.postMessage({type:'saved',source:storageTabId,revision})}
+    catch(err){console.warn('BroadcastChannel save notification failed:',err)}
+   }
+   return true;
+  }catch(err){
+   if(err&&err.code==='STALE_WRITE'){
+    try{
+     const latest=await idbReadState();
+     if(latest.state&&statesEqual(copy,latest.state)){
+      storageRevision=latest.revision;
+      lastPersistedState=structuredClone(latest.state);
+      return true;
+     }
+     if(latest.state&&statesEqual(state,lastPersistedState)){
+      adoptPersistedState(latest.state,latest.revision);
+      return false;
+     }
+    }catch(readErr){
+     notifyPersistenceBlocked(readErr,L('Der aktuelle Spielstand konnte nach einem Speicher-Konflikt nicht geladen werden. Bitte exportiere ein JSON-Backup, bevor du neu lädst.','The latest progress could not be loaded after a save conflict. Export a JSON backup before reloading.'));
+     return false;
+    }
+    notifyPersistenceBlocked(err,L('Der Spielstand hat sich in einem anderen Tab geändert. Speichern wurde angehalten, damit keine Fortschritte überschrieben werden. Exportiere bei Bedarf ein JSON-Backup und lade die Seite neu.','Progress changed in another tab. Saving has been paused to prevent overwrites. Export a JSON backup if needed, then reload the page.'));
+    return false;
+   }
+   notifyPersistenceBlocked(err,L('Speichern in IndexedDB fehlgeschlagen. Bitte lade sicherheitshalber ein JSON-Backup herunter.','Saving to IndexedDB failed. Please download a JSON backup to be safe.'));
+   return false;
+  }
+ });
+ return saveQueue;
+}
+function save(){return persistStateSnapshot(state)}
 function backupFilename(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `nihongo-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.json`}
 function buildBackupBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}
 function formatBackupDate(iso){if(!iso)return L('noch keines','none yet');try{const d=new Date(iso);return d.toLocaleString(isEn()?'en-US':'de-DE',{dateStyle:'medium',timeStyle:'short'})}catch{return iso}}
-function downloadBackup(silent=false){try{const blob=buildBackupBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=backupFilename();a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;if(!silent){state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil=''}idbSet(BACKUP_SNAP_KEY,state).catch(()=>{});idbSet(KEY,state).catch(()=>{});if(!silent){const el=$('#backupStatus');if(el)el.innerHTML=`<b>${L('Letztes Backup:','Last backup:')}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${L('Letztes manuelles Backup:','Last manual backup:')}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove()}}catch(err){if(!silent)alert(L('Backup fehlgeschlagen: ','Backup failed: ')+err.message)}}
-async function shareOrDownloadBackup(){const blob=buildBackupBlob(),name=backupFilename();try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Nihongo Backup',text:L('Lokale Sicherung meines Japanisch-Fortschritts','Local backup of my Japanese learning progress')});dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil='';await idbSet(BACKUP_SNAP_KEY,state).catch(()=>{});await idbSet(KEY,state).catch(()=>{});const el=$('#backupStatus');if(el)el.innerHTML=`<b>${L('Letztes Backup:','Last backup:')}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${L('Letztes manuelles Backup:','Last manual backup:')}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove();return}}catch(e){if(e&&e.name==='AbortError')return}downloadBackup(false)}
+function downloadBackup(silent=false){try{const blob=buildBackupBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=backupFilename();a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;if(!silent){state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil=''}persistStateSnapshot(state,true,false);if(!silent){const el=$('#backupStatus');if(el)el.innerHTML=`<b>${L('Letztes Backup:','Last backup:')}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${L('Letztes manuelles Backup:','Last manual backup:')}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove()}}catch(err){if(!silent)alert(L('Backup fehlgeschlagen: ','Backup failed: ')+err.message)}}
+async function shareOrDownloadBackup(){const blob=buildBackupBlob(),name=backupFilename();try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Nihongo Backup',text:L('Lokale Sicherung meines Japanisch-Fortschritts','Local backup of my Japanese learning progress')});dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil='';await persistStateSnapshot(state,true,false);const el=$('#backupStatus');if(el)el.innerHTML=`<b>${L('Letztes Backup:','Last backup:')}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${L('Letztes manuelles Backup:','Last manual backup:')}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove();return}}catch(e){if(e&&e.name==='AbortError')return}downloadBackup(false)}
 function addDaysKey(n){const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function backupReminderInfo(){
  const limit=Number(state.backupRemindDays??14);
