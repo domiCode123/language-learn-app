@@ -706,16 +706,28 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 jan1: todayJpHoliday(new Date(2027, 0, 1))?.id,
                 jan2: todayJpHoliday(new Date(2027, 0, 2))?.id,
                 jan3: todayJpHoliday(new Date(2027, 0, 3))?.id,
-                jan4: todayJpHoliday(new Date(2027, 0, 4))?.id || null
+                jan4: todayJpHoliday(new Date(2027, 0, 4))?.id || null,
+                aug13: todayJpHoliday(new Date(2027, 7, 13))?.id,
+                aug15: todayJpHoliday(new Date(2027, 7, 15))?.id,
+                aug16: todayJpHoliday(new Date(2027, 7, 16))?.id || null,
+                dec24: todayJpHoliday(new Date(2027, 11, 24))?.id,
+                dec25: todayJpHoliday(new Date(2027, 11, 25))?.id,
+                dec26: todayJpHoliday(new Date(2027, 11, 26))?.id || null
             })"""
         )
         check(
-            "Shōgatsu-Theme ist absichtlich vom 1. bis 3. Januar aktiv",
+            "Mehrtägige Feiertags-Themes enden an ihren dokumentierten Grenzen",
             holiday_window == {
                 "jan1": "hol-shogatsu",
                 "jan2": "hol-shogatsu",
                 "jan3": "hol-shogatsu",
                 "jan4": None,
+                "aug13": "hol-obon",
+                "aug15": "hol-obon",
+                "aug16": None,
+                "dec24": "hol-kurisumasu",
+                "dec25": "hol-kurisumasu",
+                "dec26": None,
             },
             str(holiday_window),
         )
