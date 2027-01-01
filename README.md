@@ -50,6 +50,12 @@ powershell -ExecutionPolicy Bypass -File .\start-local.ps1 -TestMode  # lokales 
 python test_app.py                                                    # Automatisierte Python + Playwright E2E-Testsuite
 ```
 
+## Entwicklung & Issue-Management
+- Die README beschreibt Produktstand, Architektur, Befehle und Release-Abläufe.
+- Neue Bugs, Audit-Befunde und offene Entwicklungsaufgaben werden als GitHub-Issues verwaltet.
+- Aktuelle Audit-Aufgaben: [Issue #1 – Offene Audit-Befunde](https://github.com/domiCode123/language-learn-app/issues/1).
+- Änderungen an `styles.css`, `data-*.js` oder `app-*.js`: App-Tour prüfen → `CACHE_NAME` in `sw.js` erhöhen → `build-dist.ps1` ausführen → `python test_app.py` → `python check_i18n.py`.
+
 ## Git-Repository & GitHub Pages
 - **Remote (`origin`):** https://github.com/domiCode123/language-learn-app.git (Branch `main`, SHA-256, **Public**)
 - **Live-URL (GitHub Pages):** https://domicode123.github.io/language-learn-app/
