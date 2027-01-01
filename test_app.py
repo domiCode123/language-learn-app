@@ -572,6 +572,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     _devHolidayId = 'hol-shogatsu';
                     render();
                     const withHoliday = bannerCount();
+                    const holidayWithPriority = !!document.querySelector('#jpHolidayBanner');
                     _devHolidayId = 'none';
                     render();
                     const withoutHoliday = bannerCount();
@@ -588,6 +589,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     };
                     result[lang] = {
                         withHoliday,
+                        holidayWithPriority,
                         withoutHoliday,
                         continueVisible: document.querySelector('#continue').getBoundingClientRect().bottom <= innerHeight,
                         ...holidayOnlyOrder
@@ -606,9 +608,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             }"""
         )
         check(
-            "Erststart priorisiert genau einen Hinweis in DE/EN und behält Weiterlernen sichtbar",
+            "Feiertagshinweis bleibt trotz Prioritätshinweis sichtbar und Weiterlernen im Blick",
             all(
-                info["withHoliday"] == 1
+                info["withHoliday"] == 2
+                and info["holidayWithPriority"]
                 and info["withoutHoliday"] == 1
                 and info["continueVisible"]
                 and info["dailyGoalBeforeHoliday"]
