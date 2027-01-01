@@ -1949,6 +1949,9 @@ function EN(){return window.NIHONGO_EN||{}}
 function syncStaticChromeLang(){
  const en=isEn(),navLbl=(EN().nav)||{home:'Home',learn:'Learn',practice:'Practice',review:'Review',more:'More'};
  document.documentElement.lang=en?'en':'de';
+ document.title=en?'Nihongo – Learn Japanese':'Nihongo – Japanisch lernen';
+ const nav=document.querySelector('nav.nav');
+ if(nav)nav.setAttribute('aria-label',en?'Main navigation':'Hauptnavigation');
  const skip=document.querySelector('.skip-link');if(skip)skip.textContent=en?'Skip to content':'Zum Inhalt springen';
  const sub=document.querySelector('header .sub');if(sub)sub.textContent=en?'Offline-First Japanese Learning':'Offline-First Japanisch lernen';
  const lt=$('#langToggle');if(lt){lt.textContent=en?'EN':'DE';lt.setAttribute('aria-label',en?'Switch language (EN/DE)':'Sprache wechseln (DE/EN)');lt.title=en?'Switch to German':'Auf Englisch umschalten'}

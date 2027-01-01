@@ -1220,6 +1220,7 @@ const PRACTICE_EN={
  "„Ich weiß nicht“ höflich: ぞんじません / しりません.": "Polite “I don't know”: ぞんじません / しりません.",
  "うかがう bedeutet bescheiden „fragen“ oder „besuchen“.": "うかがう means humbly “to ask” or “to visit”.",
  "おめにかかる = „die Ehre haben, jemanden zu treffen“.": "おめにかかる = “to have the honour of meeting someone”.",
+ "おあげになる respektiert die gebende Person, ändert aber nicht die Richtung von あげる. さしあげる = bescheiden nach oben geben.": "おあげになる honors the giver without changing あげる's direction. さしあげる = humbly giving upward.",
  "さしあげる = bescheiden nach oben geben.": "さしあげる = humbly giving to someone higher.",
  "いただく ist die höfliche Form von もらう.": "いただく is the polite form of もらう.",
  "くださる drückt Respekt gegenüber dem Gebenden aus.": "くださる shows respect towards the giver.",
@@ -1315,6 +1316,7 @@ function godanRow(ch,col){
  return row[{a:0,i:1,u:2,e:3,o:4}[col]];
 }
 function conjugateVerb(dict,cls,form){
+ if(dict==='ある'&&form==='nai')return'ない';
  if(cls==='suru'){
   const pre=dict.endsWith('する')&&dict.length>2?dict.slice(0,-2):'';
   const base={masu:'します',masen:'しません',mashita:'しました',te:'して',nai:'しない',ta:'した',volitional:'しよう',potential:'できる',passive:'される',causative:'させる'}[form];
@@ -1667,7 +1669,7 @@ const KEIGO_SETS=[
  ['しる (wissen)','しっています','ごぞんじです','ぞんじております','„Ich weiß nicht“ höflich: ぞんじません / しりません.'],
  ['きく (fragen)','ききます','おききになります','うかがいます','うかがう bedeutet bescheiden „fragen“ oder „besuchen“.'],
  ['あう (treffen)','あいます','おあいになります','おめにかかります','おめにかかる = „die Ehre haben, jemanden zu treffen“.'],
- ['あげる (geben)','あげます','くださいます (bekommen)','さしあげます','さしあげる = bescheiden nach oben geben.'],
+ ['あげる (geben)','あげます','おあげになります','さしあげます','おあげになる respektiert die gebende Person, ändert aber nicht die Richtung von あげる. さしあげる = bescheiden nach oben geben.'],
  ['もらう (bekommen)','もらいます','—','いただきます','いただく ist die höfliche Form von もらう.'],
  ['くれる (mir geben)','くれます','くださいます','—','くださる drückt Respekt gegenüber dem Gebenden aus.'],
  ['まつ (warten)','まちます','おまちになります','おまちしております','Typische Formel: しばらく おまちください.'],
@@ -2477,7 +2479,7 @@ const TRAVEL_PHRASES=[
  ['Bahnhof','つぎの でんしゃは なんじですか。','tsugi no densha wa nanji desu ka','Wann fährt der nächste Zug?','What time is the next train?'],
  ['Bahnhof','しゅうでんは なんじですか。','shuuden wa nanji desu ka','Wann fährt der letzte Zug?','When is the last train?'],
  ['Bahnhof','こいんろっかーは どこですか。','koin rokkaa wa doko desu ka','Wo sind die Schließfächer?','Where are the coin lockers?'],
- ['Bahnhof','あいかーどを ちゃーじしたいです。','aikaado o chaaji shitai desu','Ich möchte meine IC-Karte aufladen.','I would like to top up my IC card.'],
+ ['Bahnhof','ICカードを ちゃーじしたいです。','IC kaado o chaaji shitai desu','Ich möchte meine IC-Karte aufladen.','I would like to top up my IC card.'],
  ['Hotel','ちぇっくいんを おねがいします。','chekkuin o onegai shimasu','Ich möchte bitte einchecken.','I would like to check in, please.'],
  ['Hotel','わいふぁいの ぱすわーどは なんですか。','waifai no pasuwaado wa nan desu ka','Wie lautet das WLAN-Passwort?','What is the Wi-Fi password?'],
  ['Hotel','にもつを あずかって いただけますか。','nimotsu o azukatte itadakemasu ka','Können Sie mein Gepäck aufbewahren?','Could you store my luggage?'],
@@ -2602,7 +2604,14 @@ function bindMineButtons(root=view){
   if(b.dataset.mineBound)return;
   b.dataset.mineBound='1';
   b.onclick=()=>{
-   const ok=mineSentence(b.dataset.mineJp,b.dataset.mineDe,b.dataset.mineRom);
+   let meaning=String(b.dataset.mineDe||'').trim();
+   if(!meaning&&b.dataset.mineNeedsMeaning==='1'){
+    const answer=prompt(L('Bedeutung des Satzes eingeben:','Enter the meaning of this sentence:'),'');
+    meaning=answer===null?'':answer.trim();
+    if(!meaning)return;
+   }
+   const ok=mineSentence(b.dataset.mineJp,meaning,b.dataset.mineRom);
+   if(!ok)return;
    b.textContent=L('✅ Im SRS','✅ In SRS');
    b.classList.add('mine-btn-on');
    b.disabled=true;
@@ -2610,23 +2619,51 @@ function bindMineButtons(root=view){
   };
  });
 }
-let travelCat='Restaurant',showCardPhrase=null;
+let travelCat='Restaurant',showCardPhrase=null,showCardReturnIndex=null,showCardKeyHandler=null;
 let travelQuery='';
+function closeTravelShowCard(){
+ if(showCardKeyHandler){document.removeEventListener('keydown',showCardKeyHandler,true);showCardKeyHandler=null}
+ showCardPhrase=null;
+ renderTravelGuide();
+ const returnIndex=showCardReturnIndex;
+ showCardReturnIndex=null;
+ const trigger=view.querySelector(`[data-tshow="${returnIndex}"]`);
+ if(trigger)trigger.focus()
+}
+function bindTravelShowCardA11y(){
+ if(showCardKeyHandler){document.removeEventListener('keydown',showCardKeyHandler,true);showCardKeyHandler=null}
+ const modal=$('#showCardModal');
+ if(!modal||!showCardPhrase)return;
+ const focusable=()=>[...modal.querySelectorAll('button:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+ showCardKeyHandler=e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeTravelShowCard();return}
+  if(e.key!=='Tab')return;
+  const list=focusable();
+  if(!list.length){e.preventDefault();modal.focus();return}
+  const first=list[0],last=list[list.length-1],active=document.activeElement;
+  if(e.shiftKey&&(active===first||!modal.contains(active))){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&(active===last||!modal.contains(active))){e.preventDefault();first.focus()}
+ };
+ document.addEventListener('keydown',showCardKeyHandler,true);
+ modal.addEventListener('click',e=>{if(e.target===modal)closeTravelShowCard()});
+ setTimeout(()=>{const close=$('#scClose');if(close)close.focus()},20)
+}
 function renderTravelGuide(){
  const cats=[...new Set(TRAVEL_PHRASES.map(x=>x[0]))];
  const catLbl=c=>isEn()?(TRAVEL_CAT_EN[c]||c):c;
  const pTxt=p=>isEn()&&p[4]?p[4]:p[3];
  const tq=travelQuery.trim().toLowerCase();
  const list=tq?TRAVEL_PHRASES.filter(x=>(x[0]+' '+catLbl(x[0])+' '+x[1]+' '+x[2]+' '+x[3]+' '+(x[4]||'')).toLowerCase().includes(tq)):TRAVEL_PHRASES.filter(x=>x[0]===travelCat);
- view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card"><h2>${L('🧭 Alltags- & Reise-Sprachführer','🧭 Everyday & Travel Phrasebook')}</h2><p class="muted">${L(`Offline-Spickzettel mit ${TRAVEL_PHRASES.length} Sätzen in ${cats.length} Kategorien. Tippe auf „Zeigekarte“, um den Satz groß vorzuzeigen.`,`Offline cheat sheet with ${TRAVEL_PHRASES.length} phrases in ${cats.length} categories. Tap "Show card" to display it big.`)}</p><input id="travelSearch" class="cat-search" type="search" value="${esc(travelQuery)}" placeholder="${L('🔍 Satz suchen (alle 12 Kategorien)…','🔍 Search phrases (all 12 categories)…')}" style="margin:8px 0">${tq?'':`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${cats.map(c=>`<button class="btn ${c===travelCat?'':'secondary'}" style="min-height:36px;padding:6px 10px" data-tcat="${esc(c)}">${esc(catLbl(c))}</button>`).join('')}</div>`}${list.map((p,i)=>`<div class="feedback" style="margin:8px 0;padding:12px">${tq?`<small class="pill" style="font-size:11px;padding:2px 7px;margin-bottom:4px;display:inline-block">${esc(catLbl(p[0]))}</small>`:''}<b lang="ja" style="font-size:18px;display:block">${esc(p[1])}</b><small class="muted" style="display:block">${esc(p[2])}</small><div style="margin:4px 0 8px">${esc(pTxt(p))}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tsay="${i}">🔊</button><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tshow="${i}">${L('📱 Zeigekarte','📱 Show card')}</button>${mineBtnHtml(p[1],pTxt(p),p[2])}</div></div>`).join('')||`<p class="empty">${L('Kein passender Satz gefunden.','No matching phrase found.')}</p>`}</section>${showCardPhrase?`<div id="showCardModal" class="showcard-overlay"><div lang="ja" style="font-size:clamp(28px,8vw,46px);font-weight:800;line-height:1.5;margin-bottom:18px">${esc(showCardPhrase[1])}</div><p style="font-size:18px;color:var(--muted);margin:0 0 8px">${esc(showCardPhrase[2])}</p><p style="font-size:20px;margin:0 0 28px">${esc(pTxt(showCardPhrase))}</p><div style="display:flex;gap:10px"><button id="scSpeak" class="btn">${L('🔊 Vorlesen','🔊 Speak')}</button><button id="scClose" class="btn secondary">${L('Schließen','Close')}</button></div></div>`:''}`;
+ view.innerHTML=`${subBackBtn('more','Mehr')}<section class="card"><h2>${L('🧭 Alltags- & Reise-Sprachführer','🧭 Everyday & Travel Phrasebook')}</h2><p class="muted">${L(`Offline-Spickzettel mit ${TRAVEL_PHRASES.length} Sätzen in ${cats.length} Kategorien. Tippe auf „Zeigekarte“, um den Satz groß vorzuzeigen.`,`Offline cheat sheet with ${TRAVEL_PHRASES.length} phrases in ${cats.length} categories. Tap "Show card" to display it big.`)}</p><input id="travelSearch" class="cat-search" type="search" value="${esc(travelQuery)}" placeholder="${L('🔍 Satz suchen (alle 12 Kategorien)…','🔍 Search phrases (all 12 categories)…')}" style="margin:8px 0">${tq?'':`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${cats.map(c=>`<button class="btn ${c===travelCat?'':'secondary'}" style="min-height:36px;padding:6px 10px" data-tcat="${esc(c)}">${esc(catLbl(c))}</button>`).join('')}</div>`}${list.map((p,i)=>`<div class="feedback" style="margin:8px 0;padding:12px">${tq?`<small class="pill" style="font-size:11px;padding:2px 7px;margin-bottom:4px;display:inline-block">${esc(catLbl(p[0]))}</small>`:''}<b lang="ja" style="font-size:18px;display:block">${esc(p[1])}</b><small class="muted" style="display:block">${esc(p[2])}</small><div style="margin:4px 0 8px">${esc(pTxt(p))}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tsay="${i}" aria-label="${L('Satz vorlesen','Speak phrase')}">🔊</button><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tshow="${i}">${L('📱 Zeigekarte','📱 Show card')}</button>${mineBtnHtml(p[1],pTxt(p),p[2])}</div></div>`).join('')||`<p class="empty">${L('Kein passender Satz gefunden.','No matching phrase found.')}</p>`}</section>${showCardPhrase?`<div id="showCardModal" class="showcard-overlay" role="dialog" aria-modal="true" aria-label="${L('Japanische Zeigekarte','Japanese show card')}"><div lang="ja" style="font-size:clamp(28px,8vw,46px);font-weight:800;line-height:1.5;margin-bottom:18px">${esc(showCardPhrase[1])}</div><p style="font-size:18px;color:var(--muted);margin:0 0 8px">${esc(showCardPhrase[2])}</p><p style="font-size:20px;margin:0 0 28px">${esc(pTxt(showCardPhrase))}</p><div style="display:flex;gap:10px"><button id="scSpeak" class="btn">${L('🔊 Vorlesen','🔊 Speak')}</button><button id="scClose" class="btn secondary">${L('Schließen','Close')}</button></div></div>`:''}`;
  const ts=$('#travelSearch');if(ts)ts.oninput=e=>{travelQuery=e.target.value;const pos=ts.selectionStart;renderTravelGuide();const ns=$('#travelSearch');if(ns){ns.focus();try{ns.setSelectionRange(pos,pos)}catch{}}};
  view.querySelectorAll('[data-tcat]').forEach(b=>b.onclick=()=>{travelCat=b.dataset.tcat;renderTravelGuide()});
  view.querySelectorAll('[data-tsay]').forEach(b=>b.onclick=()=>speakJapanese(list[Number(b.dataset.tsay)][1]));
- view.querySelectorAll('[data-tshow]').forEach(b=>b.onclick=()=>{showCardPhrase=list[Number(b.dataset.tshow)];renderTravelGuide()});
+ view.querySelectorAll('[data-tshow]').forEach(b=>b.onclick=()=>{showCardReturnIndex=Number(b.dataset.tshow);showCardPhrase=list[showCardReturnIndex];renderTravelGuide()});
  bindMineButtons(view);
  if($('#scSpeak'))$('#scSpeak').onclick=()=>speakJapanese(showCardPhrase[1]);
- if($('#scClose'))$('#scClose').onclick=()=>{showCardPhrase=null;renderTravelGuide()};
- view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{showCardPhrase=null;tab=b.dataset.hubBack;render()});
+ if($('#scClose'))$('#scClose').onclick=closeTravelShowCard;
+ bindTravelShowCardA11y();
+ view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{if(showCardKeyHandler){document.removeEventListener('keydown',showCardKeyHandler,true);showCardKeyHandler=null}showCardPhrase=null;tab=b.dataset.hubBack;render()});
 }
 function navGroupForTab(t){if(['flashcards','srsCloze','report','review'].includes(t))return'review';if(['dialogue','reading','grammar','writing','drills','canvas','commuter','blitz','dictation','numListen','signs','scenarios','simulators','flickTrainer','register','textReader','focusTimer','speechCheck','shadowing','listeningComp','games','parser','practice'].includes(t))return'practice';if(['roadmap','journal','exams','settings','dict','overrides','conjugator','kanjiFam','kanjiRadicals','custom','travelGuide','mediaHub','more'].includes(t))return'more';return t}
 let lastHubTab='home';

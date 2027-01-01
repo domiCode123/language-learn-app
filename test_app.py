@@ -331,6 +331,28 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector("button[data-story]")
         page.locator("button[data-story]").first.click()
         check("Lesetext oeffnet mit Inhalt", len(page.inner_html("#view")) > 200)
+        page.click("#toggleVocab")
+        vocab_hit = page.evaluate(
+            """() => ({ matches: extractStoryVocab('べんきょうしています').map(v => v.jp) })"""
+        )
+        page.click("#toggleAnalysis")
+        page.evaluate("() => { window.__issue13Prompt = window.prompt; window.prompt = () => 'My name is Mari.'; }")
+        page.locator('[data-mine-needs-meaning="1"]').first.click()
+        page.evaluate("() => { window.prompt = window.__issue13Prompt; delete window.__issue13Prompt; }")
+        mined_reading = page.evaluate(
+            """() => {
+                const words = state.customWords || [];
+                const word = words.find(w => w.jp === 'わたしは まりです。');
+                return { found: !!word, meaning: word && word.de };
+            }"""
+        )
+        check(
+            "Issue 13: Lesetext-Hilfe matcht Wortanfänge und Satz-Mining speichert eine Bedeutung",
+            "きょうし" not in vocab_hit["matches"]
+            and "べんきょうする" in vocab_hit["matches"]
+            and mined_reading["meaning"] == "My name is Mari.",
+            f"matches={vocab_hit['matches']}, mined={mined_reading}",
+        )
 
         # Schreibstudio öffnen & Text bewerten lassen
         page.click('nav.nav button[data-tab="practice"]')
@@ -898,9 +920,17 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.click('nav.nav button[data-tab="more"]')
         page.click('button[data-go-tab="travelGuide"]')
         page.locator("[data-tshow]").first.click()
-        sc_ok = page.locator("#showCardModal").count() == 1
-        page.click("#scClose")
-        check("Reise-Sprachfuehrer & Zeigekarte (68)", sc_ok)
+        page.wait_for_timeout(50)
+        sc_ok = page.locator('#showCardModal[role="dialog"][aria-modal="true"]').count() == 1
+        sc_focus = page.evaluate("() => document.querySelector('#showCardModal').contains(document.activeElement)")
+        page.keyboard.press("Escape")
+        sc_closed = page.locator("#showCardModal").count() == 0
+        sc_returned = page.evaluate("() => document.activeElement && document.activeElement.matches('[data-tshow=\"0\"]')")
+        check(
+            "Reise-Sprachfuehrer & barrierefreie Zeigekarte (68)",
+            sc_ok and sc_focus and sc_closed and sc_returned,
+            f"dialog={sc_ok}, initialFocus={sc_focus}, escape={sc_closed}, focusReturn={sc_returned}",
+        )
 
         # 69 & 70: 12-Wochen-Heatmap & Schwächen-Radar
         page.click('nav.nav button[data-tab="review"]')
@@ -1648,10 +1678,19 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         lt_after = page.inner_text("#langToggle").strip()
         html_lang = page.evaluate("() => document.documentElement.lang")
         nav_txt_en = page.inner_text("nav.nav")
+        doc_title_en = page.title()
+        nav_label_en = page.get_attribute("nav.nav", "aria-label")
         if page.locator("#homeExtraDetails").count() and not page.locator("#homeExtraDetails").evaluate("el => el.open"):
             page.click("#homeExtraDetails > summary")
         fact_txt_en = page.inner_text("#factOfDayCard")
         en_home_sw = overflow_px()
+        page.click('nav.nav button[data-tab="practice"]')
+        page.click('button[data-go-tab="reading"]')
+        page.wait_for_selector("[data-story]")
+        page.locator("[data-story]").first.click()
+        page.click("#toggleVocab")
+        page.click("#toggleAnalysis")
+        en_reading_help = page.inner_text("#view")
         page.click('nav.nav button[data-tab="review"]')
         page.click('button[data-review-tab="practice"]')
         page.wait_for_selector("#reviewCardsStart")
@@ -1681,18 +1720,24 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             lt_before == "DE"
             and lt_after == "EN"
             and html_lang == "en"
+            and doc_title_en == "Nihongo – Learn Japanese"
+            and nav_label_en == "Main navigation"
             and "Home" in nav_txt_en
             and "Learn" in nav_txt_en
             and "Practice" in nav_txt_en
             and "Review" in nav_txt_en
             and "More" in nav_txt_en
             and "Fact of the Day" in fact_txt_en
+            and "Japanese" in en_reading_help
+            and "Polite copula" in en_reading_help
+            and "Höfliche Kopula" not in en_reading_help
+            and "Japanisch" not in en_reading_help
             and fc_jp_before == fc_jp_de == fc_jp_en
             and tut_title_en == "Home & Daily Routine"
             and ui_lang_opts == ["de", "en"]
             and idb_lang == "en"
             and en_home_sw <= 1,
-            f"lang={html_lang}, fc_same={fc_jp_before == fc_jp_en}, tut={tut_title_en}, opts={ui_lang_opts}, overflow={en_home_sw}px",
+            f"lang={html_lang}, title={doc_title_en}, nav={nav_label_en}, fc_same={fc_jp_before == fc_jp_en}, tut={tut_title_en}, opts={ui_lang_opts}, overflow={en_home_sw}px",
         )
 
         # Stufe 23: EN-Vokabeln & Themen 100% Abdeckung
@@ -2306,6 +2351,28 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             cj_txt = tp.inner_text("#view")
             cj_ok = all(f in cj_txt for f in ["たべます", "たべて", "たべない", "たべよう"])
             check("Feature 3: Verb-Konjugator (たべる)", cj_ok)
+            issue13_content = tp.evaluate(
+                """() => {
+                    const phrase = TRAVEL_PHRASES.find(p => p[3] === 'Ich möchte meine IC-Karte aufladen.');
+                    const give = KEIGO_SETS.find(p => p[0] === 'あげる (geben)');
+                    return {
+                        aruNai: conjugateVerb('ある', 'godan', 'nai'),
+                        icJp: phrase && phrase[1],
+                        icRom: phrase && phrase[2],
+                        giveHonorific: give && give[2],
+                        giveNote: give && give[4]
+                    };
+                }"""
+            )
+            check(
+                "Issue 13: ある, IC-Karte und Keigo-Richtung sind fachlich korrigiert",
+                issue13_content["aruNai"] == "ない"
+                and issue13_content["icJp"] == "ICカードを ちゃーじしたいです。"
+                and issue13_content["icRom"] == "IC kaado o chaaji shitai desu"
+                and issue13_content["giveHonorific"] == "おあげになります"
+                and "くださいます" not in issue13_content["giveNote"],
+                str(issue13_content),
+            )
 
             # 4) Japanische Schilder & Speisekarten
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('signs')")

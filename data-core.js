@@ -727,10 +727,79 @@ for(let i=0;i<stories.length;i++){
 }
 // Vokabel-Index & interaktive Satzanalyse (Punkte 22 & 23), lazy aufgebaut aus dem 5.000-Wörter-Bestand.
 let _vocabIdx=null;
-function vocabIndex(){if(_vocabIdx)return _vocabIdx;const seen=new Map();for(const u of units){if(u.id==='hira'||u.id==='kata')continue;for(let i=0;i<u.items.length;i++){const it=u.items[i],jp=it[0];if(!jp||jp.length<2||jp.includes(' '))continue;if(!seen.has(jp))seen.set(jp,{jp,de:it[1],rom:it[2],lvl:wordLevel(u,i)})}}_vocabIdx=[...seen.values()].sort((a,b)=>b.jp.length-a.jp.length);return _vocabIdx}
-function extractStoryVocab(text){const idx=vocabIndex(),clean=text.replace(/[。、！？「」・]/g,' '),hits=[],used=new Set();for(const tok of clean.split(/\s+/).filter(Boolean)){let match=null;for(const v of idx){if(v.jp.length<=tok.length&&tok.includes(v.jp)){if(v.jp.length>=3||tok===v.jp){match=v;break}}}if(match&&!used.has(match.jp)){used.add(match.jp);hits.push(match);if(hits.length>=18)break}}return hits}
-const PARTICLE_INFO=[['かもしれません','Vielleicht / Möglichkeit'],['ませんでした','Vergangenheit verneint (höfl.)'],['ましょうか','Wollen wir ...?'],['ください','Bitte (Aufforderung)'],['ています','Laufende Handlung / Zustand'],['たいです','Möchte gern ...'],['でした','War (höfl.)'],['ません','Verneinung (höfl.)'],['ました','Vergangenheit (höfl.)'],['です','Höfliche Kopula'],['ます','Höfliche Verbform'],['ので','weil / da (weich)'],['から','weil / ab'],['まで','bis'],['けど','aber / obwohl'],['は','Thema'],['が','Subjekt'],['を','Objekt'],['に','Ort / Zeit / Ziel'],['で','Ort / Mittel'],['へ','Richtung'],['と','und / Zitat'],['も','auch'],['の','von / Zugehörigkeit'],['か','Frage']];
-function analyzeChunk(raw){const tok=raw.replace(/[、。！？「」]/g,'');if(!tok)return null;const idx=vocabIndex();let role='',stem=tok;for(const [end,desc] of PARTICLE_INFO){if(tok.length>end.length&&tok.endsWith(end)){role=desc;stem=tok.slice(0,-end.length);break}if(tok===end){role=desc;stem='';break}}let hit=null;if(stem.length>=2){for(const v of idx){if(v.jp===stem||(v.jp.length>=2&&stem.startsWith(v.jp))){hit=v;break}}}if(!hit&&tok.length>=2){for(const v of idx){if(v.jp===tok||(v.jp.length>=3&&tok.startsWith(v.jp))){hit=v;break}}}return{raw:tok,stem,role,hit}}
+function vocabIndex(){
+ if(_vocabIdx)return _vocabIdx;
+ const seen=new Map(),enWords=window.NIHONGO_EN_VOCAB||{};
+ for(const u of units){
+  if(u.id==='hira'||u.id==='kata')continue;
+  for(let i=0;i<u.items.length;i++){
+   const it=u.items[i],jp=it[0];
+   if(!jp||jp.length<2||jp.includes(' '))continue;
+   if(!seen.has(jp))seen.set(jp,{jp,de:it[1],en:enWords[jp]||'',rom:it[2],lvl:wordLevel(u,i)})
+  }
+ }
+ _vocabIdx=[...seen.values()].sort((a,b)=>b.jp.length-a.jp.length);
+ return _vocabIdx
+}
+function extractStoryVocab(text){
+ const idx=vocabIndex(),clean=text.replace(/[。、！？「」・]/g,' '),hits=[],used=new Set();
+ for(const tok of clean.split(/\s+/).filter(Boolean)){
+  const match=idx.find(v=>tok===v.jp||tok.startsWith(v.jp)||
+   (v.jp.endsWith('する')&&tok.startsWith(v.jp.slice(0,-2))));
+  if(match&&!used.has(match.jp)){
+   used.add(match.jp);
+   hits.push(match);
+   if(hits.length>=18)break
+  }
+ }
+ return hits
+}
+const PARTICLE_INFO=[
+ ['かもしれません','Vielleicht / Möglichkeit','Perhaps / possibility'],
+ ['ませんでした','Vergangenheit verneint (höfl.)','Polite negative past'],
+ ['ましょうか','Wollen wir ...?','Shall we ...?'],
+ ['ください','Bitte (Aufforderung)','Please (request)'],
+ ['ています','Laufende Handlung / Zustand','Ongoing action / state'],
+ ['たいです','Möchte gern ...','Want to ...'],
+ ['でした','War (höfl.)','Polite past of です'],
+ ['ません','Verneinung (höfl.)','Polite negative'],
+ ['ました','Vergangenheit (höfl.)','Polite past'],
+ ['です','Höfliche Kopula','Polite copula'],
+ ['ます','Höfliche Verbform','Polite verb form'],
+ ['ので','weil / da (weich)','because / since (softer)'],
+ ['から','weil / ab','because / from'],
+ ['まで','bis','until / as far as'],
+ ['けど','aber / obwohl','but / although'],
+ ['は','Thema','Topic marker'],
+ ['が','Subjekt','Subject marker'],
+ ['を','Objekt','Object marker'],
+ ['に','Ort / Zeit / Ziel','Location / time / destination'],
+ ['で','Ort / Mittel','Location / means'],
+ ['へ','Richtung','Direction'],
+ ['と','und / Zitat','and / quotation'],
+ ['も','auch','also / too'],
+ ['の','von / Zugehörigkeit','Possession / attribution'],
+ ['か','Frage','Question marker']
+];
+function vocabHelpMeaning(entry){
+ return isEn()?(entry.en||L('','Translation unavailable')):entry.de
+}
+function analyzeChunk(raw){
+ const tok=raw.replace(/[、。！？「」]/g,'');
+ if(!tok)return null;
+ const idx=vocabIndex();
+ let role='',stem=tok;
+ for(const [end,de,en] of PARTICLE_INFO){
+  if(tok.length>end.length&&tok.endsWith(end)){role=isEn()?en:de;stem=tok.slice(0,-end.length);break}
+  if(tok===end){role=isEn()?en:de;stem='';break}
+ }
+ let hit=null;
+ const matchesWord=(candidate,v)=>candidate===v.jp||candidate.startsWith(v.jp)||
+  (v.jp.endsWith('する')&&candidate.startsWith(v.jp.slice(0,-2)));
+ if(stem.length>=2)hit=idx.find(v=>matchesWord(stem,v))||null;
+ if(!hit&&tok.length>=2)hit=idx.find(v=>matchesWord(tok,v))||null;
+ return{raw:tok,stem,role,hit}
+}
 function analyzeSentences(text){return text.split(/(?<=[。？！])/).map(s=>s.trim()).filter(Boolean).map(sent=>({sent,chunks:sent.split(/\s+/).map(analyzeChunk).filter(Boolean)}))}
 let readingIndex=null,readingAnswered=null,readingFilter='',readingShowVocab=false,readingShowAnalysis=false;
 let readingQuery='';
@@ -819,7 +888,7 @@ function renderReadingDetail() {
     vocab,
     analysis
   } = readingDetailModel();
-  view.innerHTML = `<section class="card"><button id="readingBack" class="btn secondary">${L('← Alle Texte','← All texts')}</button><p class="muted">${esc(levelLabel(t[0]))} · ${L('Leseübung','Reading')} ${readingIndex+1}/${stories.length}</p><h2>${esc(t[1])}</h2><div class="feedback" lang="ja" style="font-size:21px;line-height:1.9"><span data-k-scope="reading">${karaokeLinesHtml(splitSentencesJa(t[2]),'reading')}</span></div>${kanjiHelp(t[2],t[0])}<div class="row" style="gap:8px"><button id="readingSpeak" class="btn secondary" style="flex:1">${L('🔊 Text anhören','🔊 Listen')}</button><button id="readingSlow" class="btn secondary">${L('🐢 Langsam','🐢 Slow')}</button></div>${karaokeControlsHtml('read','reading',L('🎤 Karaoke-Mitlesen','🎤 Karaoke read-along'))}<div class="row" style="gap:8px;margin-top:8px"><button id="toggleVocab" class="btn ${readingShowVocab?'':'secondary'}" style="flex:1" aria-pressed="${readingShowVocab}">${L('📖 Vokabelerklärungen','📖 Vocab help')}</button><button id="toggleAnalysis" class="btn ${readingShowAnalysis?'':'secondary'}" style="flex:1" aria-pressed="${readingShowAnalysis}">${L('🔎 Satzanalyse','🔎 Sentence analysis')}</button></div><button id="openInParser" class="btn secondary wide" style="margin-top:8px">${L('🧩 Im Satz-Zerleger öffnen','🧩 Open in sentence parser')}</button>${readingShowVocab?`<div class="feedback" style="margin-top:12px"><b>${L('Wichtige Wörter im Text','Key words in text')} (${vocab.length})</b>${vocab.length?vocab.map((v,i)=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #a79aa822"><div style="flex:1;min-width:140px"><b lang="ja">${esc(v.jp)}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(v.lvl)}</span>${state.romaji?`<br><small class="muted">${esc(v.rom)}</small>`:''}<br><small>${esc(v.de)}</small></div><button class="btn secondary" style="padding:6px 10px;min-height:34px" data-rvoc="${i}" aria-label="${L('Wort aussprechen','Speak word')}">🔊</button></div>`).join(''):`<p class="muted">${L('Keine passenden Wörterbucheinträge gefunden.','No matching dictionary entries found.')}</p>`}</div>`:''}${readingShowAnalysis?`<div class="feedback" style="margin-top:12px"><b>${L('Satzanalyse','Sentence analysis')} (${analysis.length})</b>${analysis.map((s,si)=>`<div style="padding:10px 0;border-bottom:1px solid #a79aa833"><div class="row" style="gap:8px"><b lang="ja" style="flex:1">${esc(s.sent)}</b><button class="btn secondary" style="padding:5px 9px;min-height:32px" data-rsent="${si}" aria-label="${L('Satz aussprechen','Speak sentence')}">🔊</button>${mineBtnHtml(s.sent,t[1]+' ('+t[0]+')','')}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${s.chunks.map(c=>`<span style="display:inline-block;padding:5px 8px;border-radius:10px;background:#fff8;border:1px solid #cfc5df55;font-size:13px"><b lang="ja">${esc(c.raw)}</b>${c.role?`<br><small style="color:#6243ca">${esc(c.role)}</small>`:''}${c.hit?`<br><small class="muted">${esc(c.hit.de)}</small>`:''}</span>`).join('')}</div></div>`).join('')}</div>`:''}<h3 style="margin-top:24px">${esc(sQ)}</h3><div class="answers">${sOpts.map((x,i)=>`<button data-reading="${i}" class="answer ${readingAnswered!==null?(i===sAnsIdx?'correct':i===readingAnswered?'wrong':''):''}" ${readingAnswered!==null?'disabled':''}>${esc(x)}</button>`).join('')}</div>${readingAnswered!==null?`<div class="feedback">${readingAnswered===sAnsIdx?L('✅ Richtig!','✅ Correct!'):L('💡 Richtige Antwort: ','💡 Correct answer: ')+esc(sAns)}</div><button id="readingNext" class="btn wide">${readingIndex+1===stories.length?L('Zur Übersicht','Back to list'):L('Nächster Text →','Next text →')}</button>`:''}</section>`;
+  view.innerHTML = `<section class="card"><button id="readingBack" class="btn secondary">${L('← Alle Texte','← All texts')}</button><p class="muted">${esc(levelLabel(t[0]))} · ${L('Leseübung','Reading')} ${readingIndex+1}/${stories.length}</p><h2>${esc(t[1])}</h2><div class="feedback" lang="ja" style="font-size:21px;line-height:1.9"><span data-k-scope="reading">${karaokeLinesHtml(splitSentencesJa(t[2]),'reading')}</span></div>${kanjiHelp(t[2],t[0])}<div class="row" style="gap:8px"><button id="readingSpeak" class="btn secondary" style="flex:1">${L('🔊 Text anhören','🔊 Listen')}</button><button id="readingSlow" class="btn secondary">${L('🐢 Langsam','🐢 Slow')}</button></div>${karaokeControlsHtml('read','reading',L('🎤 Karaoke-Mitlesen','🎤 Karaoke read-along'))}<div class="row" style="gap:8px;margin-top:8px"><button id="toggleVocab" class="btn ${readingShowVocab?'':'secondary'}" style="flex:1" aria-pressed="${readingShowVocab}">${L('📖 Vokabelerklärungen','📖 Vocab help')}</button><button id="toggleAnalysis" class="btn ${readingShowAnalysis?'':'secondary'}" style="flex:1" aria-pressed="${readingShowAnalysis}">${L('🔎 Satzanalyse','🔎 Sentence analysis')}</button></div><button id="openInParser" class="btn secondary wide" style="margin-top:8px">${L('🧩 Im Satz-Zerleger öffnen','🧩 Open in sentence parser')}</button>${readingShowVocab?`<div class="feedback" style="margin-top:12px"><b>${L('Wichtige Wörter im Text','Key words in text')} (${vocab.length})</b>${vocab.length?vocab.map((v,i)=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #a79aa822"><div style="flex:1;min-width:140px"><b lang="ja">${esc(v.jp)}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(v.lvl)}</span>${state.romaji?`<br><small class="muted">${esc(v.rom)}</small>`:''}<br><small>${esc(vocabHelpMeaning(v))}</small></div><button class="btn secondary" style="padding:6px 10px;min-height:34px" data-rvoc="${i}" aria-label="${L('Wort aussprechen','Speak word')}">🔊</button></div>`).join(''):`<p class="muted">${L('Keine passenden Wörterbucheinträge gefunden.','No matching dictionary entries found.')}</p>`}</div>`:''}${readingShowAnalysis?`<div class="feedback" style="margin-top:12px"><b>${L('Satzanalyse','Sentence analysis')} (${analysis.length})</b>${analysis.map((s,si)=>`<div style="padding:10px 0;border-bottom:1px solid #a79aa833"><div class="row" style="gap:8px"><b lang="ja" style="flex:1">${esc(s.sent)}</b><button class="btn secondary" style="padding:5px 9px;min-height:32px" data-rsent="${si}" aria-label="${L('Satz aussprechen','Speak sentence')}">🔊</button>${mineBtnHtml(s.sent,'','', ' data-mine-needs-meaning="1"')}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${s.chunks.map(c=>`<span style="display:inline-block;padding:5px 8px;border-radius:10px;background:#fff8;border:1px solid #cfc5df55;font-size:13px"><b lang="ja">${esc(c.raw)}</b>${c.role?`<br><small style="color:#6243ca">${esc(c.role)}</small>`:''}${c.hit?`<br><small class="muted">${esc(vocabHelpMeaning(c.hit))}</small>`:''}</span>`).join('')}</div></div>`).join('')}</div>`:''}<h3 style="margin-top:24px">${esc(sQ)}</h3><div class="answers">${sOpts.map((x,i)=>`<button data-reading="${i}" class="answer ${readingAnswered!==null?(i===sAnsIdx?'correct':i===readingAnswered?'wrong':''):''}" ${readingAnswered!==null?'disabled':''}>${esc(x)}</button>`).join('')}</div>${readingAnswered!==null?`<div class="feedback">${readingAnswered===sAnsIdx?L('✅ Richtig!','✅ Correct!'):L('💡 Richtige Antwort: ','💡 Correct answer: ')+esc(sAns)}</div><button id="readingNext" class="btn wide">${readingIndex+1===stories.length?L('Zur Übersicht','Back to list'):L('Nächster Text →','Next text →')}</button>`:''}</section>`;
   $('#readingBack').onclick = () => {
     stopKaraoke();
     resetReadingDetail();
