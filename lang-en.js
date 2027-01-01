@@ -31,7 +31,7 @@ window.NIHONGO_EN = {
     randomName: 'Daily Random'
   },
   holidays: {
-    'hol-shogatsu': ['お正月 · New Year', 'あけまして おめでとうございます！ Happy Japanese New Year — the exclusive Shōgatsu theme is unlocked today.'],
+    'hol-shogatsu': ['お正月 · New Year (Jan 1–3)', 'あけまして おめでとうございます！ The Shōgatsu theme stays active January 1–3; your previous theme returns afterward.'],
     'hol-setsubun': ['節分 · Start of Spring', 'おには そと、ふくは うち！ Today is Setsubun — exclusive holiday theme active.'],
     'hol-hinamatsuri': ['ひな祭り · Girls’ Day', 'Today is Hinamatsuri (Doll Festival) — with an exclusive peach & jade theme.'],
     'hol-kodomo': ['こどもの日 · Children’s Day', 'Today is Kodomo no Hi — koi streamers decorate the sky!'],
@@ -254,8 +254,8 @@ Object.assign(window.NIHONGO_I18N_EN, {
   "ui.theme.random": "New theme each day",
   "ui.theme.randomName": "Daily Random",
   "ui.theme.randomToday": "Today: {0}",
-  "ui.holiday.shogatsu.subtitle": "お正月 · New Year",
-  "ui.holiday.shogatsu.message": "あけまして おめでとうございます！ Happy Japanese New Year — the exclusive Shōgatsu theme is unlocked today.",
+  "ui.holiday.shogatsu.subtitle": "お正月 · New Year (Jan 1–3)",
+  "ui.holiday.shogatsu.message": "あけまして おめでとうございます！ The Shōgatsu theme stays active January 1–3; your previous theme returns afterward.",
   "ui.holiday.setsubun.subtitle": "節分 · Start of Spring",
   "ui.holiday.setsubun.message": "おには そと、ふくは うち！ Today is Setsubun — exclusive holiday theme active.",
   "ui.holiday.hinamatsuri.subtitle": "ひな祭り · Girls’ Day",
