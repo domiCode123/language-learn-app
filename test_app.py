@@ -460,6 +460,61 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 and season_pts > 0,
                 f"bm={len(after_import.get('bookmarks', {})) if after_import else None}, theme={after_import.get('colorTheme') if after_import else None}, season={after_import.get('seasonFx') if after_import else None}, gh={gh_keys}, cls={season_cls}, pts={season_pts}",
             )
+            import_safety = page.evaluate(
+                """() => {
+                    const saved = structuredClone(state);
+                    const legacy = structuredClone(saved);
+                    delete legacy.gamesCollapsed;
+                    legacy.xp = 321;
+                    legacy.lastDay = '2024-02-29';
+                    legacy.gameHighs.match5 = 12.34;
+                    legacy.gameHighs.memory = 2.8;
+                    session = { pairs: [] };
+                    exam = { stage: 'vocab' };
+                    window._reviewSubTab = 'stats';
+                    state.reviewSubTab = 'stats';
+                    applyImportedData(legacy);
+                    const legacyResult = {
+                        xp: state.xp,
+                        lastDay: state.lastDay,
+                        match5: state.gameHighs.match5,
+                        memory: state.gameHighs.memory,
+                        gamesCollapsed: { ...state.gamesCollapsed },
+                        session: session === null,
+                        exam: exam === null,
+                        reviewTab: window._reviewSubTab,
+                        savedReviewTab: state.reviewSubTab
+                    };
+                    const invalid = structuredClone(legacy);
+                    invalid.lastDay = '2024-02-30';
+                    invalid.streak = 4;
+                    invalid.gamesCollapsed = { word: true, speed: 'yes', unexpected: true };
+                    applyImportedData(invalid);
+                    const invalidResult = {
+                        lastDay: state.lastDay,
+                        streak: state.streak,
+                        gamesCollapsed: { ...state.gamesCollapsed }
+                    };
+                    applyImportedData(saved);
+                    return { legacyResult, invalidResult };
+                }"""
+            )
+            check(
+                "Backup-Import bleibt abwärtskompatibel und sanitisiert Restore-Daten",
+                import_safety["legacyResult"]["xp"] == 321
+                and import_safety["legacyResult"]["lastDay"] == "2024-02-29"
+                and import_safety["legacyResult"]["match5"] == 12.34
+                and import_safety["legacyResult"]["memory"] == 2
+                and import_safety["legacyResult"]["gamesCollapsed"] == {}
+                and import_safety["legacyResult"]["session"]
+                and import_safety["legacyResult"]["exam"]
+                and import_safety["legacyResult"]["reviewTab"] == "practice"
+                and import_safety["legacyResult"]["savedReviewTab"] == "practice"
+                and import_safety["invalidResult"]["lastDay"] == ""
+                and import_safety["invalidResult"]["streak"] == 0
+                and import_safety["invalidResult"]["gamesCollapsed"] == {"word": True},
+                str(import_safety),
+            )
             page.select_option("#colorTheme", "sakura")
             page.select_option("#seasonFx", "auto")
             page.wait_for_timeout(150)
@@ -1910,10 +1965,19 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
             # 10) Offline-Geräte-Transfer per Code/QR
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('settings')")
+            tp.click('[data-tr-mode="full"]')
+            transfer_notice = tp.inner_text("#transferBox")
+            tp.click('[data-tr-mode="words"]')
             tp.click("#trGen")
             tr_code = tp.input_value("#trOut")
             tr_ok = tr_code.startswith("NH1:") and tp.locator("#trImp").count() == 1
             check("Feature 10: Offline-Geräte-Transfer (NH1:-Code)", tr_ok, f"len={len(tr_code)}")
+            check(
+                "Lernstand-Transfer weist klar auf Backup-Umfang hin",
+                "Kein vollständiges Backup" in transfer_notice
+                and "SRS-Fälligkeiten" in transfer_notice
+                and "JSON-Backup" in transfer_notice,
+            )
 
             # Stufe 32: Globale Stufen-Steuerung (A1/A2/B1/B2 ein-/ausschalten)
             tp.click('[data-level-preset="a1a2"]')
