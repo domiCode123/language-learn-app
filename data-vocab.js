@@ -2008,15 +2008,14 @@ function deleteVocabOverride(key){
 }
 function openVocabEditModal(key,onSaved){
  const p=findItem(key);if(!p)return;
- const old=$('#vocabEditModal');if(old)old.remove();
+ const old=$('#vocabEditModal');if(old)closeManagedModal(old,false);
  const u=p.unit,idx=p.index,it=u.items[idx],lvl=wordLevel(u,idx),ov=vocabOverride(key);
  const wrap=document.createElement('div');
  wrap.id='vocabEditModal';wrap.className='tut-bg';
  wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','veTitle');
  const enDefault=(window.NIHONGO_EN_VOCAB&&(window.NIHONGO_EN_VOCAB[key]||window.NIHONGO_EN_VOCAB[it[0]]))||'';
  wrap.innerHTML=`<div class="tut-card" style="max-width:440px"><div class="row" style="gap:8px;align-items:center"><span id="veTitle" class="pill" style="background:var(--accent-soft);color:var(--accent)">${L('✏️ Übersetzung korrigieren','✏️ Edit translation')}</span><button id="veClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${L('Schließen','Close')}">✕</button></div><div class="feedback" style="margin:10px 0;text-align:center"><div lang="ja" style="font-size:26px;font-weight:800">${esc(it[0])}</div><small class="muted">${u.icon} ${esc(unitTitle(u))} · ${esc(levelWithJlpt(lvl))}</small><div class="muted" style="font-size:12px;margin-top:4px">${L('Original:','Original:')} <b>${esc(it[1])}</b>${it[2]?` · ${esc(it[2])}`:''}</div></div><label style="display:block;margin:8px 0">${L('Deutsch (Bedeutung)','German (meaning)')}<br><input id="veDe" type="text" value="${esc((ov&&ov.de)||it[1])}" maxlength="200" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><label style="display:block;margin:8px 0">${L('Englisch (optional)','English (optional)')}<br><input id="veEn" type="text" value="${esc(wordMeaningEn(u,idx))}" maxlength="200" placeholder="${esc(enDefault||'English meaning…')}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><label style="display:block;margin:8px 0">Romaji (optional)<br><input id="veRom" type="text" value="${esc(wordRomaji(u,idx))}" maxlength="120" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><button id="veSave" type="button" class="btn wide">${L('💾 Speichern','💾 Save')}</button>${ov?`<button id="veReset" type="button" class="btn danger wide">${L('♻️ Auf Original zurücksetzen','♻️ Reset to original')}</button>`:''}<button id="veCancel" type="button" class="btn secondary wide">${L('Abbrechen','Cancel')}</button></div></div>`;
- const close=()=>{document.removeEventListener('keydown',onKey);if(wrap.parentNode)wrap.remove()};
- const onKey=e=>{if(!document.body.contains(wrap)){document.removeEventListener('keydown',onKey);return}if(e.key==='Escape'){e.preventDefault();close()}};
+ const close=()=>closeManagedModal(wrap);
  wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
  wrap.querySelector('#veClose').onclick=close;
  wrap.querySelector('#veCancel').onclick=close;
@@ -2030,9 +2029,9 @@ function openVocabEditModal(key,onSaved){
   close();
   if(typeof onSaved==='function')onSaved();else render();
  };
- document.addEventListener('keydown',onKey);
  document.body.appendChild(wrap);
- setTimeout(()=>{const inp=wrap.querySelector('#veDe');if(inp){inp.focus();try{inp.select()}catch{}}},20);
+ bindModalA11y(wrap,{initialFocus:'#veDe',onClose:close});
+ setTimeout(()=>{const inp=wrap.querySelector('#veDe');if(inp){try{inp.select()}catch{}}},25);
 }
 let ovQuery='';
 function renderOverrides(){

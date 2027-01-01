@@ -1,5 +1,6 @@
 'use strict';
-const CACHE_NAME = 'nihongo-pwa-v92';
+const CACHE_NAME = 'nihongo-pwa-v93';
+const CACHE_PREFIX = 'nihongo-pwa-';
 const ASSETS = [
   './',
   './index.html',
@@ -31,7 +32,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

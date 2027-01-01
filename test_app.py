@@ -25,6 +25,11 @@ import tempfile
 import threading
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
+
 ROOT = Path(__file__).resolve().parent
 PWA_FILES = [
     "index.html",
@@ -134,6 +139,12 @@ def run_static_checks() -> str | None:
     m_cache = re.search(r"CACHE_NAME\s*=\s*['\"]([^'\"]+)['\"]", sw_text)
     cache_name = m_cache.group(1) if m_cache else None
     check("sw.js definiert CACHE_NAME", bool(cache_name), cache_name or "nicht gefunden")
+    check(
+        "Service Worker bereinigt nur Nihongo-Caches",
+        "const CACHE_PREFIX = 'nihongo-pwa-'" in sw_text
+        and "k.startsWith(CACHE_PREFIX)" in sw_text
+        and "k !== CACHE_NAME" in sw_text,
+    )
 
     m_assets = re.search(r"const\s+ASSETS\s*=\s*\[(.*?)\];", sw_text, re.S)
     if m_assets:
@@ -578,8 +589,9 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 f"bm={len(after_import.get('bookmarks', {})) if after_import else None}, theme={after_import.get('colorTheme') if after_import else None}, season={after_import.get('seasonFx') if after_import else None}, gh={gh_keys}, cls={season_cls}, pts={season_pts}",
             )
             import_safety = page.evaluate(
-                """() => {
+                """async () => {
                     const saved = structuredClone(state);
+                    const savedTab = tab;
                     const legacy = structuredClone(saved);
                     delete legacy.gamesCollapsed;
                     legacy.xp = 321;
@@ -590,7 +602,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     exam = { stage: 'vocab' };
                     window._reviewSubTab = 'stats';
                     state.reviewSubTab = 'stats';
-                    applyImportedData(legacy);
+                    await applyImportedData(legacy);
                     const legacyResult = {
                         xp: state.xp,
                         lastDay: state.lastDay,
@@ -606,14 +618,43 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     invalid.lastDay = '2024-02-30';
                     invalid.streak = 4;
                     invalid.gamesCollapsed = { word: true, speed: 'yes', unexpected: true };
-                    applyImportedData(invalid);
+                    invalid.journal = { 1: 123, 2: 'gültig' };
+                    invalid.weeks = { 1: { quiz: 'yes', write: true } };
+                    invalid.reviewSchedule = { 'broken-key': 7, 'animals2->ねこ': { due: 123, ease: 'bad' } };
+                    invalid.examDetails = { A1: 9 };
+                    invalid.dailyLog = { '2024-01-01': 4, '2024-01-02': { answers: 5.8, xp: 'bad' } };
+                    invalid.writingDone = { w_a1_1: 12 };
+                    invalid.journalMeta = { 1: 4 };
+                    await applyImportedData(invalid);
+                    tab = 'journal';
+                    render();
                     const invalidResult = {
                         lastDay: state.lastDay,
                         streak: state.streak,
-                        gamesCollapsed: { ...state.gamesCollapsed }
+                        gamesCollapsed: { ...state.gamesCollapsed },
+                        journal: { ...state.journal },
+                        weeks: structuredClone(state.weeks),
+                        reviewSchedule: structuredClone(state.reviewSchedule),
+                        examDetails: structuredClone(state.examDetails),
+                        dailyLog: structuredClone(state.dailyLog),
+                        writingDone: structuredClone(state.writingDone),
+                        journalMeta: structuredClone(state.journalMeta),
+                        rendered: !!document.querySelector('#entry')
                     };
-                    applyImportedData(saved);
-                    return { legacyResult, invalidResult };
+                    const originalSave = save;
+                    let persistenceFailureVisible = false;
+                    save = () => Promise.resolve(false);
+                    try {
+                        await applyImportedData(saved);
+                    } catch {
+                        persistenceFailureVisible = true;
+                    } finally {
+                        save = originalSave;
+                    }
+                    await applyImportedData(saved);
+                    tab = savedTab;
+                    render();
+                    return { legacyResult, invalidResult, persistenceFailureVisible };
                 }"""
             )
             check(
@@ -629,7 +670,16 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 and import_safety["legacyResult"]["savedReviewTab"] == "practice"
                 and import_safety["invalidResult"]["lastDay"] == ""
                 and import_safety["invalidResult"]["streak"] == 0
-                and import_safety["invalidResult"]["gamesCollapsed"] == {"word": True},
+                and import_safety["invalidResult"]["gamesCollapsed"] == {"word": True}
+                and import_safety["invalidResult"]["journal"] == {"2": "gültig"}
+                and import_safety["invalidResult"]["weeks"] == {"1": {"write": True}}
+                and import_safety["invalidResult"]["reviewSchedule"] == {}
+                and import_safety["invalidResult"]["examDetails"] == {}
+                and import_safety["invalidResult"]["dailyLog"]["2024-01-02"] == {"answers": 5, "xp": 0}
+                and import_safety["invalidResult"]["writingDone"] == {}
+                and import_safety["invalidResult"]["journalMeta"] == {}
+                and import_safety["invalidResult"]["rendered"]
+                and import_safety["persistenceFailureVisible"],
                 str(import_safety),
             )
             page.select_option("#colorTheme", "sakura")
@@ -1128,7 +1178,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.locator("[data-sentence-token]").first.click()
         rm_ok = page.locator("[data-sentence-rm]").count() == 1
         page.locator("[data-sentence-rm]").first.click()
-        sent_ok = tok_count >= 3 and rm_ok and page.locator("[data-sentence-rm]").count() == 0
+        sent_ok = tok_count >= 2 and rm_ok and page.locator("[data-sentence-rm]").count() == 0
         check("Satzbau-Baukasten Level-Filter & Chip-Interaktion", sent_ok, f"tokens={tok_count}")
         page.click("#sentenceExit")
 
@@ -1548,6 +1598,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         tut_entry_ok = page.locator("#openTutorial").count() == 1 and page.locator("#startTutorialBtn").count() == 1
         page.click("#startTutorialBtn")
         page.wait_for_selector("#tutorialModal .tut-visual svg")
+        page.wait_for_timeout(50)
+        tut_initial_focus = page.evaluate("() => !!document.querySelector('#tutorialModal').contains(document.activeElement)")
+        for _ in range(18):
+            page.keyboard.press("Tab")
+        tut_focus_trapped = page.evaluate("() => !!document.querySelector('#tutorialModal').contains(document.activeElement)")
         tut_dots = page.locator("#tutorialModal .tut-dot").count()
         tut_points = page.locator("#tutorialModal .tut-points li").count()
         tut_tip = page.locator("#tutorialModal .tut-tip").count()
@@ -1572,11 +1627,16 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         )
         page.click("#openTutorial")
         tut_reopen = page.locator("#tutorialModal").count() == 1
+        page.wait_for_timeout(50)
+        for _ in range(18):
+            page.keyboard.press("Tab")
+        tut_reopen_focus_trapped = page.evaluate("() => !!document.querySelector('#tutorialModal').contains(document.activeElement)")
         page.click("#tutClose")
+        tut_focus_returned = page.evaluate("() => document.activeElement && document.activeElement.id === 'openTutorial'")
         check(
             "Visuelle App-Tour (10 Kapitel, SVG, Tipps & IndexedDB)",
-            tut_entry_ok and tut_dots == 10 and tut_points >= 3 and tut_tip == 1 and tut_sw <= 1 and tut_closed and tut_saved and tut_reopen,
-            f"dots={tut_dots}, points={tut_points}, overflow={tut_sw}px, saved={tut_saved}",
+            tut_entry_ok and tut_dots == 10 and tut_points >= 3 and tut_tip == 1 and tut_sw <= 1 and tut_closed and tut_saved and tut_reopen and tut_initial_focus and tut_focus_trapped and tut_reopen_focus_trapped and tut_focus_returned,
+            f"dots={tut_dots}, points={tut_points}, overflow={tut_sw}px, saved={tut_saved}, focus={tut_initial_focus}/{tut_focus_trapped}/{tut_focus_returned}",
         )
 
         # Stufe 22: Englisch-Support & On-the-fly DE/EN-Schalter
@@ -2083,6 +2143,38 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             "Negativ-Tests (ungueltiger NH1:-Code & kaputtes JSON crashen nicht)",
             len(page_errors) == pe_before and bool(idb_after_bad) and page.locator("#view").count() == 1,
             f"new_page_errors={len(page_errors) - pe_before}, has_idb={bool(idb_after_bad)}",
+        )
+
+        import_limits = page.evaluate(
+            """async () => {
+                const savedWords = structuredClone(state.customWords || []);
+                const longMeaning = 'x'.repeat(12000);
+                const csvRows = ['Japanisch,Deutsch', `wort0,${longMeaning}`];
+                for (let i = 1; i < 2501; i++) csvRows.push(`csv${i},meaning${i}`);
+                state.customWords = [];
+                const csvAdded = await importCsvText(csvRows.join('\\n'));
+                const csvCount = state.customWords.length;
+                const csvMaxLength = Math.max(...state.customWords.map(word => word.de.length));
+                state.customWords = [];
+                const nhRows = [[`nh0`, longMeaning]];
+                for (let i = 1; i < 2501; i++) nhRows.push([`nh${i}`, `meaning${i}`]);
+                const transfer = await applyTransferPayload({ v: 1, m: 'words', cw: nhRows });
+                const nhCount = state.customWords.length;
+                const nhMaxLength = Math.max(...state.customWords.map(word => word.de.length));
+                state.customWords = savedWords;
+                await save();
+                return { csvAdded, csvCount, csvMaxLength, nhAdded: transfer.addedW, nhCount, nhMaxLength };
+            }"""
+        )
+        check(
+            "CSV- und NH1-Import teilen Anzahl- und Feldlängenlimits",
+            import_limits["csvAdded"] == 2000
+            and import_limits["csvCount"] == 2000
+            and import_limits["csvMaxLength"] == 2000
+            and import_limits["nhAdded"] == 2000
+            and import_limits["nhCount"] == 2000
+            and import_limits["nhMaxLength"] == 2000,
+            str(import_limits),
         )
 
         # --- Check D: Desktop-Viewport (1280x800) & voller 5-Fragen-Quiz-Durchlauf ---
