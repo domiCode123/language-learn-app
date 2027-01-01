@@ -779,10 +779,26 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         # 60: Offline-Erinnerung (.ics) Download
         page.click('nav.nav button[data-tab="more"]')
         page.click('button[data-go-tab="settings"]')
+        reminder_input = page.locator("#icsTime")
+        reminder_input.fill("19:00")
+        reminder_display_ok = reminder_input.input_value() == "19:00" and reminder_input.get_attribute("type") == "time"
         with page.expect_download() as ics_dl:
             page.click("#icsDownload")
-        ics_name = ics_dl.value.suggested_filename
-        check("Offline-Erinnerung (.ics) Download (60)", ics_name == "nihongo-erinnerung.ics", ics_name)
+        ics_download = ics_dl.value
+        ics_name = ics_download.suggested_filename
+        with tempfile.NamedTemporaryFile(suffix=".ics", delete=False) as tmp:
+            ics_path = tmp.name
+        ics_download.save_as(ics_path)
+        try:
+            ics_text = Path(ics_path).read_text(encoding="utf-8")
+        finally:
+            os.unlink(ics_path)
+        ics_time_ok = re.search(r"^DTSTART:\d{8}T190000$", ics_text, re.MULTILINE) is not None
+        check(
+            "Offline-Erinnerung (.ics) Download (60)",
+            ics_name == "nihongo-erinnerung.ics" and reminder_display_ok and ics_time_ok,
+            f"name={ics_name}, display24h={reminder_display_ok}, time=190000:{ics_time_ok}",
+        )
 
         # --- Stufe 9 E2E-Tests (Punkte 61–72) ---
         print("\n--- Stufe 9 E2E-Tests (61-72) ---", flush=True)

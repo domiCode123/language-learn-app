@@ -91,7 +91,266 @@ function sanitizeGamesCollapsed(value){
  const allowed=new Set(['word','speed','puzzle','memory']);
  return Object.fromEntries(Object.entries(value).filter(([key,collapsed])=>allowed.has(key)&&collapsed===true));
 }
-function applyImportedData(data){if(!data||typeof data!=='object'||!Number.isFinite(data.xp)||!data.done||typeof data.done!=='object'||!data.miss||typeof data.miss!=='object')throw Error(L('Ungültiger Spielstand','Invalid save data'));const next={...structuredClone(defaults),...data,xp:Math.max(0,Math.floor(data.xp)),done:{},miss:{}};for(const u of units){const words=new Set(u.items.map(x=>x[0]));next.done[u.id]=Array.isArray(data.done[u.id])?[...new Set(data.done[u.id].filter(w=>words.has(w)))]:[]}for(const [k,n] of Object.entries(data.miss||{}))if(findItem(k)&&Number.isInteger(n)&&n>0)next.miss[k]=Math.min(100,n);next.startDate=typeof data.startDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.startDate)?data.startDate:today();next.weeks=data.weeks&&typeof data.weeks==='object'?data.weeks:{};next.journal=data.journal&&typeof data.journal==='object'?data.journal:{};next.lessonDone=data.lessonDone&&typeof data.lessonDone==='object'?data.lessonDone:{};next.readDone=data.readDone&&typeof data.readDone==='object'?data.readDone:{};next.reviewSchedule=data.reviewSchedule&&typeof data.reviewSchedule==='object'?data.reviewSchedule:{};next.examResults=data.examResults&&typeof data.examResults==='object'?data.examResults:{};next.examDetails=data.examDetails&&typeof data.examDetails==='object'?data.examDetails:{};next.examWriting=data.examWriting&&typeof data.examWriting==='object'?data.examWriting:{};next.dialogDone=data.dialogDone&&typeof data.dialogDone==='object'?data.dialogDone:{};next.listenDone=data.listenDone&&typeof data.listenDone==='object'?data.listenDone:{};next.writingDone=data.writingDone&&typeof data.writingDone==='object'?data.writingDone:{};next.journalMeta=data.journalMeta&&typeof data.journalMeta==='object'?data.journalMeta:{};next.dailyGoal=[10,20,30,50].includes(data.dailyGoal)?data.dailyGoal:20;next.dailyLog=data.dailyLog&&typeof data.dailyLog==='object'?data.dailyLog:{};next.weekActivity=data.weekActivity&&typeof data.weekActivity==='object'?data.weekActivity:{};next.weekBonus=data.weekBonus&&typeof data.weekBonus==='object'?data.weekBonus:{};next.adaptiveDifficulty=data.adaptiveDifficulty!==false;next.recentResults=Array.isArray(data.recentResults)?data.recentResults.slice(-20).map(Boolean):[];next.bookmarks={};for(const [k,v] of Object.entries(data.bookmarks||{}))if(v&&findItem(k))next.bookmarks[k]=true;next.voiceURI=typeof data.voiceURI==='string'?data.voiceURI:'';next.autoBackupOnLeave=data.autoBackupOnLeave===true;next.lastBackupAt=typeof data.lastBackupAt==='string'?data.lastBackupAt:'';next.lastAutoBackupDay=typeof data.lastAutoBackupDay==='string'?data.lastAutoBackupDay:'';next.lastManualBackupAt=typeof data.lastManualBackupAt==='string'?data.lastManualBackupAt:'';next.backupRemindDays=[0,7,14,30].includes(Number(data.backupRemindDays))?Number(data.backupRemindDays):14;next.backupRemindSnoozeUntil=typeof data.backupRemindSnoozeUntil==='string'?data.backupRemindSnoozeUntil:'';next.customWords=Array.isArray(data.customWords)?data.customWords.filter(w=>w&&typeof w.jp==='string'&&typeof w.de==='string'&&w.jp.trim()&&w.de.trim()).slice(0,2000).map(w=>({id:typeof w.id==='string'?w.id:'cw_'+Math.random().toString(36).slice(2,9),jp:w.jp.trim(),de:w.de.trim(),rom:typeof w.rom==='string'?w.rom.trim():'',deck:typeof w.deck==='string'&&w.deck.trim()?w.deck.trim():'Allgemein'})):[];next.vocabOverrides={};if(data.vocabOverrides&&typeof data.vocabOverrides==='object'){for(const [k,v] of Object.entries(data.vocabOverrides)){if(!v||typeof v!=='object'||!findItem(k))continue;const o={};if(typeof v.de==='string'&&v.de.trim())o.de=v.de.trim().slice(0,200);if(typeof v.en==='string'&&v.en.trim())o.en=v.en.trim().slice(0,200);if(typeof v.rom==='string'&&v.rom.trim())o.rom=v.rom.trim().slice(0,120);if(o.de||o.en||o.rom){o.updatedAt=typeof v.updatedAt==='string'?v.updatedAt:'';next.vocabOverrides[k]=o}}}next.streakFreezeWeek=typeof data.streakFreezeWeek==='string'?data.streakFreezeWeek:'';next.imeEnabled=!!data.imeEnabled;next.blitzBest=data.blitzBest&&typeof data.blitzBest==='object'?data.blitzBest:{};next.fontScale=[1,1.15,1.3].includes(Number(data.fontScale))?Number(data.fontScale):1;next.highContrast=!!data.highContrast;next.kanjiHelp=!!data.kanjiHelp;next.uiLang=data.uiLang==='en'?'en':'de';next.enabledLevels=(()=>{const r=data.enabledLevels&&typeof data.enabledLevels==='object'?data.enabledLevels:{};const m={A1:r.A1!==false,A2:r.A2!==false,B1:r.B1!==false,B2:r.B2!==false};return(!m.A1&&!m.A2&&!m.B1&&!m.B2)?{A1:true,A2:true,B1:true,B2:true}:m})();next.tutorialSeen=!!data.tutorialSeen;next.neonUnlocked=!!data.neonUnlocked;const validThemes=['sakura','matcha','indigo','momiji','midnight','fuji','yuzu','torii','random'];if(next.neonUnlocked)validThemes.push('neon');const isValidHol=typeof data.colorTheme==='string'&&JP_HOLIDAYS.some(h=>h.id===data.colorTheme);next.colorTheme=validThemes.includes(data.colorTheme)||isValidHol?data.colorTheme:'sakura';next.preHolidayTheme=validThemes.includes(data.preHolidayTheme)?data.preHolidayTheme:'';next.randomThemeDay=typeof data.randomThemeDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.randomThemeDay)?data.randomThemeDay:'';const ownedOnly=validThemes.filter(t=>t!=='random');next.randomThemeId=ownedOnly.includes(data.randomThemeId)?data.randomThemeId:'';const validIcons=['default','pastelPink','sakura','matcha','lavender','sky','peach','midnight','theme','custom'];next.appIcon=validIcons.includes(data.appIcon)?data.appIcon:'default';next.appIconColor=typeof data.appIconColor==='string'&&/^#[0-9a-f]{6}$/i.test(data.appIconColor)?data.appIconColor.toLowerCase():'#f6bfca';next.seasonFx=['auto','spring','summer','autumn','winter','off'].includes(data.seasonFx)?data.seasonFx:'auto';next.easterEggs={};if(data.easterEggs&&typeof data.easterEggs==='object'){for(const [k,v] of Object.entries(data.easterEggs))if(v&&typeof k==='string')next.easterEggs[k]=true}next.holidayAppliedDay=typeof data.holidayAppliedDay==='string'?data.holidayAppliedDay:'';next.dailyQuests=data.dailyQuests&&typeof data.dailyQuests==='object'?data.dailyQuests:{};next.gamePool=['all','learned','A1','A1A2','B1','B2'].includes(data.gamePool)?data.gamePool:'all';next.gameHighs={...defaults.gameHighs};if(data.gameHighs&&typeof data.gameHighs==='object'){for(const k of Object.keys(defaults.gameHighs)){if(Number.isFinite(data.gameHighs[k]))next.gameHighs[k]=Math.max(0,k==='match5'?data.gameHighs[k]:Math.floor(data.gameHighs[k]))}}next.installDismissed=!!data.installDismissed;next.setupHintDismissed=!!data.setupHintDismissed;next.soundFx=data.soundFx!==false;next.haptics=data.haptics!==false;next.scenarioDone=data.scenarioDone&&typeof data.scenarioDone==='object'?data.scenarioDone:{};next.customDecks=Array.isArray(data.customDecks)?data.customDecks.filter(d=>d&&typeof d.id==='string'&&typeof d.name==='string'&&d.name.trim()).slice(0,50).map(d=>({id:d.id,name:d.name.trim().slice(0,40),keys:Array.isArray(d.keys)?[...new Set(d.keys.filter(k=>typeof k==='string'&&k.length>0&&k.length<120))].slice(0,500):[]})):[];next.confusions={};if(data.confusions&&typeof data.confusions==='object'){let _cn=0;for(const [k,v] of Object.entries(data.confusions)){if(_cn>=200)break;if(typeof k==='string'&&k.includes('|')&&Number.isInteger(v)&&v>0){next.confusions[k]=Math.min(999,v);_cn++}}}next.studyPlans={};if(data.studyPlans&&typeof data.studyPlans==='object'){for(const [pid,pv] of Object.entries(data.studyPlans)){if(typeof pid==='string'&&pv&&typeof pv==='object'){next.studyPlans[pid]={startedAt:typeof pv.startedAt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(pv.startedAt)?pv.startedAt:today(),doneDays:Array.isArray(pv.doneDays)?[...new Set(pv.doneDays.filter(n=>Number.isInteger(n)&&n>=1&&n<=60))]:[]}}}}next.signsDone={};if(data.signsDone&&typeof data.signsDone==='object'){for(const [k,v] of Object.entries(data.signsDone))if(v&&typeof k==='string')next.signsDone[k]=true}next.simDone={};if(data.simDone&&typeof data.simDone==='object'){for(const [k,v] of Object.entries(data.simDone))if(v&&typeof k==='string')next.simDone[k]=true}next.flickBest=Number.isFinite(data.flickBest)?Math.max(0,Math.floor(data.flickBest)):0;next.vacationMode=!!data.vacationMode;next.vacationSince=typeof data.vacationSince==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.vacationSince)?data.vacationSince:'';next.catchupLimit=[0,10,20,30].includes(Number(data.catchupLimit))?Number(data.catchupLimit):0;next.focusSessions=Number.isFinite(data.focusSessions)?Math.max(0,Math.floor(data.focusSessions)):0;next.homeCompact=data.homeCompact!==false;next.autoNext=!!data.autoNext;next.reviewSubTab='practice';next.practiceFavs=Array.isArray(data.practiceFavs)?[...new Set(data.practiceFavs.filter(x=>typeof x==='string'&&x.length>0&&x.length<32))].slice(0,25):[];next.practiceRecent=Array.isArray(data.practiceRecent)?[...new Set(data.practiceRecent.filter(x=>typeof x==='string'&&x.length>0&&x.length<32))].slice(0,6):[];next.practiceCollapsed={};if(data.practiceCollapsed&&typeof data.practiceCollapsed==='object'){for(const [k,v] of Object.entries(data.practiceCollapsed))if(v&&typeof k==='string'&&k.length<32)next.practiceCollapsed[k]=true}next.moreCollapsed={};if(data.moreCollapsed&&typeof data.moreCollapsed==='object'){for(const [k,v] of Object.entries(data.moreCollapsed))if(v&&typeof k==='string'&&k.length<32)next.moreCollapsed[k]=true}next.reviewCollapsed={};if(data.reviewCollapsed&&typeof data.reviewCollapsed==='object'){for(const [k,v] of Object.entries(data.reviewCollapsed))if(v&&typeof k==='string'&&k.length<32)next.reviewCollapsed[k]=true}next.learnCollapsed={};if(data.learnCollapsed&&typeof data.learnCollapsed==='object'){for(const [k,v] of Object.entries(data.learnCollapsed))if(typeof v==='boolean'&&typeof k==='string'&&k.length<32)next.learnCollapsed[k]=v}next.total=Number.isFinite(data.total)?Math.max(0,Math.floor(data.total)):0;next.correct=Number.isFinite(data.correct)?Math.max(0,Math.min(next.total,Math.floor(data.correct))):0;next.streak=Number.isFinite(data.streak)?Math.max(0,Math.floor(data.streak)):0;next.lastDay=isValidDateKey(data.lastDay)?data.lastDay:'';if(!next.lastDay)next.streak=0;next.gamesCollapsed=sanitizeGamesCollapsed(data.gamesCollapsed);next.bestStreak=Math.max(Number.isFinite(data.bestStreak)?Math.max(0,Math.floor(data.bestStreak)):0,next.streak);next.mode=['mixed','normal','reverse','listening'].includes(data.mode)?data.mode:'mixed';next.speed=[0.7,0.85,1].includes(data.speed)?data.speed:0.85;next.dark=!!data.dark;next.romaji=!!data.romaji;next.difficulty=['easy','normal','hard'].includes(data.difficulty)?data.difficulty:'normal';session=null;stopGames();stopExamTimer();exam=null;window._reviewSubTab='practice';state=next;invalidateVocabCaches();save();render();_lastSeason='';syncSeasonFx()}
+function validateImportedData(data) {
+  if (!data || typeof data !== 'object' || !Number.isFinite(data.xp) ||
+      !data.done || typeof data.done !== 'object' ||
+      !data.miss || typeof data.miss !== 'object') {
+    throw Error(L('Ungültiger Spielstand', 'Invalid save data'))
+  }
+}
+function importedRecord(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+}
+function sanitizeImportedProgress(data) {
+  const done = {};
+  for (const unit of units) {
+    const words = new Set(unit.items.map(item => item[0]));
+    done[unit.id] = Array.isArray(data.done[unit.id]) ?
+      [...new Set(data.done[unit.id].filter(word => words.has(word)))] : []
+  }
+  const miss = {};
+  for (const [key, count] of Object.entries(importedRecord(data.miss))) {
+    if (findItem(key) && Number.isInteger(count) && count > 0) miss[key] = Math.min(100, count)
+  }
+  return { done, miss }
+}
+function sanitizeImportedBookmarks(value) {
+  const bookmarks = {};
+  for (const [key, enabled] of Object.entries(importedRecord(value))) {
+    if (enabled && findItem(key)) bookmarks[key] = true
+  }
+  return bookmarks
+}
+function sanitizeImportedCustomWords(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(word => word && typeof word.jp === 'string' && typeof word.de === 'string' &&
+      word.jp.trim() && word.de.trim())
+    .slice(0, 2000)
+    .map(word => ({
+      id: typeof word.id === 'string' ? word.id : 'cw_' + Math.random().toString(36).slice(2, 9),
+      jp: word.jp.trim(),
+      de: word.de.trim(),
+      rom: typeof word.rom === 'string' ? word.rom.trim() : '',
+      deck: typeof word.deck === 'string' && word.deck.trim() ? word.deck.trim() : 'Allgemein'
+    }))
+}
+function sanitizeImportedVocabOverrides(value) {
+  const overrides = {};
+  for (const [key, candidate] of Object.entries(importedRecord(value))) {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate) || !findItem(key)) continue;
+    const override = {};
+    if (typeof candidate.de === 'string' && candidate.de.trim()) override.de = candidate.de.trim().slice(0, 200);
+    if (typeof candidate.en === 'string' && candidate.en.trim()) override.en = candidate.en.trim().slice(0, 200);
+    if (typeof candidate.rom === 'string' && candidate.rom.trim()) override.rom = candidate.rom.trim().slice(0, 120);
+    if (override.de || override.en || override.rom) {
+      override.updatedAt = typeof candidate.updatedAt === 'string' ? candidate.updatedAt : '';
+      overrides[key] = override
+    }
+  }
+  return overrides
+}
+function sanitizeImportedLevels(value) {
+  const source = importedRecord(value);
+  const levels = {
+    A1: source.A1 !== false,
+    A2: source.A2 !== false,
+    B1: source.B1 !== false,
+    B2: source.B2 !== false
+  };
+  return Object.values(levels).some(Boolean) ? levels : {
+    A1: true,
+    A2: true,
+    B1: true,
+    B2: true
+  }
+}
+function sanitizeImportedAppearance(data) {
+  const validThemes = ['sakura', 'matcha', 'indigo', 'momiji', 'midnight', 'fuji', 'yuzu', 'torii', 'random'];
+  if (data.neonUnlocked) validThemes.push('neon');
+  const validHoliday = typeof data.colorTheme === 'string' &&
+    JP_HOLIDAYS.some(holiday => holiday.id === data.colorTheme);
+  const ownedThemes = validThemes.filter(theme => theme !== 'random');
+  const validIcons = ['default', 'pastelPink', 'sakura', 'matcha', 'lavender', 'sky', 'peach', 'midnight', 'theme', 'custom'];
+  return {
+    colorTheme: validThemes.includes(data.colorTheme) || validHoliday ? data.colorTheme : 'sakura',
+    preHolidayTheme: validThemes.includes(data.preHolidayTheme) ? data.preHolidayTheme : '',
+    randomThemeDay: typeof data.randomThemeDay === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(data.randomThemeDay) ? data.randomThemeDay : '',
+    randomThemeId: ownedThemes.includes(data.randomThemeId) ? data.randomThemeId : '',
+    appIcon: validIcons.includes(data.appIcon) ? data.appIcon : 'default',
+    appIconColor: typeof data.appIconColor === 'string' &&
+      /^#[0-9a-f]{6}$/i.test(data.appIconColor) ? data.appIconColor.toLowerCase() : '#f6bfca',
+    seasonFx: ['auto', 'spring', 'summer', 'autumn', 'winter', 'off'].includes(data.seasonFx) ? data.seasonFx : 'auto'
+  }
+}
+function sanitizeImportedGameHighs(value) {
+  const gameHighs = { ...defaults.gameHighs };
+  for (const key of Object.keys(gameHighs)) {
+    if (Number.isFinite(importedRecord(value)[key])) {
+      gameHighs[key] = Math.max(0, key === 'match5' ? value[key] : Math.floor(value[key]))
+    }
+  }
+  return gameHighs
+}
+function resetRuntimeAfterImport(next) {
+  session = null;
+  stopGames();
+  stopExamTimer();
+  exam = null;
+  window._reviewSubTab = 'practice';
+  state = next;
+  invalidateVocabCaches();
+  save();
+  render();
+  _lastSeason = '';
+  syncSeasonFx()
+}
+function applyImportedData(data) {
+  validateImportedData(data);
+  const progress = sanitizeImportedProgress(data);
+  const next = {
+    ...structuredClone(defaults),
+    ...data,
+    xp: Math.max(0, Math.floor(data.xp)),
+    done: progress.done,
+    miss: progress.miss
+  };
+  next.startDate = typeof data.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? data.startDate : today();
+  next.weeks = data.weeks && typeof data.weeks === 'object' ? data.weeks : {};
+  next.journal = data.journal && typeof data.journal === 'object' ? data.journal : {};
+  next.lessonDone = data.lessonDone && typeof data.lessonDone === 'object' ? data.lessonDone : {};
+  next.readDone = data.readDone && typeof data.readDone === 'object' ? data.readDone : {};
+  next.reviewSchedule = data.reviewSchedule && typeof data.reviewSchedule === 'object' ? data.reviewSchedule : {};
+  next.examResults = data.examResults && typeof data.examResults === 'object' ? data.examResults : {};
+  next.examDetails = data.examDetails && typeof data.examDetails === 'object' ? data.examDetails : {};
+  next.examWriting = data.examWriting && typeof data.examWriting === 'object' ? data.examWriting : {};
+  next.dialogDone = data.dialogDone && typeof data.dialogDone === 'object' ? data.dialogDone : {};
+  next.listenDone = data.listenDone && typeof data.listenDone === 'object' ? data.listenDone : {};
+  next.writingDone = data.writingDone && typeof data.writingDone === 'object' ? data.writingDone : {};
+  next.journalMeta = data.journalMeta && typeof data.journalMeta === 'object' ? data.journalMeta : {};
+  next.dailyGoal = [10, 20, 30, 50].includes(data.dailyGoal) ? data.dailyGoal : 20;
+  next.dailyLog = data.dailyLog && typeof data.dailyLog === 'object' ? data.dailyLog : {};
+  next.weekActivity = data.weekActivity && typeof data.weekActivity === 'object' ? data.weekActivity : {};
+  next.weekBonus = data.weekBonus && typeof data.weekBonus === 'object' ? data.weekBonus : {};
+  next.adaptiveDifficulty = data.adaptiveDifficulty !== false;
+  next.recentResults = Array.isArray(data.recentResults) ? data.recentResults.slice(-20).map(Boolean) : [];
+  next.bookmarks = sanitizeImportedBookmarks(data.bookmarks);
+  next.voiceURI = typeof data.voiceURI === 'string' ? data.voiceURI : '';
+  next.autoBackupOnLeave = data.autoBackupOnLeave === true;
+  next.lastBackupAt = typeof data.lastBackupAt === 'string' ? data.lastBackupAt : '';
+  next.lastAutoBackupDay = typeof data.lastAutoBackupDay === 'string' ? data.lastAutoBackupDay : '';
+  next.lastManualBackupAt = typeof data.lastManualBackupAt === 'string' ? data.lastManualBackupAt : '';
+  next.backupRemindDays = [0, 7, 14, 30].includes(Number(data.backupRemindDays)) ? Number(data.backupRemindDays) : 14;
+  next.backupRemindSnoozeUntil = typeof data.backupRemindSnoozeUntil === 'string' ? data.backupRemindSnoozeUntil : '';
+  next.customWords = sanitizeImportedCustomWords(data.customWords);
+  next.vocabOverrides = sanitizeImportedVocabOverrides(data.vocabOverrides);
+  next.streakFreezeWeek = typeof data.streakFreezeWeek === 'string' ? data.streakFreezeWeek : '';
+  next.imeEnabled = !!data.imeEnabled;
+  next.blitzBest = data.blitzBest && typeof data.blitzBest === 'object' ? data.blitzBest : {};
+  next.fontScale = [1, 1.15, 1.3].includes(Number(data.fontScale)) ? Number(data.fontScale) : 1;
+  next.highContrast = !!data.highContrast;
+  next.kanjiHelp = !!data.kanjiHelp;
+  next.uiLang = data.uiLang === 'en' ? 'en' : 'de';
+  next.enabledLevels = sanitizeImportedLevels(data.enabledLevels);
+  next.tutorialSeen = !!data.tutorialSeen;
+  next.neonUnlocked = !!data.neonUnlocked;
+  Object.assign(next, sanitizeImportedAppearance(data));
+  next.easterEggs = {};
+  if (data.easterEggs && typeof data.easterEggs === 'object') {
+    for (const [k, v] of Object.entries(data.easterEggs))
+      if (v && typeof k === 'string') next.easterEggs[k] = true
+  }
+  next.holidayAppliedDay = typeof data.holidayAppliedDay === 'string' ? data.holidayAppliedDay : '';
+  next.dailyQuests = data.dailyQuests && typeof data.dailyQuests === 'object' ? data.dailyQuests : {};
+  next.gamePool = ['all', 'learned', 'A1', 'A1A2', 'B1', 'B2'].includes(data.gamePool) ? data.gamePool : 'all';
+  next.gameHighs = sanitizeImportedGameHighs(data.gameHighs);
+  next.installDismissed = !!data.installDismissed;
+  next.setupHintDismissed = !!data.setupHintDismissed;
+  next.soundFx = data.soundFx !== false;
+  next.haptics = data.haptics !== false;
+  next.scenarioDone = data.scenarioDone && typeof data.scenarioDone === 'object' ? data.scenarioDone : {};
+  next.customDecks = Array.isArray(data.customDecks) ? data.customDecks.filter(d => d && typeof d.id === 'string' && typeof d.name === 'string' && d.name.trim()).slice(0, 50).map(d => ({
+    id: d.id,
+    name: d.name.trim().slice(0, 40),
+    keys: Array.isArray(d.keys) ? [...new Set(d.keys.filter(k => typeof k === 'string' && k.length > 0 && k.length < 120))].slice(0, 500) : []
+  })) : [];
+  next.confusions = {};
+  if (data.confusions && typeof data.confusions === 'object') {
+    let _cn = 0;
+    for (const [k, v] of Object.entries(data.confusions)) {
+      if (_cn >= 200) break;
+      if (typeof k === 'string' && k.includes('|') && Number.isInteger(v) && v > 0) {
+        next.confusions[k] = Math.min(999, v);
+        _cn++
+      }
+    }
+  }
+  next.studyPlans = {};
+  if (data.studyPlans && typeof data.studyPlans === 'object') {
+    for (const [pid, pv] of Object.entries(data.studyPlans)) {
+      if (typeof pid === 'string' && pv && typeof pv === 'object') {
+        next.studyPlans[pid] = {
+          startedAt: typeof pv.startedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pv.startedAt) ? pv.startedAt : today(),
+          doneDays: Array.isArray(pv.doneDays) ? [...new Set(pv.doneDays.filter(n => Number.isInteger(n) && n >= 1 && n <= 60))] : []
+        }
+      }
+    }
+  }
+  next.signsDone = {};
+  if (data.signsDone && typeof data.signsDone === 'object') {
+    for (const [k, v] of Object.entries(data.signsDone))
+      if (v && typeof k === 'string') next.signsDone[k] = true
+  }
+  next.simDone = {};
+  if (data.simDone && typeof data.simDone === 'object') {
+    for (const [k, v] of Object.entries(data.simDone))
+      if (v && typeof k === 'string') next.simDone[k] = true
+  }
+  next.flickBest = Number.isFinite(data.flickBest) ? Math.max(0, Math.floor(data.flickBest)) : 0;
+  next.vacationMode = !!data.vacationMode;
+  next.vacationSince = typeof data.vacationSince === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.vacationSince) ? data.vacationSince : '';
+  next.catchupLimit = [0, 10, 20, 30].includes(Number(data.catchupLimit)) ? Number(data.catchupLimit) : 0;
+  next.focusSessions = Number.isFinite(data.focusSessions) ? Math.max(0, Math.floor(data.focusSessions)) : 0;
+  next.homeCompact = data.homeCompact !== false;
+  next.autoNext = !!data.autoNext;
+  next.reviewSubTab = 'practice';
+  next.practiceFavs = Array.isArray(data.practiceFavs) ? [...new Set(data.practiceFavs.filter(x => typeof x === 'string' && x.length > 0 && x.length < 32))].slice(0, 25) : [];
+  next.practiceRecent = Array.isArray(data.practiceRecent) ? [...new Set(data.practiceRecent.filter(x => typeof x === 'string' && x.length > 0 && x.length < 32))].slice(0, 6) : [];
+  next.practiceCollapsed = {};
+  if (data.practiceCollapsed && typeof data.practiceCollapsed === 'object') {
+    for (const [k, v] of Object.entries(data.practiceCollapsed))
+      if (v && typeof k === 'string' && k.length < 32) next.practiceCollapsed[k] = true
+  }
+  next.moreCollapsed = {};
+  if (data.moreCollapsed && typeof data.moreCollapsed === 'object') {
+    for (const [k, v] of Object.entries(data.moreCollapsed))
+      if (v && typeof k === 'string' && k.length < 32) next.moreCollapsed[k] = true
+  }
+  next.reviewCollapsed = {};
+  if (data.reviewCollapsed && typeof data.reviewCollapsed === 'object') {
+    for (const [k, v] of Object.entries(data.reviewCollapsed))
+      if (v && typeof k === 'string' && k.length < 32) next.reviewCollapsed[k] = true
+  }
+  next.learnCollapsed = {};
+  if (data.learnCollapsed && typeof data.learnCollapsed === 'object') {
+    for (const [k, v] of Object.entries(data.learnCollapsed))
+      if (typeof v === 'boolean' && typeof k === 'string' && k.length < 32) next.learnCollapsed[k] = v
+  }
+  next.total = Number.isFinite(data.total) ? Math.max(0, Math.floor(data.total)) : 0;
+  next.correct = Number.isFinite(data.correct) ? Math.max(0, Math.min(next.total, Math.floor(data.correct))) : 0;
+  next.streak = Number.isFinite(data.streak) ? Math.max(0, Math.floor(data.streak)) : 0;
+  next.lastDay = isValidDateKey(data.lastDay) ? data.lastDay : '';
+  if (!next.lastDay) next.streak = 0;
+  next.gamesCollapsed = sanitizeGamesCollapsed(data.gamesCollapsed);
+  next.bestStreak = Math.max(Number.isFinite(data.bestStreak) ? Math.max(0, Math.floor(data.bestStreak)) : 0, next.streak);
+  next.mode = ['mixed', 'normal', 'reverse', 'listening'].includes(data.mode) ? data.mode : 'mixed';
+  next.speed = [0.7, 0.85, 1].includes(data.speed) ? data.speed : 0.85;
+  next.dark = !!data.dark;
+  next.romaji = !!data.romaji;
+  next.difficulty = ['easy', 'normal', 'hard'].includes(data.difficulty) ? data.difficulty : 'normal';
+  resetRuntimeAfterImport(next)
+}
 function updateNetStatus(){const el=$('#netStatus');if(!el)return;const on=navigator.onLine!==false;el.textContent=on?'● Online':'● Offline';el.classList.toggle('offline',!on)}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function level(){return Math.floor(state.xp/100)+1}function countDone(){let n=0;for(const u of units){const doneSet=new Set(state.done[u.id]||[]);if(!doneSet.size)continue;for(const i of enabledItemIndices(u))if(doneSet.has(u.items[i][0]))n++}return n}function totalItems(){return units.reduce((n,u)=>n+enabledItemIndices(u).length,0)}function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function isoWeekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil((((t-y)/86400000)+1)/7)).padStart(2,'0')}function activeStreak(){if(!state.streak||!state.lastDay)return 0;const d=today();if(state.lastDay===d)return state.streak;const yDt=new Date();yDt.setDate(yDt.getDate()-1);const y=[yDt.getFullYear(),String(yDt.getMonth()+1).padStart(2,'0'),String(yDt.getDate()).padStart(2,'0')].join('-');if(state.lastDay===y)return state.streak;const y2Dt=new Date();y2Dt.setDate(y2Dt.getDate()-2);const y2=[y2Dt.getFullYear(),String(y2Dt.getMonth()+1).padStart(2,'0'),String(y2Dt.getDate()).padStart(2,'0')].join('-');if(state.lastDay===y2&&state.streakFreezeWeek!==isoWeekKey())return state.streak;return 0}function streak(){const d=today();if(state.lastDay===d){state.bestStreak=Math.max(state.bestStreak||0,state.streak||0);return}const yDt=new Date();yDt.setDate(yDt.getDate()-1);const y=[yDt.getFullYear(),String(yDt.getMonth()+1).padStart(2,'0'),String(yDt.getDate()).padStart(2,'0')].join('-');const y2Dt=new Date();y2Dt.setDate(y2Dt.getDate()-2);const y2=[y2Dt.getFullYear(),String(y2Dt.getMonth()+1).padStart(2,'0'),String(y2Dt.getDate()).padStart(2,'0')].join('-');const wk=isoWeekKey();if(state.lastDay===y){state.streak=(state.streak||0)+1}else if(state.lastDay===y2&&state.streak>0&&state.streakFreezeWeek!==wk){state.streakFreezeWeek=wk;state.streak=(state.streak||0)+1}else{state.streak=1}state.bestStreak=Math.max(state.bestStreak||0,state.streak||0);state.lastDay=d}function rand(a){return [...a].sort(()=>Math.random()-.5)}function progress(n,d){return `<div class="progress"><div style="width:${Math.min(100,Math.round(100*n/Math.max(d,1)))}%"></div></div>`}function startGrammarPractice(){const order=rand(grammarNotes.map((_,i)=>i)).slice(0,Math.min(10,grammarNotes.length));grammarPractice={order,pos:0,correct:0,selected:null,options:null};renderGrammarPractice()}
 function renderGrammarPractice(){const p=grammarPractice;if(!p)return;if(p.pos>=p.order.length){view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${L('🧩 Grammatik-Übung abgeschlossen','🧩 Grammar practice complete')}</span><div style="font-size:48px;margin:14px">${p.correct>=Math.ceil(p.order.length*.8)?'🏆':'💪'}</div><h2>${p.correct} ${L('von','of')} ${p.order.length} ${L('richtig','correct')}</h2><p>${p.correct>=Math.ceil(p.order.length*.8)?L('Sehr gut! Du erkennst die Regeln sicher.','Great job! You recognize the rules well.'):L('Wiederhole die Regeln und versuche es noch einmal.','Review the rules and try again.')}</p><button id="grammarAgain" class="btn wide">${L('Neue Runde','New round')}</button><button id="grammarBack" class="btn secondary wide" style="margin-top:10px">${L('Zur Grammatikübersicht','Back to grammar')}</button></section>`;$('#grammarAgain').onclick=startGrammarPractice;$('#grammarBack').onclick=()=>{grammarPractice=null;render()};return}const index=p.order[p.pos],g=grammarEntry(index);if(!p.options){const distractors=rand(grammarNotes.map((x,i)=>({x,i})).filter(x=>x.i!==index));p.options=rand([index,...distractors.slice(0,3).map(x=>x.i)])}view.innerHTML=`<section class="card"><div class="row"><span class="pill">${L('🧩 Grammatik erkennen','🧩 Spot the grammar')}</span><span class="muted">${L('Frage','Question')} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}<p class="muted" style="text-align:center">${L('Welche Regel beschreibt den Beispielsatz?','Which rule matches the example sentence?')}</p><div class="question" lang="ja">${esc(g[2])}</div><div class="answers">${p.options.map(i=>`<button data-grammar-choice="${i}" class="answer ${p.selected!==null?(i===index?'correct':i===p.selected?'wrong':''):''}" ${p.selected!==null?'disabled':''}>${esc(grammarEntry(i)[0])}</button>`).join('')}</div>${p.selected!==null?`<div class="feedback"><b>${p.selected===index?L('✅ Richtig!','✅ Correct!'):L('💡 Gemeint ist: ','💡 Answer: ')+esc(g[0])}</b><br>${esc(g[1])}<br><small>${esc(g[3])}</small></div><button id="grammarNext" class="btn wide">${p.pos===p.order.length-1?L('Ergebnis ansehen','See result'):L('Weiter →','Next →')}</button>`:''}<button id="grammarExit" class="btn secondary wide" style="margin-top:10px">${L('Übung beenden','Exit practice')}</button></section>`;view.querySelectorAll('[data-grammar-choice]').forEach(b=>b.onclick=()=>{if(p.selected!==null)return;p.selected=Number(b.dataset.grammarChoice);const ok=p.selected===index;state.total++;if(ok){p.correct++;state.correct++;state.xp+=10}recordActivity('answers',1,ok?10:0);playFeedback(ok);streak();save();renderGrammarPractice();scheduleAutoNext(ok,'#grammarNext')});if($('#grammarNext'))$('#grammarNext').onclick=()=>{p.pos++;p.selected=null;p.options=null;renderGrammarPractice()};$('#grammarExit').onclick=()=>{grammarPractice=null;render()}}
 const sentenceExercises=[
@@ -1810,10 +2069,14 @@ function renderCustom(){
  $('#csvImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=importCsvText(await f.text());alert(L(`${n} neue Wörter importiert!`,`${n} new words imported!`));renderCustom()}catch(err){alert(L('Import fehlgeschlagen: ','Import failed: ')+err.message)}};
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
 }
+function normalizeReminderTime(value){
+ const match=/^(\d{2}):(\d{2})$/.exec(String(value||''));
+ if(!match)return'19:00';
+ const hours=Number(match[1]),minutes=Number(match[2]);
+ return hours<=23&&minutes<=59?`${match[1]}:${match[2]}`:'19:00'
+}
 function downloadReminderIcs(hhmm){
- const m=/^(\d{1,2}):(\d{2})$/.exec(String(hhmm||'19:00'));
- const hh=String(Math.min(23,Math.max(0,m?Number(m[1]):19))).padStart(2,'0');
- const mm=String(Math.min(59,Math.max(0,m?Number(m[2]):0))).padStart(2,'0');
+ const [hh,mm]=normalizeReminderTime(hhmm).split(':');
  const d=today().replace(/-/g,'');
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nihongo PWA//DE','BEGIN:VEVENT',`UID:nihongo-daily-${d}@local`,`DTSTAMP:${d}T000000Z`,`DTSTART:${d}T${hh}${mm}00`,'RRULE:FREQ=DAILY',L('SUMMARY:Japanisch lernen (Nihongo)','SUMMARY:Learn Japanese (Nihongo)'),L('DESCRIPTION:Kurze tägliche Runde in der Nihongo-PWA!','DESCRIPTION:A short daily round in the Nihongo PWA!'),'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY',L('DESCRIPTION:Zeit für deine Nihongo-Runde!','DESCRIPTION:Time for your Nihongo round!'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');

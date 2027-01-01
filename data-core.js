@@ -734,9 +734,149 @@ function analyzeChunk(raw){const tok=raw.replace(/[、。！？「」]/g,'');if(
 function analyzeSentences(text){return text.split(/(?<=[。？！])/).map(s=>s.trim()).filter(Boolean).map(sent=>({sent,chunks:sent.split(/\s+/).map(analyzeChunk).filter(Boolean)}))}
 let readingIndex=null,readingAnswered=null,readingFilter='',readingShowVocab=false,readingShowAnalysis=false;
 let readingQuery='';
-function renderReading(){if(readingIndex===null){if(readingFilter&&!isLevelEnabled(readingFilter))readingFilter='';const doneMap=state.readDone||{},enabledS=stories.map((t,i)=>({t,i})).filter(({t})=>isLevelEnabled(t[0])),doneCount=enabledS.filter(({i})=>doneMap[i]).length,filters=[['',L('Alle','All')],...[['A1','A1'],['A2','A2'],['B1-Ziel','B1'],['B2-Ziel','B2']].filter(([v])=>isLevelEnabled(v))],rq=readingQuery.trim().toLowerCase(),list=enabledS.filter(({t,i})=>(!readingFilter||t[0]===readingFilter)&&(!rq||(t[1]+' '+t[2]+' '+t[3]+' '+(storyEn(i)?storyEn(i)[0]:'')).toLowerCase().includes(rq)));view.innerHTML=`${subBackBtn('practice','Praxis')}<section class="card"><h2>${L('📖 Lesetraining','📖 Reading Practice')}</h2><p class="muted">${enabledS.length} ${L('Lesetexte','reading texts')} · ${doneCount}/${enabledS.length} ${L('gelöst. Mit Hörfunktion, Vokabelhilfen und Satzanalyse. B1/B2 sind Übungsziele, keine offiziellen Prüfungen.','completed. With audio, vocab help, and sentence breakdown.')}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${filters.map(([val,label])=>`<button class="btn ${val===readingFilter?'':'secondary'}" style="padding:8px 12px;min-height:38px" data-read-filter="${val}" aria-pressed="${val===readingFilter}">${label}</button>`).join('')}</div><input id="readingSearch" class="cat-search" type="search" value="${esc(readingQuery)}" placeholder="${L('🔍 Text suchen…','🔍 Search reading text…')}" style="margin-bottom:10px"><div class="grid">${list.map(({t,i})=>`<button class="lesson" data-story="${i}"><b>${doneMap[i]?'✅':'📘'} ${esc(t[1])}</b><small>${esc(levelLabel(t[0]))} · ${L('Text','Text')} ${i+1}</small></button>`).join('')||`<p class="empty">${L('Kein passender Text gefunden.','No matching text found.')}</p>`}</div></section>`;const rs=$('#readingSearch');if(rs)rs.oninput=e=>{readingQuery=e.target.value;const pos=rs.selectionStart;renderReading();const ns=$('#readingSearch');if(ns){ns.focus();try{ns.setSelectionRange(pos,pos)}catch{}}};view.querySelectorAll('[data-read-filter]').forEach(b=>b.onclick=()=>{readingFilter=b.dataset.readFilter;renderReading()});view.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{readingIndex=Number(b.dataset.story);readingAnswered=null;readingShowVocab=false;readingShowAnalysis=false;renderReading()});return}
-const t=stories[readingIndex],se=storyEn(readingIndex),sQ=se?se[0]:t[3],sOpts=se?se[1]:t[4],sAnsIdx=t[4].indexOf(t[5]),sAns=sOpts[sAnsIdx]!==undefined?sOpts[sAnsIdx]:t[5],vocab=readingShowVocab?extractStoryVocab(t[2]):[],analysis=readingShowAnalysis?analyzeSentences(t[2]):[];view.innerHTML=`<section class="card"><button id="readingBack" class="btn secondary">${L('← Alle Texte','← All texts')}</button><p class="muted">${esc(levelLabel(t[0]))} · ${L('Leseübung','Reading')} ${readingIndex+1}/${stories.length}</p><h2>${esc(t[1])}</h2><div class="feedback" lang="ja" style="font-size:21px;line-height:1.9"><span data-k-scope="reading">${karaokeLinesHtml(splitSentencesJa(t[2]),'reading')}</span></div>${kanjiHelp(t[2],t[0])}<div class="row" style="gap:8px"><button id="readingSpeak" class="btn secondary" style="flex:1">${L('🔊 Text anhören','🔊 Listen')}</button><button id="readingSlow" class="btn secondary">${L('🐢 Langsam','🐢 Slow')}</button></div>${karaokeControlsHtml('read','reading',L('🎤 Karaoke-Mitlesen','🎤 Karaoke read-along'))}<div class="row" style="gap:8px;margin-top:8px"><button id="toggleVocab" class="btn ${readingShowVocab?'':'secondary'}" style="flex:1" aria-pressed="${readingShowVocab}">${L('📖 Vokabelerklärungen','📖 Vocab help')}</button><button id="toggleAnalysis" class="btn ${readingShowAnalysis?'':'secondary'}" style="flex:1" aria-pressed="${readingShowAnalysis}">${L('🔎 Satzanalyse','🔎 Sentence analysis')}</button></div><button id="openInParser" class="btn secondary wide" style="margin-top:8px">${L('🧩 Im Satz-Zerleger öffnen','🧩 Open in sentence parser')}</button>${readingShowVocab?`<div class="feedback" style="margin-top:12px"><b>${L('Wichtige Wörter im Text','Key words in text')} (${vocab.length})</b>${vocab.length?vocab.map((v,i)=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #a79aa822"><div style="flex:1;min-width:140px"><b lang="ja">${esc(v.jp)}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(v.lvl)}</span>${state.romaji?`<br><small class="muted">${esc(v.rom)}</small>`:''}<br><small>${esc(v.de)}</small></div><button class="btn secondary" style="padding:6px 10px;min-height:34px" data-rvoc="${i}" aria-label="${L('Wort aussprechen','Speak word')}">🔊</button></div>`).join(''):`<p class="muted">${L('Keine passenden Wörterbucheinträge gefunden.','No matching dictionary entries found.')}</p>`}</div>`:''}${readingShowAnalysis?`<div class="feedback" style="margin-top:12px"><b>${L('Satzanalyse','Sentence analysis')} (${analysis.length})</b>${analysis.map((s,si)=>`<div style="padding:10px 0;border-bottom:1px solid #a79aa833"><div class="row" style="gap:8px"><b lang="ja" style="flex:1">${esc(s.sent)}</b><button class="btn secondary" style="padding:5px 9px;min-height:32px" data-rsent="${si}" aria-label="${L('Satz aussprechen','Speak sentence')}">🔊</button>${mineBtnHtml(s.sent,t[1]+' ('+t[0]+')','')}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${s.chunks.map(c=>`<span style="display:inline-block;padding:5px 8px;border-radius:10px;background:#fff8;border:1px solid #cfc5df55;font-size:13px"><b lang="ja">${esc(c.raw)}</b>${c.role?`<br><small style="color:#6243ca">${esc(c.role)}</small>`:''}${c.hit?`<br><small class="muted">${esc(c.hit.de)}</small>`:''}</span>`).join('')}</div></div>`).join('')}</div>`:''}<h3 style="margin-top:24px">${esc(sQ)}</h3><div class="answers">${sOpts.map((x,i)=>`<button data-reading="${i}" class="answer ${readingAnswered!==null?(i===sAnsIdx?'correct':i===readingAnswered?'wrong':''):''}" ${readingAnswered!==null?'disabled':''}>${esc(x)}</button>`).join('')}</div>${readingAnswered!==null?`<div class="feedback">${readingAnswered===sAnsIdx?L('✅ Richtig!','✅ Correct!'):L('💡 Richtige Antwort: ','💡 Correct answer: ')+esc(sAns)}</div><button id="readingNext" class="btn wide">${readingIndex+1===stories.length?L('Zur Übersicht','Back to list'):L('Nächster Text →','Next text →')}</button>`:''}</section>`;$('#readingBack').onclick=()=>{stopKaraoke();readingIndex=null;readingAnswered=null;readingShowVocab=false;readingShowAnalysis=false;renderReading()};$('#readingSpeak').onclick=()=>speakJapanese(t[2]);$('#readingSlow').onclick=()=>speakJapanese(t[2],0.7);bindKaraokeControls('read','reading',()=>splitSentencesJa(t[2]));$('#openInParser').onclick=()=>{stopKaraoke();parserText=t[2];parserSel=null;readingIndex=null;readingAnswered=null;tab='parser';render()};$('#toggleVocab').onclick=()=>{readingShowVocab=!readingShowVocab;renderReading()};$('#toggleAnalysis').onclick=()=>{readingShowAnalysis=!readingShowAnalysis;renderReading()};view.querySelectorAll('[data-rvoc]').forEach(b=>b.onclick=()=>speakJapanese(vocab[Number(b.dataset.rvoc)].jp));view.querySelectorAll('[data-rsent]').forEach(b=>b.onclick=()=>speakJapanese(analysis[Number(b.dataset.rsent)].sent));bindMineButtons(view);view.querySelectorAll('[data-reading]').forEach(b=>b.onclick=()=>{if(readingAnswered!==null)return;readingAnswered=Number(b.dataset.reading);const ok=readingAnswered===sAnsIdx;if(ok){state.readDone=state.readDone||{};if(!state.readDone[readingIndex]){state.readDone[readingIndex]=true;state.xp+=15;recordActivity('readings',1,15)}streak();save()}playFeedback(ok);renderReading();scheduleAutoNext(ok,'#readingNext')});if(readingAnswered!==null)$('#readingNext').onclick=()=>{stopKaraoke();readingIndex=readingIndex+1<stories.length?readingIndex+1:null;readingAnswered=null;readingShowVocab=false;readingShowAnalysis=false;renderReading()}}
-
+function readingListModel() {
+  if (readingFilter && !isLevelEnabled(readingFilter)) readingFilter = '';
+  const enabled = stories
+    .map((story, index) => ({ story, index }))
+    .filter(({ story }) => isLevelEnabled(story[0]));
+  const query = readingQuery.trim().toLowerCase();
+  return {
+    enabled,
+    doneCount: enabled.filter(({ index }) => (state.readDone || {})[index]).length,
+    filters: [
+      ['', L('Alle', 'All')],
+      ...[['A1', 'A1'], ['A2', 'A2'], ['B1-Ziel', 'B1'], ['B2-Ziel', 'B2']]
+        .filter(([level]) => isLevelEnabled(level))
+    ],
+    list: enabled.filter(({ story, index }) => {
+      const englishQuestion = storyEn(index) ? storyEn(index)[0] : '';
+      const searchable = [story[1], story[2], story[3], englishQuestion].join(' ').toLowerCase();
+      return (!readingFilter || story[0] === readingFilter) && (!query || searchable.includes(query))
+    })
+  }
+}
+function resetReadingDetail() {
+  readingIndex = null;
+  readingAnswered = null;
+  readingShowVocab = false;
+  readingShowAnalysis = false
+}
+function renderReadingList() {
+  const {
+    enabled,
+    doneCount,
+    filters,
+    list
+  } = readingListModel();
+  const doneMap = state.readDone || {};
+  view.innerHTML = `${subBackBtn('practice','Praxis')}<section class="card"><h2>${L('📖 Lesetraining','📖 Reading Practice')}</h2><p class="muted">${enabled.length} ${L('Lesetexte','reading texts')} · ${doneCount}/${enabled.length} ${L('gelöst. Mit Hörfunktion, Vokabelhilfen und Satzanalyse. B1/B2 sind Übungsziele, keine offiziellen Prüfungen.','completed. With audio, vocab help, and sentence breakdown.')}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${filters.map(([val,label])=>`<button class="btn ${val===readingFilter?'':'secondary'}" style="padding:8px 12px;min-height:38px" data-read-filter="${val}" aria-pressed="${val===readingFilter}">${label}</button>`).join('')}</div><input id="readingSearch" class="cat-search" type="search" value="${esc(readingQuery)}" placeholder="${L('🔍 Text suchen…','🔍 Search reading text…')}" style="margin-bottom:10px"><div class="grid">${list.map(({story,index})=>`<button class="lesson" data-story="${index}"><b>${doneMap[index]?'✅':'📘'} ${esc(story[1])}</b><small>${esc(levelLabel(story[0]))} · ${L('Text','Text')} ${index+1}</small></button>`).join('')||`<p class="empty">${L('Kein passender Text gefunden.','No matching text found.')}</p>`}</div></section>`;
+  bindReadingListActions()
+}
+function bindReadingListActions() {
+  const rs = $('#readingSearch');
+  if (rs) rs.oninput = e => {
+      readingQuery = e.target.value;
+      const pos = rs.selectionStart;
+      renderReading();
+      const ns = $('#readingSearch');
+      if (ns) {
+        ns.focus();
+        try {
+          ns.setSelectionRange(pos, pos)
+        } catch {}
+      }
+  };
+  view.querySelectorAll('[data-read-filter]').forEach(b => b.onclick = () => {
+    readingFilter = b.dataset.readFilter;
+    renderReading()
+  });
+  view.querySelectorAll('[data-story]').forEach(b => b.onclick = () => {
+    readingIndex = Number(b.dataset.story);
+    readingAnswered = null;
+    readingShowVocab = false;
+    readingShowAnalysis = false;
+    renderReading()
+  })
+}
+function readingDetailModel() {
+  const t = stories[readingIndex],
+    se = storyEn(readingIndex),
+    sQ = se ? se[0] : t[3],
+    sOpts = se ? se[1] : t[4],
+    sAnsIdx = t[4].indexOf(t[5]),
+    sAns = sOpts[sAnsIdx] !== undefined ? sOpts[sAnsIdx] : t[5],
+    vocab = readingShowVocab ? extractStoryVocab(t[2]) : [],
+    analysis = readingShowAnalysis ? analyzeSentences(t[2]) : [];
+  return { t, sQ, sOpts, sAnsIdx, sAns, vocab, analysis }
+}
+function renderReadingDetail() {
+  const {
+    t,
+    sQ,
+    sOpts,
+    sAnsIdx,
+    sAns,
+    vocab,
+    analysis
+  } = readingDetailModel();
+  view.innerHTML = `<section class="card"><button id="readingBack" class="btn secondary">${L('← Alle Texte','← All texts')}</button><p class="muted">${esc(levelLabel(t[0]))} · ${L('Leseübung','Reading')} ${readingIndex+1}/${stories.length}</p><h2>${esc(t[1])}</h2><div class="feedback" lang="ja" style="font-size:21px;line-height:1.9"><span data-k-scope="reading">${karaokeLinesHtml(splitSentencesJa(t[2]),'reading')}</span></div>${kanjiHelp(t[2],t[0])}<div class="row" style="gap:8px"><button id="readingSpeak" class="btn secondary" style="flex:1">${L('🔊 Text anhören','🔊 Listen')}</button><button id="readingSlow" class="btn secondary">${L('🐢 Langsam','🐢 Slow')}</button></div>${karaokeControlsHtml('read','reading',L('🎤 Karaoke-Mitlesen','🎤 Karaoke read-along'))}<div class="row" style="gap:8px;margin-top:8px"><button id="toggleVocab" class="btn ${readingShowVocab?'':'secondary'}" style="flex:1" aria-pressed="${readingShowVocab}">${L('📖 Vokabelerklärungen','📖 Vocab help')}</button><button id="toggleAnalysis" class="btn ${readingShowAnalysis?'':'secondary'}" style="flex:1" aria-pressed="${readingShowAnalysis}">${L('🔎 Satzanalyse','🔎 Sentence analysis')}</button></div><button id="openInParser" class="btn secondary wide" style="margin-top:8px">${L('🧩 Im Satz-Zerleger öffnen','🧩 Open in sentence parser')}</button>${readingShowVocab?`<div class="feedback" style="margin-top:12px"><b>${L('Wichtige Wörter im Text','Key words in text')} (${vocab.length})</b>${vocab.length?vocab.map((v,i)=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #a79aa822"><div style="flex:1;min-width:140px"><b lang="ja">${esc(v.jp)}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(v.lvl)}</span>${state.romaji?`<br><small class="muted">${esc(v.rom)}</small>`:''}<br><small>${esc(v.de)}</small></div><button class="btn secondary" style="padding:6px 10px;min-height:34px" data-rvoc="${i}" aria-label="${L('Wort aussprechen','Speak word')}">🔊</button></div>`).join(''):`<p class="muted">${L('Keine passenden Wörterbucheinträge gefunden.','No matching dictionary entries found.')}</p>`}</div>`:''}${readingShowAnalysis?`<div class="feedback" style="margin-top:12px"><b>${L('Satzanalyse','Sentence analysis')} (${analysis.length})</b>${analysis.map((s,si)=>`<div style="padding:10px 0;border-bottom:1px solid #a79aa833"><div class="row" style="gap:8px"><b lang="ja" style="flex:1">${esc(s.sent)}</b><button class="btn secondary" style="padding:5px 9px;min-height:32px" data-rsent="${si}" aria-label="${L('Satz aussprechen','Speak sentence')}">🔊</button>${mineBtnHtml(s.sent,t[1]+' ('+t[0]+')','')}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${s.chunks.map(c=>`<span style="display:inline-block;padding:5px 8px;border-radius:10px;background:#fff8;border:1px solid #cfc5df55;font-size:13px"><b lang="ja">${esc(c.raw)}</b>${c.role?`<br><small style="color:#6243ca">${esc(c.role)}</small>`:''}${c.hit?`<br><small class="muted">${esc(c.hit.de)}</small>`:''}</span>`).join('')}</div></div>`).join('')}</div>`:''}<h3 style="margin-top:24px">${esc(sQ)}</h3><div class="answers">${sOpts.map((x,i)=>`<button data-reading="${i}" class="answer ${readingAnswered!==null?(i===sAnsIdx?'correct':i===readingAnswered?'wrong':''):''}" ${readingAnswered!==null?'disabled':''}>${esc(x)}</button>`).join('')}</div>${readingAnswered!==null?`<div class="feedback">${readingAnswered===sAnsIdx?L('✅ Richtig!','✅ Correct!'):L('💡 Richtige Antwort: ','💡 Correct answer: ')+esc(sAns)}</div><button id="readingNext" class="btn wide">${readingIndex+1===stories.length?L('Zur Übersicht','Back to list'):L('Nächster Text →','Next text →')}</button>`:''}</section>`;
+  $('#readingBack').onclick = () => {
+    stopKaraoke();
+    resetReadingDetail();
+    renderReading()
+  };
+  $('#readingSpeak').onclick = () => speakJapanese(t[2]);
+  $('#readingSlow').onclick = () => speakJapanese(t[2], 0.7);
+  bindKaraokeControls('read', 'reading', () => splitSentencesJa(t[2]));
+  $('#openInParser').onclick = () => {
+    stopKaraoke();
+    parserText = t[2];
+    parserSel = null;
+    resetReadingDetail();
+    tab = 'parser';
+    render()
+  };
+  $('#toggleVocab').onclick = () => {
+    readingShowVocab = !readingShowVocab;
+    renderReading()
+  };
+  $('#toggleAnalysis').onclick = () => {
+    readingShowAnalysis = !readingShowAnalysis;
+    renderReading()
+  };
+  view.querySelectorAll('[data-rvoc]').forEach(b => b.onclick = () => speakJapanese(vocab[Number(b.dataset.rvoc)].jp));
+  view.querySelectorAll('[data-rsent]').forEach(b => b.onclick = () => speakJapanese(analysis[Number(b.dataset.rsent)].sent));
+  bindMineButtons(view);
+  view.querySelectorAll('[data-reading]').forEach(b => b.onclick = () => {
+    if (readingAnswered !== null) return;
+    readingAnswered = Number(b.dataset.reading);
+    const ok = readingAnswered === sAnsIdx;
+    if (ok) {
+      state.readDone = state.readDone || {};
+      if (!state.readDone[readingIndex]) {
+        state.readDone[readingIndex] = true;
+        state.xp += 15;
+        recordActivity('readings', 1, 15)
+      }
+      streak();
+      save()
+    }
+    playFeedback(ok);
+    renderReading();
+    scheduleAutoNext(ok, '#readingNext')
+  });
+  if (readingAnswered !== null) $('#readingNext').onclick = () => {
+    stopKaraoke();
+    const nextReadingIndex = readingIndex + 1 < stories.length ? readingIndex + 1 : null;
+    resetReadingDetail();
+    readingIndex = nextReadingIndex;
+    renderReading()
+  }
+}
+function renderReading() {
+  if (readingIndex === null) renderReadingList();
+  else renderReadingDetail()
+}
 // Verbessertes lokales Wiederholsystem (SM-2-ähnlich mit Ease-Faktor & Fehlern) + Aktivität, Ziele, Abzeichen & Adaptivität (Stufe 5).
 const reviewIntervals=[1,3,7,14,30,60];
 function addDaysStr(days){const d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
