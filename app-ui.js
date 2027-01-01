@@ -178,8 +178,6 @@ function bindInstallActions(root){
 function renderPriorityHomeBanner(){
  const backup=renderBackupReminderHtml();
  if(backup)return backup;
- const env=detectInstallEnv();
- if((env.isIOS||env.isAndroid)&&!isStandaloneMode()&&!state.installDismissed)return renderHomeInstallBanner();
  if(!isStandaloneMode()&&!state.setupHintDismissed)return renderHomeSetupBanner();
  if(!isStandaloneMode()&&!state.installDismissed)return renderHomeInstallBanner();
  if(!state.tutorialSeen)return renderHomeTutorialBanner();
@@ -321,34 +319,36 @@ function openTutorial(startIdx=0){
  document.body.appendChild(wrap);
  modalController=bindModalA11y(wrap,{initialFocus:'#tutClose',onClose:()=>closeTutorial(true),onKey});
 }
-function removeSwToast(t){
+function removeSwToast(t,clearPersistent=true){
  if(t&&t.parentNode)t.remove();
  if(!$('#swToast'))document.body.classList.remove('has-sw-toast');
+ if(clearPersistent&&t&&t.dataset.persistent==='true')persistentSwToast=null;
 }
-let pendingSwToast=null;
-function showSwToast(msg,actionLabel,onAction,autoHideMs=0,preferHomeNotice=false,defer=false){
- const homeNoticeRendered=document.querySelector('#backupRemindBanner:not([hidden]),#homeInstallBanner:not([hidden]),#jpHolidayBanner:not([hidden]),#homeSetupBanner:not([hidden]),#tutorialBanner:not([hidden])');
- const homeNoticePending=tab==='home'&&(todayJpHoliday()||renderPriorityHomeBanner());
- if(preferHomeNotice&&(homeNoticeRendered||homeNoticePending)){
-  if(defer)pendingSwToast={msg,actionLabel,onAction,autoHideMs};
-  return false;
- }
- const old=$('#swToast');if(old)removeSwToast(old);
- const t=document.createElement('div');t.id='swToast';t.className='sw-toast';t.setAttribute('role','status');
+let persistentSwToast=null;
+function displaySwToast({msg,actionLabel,onAction,autoHideMs},persistent=false){
+ const old=$('#swToast');if(old)removeSwToast(old,false);
+ const t=document.createElement('div');t.id='swToast';t.className='sw-toast';t.dataset.persistent=String(persistent);t.setAttribute('role','status');
  const sp=document.createElement('span');sp.textContent=msg;t.appendChild(sp);
- if(actionLabel&&onAction){const b=document.createElement('button');b.type='button';b.textContent=actionLabel;b.onclick=()=>{removeSwToast(t);onAction()};t.appendChild(b)}
+ if(actionLabel&&onAction){const b=document.createElement('button');b.type='button';b.textContent=actionLabel;b.onclick=onAction;t.appendChild(b)}
  document.body.appendChild(t);
  document.body.classList.add('has-sw-toast');
- if(autoHideMs>0)setTimeout(()=>removeSwToast(t),autoHideMs);
+ if(autoHideMs>0)setTimeout(()=>{
+  if($('#swToast')!==t)return;
+  t.remove();
+  if(persistentSwToast)displaySwToast(persistentSwToast,true);
+  else document.body.classList.remove('has-sw-toast');
+ },autoHideMs);
  return true;
 }
-function flushPendingSwToast(){
- if(!pendingSwToast)return;
- const homeNoticeRendered=document.querySelector('#backupRemindBanner:not([hidden]),#homeInstallBanner:not([hidden]),#jpHolidayBanner:not([hidden]),#homeSetupBanner:not([hidden]),#tutorialBanner:not([hidden])');
- const homeNoticePending=tab==='home'&&(todayJpHoliday()||renderPriorityHomeBanner());
- if(homeNoticeRendered||homeNoticePending)return;
- const pending=pendingSwToast;pendingSwToast=null;
- showSwToast(pending.msg,pending.actionLabel,pending.onAction,pending.autoHideMs);
+function showSwToast(msg,actionLabel,onAction,autoHideMs=0,preferHomeNotice=false,defer=false){
+ const toast={msg,actionLabel,onAction,autoHideMs};
+ const active=$('#swToast');
+ if(autoHideMs===0&&actionLabel&&onAction){
+  persistentSwToast=toast;
+  if(active&&active.dataset.persistent!=='true')return false;
+  return displaySwToast(toast,true);
+ }
+ return displaySwToast(toast);
 }
 // Punkt 104: Reiner JS/SVG Offline-QR-Code-Generator (ISO/IEC 18004, Byte Mode, ECL L, V1–V8)
 const _QR_CAP=[0,19,34,55,80,108,136,156,194];
@@ -886,12 +886,10 @@ function renderActiveFlow() {
 function render() {
   const hol = syncRenderChrome();
   if (renderActiveFlow()) {
-    flushPendingSwToast();
     return
   }
   renderCurrentTab(hol);
-  bindGlobalBackNavigation();
-  flushPendingSwToast()
+  bindGlobalBackNavigation()
 }
 function bindGlobalBackNavigation() {
   view.querySelectorAll('[data-hub-back]').forEach(b => b.onclick = () => {
@@ -910,10 +908,7 @@ function renderHomeTab(hol) {
     const learnPathHtml = `<section class="card"><h2>${tr("ui.d0be7ef050e1")}</h2><p class="muted">${tr("ui.65c61571643a", [UNIT_CATEGORIES.length, enabledUnits().length], [UNIT_CATEGORIES.length, enabledUnits().length])}</p>${UNIT_CATEGORIES.map(c=>{const cu=enabledUnits().filter(u=>categoryForUnit(u)===c.id);if(!cu.length)return'';const dn=cu.reduce((n,u)=>{const ds=new Set(state.done[u.id]||[]);return n+enabledItemIndices(u).filter(i=>ds.has(u.items[i][0])).length},0),tt=cu.reduce((n,u)=>n+enabledItemIndices(u).length,0);return `<button type="button" data-home-cat="${c.id}" style="all:unset;box-sizing:border-box;width:100%;display:block;cursor:pointer;padding:9px 0;border-bottom:1px solid #a79aa81c"><div class="row" style="margin-bottom:4px"><span>${c.icon} ${esc(tr(c.titleKey))} <small class="muted">(${cu.length})</small></span><b>${dn}/${tt}</b></div>${progress(dn,tt)}</button>`}).join('')}</section>`;
     const homeExtraInner = `${renderWotdCardHtml()}${renderFactOfDayCardHtml()}${learnPathHtml}`;
     const homeExtraHtml = state.homeCompact ? `<details id="homeExtraDetails" class="card home-extra"><summary class="prac-group-sum"><span>📚 <b>${tr("ui.64d1e1689b61")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="home-extra-body">${homeExtraInner}</div></details>` : homeExtraInner;
-    const backupBanner = renderBackupReminderHtml();
-    const installEnv = detectInstallEnv();
-    const mobileInstallBanner = !isStandaloneMode()&&!state.installDismissed&&(installEnv.isIOS||installEnv.isAndroid)?renderHomeInstallBanner():'';
-    const priorityBanner = backupBanner||mobileInstallBanner||renderPriorityHomeBanner();
+    const priorityBanner = renderPriorityHomeBanner();
     const holidayBanner = hol?`<section id="jpHolidayBanner" class="card home-holiday-banner"><div class="row"><b>${hol.ico} ${esc(hol.name)}</b><span class="pill">${tr("ui.a5cbc8059086")}</span></div><p class="muted">${esc(tr(hol.msgKey))}</p></section>`:'';
     view.innerHTML = `<section class="card hero"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="homeLevelPill" type="button" class="pill" style="cursor:pointer">✨ Level ${level()}</button>${!isAllLevelsEnabled()?`<button id="homeActiveLevelsPill" type="button" class="pill" style="cursor:pointer;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent)">🎯 ${esc(activeLevelsLabel())}</button>`:''}</div><button id="homeCompactToggle" type="button" class="pill home-compact-btn${state.homeCompact?' on':''}" aria-pressed="${!!state.homeCompact}">${state.homeCompact?tr("ui.e41359efc013"):tr("ui.5d9343a359d4")}</button></div><h2 id="homeGreet" style="margin-top:12px;cursor:pointer">${timeGreeting()}</h2><p style="margin:4px 0 0">${tr("ui.01cdd77a0020")}</p><div class="stats"><div class="stat"><strong>${state.xp}</strong><small>XP</small></div><div class="stat"><strong>${activeStreak()} 🔥</strong><small>${tr("ui.d981bf7fdd61")}</small></div><div class="stat"><strong>${countDone()}/${totalItems()}</strong><small>${tr("ui.d7139a695ef0")}</small></div></div><p class="muted" style="font-size:12px;margin:2px 0 8px">🛡️ ${tr("ui.a9cf9790656b")}: ${state.streakFreezeWeek===isoWeekKey()?tr("ui.76c15da700cd"):tr("ui.cfa879507223")}</p><p class="muted">${tr("ui.2c79d4c8784b")} ${Math.round(countDone()/totalItems()*100)} %</p>${progress(countDone(),totalItems())}<button id="continue" class="btn wide">${tr("ui.9eecceb6dfbb")}</button><div class="mix-strip"><span class="mix-lbl">${tr("ui.e18d1ca1da42")}</span><button type="button" class="btn secondary mix-btn" data-mix-min="3">3 ${tr("ui.audit.minutes")}</button><button type="button" class="btn secondary mix-btn" data-mix-min="5">5 ${tr("ui.audit.minutes")}</button><button type="button" class="btn secondary mix-btn" data-mix-min="10">10 ${tr("ui.audit.minutes")}</button></div></section>${priorityBanner}<section id="homeDailyGoalCard" class="card"><div class="row"><h3 style="margin:0">${tr("ui.e31f648c1077")}</h3><span class="pill">${tp.done?tr("ui.a2e601689687"):tp.count+'/'+tp.goal}</span></div>${progress(tp.count,tp.goal)}<p class="muted" style="font-size:13px;margin:6px 0 0">${tp.count} ${tr("ui.575747298c8d")} ${tp.goal} ${tr("ui.a119c4114ae5")} · ${tp.xp} XP · ${dueN} ${tr("ui.31873f58d53b")}</p>${dueN?`<button id="homeReview" class="btn secondary wide" style="margin-top:10px">🔁 ${dueN} ${tr("ui.d5d1dfb5898e")}</button>`:''}</section>${renderDailyQuestsCardHtml()}${holidayBanner}${(()=>{const sp=Object.entries(state.studyPlans||{}).find(([,v])=>v&&v.doneDays&&v.doneDays.length);if(!sp)return'';const pl=STUDY_PLANS.find(p=>p.id===sp[0]);if(!pl)return'';return `<section class="card" style="padding:12px 14px"><div class="row"><span>${pl.icon} <b>${esc(isEn()?pl.titleEn:pl.titleDe)}</b></span><span class="pill">${sp[1].doneDays.length}/${pl.days.length}</span></div><button id="homePlanBtn" type="button" class="btn secondary wide" style="margin-top:8px">🧭 ${tr("ui.8aa865e00b48")}</button></section>`})()}${homeExtraHtml}`;
     if ($('#homeCompactToggle')) $('#homeCompactToggle').onclick = () => {

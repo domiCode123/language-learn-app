@@ -628,78 +628,88 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     return !!el && getComputedStyle(el).display !== 'none';
                 };
                 const homeNotices =
-                    '#backupRemindBanner,#homeInstallBanner,#jpHolidayBanner,#homeSetupBanner,#tutorialBanner';
+                    '#backupRemindBanner,#homeInstallBanner,#homeSetupBanner,#tutorialBanner';
                 const oldToast = document.querySelector('#swToast');
                 if (oldToast) removeSwToast(oldToast);
+                const saved = {
+                    setupHintDismissed: state.setupHintDismissed,
+                    installDismissed: state.installDismissed,
+                    tutorialSeen: state.tutorialSeen,
+                    backupRemindDays: state.backupRemindDays
+                };
                 state.setupHintDismissed = false;
                 state.installDismissed = false;
+                state.tutorialSeen = false;
+                state.backupRemindDays = 0;
                 tab = 'home';
                 render();
-                const noticeBefore = visible(homeNotices);
-                const deferredInfoSkipped =
-                    showSwToast('Nicht überlagern', null, null, 50, true) === false;
-                const noticeKept = visible(homeNotices) && !document.querySelector('#swToast');
-                document.querySelectorAll(homeNotices).forEach(el => el.remove());
-                const pendingInfoSkipped =
-                    showSwToast('Noch nicht gerendert', null, null, 50, true) === false;
-                const pendingNoticeKept = !document.querySelector('#swToast');
+                const bannerOrder = [document.querySelector('#homeSetupBanner,#homeInstallBanner,#tutorialBanner')?.id];
+                state.setupHintDismissed = true;
                 render();
-                showSwToast('Kurzmeldung', null, null, 120);
-                const hiddenDuring = !visible(homeNotices);
-                showSwToast('Neue Kurzmeldung', null, null, 240);
-                await new Promise(resolve => setTimeout(resolve, 150));
-                const newerToastProtectsClass =
-                    !!document.querySelector('#swToast') && document.body.classList.contains('has-sw-toast');
-                await new Promise(resolve => setTimeout(resolve, 130));
-                const noticeAfter = visible(homeNotices);
-                const toastGone = !document.querySelector('#swToast');
-                const updateDeferred =
-                    showSwToast('Update warten', 'Aktualisieren', () => {}, 0, true, true) === false
-                    && !!pendingSwToast && !document.querySelector('#swToast');
-                tab = 'learn';
+                bannerOrder.push(document.querySelector('#homeSetupBanner,#homeInstallBanner,#tutorialBanner')?.id);
+                state.installDismissed = true;
                 render();
-                const updateShownAfterLeavingHome =
-                    !pendingSwToast && !!document.querySelector('#swToast');
-                const queuedToast = document.querySelector('#swToast');
-                const actionButton = queuedToast && queuedToast.querySelector('button');
-                const toastRect = queuedToast && queuedToast.getBoundingClientRect();
+                bannerOrder.push(document.querySelector('#homeSetupBanner,#homeInstallBanner,#tutorialBanner')?.id);
+                state.setupHintDismissed = false;
+                state.installDismissed = false;
+                render();
+                const updateShownOnHome =
+                    showSwToast('Update verfügbar', 'Aktualisieren', () => {}, 0, true, true) === true
+                    && !!document.querySelector('#swToast');
+                const homeNoticeHiddenForUpdate = !visible(homeNotices);
+                const holidayVisibleForUpdate = !todayJpHoliday() || visible('#jpHolidayBanner');
+                const specialShownFirst =
+                    showSwToast('Spezial-Info', null, null, 80, true) === true
+                    && document.querySelector('#swToast span')?.textContent === 'Spezial-Info';
+                const holidayVisibleForSpecial = !todayJpHoliday() || visible('#jpHolidayBanner');
+                await new Promise(resolve => setTimeout(resolve, 120));
+                const updateRestored =
+                    document.querySelector('#swToast')?.dataset.persistent === 'true'
+                    && document.querySelector('#swToast span')?.textContent === 'Update verfügbar';
+                render();
+                await new Promise(resolve => setTimeout(resolve, 120));
+                const updatePersistent = document.querySelector('#swToast span')?.textContent === 'Update verfügbar';
+                const updateToast = document.querySelector('#swToast');
+                const actionButton = updateToast && updateToast.querySelector('button');
+                const toastRect = updateToast && updateToast.getBoundingClientRect();
                 const actionRect = actionButton && actionButton.getBoundingClientRect();
                 const updateToastFits = !!toastRect && !!actionRect
                     && toastRect.left >= 0
                     && toastRect.right <= innerWidth
                     && actionRect.right <= toastRect.right;
-                if (queuedToast) removeSwToast(queuedToast);
-                tab = 'home';
+                const updateHasNoCloseButton = !!actionButton && !updateToast.querySelector('.ib-x,[data-close]');
+                if (updateToast) removeSwToast(updateToast);
+                state.setupHintDismissed = saved.setupHintDismissed;
+                state.installDismissed = saved.installDismissed;
+                state.tutorialSeen = saved.tutorialSeen;
+                state.backupRemindDays = saved.backupRemindDays;
                 render();
                 return {
-                    noticeBefore,
-                    deferredInfoSkipped,
-                    noticeKept,
-                    pendingInfoSkipped,
-                    pendingNoticeKept,
-                    hiddenDuring,
-                    newerToastProtectsClass,
-                    noticeAfter,
-                    toastGone,
-                    updateDeferred,
-                    updateShownAfterLeavingHome,
+                    bannerOrder,
+                    updateShownOnHome,
+                    homeNoticeHiddenForUpdate,
+                    holidayVisibleForUpdate,
+                    specialShownFirst,
+                    holidayVisibleForSpecial,
+                    updateRestored,
+                    updatePersistent,
+                    updateHasNoCloseButton,
                     updateToastFits
                 };
             }"""
         )
         check(
-            "Optionale Home-Hinweise und Toasts werden nicht gleichzeitig angezeigt",
-            toast_notice["noticeBefore"]
-            and toast_notice["deferredInfoSkipped"]
-            and toast_notice["noticeKept"]
-            and toast_notice["pendingInfoSkipped"]
-            and toast_notice["pendingNoticeKept"]
-            and toast_notice["hiddenDuring"]
-            and toast_notice["newerToastProtectsClass"]
-            and toast_notice["noticeAfter"]
-            and toast_notice["toastGone"]
-            and toast_notice["updateDeferred"]
-            and toast_notice["updateShownAfterLeavingHome"]
+            "Home-Hinweise priorisieren Einstellungen, Installation, Tour; Toasts priorisieren Spezial vor dauerhaftem Update",
+            toast_notice["bannerOrder"]
+            == ["homeSetupBanner", "homeInstallBanner", "tutorialBanner"]
+            and toast_notice["updateShownOnHome"]
+            and toast_notice["homeNoticeHiddenForUpdate"]
+            and toast_notice["holidayVisibleForUpdate"]
+            and toast_notice["specialShownFirst"]
+            and toast_notice["holidayVisibleForSpecial"]
+            and toast_notice["updateRestored"]
+            and toast_notice["updatePersistent"]
+            and toast_notice["updateHasNoCloseButton"]
             and toast_notice["updateToastFits"],
             str(toast_notice),
         )
@@ -2952,6 +2962,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             ios_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=ios_ua)
             ios_page = ios_ctx.new_page()
             ios_page.goto(url, wait_until="networkidle")
+            if ios_page.locator("#swToast button").count() == 1:
+                ios_page.click("#swToast button")
+                ios_page.wait_for_load_state("networkidle")
+            if ios_page.locator("#dismissSetupHint").count() == 1:
+                ios_page.click("#dismissSetupHint")
             ios_ok = ios_page.locator("#homeInstallBanner #openIosGuide").count() == 1
             if ios_ok:
                 ios_page.click("#openIosGuide")
@@ -3040,6 +3055,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             ia_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=inapp_ua)
             ia_page = ia_ctx.new_page()
             ia_page.goto(url, wait_until="networkidle")
+            if ia_page.locator("#swToast button").count() == 1:
+                ia_page.click("#swToast button")
+                ia_page.wait_for_load_state("networkidle")
+            if ia_page.locator("#dismissSetupHint").count() == 1:
+                ia_page.click("#dismissSetupHint")
             ia_txt = ia_page.inner_text("#homeInstallBanner") if ia_page.locator("#homeInstallBanner").count() else ""
             check("iOS In-App/Chrome zeigt Safari-Hinweis & Link kopieren", "Safari" in ia_txt and ia_page.locator("#copyAppUrl").count() == 1)
             ia_ctx.close()
