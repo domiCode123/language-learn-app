@@ -4458,6 +4458,331 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             )
 
             tc.close()
+
+            # === Issue #35: Vollstaendige E2E-Klickflows fuer Kern-Lernmodi, Mini-Games, Shortcuts & Dark Mode ===
+            i35_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            i35_console: list[str] = []
+            i35_pageerr: list[str] = []
+            try:
+                p35 = i35_ctx.new_page()
+                p35.set_default_timeout(15000)
+                p35.on("dialog", lambda d: d.accept())
+                p35.on("console", lambda m: i35_console.append(m.text) if m.type == "error" else None)
+                p35.on("pageerror", lambda e: i35_pageerr.append(str(e)))
+                p35.goto(url, wait_until="networkidle")
+                p35.wait_for_selector("#continue")
+
+                # 1) Home #continue -> Lektionsliste -> 4-Schritt-Lektionsflow (Intro -> Karten -> 5 Fragen -> Ergebnis)
+                p35.click("#continue")
+                p35.wait_for_selector("button[data-lesson]")
+                p35.locator("button[data-lesson]").first.click()
+                p35.wait_for_selector("#lessonNext")
+                p35.click("#lessonNext")
+                for _ in range(5):
+                    p35.wait_for_selector("#cardNext")
+                    p35.click("#cardNext")
+                for _ in range(5):
+                    p35.wait_for_selector("button[data-choice]")
+                    p35.locator("button[data-choice]").first.click()
+                    p35.wait_for_selector("#testNext")
+                    p35.click("#testNext")
+                p35.wait_for_selector("#lessonExit")
+                lesson_res_ok = p35.locator("#lessonAction").count() == 1 and "4/4" in p35.inner_text("#view")
+                p35.click("#lessonExit")
+                p35.wait_for_selector("#lessonBack")
+                p35.click("#lessonBack")
+                p35.wait_for_selector("details.prac-group")
+                check(
+                    "Issue #35a: Home #continue -> 4-Schritt-Lektion per UI-Klick bis Ergebnis",
+                    lesson_res_ok,
+                    f"result4of4={lesson_res_ok}",
+                )
+
+                # 2) Alle 6 Grammatik-Sub-Trainer per UI-Klick
+                p35.click('nav.nav button[data-tab="practice"]')
+                p35.click('button[data-go-tab="grammar"]')
+                p35.wait_for_selector("#grammarStart")
+                g6 = {}
+                p35.click("#grammarStart")
+                p35.wait_for_selector("#view .answers button")
+                p35.locator("#view .answers button").first.click()
+                g6["grammar"] = p35.locator("#grammarExit").count() == 1
+                p35.click("#grammarExit")
+                p35.wait_for_selector("#sentenceStart")
+                p35.click("#sentenceStart")
+                p35.wait_for_selector("[data-sentence-token]")
+                tok_cnt = p35.locator("[data-sentence-token]").count()
+                for _ in range(tok_cnt):
+                    p35.locator("[data-sentence-token]:not([disabled])").first.click()
+                p35.click("#sentenceCheck")
+                g6["sentence"] = p35.locator("#sentenceNext").count() == 1
+                p35.click("#sentenceExit")
+                p35.wait_for_selector("#clozeStart")
+                p35.click("#clozeStart")
+                p35.wait_for_selector("[data-cloze]")
+                p35.locator("[data-cloze]").first.click()
+                g6["cloze"] = p35.locator("#clozeNext").count() == 1
+                p35.click("#clozeExit")
+                p35.wait_for_selector("#typingStart")
+                p35.click("#typingStart")
+                p35.wait_for_selector("#typingAnswer")
+                p35.fill("#typingAnswer", "わたしは がくせいです。")
+                p35.click("#typingCheck")
+                g6["typing"] = p35.locator("#typingNext").count() == 1
+                p35.click("#typingExit")
+                p35.wait_for_selector("#listeningStart")
+                p35.click("#listeningStart")
+                p35.wait_for_selector("#listeningPlay")
+                p35.click("#listeningPlay")
+                p35.wait_for_selector("#listeningReveal")
+                p35.click("#listeningReveal")
+                p35.locator("[data-listening-choice]").first.click()
+                g6["listening"] = p35.locator("#listeningNext").count() == 1
+                p35.click("#listeningExit")
+                p35.wait_for_selector("#listenCompStart")
+                p35.click("#listenCompStart")
+                p35.wait_for_selector("[data-lc-ans]")
+                p35.locator("[data-lc-ans]").first.click()
+                g6["listenComp"] = p35.locator("#lcNext").count() == 1
+                p35.click("#lcExit")
+                check(
+                    "Issue #35b: Alle 6 Grammatik-Trainer per UI-Klick durchlaufen",
+                    all(g6.values()),
+                    str(g6),
+                )
+
+                # 3) Review-Aktionen, Deck-Picker-Modal, Wochenplan-Navigation & 4-teiliger Pruefungsdurchlauf
+                p35.evaluate("""() => {
+                    const u = units[2];
+                    for (let i = 0; i < 4; i++) {
+                        const k = itemId(u, i);
+                        state.reviewSchedule[k] = { due: '2020-01-01', interval: 1, ease: 2.2, step: 0, lapses: 1 };
+                        state.miss[k] = 2;
+                        state.bookmarks[k] = true;
+                    }
+                    save();
+                }""")
+                p35.click('nav.nav button[data-tab="review"]')
+                rev_ok = {}
+                for btn_sel, key_name in [
+                    ("#reviewStart", "review"),
+                    ("#probStart", "prob"),
+                    ("#focusWeakBtn", "weak"),
+                    ("#confusionDrillBtn", "confusion"),
+                ]:
+                    p35.wait_for_selector(btn_sel)
+                    p35.click(btn_sel)
+                    p35.wait_for_selector("[data-answer]")
+                    p35.locator("[data-answer]").first.click()
+                    rev_ok[key_name] = p35.locator("#next").count() == 1
+                    p35.click("#quit")
+                p35.click('nav.nav button[data-tab="more"]')
+                p35.click('button[data-go-tab="dict"]')
+                p35.wait_for_selector("#dictPracticeBm")
+                p35.click("#dictPracticeBm")
+                p35.wait_for_selector("[data-answer]")
+                p35.locator("[data-answer]").first.click()
+                rev_ok["dictBm"] = p35.locator("#next").count() == 1
+                p35.click("#quit")
+                p35.wait_for_selector("[data-ddeck]")
+                p35.locator("[data-ddeck]").first.click()
+                p35.wait_for_selector("#deckPickerModal #dkmNew")
+                p35.fill("#dkmNew", "E2EDeck35")
+                p35.click("#dkmAdd")
+                deck_checked = p35.locator("#deckPickerModal [data-dkm-tog].done").count() >= 1
+                p35.click("#dkmClose")
+                p35.click('nav.nav button[data-tab="more"]')
+                p35.click('button[data-go-tab="custom"]')
+                p35.wait_for_selector("[data-dk-qz]")
+                p35.locator("[data-dk-qz]").first.click()
+                p35.wait_for_selector("[data-answer]")
+                rev_ok["deckQuiz"] = deck_checked and p35.locator("[data-answer]").count() >= 2
+                p35.click("#quit")
+
+                p35.click('nav.nav button[data-tab="more"]')
+                p35.click('button[data-go-tab="roadmap"]')
+                p35.wait_for_selector("#weekNext")
+                p35.click('button[data-mark="quiz"]')
+                p35.click("#weekNext")
+                w_after_next = p35.evaluate("() => weekNumber()")
+                p35.click("#weekPrev")
+                w_after_prev = p35.evaluate("() => weekNumber()")
+                rev_ok["roadmap"] = w_after_next == w_after_prev + 1
+
+                p35.click('nav.nav button[data-tab="more"]')
+                p35.click('button[data-go-tab="exams"]')
+                p35.wait_for_selector('button[data-exam="0"]')
+                p35.click('button[data-exam="0"]')
+                for _ in range(40):
+                    if p35.locator("#examWriting").count() > 0:
+                        p35.fill("#examWriting", "わたしは まいにち にほんごを べんきょうします。たのしいです。")
+                        p35.click("#examFinish")
+                        break
+                    if p35.locator("[data-exam-answer]").count() > 0:
+                        p35.locator("[data-exam-answer]").first.click()
+                        p35.click("#examNext")
+                    elif p35.locator("[data-ex-l]").count() > 0:
+                        p35.locator("[data-ex-l]").first.click()
+                        p35.click("#examNext")
+                    elif p35.locator("[data-ex-r]").count() > 0:
+                        p35.locator("[data-ex-r]").first.click()
+                        p35.click("#examNext")
+                    else:
+                        break
+                exam_saved = p35.evaluate("() => !!(state.examDetails && state.examDetails.A1 && typeof state.examDetails.A1.pct === 'number')")
+                rev_ok["exam4Part"] = exam_saved
+                check(
+                    "Issue #35c: Review-Aktionen, Deck-Picker, Wochenplan & 4-teilige Pruefung per UI-Klick",
+                    all(rev_ok.values()),
+                    str(rev_ok),
+                )
+
+                # 4) Mini-Games: Abschluss (Sieg/Game-Over), Highscore, Replay, Control-Audit & EN-Check
+                p35.click('nav.nav button[data-tab="practice"]')
+                p35.click('button[data-go-tab="games"]')
+                p35.wait_for_selector("#goMemory")
+                p35.click("#goMemory")
+                p35.wait_for_selector(".mem-card")
+                xp_before_mem = p35.evaluate("() => state.xp")
+                pair_indices = p35.evaluate("""() => {
+                    const map = {};
+                    gameState.cards.forEach((c, idx) => { (map[c.pairId] = map[c.pairId] || []).push(idx); });
+                    return Object.values(map);
+                }""")
+                for a_idx, b_idx in pair_indices:
+                    p35.click(f'[data-mem-idx="{a_idx}"]')
+                    p35.click(f'[data-mem-idx="{b_idx}"]')
+                p35.wait_for_selector("#memAgain")
+                mem_hi = p35.evaluate("() => gameHighs().memory || 0")
+                mem_xp_gain = p35.evaluate("() => state.xp") > xp_before_mem
+                p35.click("#memAgain")
+                mem_replayed = p35.evaluate("() => gameState && gameState.kind === 'memory' && gameState.matched.length === 0")
+                p35.click("#gameBackHub")
+
+                p35.wait_for_selector("#goTf")
+                p35.click("#goTf")
+                p35.wait_for_selector("#tfTrue")
+                for _ in range(2):
+                    is_ok = p35.evaluate("() => gameState.card.ok")
+                    p35.click("#tfTrue" if is_ok else "#tfFalse")
+                for _ in range(4):
+                    if p35.locator("#tfAgain").count() > 0:
+                        break
+                    is_ok = p35.evaluate("() => gameState.card.ok")
+                    p35.click("#tfFalse" if is_ok else "#tfTrue")
+                p35.wait_for_selector("#tfAgain")
+                tf_hi = p35.evaluate("() => gameHighs().tf || 0")
+                p35.click("#tfAgain")
+                tf_replayed = p35.evaluate("() => gameState && gameState.kind === 'tf' && !gameState.over")
+                p35.click("#gameBackHub")
+
+                p35.wait_for_selector("#goMatch5")
+                p35.click("#goMatch5")
+                p35.wait_for_selector('[data-m5-side="l"]')
+                for mid in range(5):
+                    p35.click(f'[data-m5-side="l"][data-m5-id="{mid}"]')
+                    p35.click(f'[data-m5-side="r"][data-m5-id="{mid}"]')
+                p35.wait_for_selector("#m5Again")
+                m5_hi = p35.evaluate("() => gameHighs().match5 || 0")
+                p35.click("#m5Again")
+                m5_replayed = p35.evaluate("() => gameState && gameState.kind === 'match5' && !gameState.over")
+                p35.click("#gameBackHub")
+
+                game_audits_ok = {}
+                p35.click("#langToggle")  # -> EN
+                for gid in ["#goMemory", "#goTf", "#goMatch5", "#goWordle", "#goSuchsel", "#goScrabble"]:
+                    p35.wait_for_selector(gid)
+                    p35.click(gid)
+                    p35.wait_for_timeout(80)
+                    aud = audit_controls(p35)
+                    ov = p35.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                    game_audits_ok[gid] = (
+                        not aud["small"] and not aud["unnamed"] and not aud["duplicateIds"] and not aud["aria"] and ov <= 1
+                    )
+                    p35.click("#gameBackHub")
+                p35.click("#langToggle")  # -> DE
+                check(
+                    "Issue #35d: Mini-Games Abschluss, Highscores, Replay, A11y-Audit & EN-Modus",
+                    mem_hi > 0 and mem_xp_gain and mem_replayed
+                    and tf_hi > 0 and tf_replayed
+                    and m5_hi > 0 and m5_replayed
+                    and all(game_audits_ok.values()),
+                    f"mem={mem_hi}/{mem_xp_gain}/{mem_replayed}, tf={tf_hi}/{tf_replayed}, m5={m5_hi}/{m5_replayed}, audits={game_audits_ok}",
+                )
+
+                # 5) Tastatur-Shortcuts, Touch-Swipe (Karteikarten) & Dark-Mode-A11y-Check
+                p35.click('nav.nav button[data-tab="home"]')
+                p35.keyboard.press("Control+k")
+                p35.wait_for_selector("#globalSearchModal")
+                gs_ctrlk = p35.locator("#globalSearchModal").count() == 1
+                p35.keyboard.press("Escape")
+                p35.wait_for_selector("#globalSearchModal", state="detached")
+                p35.keyboard.press("/")
+                p35.wait_for_selector("#globalSearchModal")
+                gs_slash = p35.locator("#globalSearchModal").count() == 1
+                p35.keyboard.press("Escape")
+                p35.wait_for_selector("#globalSearchModal", state="detached")
+
+                p35.evaluate("""() => {
+                    for (let i = 0; i < 4; i++) {
+                        state.reviewSchedule[itemId(units[3], i)] = { due: '2020-01-01', interval: 1, ease: 2.2, step: 0, lapses: 1 };
+                    }
+                    save();
+                }""")
+                p35.click('nav.nav button[data-tab="review"]')
+                p35.click("#reviewStart")
+                p35.wait_for_selector("[data-answer]")
+                p35.keyboard.press("1")
+                p35.wait_for_selector("#next")
+                p35.keyboard.press("Enter")
+                quiz_pos_after_enter = p35.evaluate("() => session ? session.pos : -1")
+                p35.keyboard.press("Escape")
+                quiz_closed_esc = p35.evaluate("() => session === null")
+
+                p35.click('nav.nav button[data-tab="practice"]')
+                p35.click('button[data-go-tab="games"]')
+                p35.click("#goSnake")
+                p35.wait_for_selector(".sn-board")
+                p35.keyboard.press("ArrowDown")
+                sn_dir = p35.evaluate("() => gameState && gameState.kind === 'snake' ? gameState.nextDir : null")
+                p35.keyboard.press("Space")
+                sn_paused = p35.evaluate("() => !!(gameState && gameState.paused)")
+                p35.click("#gameBackHub")
+
+                p35.click('nav.nav button[data-tab="review"]')
+                p35.click("#reviewCardsStart")
+                p35.wait_for_selector("#fcCard")
+                fc_pos0 = p35.evaluate("() => fcState ? fcState.pos : -1")
+                p35.evaluate("""() => {
+                    const c = document.querySelector('#fcCard');
+                    c.dispatchEvent(new PointerEvent('pointerdown', { clientX: 60, clientY: 200, bubbles: true }));
+                    c.dispatchEvent(new PointerEvent('pointerup', { clientX: 220, clientY: 205, bubbles: true }));
+                }""")
+                fc_pos1 = p35.evaluate("() => fcState ? fcState.pos : -1")
+
+                p35.click("#theme")
+                dark_on = p35.evaluate("() => document.body.classList.contains('dark')")
+                dark_audits = {}
+                for dtab in ["home", "learn", "practice", "review", "more"]:
+                    p35.click(f'nav.nav button[data-tab="{dtab}"]')
+                    aud = audit_controls(p35)
+                    dark_audits[dtab] = (
+                        not aud["small"] and not aud["unnamed"] and aud["focus"]
+                        and not aud["aria"] and not aud["duplicateIds"]
+                        and not aud["unnamedMedia"] and not aud["hiddenFocusable"]
+                    )
+                p35.click("#theme")
+                check(
+                    "Issue #35e: Tastatur-Shortcuts, Karteikarten-Swipe & Dark-Mode-A11y (0 Fehler)",
+                    gs_ctrlk and gs_slash and quiz_pos_after_enter == 1 and quiz_closed_esc
+                    and sn_dir == {"x": 0, "y": 1} and sn_paused
+                    and fc_pos0 == 0 and fc_pos1 == 1
+                    and dark_on and all(dark_audits.values())
+                    and len(i35_console) == 0 and len(i35_pageerr) == 0,
+                    f"gs={gs_ctrlk}/{gs_slash}, quiz={quiz_pos_after_enter}/{quiz_closed_esc}, snake={sn_dir}/{sn_paused}, fc={fc_pos0}->{fc_pos1}, dark={dark_on}/{dark_audits}, err={len(i35_console)}/{len(i35_pageerr)}",
+                )
+            finally:
+                i35_ctx.close()
         finally:
             tm_ctx.close()
 
