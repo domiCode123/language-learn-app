@@ -80,8 +80,8 @@ const storageTabId=`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 function idbReadState(){return openDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),store=tx.objectStore(DB_STORE),stateReq=store.get(KEY),revisionReq=store.get(PERSIST_REV_KEY);let saved,revision=0;stateReq.onsuccess=()=>{saved=stateReq.result};revisionReq.onsuccess=()=>{revision=Number.isSafeInteger(revisionReq.result)?revisionReq.result:0};tx.oncomplete=()=>resolve({state:saved,revision});tx.onabort=()=>reject(tx.error||Error('IndexedDB state read aborted'))}))}
 function idbWriteState(value,includeSnapshot,expectedRevision,deleteSnapshot=false){return openDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),revisionReq=store.get(PERSIST_REV_KEY);let nextRevision=0,stale=false;revisionReq.onsuccess=()=>{const current=Number.isSafeInteger(revisionReq.result)?revisionReq.result:0;if(current!==expectedRevision){stale=true;tx.abort();return}nextRevision=current+1;try{store.put(value,KEY);store.put(nextRevision,PERSIST_REV_KEY);if(deleteSnapshot)store.delete(BACKUP_SNAP_KEY);else if(includeSnapshot)store.put(value,BACKUP_SNAP_KEY)}catch(err){tx.abort();reject(err)}};tx.oncomplete=()=>resolve(nextRevision);tx.onabort=()=>{const err=stale?Object.assign(Error('IndexedDB state changed in another tab'),{code:'STALE_WRITE'}):tx.error||Error('IndexedDB state write aborted');reject(err)}}))}
 function statesEqual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
-function notifyPersistenceBlocked(err,message){persistenceBlocked=true;if(err)console.warn('IndexedDB persistence blocked:',err);if(!persistenceWarned){persistenceWarned=true;alert(message||tr("ui.0bef37ce9cd6"))}}
-function adoptPersistedState(saved,revision){state={...structuredClone(defaults),...structuredClone(saved)};storageRevision=revision;lastPersistedState=structuredClone(state);dirtySinceBackup=true;restoreDailyRareSeasonFx();_lastSeason='';render()}
+function notifyPersistenceBlocked(err,message){persistenceBlocked=true;if(err)console.warn('IndexedDB persistence blocked:',err);if(!persistenceWarned){persistenceWarned=true;if(typeof notifyUser==='function')notifyUser(message||tr("ui.0bef37ce9cd6"),6000)}}
+function adoptPersistedState(saved,revision){state={...structuredClone(defaults),...structuredClone(saved)};storageRevision=revision;lastPersistedState=structuredClone(state);dirtySinceBackup=true;invalidateVocabCaches();restoreDailyRareSeasonFx();_lastSeason='';render()}
 function initStorageChannel(){if(!('BroadcastChannel'in window))return;storageChannel=new BroadcastChannel('nihongo-state-v2');storageChannel.onmessage=async event=>{const message=event.data;if(!message||message.type!=='saved'||message.source===storageTabId||!Number.isSafeInteger(message.revision)||message.revision<=storageRevision||persistenceBlocked)return;try{const latest=await idbReadState();if(latest.revision<=storageRevision||!latest.state||typeof latest.state!=='object'||Array.isArray(latest.state))return;if(!statesEqual(state,lastPersistedState)){notifyPersistenceBlocked(null);return}adoptPersistedState(latest.state,latest.revision)}catch(err){notifyPersistenceBlocked(err,tr("ui.2443c5ddd59d"))}}}
 function persistStateSnapshot(snapshot,includeSnapshot=false,markDirty=true,deleteSnapshot=false){
  if(markDirty)dirtySinceBackup=true;
@@ -128,7 +128,7 @@ function save(){return persistStateSnapshot(state)}
 function backupFilename(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `nihongo-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.json`}
 function buildBackupBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}
 function formatBackupDate(iso){if(!iso)return tr("ui.bf1e2a0ed9fc");try{const d=new Date(iso);return d.toLocaleString(isEn()?'en-US':'de-DE',{dateStyle:'medium',timeStyle:'short'})}catch{return iso}}
-function downloadBackup(silent=false){try{const blob=buildBackupBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=backupFilename();a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;if(!silent){state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil=''}persistStateSnapshot(state,true,false);if(!silent){const el=$('#backupStatus');if(el)el.innerHTML=`<b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove()}}catch(err){if(!silent)alert(tr("ui.6c9573b97190")+err.message)}}
+function downloadBackup(silent=false){try{const blob=buildBackupBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=backupFilename();a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;if(!silent){state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil=''}persistStateSnapshot(state,true,false);if(!silent){const el=$('#backupStatus');if(el)el.innerHTML=`<b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove()}}catch(err){if(!silent)notifyUser(tr("ui.6c9573b97190")+err.message)}}
 async function shareOrDownloadBackup(){const blob=buildBackupBlob(),name=backupFilename();try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:tr("ui.backup.shareTitle"),text:tr("ui.f188894e3649")});dirtySinceBackup=false;const nowIso=new Date().toISOString();state.lastBackupAt=nowIso;state.lastManualBackupAt=nowIso;state.backupRemindSnoozeUntil='';await persistStateSnapshot(state,true,false);const el=$('#backupStatus');if(el)el.innerHTML=`<b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}`;const mEl=$('#manualBackupStatus');if(mEl)mEl.innerHTML=`<b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}`;const bn=$('#backupRemindBanner');if(bn)bn.remove();return}}catch(e){if(e&&e.name==='AbortError')return}downloadBackup(false)}
 function addDaysKey(n){const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function backupReminderInfo(){
@@ -727,8 +727,8 @@ const sentenceExercises=[
 {level:'B2',prompt:deText("de.b1b1e749859e"),promptEn:enText("en.f463c524bba2"),parts:['仕事と','プライベートの','両立が','とても','重要だ。']}
 ];
 let sentenceLevel='';
-function startSentencePractice(lvl){if(typeof lvl==='string')sentenceLevel=lvl;const pool=sentenceExercises.map((x,i)=>({x,i})).filter(o=>!sentenceLevel||o.x.level===sentenceLevel).map(o=>o.i);sentencePractice={order:rand(pool).slice(0,Math.min(8,pool.length)),pos:0,correct:0,built:[],answered:null,choices:null};renderSentencePractice()}
-function renderSentencePractice(){const p=sentencePractice;if(!p)return;const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${sentenceLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-sent-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;if(p.pos>=p.order.length){view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.165680da4e3e")}</span><div style="font-size:48px;margin:14px">${p.correct>=Math.ceil(p.order.length*0.75)?'🏆':'💪'}</div><h2>${p.correct} ${tr("ui.575747298c8d")} ${p.order.length} ${tr("ui.2d0c40107b34")}</h2><p>${p.correct>=Math.ceil(p.order.length*0.75)?tr("ui.a5b633b79a02"):tr("ui.675ea19fc88d")}</p>${lvBar}<button id="sentenceAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="sentenceBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.6176c48a036f")}</button></section>`;view.querySelectorAll('[data-sent-lvl]').forEach(b=>b.onclick=()=>startSentencePractice(b.dataset.sentLvl));$('#sentenceAgain').onclick=()=>startSentencePractice(sentenceLevel);$('#sentenceBack').onclick=()=>{sentencePractice=null;render()};return}const ex=sentenceExercises[p.order[p.pos]],pr=isEn()&&ex.promptEn?ex.promptEn:ex.prompt;if(!p.choices)p.choices=rand(ex.parts.map((_,i)=>i));const builtHtml=p.built.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${p.built.map((idx,pos)=>`<button type="button" class="btn secondary" data-sentence-rm="${pos}" style="min-height:36px;padding:5px 10px;font-size:18px" lang="ja"${p.answered!==null?' disabled':''}>${esc(ex.parts[idx])}${p.answered===null?' ×':''}</button>`).join('')}</div>`:`<span class="muted">${tr("ui.d6691b1acf5c")}</span>`;view.innerHTML=`<section class="card"><div class="row"><span class="pill">🧱 ${tr("ui.e4a5a74227eb")} · ${esc(ex.level||'A1')}</span><span class="muted">${tr("ui.d4615c7f777e")} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}${lvBar}<p class="muted" style="text-align:center">${tr("ui.f6f203331135")}</p><div class="feedback" style="text-align:center;font-size:19px"><b>${esc(pr)}</b></div><div class="question" lang="ja" style="font-size:clamp(18px,5vw,26px);min-height:64px;display:flex;align-items:center;justify-content:center">${builtHtml}</div><div class="answers">${p.choices.map(i=>`<button class="answer" data-sentence-token="${i}" ${p.built.includes(i)||p.answered!==null?'disabled':''} lang="ja">${esc(ex.parts[i])}</button>`).join('')}</div><div class="row"><button id="sentenceUndo" class="btn secondary" ${!p.built.length||p.answered!==null?'disabled':''}>${tr("ui.09fb010b6f2d")}</button><button id="sentenceReset" class="btn secondary" ${!p.built.length||p.answered!==null?'disabled':''}>${tr("ui.c611a243690f")}</button></div>${p.answered!==null?`<div class="feedback" role="status">${p.answered?tr("ui.46d4842a80c4"):tr("ui.35a8c9be06f9")+'<span lang="ja">'+esc(ex.parts.join(' '))+'</span>'}<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button id="sentenceSpeak" type="button" class="btn secondary" style="min-height:36px;padding:6px 12px">${tr("ui.911844a24a97")}</button>${mineBtnHtml(ex.parts.join(' '),pr,'')}</div></div><button id="sentenceNext" class="btn wide">${p.pos===p.order.length-1?tr("ui.f755105bdeae"):tr("ui.fb979facbffb")}</button>`:p.built.length===ex.parts.length?`<button id="sentenceCheck" class="btn wide" style="margin-top:12px">${tr("ui.f0d92c5acab9")}</button>`:''}<button id="sentenceExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;bindMineButtons(view);view.querySelectorAll('[data-sent-lvl]').forEach(b=>b.onclick=()=>startSentencePractice(b.dataset.sentLvl));view.querySelectorAll('[data-sentence-token]').forEach(b=>b.onclick=()=>{if(p.answered!==null)return;p.built.push(Number(b.dataset.sentenceToken));renderSentencePractice()});view.querySelectorAll('[data-sentence-rm]').forEach(b=>b.onclick=()=>{if(p.answered!==null)return;p.built.splice(Number(b.dataset.sentenceRm),1);renderSentencePractice()});if($('#sentenceUndo'))$('#sentenceUndo').onclick=()=>{p.built.pop();renderSentencePractice()};if($('#sentenceReset'))$('#sentenceReset').onclick=()=>{p.built=[];renderSentencePractice()};if($('#sentenceCheck'))$('#sentenceCheck').onclick=()=>{p.answered=p.built.every((x,i)=>x===i);state.total++;if(p.answered){p.correct++;state.correct++;state.xp+=10;recordActivity('answers',1,10)}else recordActivity('answers',1,0);playFeedback(p.answered);streak();save();renderSentencePractice()};if($('#sentenceSpeak'))$('#sentenceSpeak').onclick=()=>speakJapanese(ex.parts.join(''));if($('#sentenceNext'))$('#sentenceNext').onclick=()=>{p.pos++;p.built=[];p.answered=null;p.choices=null;renderSentencePractice()};$('#sentenceExit').onclick=()=>{sentencePractice=null;render()}}
+function startSentencePractice(lvl){if(typeof lvl==='string')sentenceLevel=lvl;if(sentenceLevel&&!isLevelEnabled(sentenceLevel))sentenceLevel='';const en=sentenceExercises.map((x,i)=>({x,i})).filter(o=>isLevelEnabled(o.x.level||'A1'));const base=en.length?en:sentenceExercises.map((x,i)=>({x,i}));const pool=base.filter(o=>!sentenceLevel||o.x.level===sentenceLevel).map(o=>o.i);const finalPool=pool.length?pool:base.map(o=>o.i);sentencePractice={order:rand(finalPool).slice(0,Math.min(8,finalPool.length)),pos:0,correct:0,built:[],answered:null,choices:null};renderSentencePractice()}
+function renderSentencePractice(){const p=sentencePractice;if(!p)return;const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">${['',...enabledLevelList()].map(l=>`<button type="button" class="btn ${sentenceLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-sent-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;if(p.pos>=p.order.length){view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.165680da4e3e")}</span><div style="font-size:48px;margin:14px">${p.correct>=Math.ceil(p.order.length*0.75)?'🏆':'💪'}</div><h2>${p.correct} ${tr("ui.575747298c8d")} ${p.order.length} ${tr("ui.2d0c40107b34")}</h2><p>${p.correct>=Math.ceil(p.order.length*0.75)?tr("ui.a5b633b79a02"):tr("ui.675ea19fc88d")}</p>${lvBar}<button id="sentenceAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="sentenceBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.6176c48a036f")}</button></section>`;view.querySelectorAll('[data-sent-lvl]').forEach(b=>b.onclick=()=>startSentencePractice(b.dataset.sentLvl));$('#sentenceAgain').onclick=()=>startSentencePractice(sentenceLevel);$('#sentenceBack').onclick=()=>{sentencePractice=null;render()};return}const ex=sentenceExercises[p.order[p.pos]],pr=isEn()&&ex.promptEn?ex.promptEn:ex.prompt;if(!p.choices)p.choices=rand(ex.parts.map((_,i)=>i));const builtHtml=p.built.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${p.built.map((idx,pos)=>`<button type="button" class="btn secondary" data-sentence-rm="${pos}" style="min-height:36px;padding:5px 10px;font-size:18px" lang="ja"${p.answered!==null?' disabled':''}>${esc(ex.parts[idx])}${p.answered===null?' ×':''}</button>`).join('')}</div>`:`<span class="muted">${tr("ui.d6691b1acf5c")}</span>`;view.innerHTML=`<section class="card"><div class="row"><span class="pill">🧱 ${tr("ui.e4a5a74227eb")} · ${esc(ex.level||'A1')}</span><span class="muted">${tr("ui.d4615c7f777e")} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}${lvBar}<p class="muted" style="text-align:center">${tr("ui.f6f203331135")}</p><div class="feedback" style="text-align:center;font-size:19px"><b>${esc(pr)}</b></div><div class="question" lang="ja" style="font-size:clamp(18px,5vw,26px);min-height:64px;display:flex;align-items:center;justify-content:center">${builtHtml}</div><div class="answers">${p.choices.map(i=>`<button class="answer" data-sentence-token="${i}" ${p.built.includes(i)||p.answered!==null?'disabled':''} lang="ja">${esc(ex.parts[i])}</button>`).join('')}</div><div class="row"><button id="sentenceUndo" class="btn secondary" ${!p.built.length||p.answered!==null?'disabled':''}>${tr("ui.09fb010b6f2d")}</button><button id="sentenceReset" class="btn secondary" ${!p.built.length||p.answered!==null?'disabled':''}>${tr("ui.c611a243690f")}</button></div>${p.answered!==null?`<div class="feedback" role="status">${p.answered?tr("ui.46d4842a80c4"):tr("ui.35a8c9be06f9")+'<span lang="ja">'+esc(ex.parts.join(' '))+'</span>'}<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button id="sentenceSpeak" type="button" class="btn secondary" style="min-height:36px;padding:6px 12px">${tr("ui.911844a24a97")}</button>${mineBtnHtml(ex.parts.join(' '),pr,'')}</div></div><button id="sentenceNext" class="btn wide">${p.pos===p.order.length-1?tr("ui.f755105bdeae"):tr("ui.fb979facbffb")}</button>`:p.built.length===ex.parts.length?`<button id="sentenceCheck" class="btn wide" style="margin-top:12px">${tr("ui.f0d92c5acab9")}</button>`:''}<button id="sentenceExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;bindMineButtons(view);view.querySelectorAll('[data-sent-lvl]').forEach(b=>b.onclick=()=>startSentencePractice(b.dataset.sentLvl));view.querySelectorAll('[data-sentence-token]').forEach(b=>b.onclick=()=>{if(p.answered!==null)return;p.built.push(Number(b.dataset.sentenceToken));renderSentencePractice()});view.querySelectorAll('[data-sentence-rm]').forEach(b=>b.onclick=()=>{if(p.answered!==null)return;p.built.splice(Number(b.dataset.sentenceRm),1);renderSentencePractice()});if($('#sentenceUndo'))$('#sentenceUndo').onclick=()=>{p.built.pop();renderSentencePractice()};if($('#sentenceReset'))$('#sentenceReset').onclick=()=>{p.built=[];renderSentencePractice()};if($('#sentenceCheck'))$('#sentenceCheck').onclick=()=>{p.answered=p.built.every((x,i)=>x===i);state.total++;if(p.answered){p.correct++;state.correct++;state.xp+=10;recordActivity('answers',1,10)}else recordActivity('answers',1,0);playFeedback(p.answered);streak();save();renderSentencePractice()};if($('#sentenceSpeak'))$('#sentenceSpeak').onclick=()=>speakJapanese(ex.parts.join(''));if($('#sentenceNext'))$('#sentenceNext').onclick=()=>{p.pos++;p.built=[];p.answered=null;p.choices=null;renderSentencePractice()};$('#sentenceExit').onclick=()=>{sentencePractice=null;render()}}
 function startClozePractice(){clozePractice={order:rand(sentenceExercises.map((_,i)=>i)).slice(0,6),pos:0,correct:0,selected:null,choices:null,hole:null};renderClozePractice()}
 function renderClozePractice(){const p=clozePractice;if(!p)return;if(p.pos>=p.order.length){view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.4d9f01e981fe")}</span><div style="font-size:48px;margin:14px">${p.correct>=5?'🏆':'💪'}</div><h2>${p.correct} ${tr("ui.575747298c8d")} ${p.order.length} ${tr("ui.8cf7f273a191")}</h2><p>${p.correct>=5?tr("ui.b81262a1eb5b"):tr("ui.5cc49594723c")}</p><button id="clozeAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="clozeBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.6176c48a036f")}</button></section>`;$('#clozeAgain').onclick=startClozePractice;$('#clozeBack').onclick=()=>{clozePractice=null;render()};return}const ex=sentenceExercises[p.order[p.pos]],pr=isEn()&&ex.promptEn?ex.promptEn:ex.prompt;if(p.hole===null)p.hole=Math.floor(Math.random()*ex.parts.length);const answer=ex.parts[p.hole];if(!p.choices){const pool=[...new Set(sentenceExercises.flatMap(x=>x.parts).filter(x=>x!==answer))];p.choices=rand([answer,...rand(pool).slice(0,3)])}const prompt=ex.parts.map((x,i)=>i===p.hole?'＿＿＿':x).join(' ');view.innerHTML=`<section class="card"><div class="row"><span class="pill">${tr("ui.3601a54062d8")}</span><span class="muted">${tr("ui.d4615c7f777e")} ${p.pos+1}/${p.order.length}</span></div>${progress(p.pos,p.order.length)}<p class="muted" style="text-align:center">${tr("ui.06f1d4b4e16a")}</p><div class="feedback" style="text-align:center"><b>${esc(pr)}</b></div><div class="question" lang="ja" style="font-size:clamp(20px,6vw,32px)">${esc(prompt)}</div><div class="answers">${p.choices.map((x,i)=>`<button data-cloze="${i}" class="answer ${p.selected!==null?(x===answer?'correct':i===p.selected?'wrong':''):''}" ${p.selected!==null?'disabled':''}>${esc(x)}</button>`).join('')}</div>${p.selected!==null?`<div class="feedback">${p.choices[p.selected]===answer?tr("ui.f625096ca0e2"):tr("ui.d30e83293654")+esc(answer)}</div><button id="clozeNext" class="btn wide">${p.pos===p.order.length-1?tr("ui.f755105bdeae"):tr("ui.db6316e9f815")}</button>`:''}<button id="clozeExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;view.querySelectorAll('[data-cloze]').forEach(b=>b.onclick=()=>{if(p.selected!==null)return;p.selected=Number(b.dataset.cloze);const ok=p.choices[p.selected]===answer;state.total++;if(ok){p.correct++;state.correct++;state.xp+=10}recordActivity('answers',1,ok?10:0);playFeedback(ok);streak();save();renderClozePractice()});if($('#clozeNext'))$('#clozeNext').onclick=()=>{p.pos++;p.selected=null;p.choices=null;p.hole=null;renderClozePractice()};$('#clozeExit').onclick=()=>{clozePractice=null;render()}}
 function startTypingPractice(){typingPractice={order:rand(grammarNotes.map((_,i)=>i)).slice(0,6),pos:0,correct:0,submitted:null,ok:false};renderTypingPractice()}
@@ -824,13 +824,15 @@ function renderShadowingPractice(){
    activeRecorder=rec;
    rec.ondataavailable=ev=>{if(ev.data&&ev.data.size>0)activeRecChunks.push(ev.data)};
    rec.onstop=()=>{
-    const blob=new Blob(activeRecChunks,{type:rec.mimeType||'audio/webm'});
+    p.isRecording=false;
+    if(activeRecStream){try{activeRecStream.getTracks().forEach(t=>t.stop())}catch{}activeRecStream=null}
+    if(activeRecorder===rec)activeRecorder=null;
+    const chunks=activeRecChunks.slice();activeRecChunks=[];
+    if(shadowingPractice!==p)return;
+    const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
     revokeShadowUrl(p);
     p.recUrl=URL.createObjectURL(blob);
-    p.isRecording=false;
     p.played=true;
-    if(activeRecStream){try{activeRecStream.getTracks().forEach(t=>t.stop())}catch{}activeRecStream=null}
-    activeRecorder=null;
     renderShadowingPractice();
    };
    rec.start();
@@ -885,7 +887,7 @@ let listeningComp=null;
 function startListeningComp(levelFilterVal=''){const en=listeningTasks.filter(t=>isLevelEnabled(t[1])),base=en.length?en:listeningTasks,lv=levelFilterVal&&base.some(t=>t[1]===levelFilterVal)?levelFilterVal:'',pool=base.filter(t=>!lv||t[1]===lv);listeningComp={level:lv,order:rand(pool),pos:0,score:0,played:false,showText:false,selected:null};renderListeningComp()}
 function renderListeningComp(){const c=listeningComp;if(!c)return;const en=listeningTasks.filter(t=>isLevelEnabled(t[1])),base=en.length?en:listeningTasks,lvChips=['',...enabledLevelList()],backHtml=tab==='listeningComp'?subBackBtn('practice'):'',bindBack=()=>view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{listeningComp=null;tab=b.dataset.hubBack;render()});if(c.pos>=c.order.length){view.innerHTML=`${backHtml}<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.7b779a9de403")}</span><div style="font-size:48px;margin:14px">${c.score>=Math.ceil(c.order.length*0.75)?'🏆':'💪'}</div><h2>${c.score} ${tr("ui.575747298c8d")} ${c.order.length} ${tr("ui.f08fd6580a6f")}</h2><p>${tr("ui.6dc2b1cd179f")}</p><div class="row" style="justify-content:center;gap:8px;margin-bottom:12px">${lvChips.map(l=>`<button class="btn ${l===c.level?'':'secondary'}" data-lc-level="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div><button id="lcAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="lcBack" class="btn secondary wide" style="margin-top:10px">${tab==='listeningComp'?tr("ui.5e88ceabc9bd"):tr("ui.6176c48a036f")}</button></section>`;bindBack();view.querySelectorAll('[data-lc-level]').forEach(b=>b.onclick=()=>startListeningComp(b.dataset.lcLevel));$('#lcAgain').onclick=()=>startListeningComp(c.level);$('#lcBack').onclick=()=>{listeningComp=null;if(tab==='listeningComp')tab='practice';render()};return}const t=c.order[c.pos],le=listeningEn(t),lTitle=le?le[0]:t[2],lTrans=le?le[1]:t[4],lQ=le?le[2]:t[5],lOpts=le?le[3]:t[6],doneCount=base.filter(x=>(state.listenDone||{})[x[0]]).length,ok=c.selected===t[7];view.innerHTML=`${backHtml}<section class="card"><div class="row"><span class="pill">🎧 ${esc(t[1])} · ${esc(lTitle)}</span><span class="muted">${c.pos+1}/${c.order.length}</span></div>${progress(c.pos,c.order.length)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${lvChips.map(l=>`<button class="btn ${l===c.level?'':'secondary'}" style="padding:8px 12px;min-height:36px" data-lc-level="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div><p class="muted" style="text-align:center">${tr("ui.05f3879d82a8")} (${doneCount}/${base.length} ${tr("ui.2ad7654cc8ca")})</p><div class="row" style="gap:8px;margin:12px 0"><button id="lcPlay" class="btn" style="flex:1">${tr("ui.ddf514d231f1")}</button><button id="lcSlow" class="btn secondary" style="flex:1">${tr("ui.a0b170ff6d72")}</button></div>${c.played&&c.selected===null&&!c.showText?`<button id="lcReveal" class="btn secondary wide" style="margin-bottom:10px">${tr("ui.c4491caabe6c")}</button>`:''}${(c.showText||c.selected!==null)?`<div class="feedback" lang="ja" style="font-size:17px;line-height:1.7">${esc(t[3])}</div>`:''}${c.selected!==null&&t[1]==='B2'?kanjiHelp(t[3],deText("de.2b5b9b1b49df")):c.selected!==null&&t[1]==='B1'?kanjiHelp(t[3],deText("de.6fe47403b272")):''}<h3 style="margin-top:16px">${esc(lQ)}</h3><div class="answers">${lOpts.map((opt,i)=>`<button class="answer ${c.selected!==null?(i===t[7]?'correct':i===c.selected?'wrong':''):''}" data-lc-ans="${i}" ${c.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${c.selected!==null?`<div class="feedback" role="status">${ok?tr("ui.382c2dbfee96"):tr("ui.b039a5cdb932")+esc(lOpts[t[7]])}<br><small>${esc(lTrans)}</small></div><button id="lcNext" class="btn wide">${c.pos===c.order.length-1?tr("ui.f755105bdeae"):tr("ui.19bed252cdef")}</button>`:''}<button id="lcExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;bindBack();view.querySelectorAll('[data-lc-level]').forEach(b=>b.onclick=()=>startListeningComp(b.dataset.lcLevel));$('#lcPlay').onclick=()=>{speakJapanese(t[3]);if(!c.played){c.played=true;renderListeningComp()}};$('#lcSlow').onclick=()=>{speakJapanese(t[3],0.7);if(!c.played){c.played=true;renderListeningComp()}};if($('#lcReveal'))$('#lcReveal').onclick=()=>{c.showText=true;renderListeningComp()};view.querySelectorAll('[data-lc-ans]').forEach(b=>b.onclick=()=>{if(c.selected!==null)return;c.selected=Number(b.dataset.lcAns);const ok=c.selected===t[7];state.total++;if(ok){state.correct++;state.xp+=15;c.score++;state.listenDone=state.listenDone||{};state.listenDone[t[0]]=true;recordActivity('listenings',1,15)}playFeedback(ok);streak();save();renderListeningComp();scheduleAutoNext(ok,'#lcNext')});if($('#lcNext'))$('#lcNext').onclick=()=>{c.pos++;c.played=false;c.showText=false;c.selected=null;renderListeningComp()};$('#lcExit').onclick=()=>{listeningComp=null;if(tab==='listeningComp')tab='practice';render()}}
 let grammarQuery='';
-function renderGrammar(){if(grammarPractice){renderGrammarPractice();return}if(sentencePractice){renderSentencePractice();return}if(clozePractice){renderClozePractice();return}if(typingPractice){renderTypingPractice();return}if(listeningPractice){renderListeningPractice();return}if(shadowingPractice){renderShadowingPractice();return}if(listeningComp){renderListeningComp();return}const gq=grammarQuery.trim().toLowerCase();const filtered=grammarNotes.map((_,i)=>({i,g:grammarEntry(i)})).filter(({g})=>!gq||(g[0]+' '+g[1]+' '+g[2]+' '+g[3]).toLowerCase().includes(gq));view.innerHTML=`${subBackBtn('practice')}<section class="card"><h2>${tr("ui.b9e04700d0ce")}</h2><p class="muted">${grammarNotes.length} ${tr("ui.10d1d690c9e6")}</p><button id="grammarStart" class="btn wide">${tr("ui.084e6709b937")}</button><button id="sentenceStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.dbe801843a58")}</button><button id="clozeStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.b9afc667829c")}</button><button id="typingStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.c5424a247c9a")}</button><button id="listeningStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.4f3f22168f80")}</button><button id="listenCompStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.39b8ad0c4746")}</button><input id="grammarSearch" class="cat-search" type="search" value="${esc(grammarQuery)}" placeholder="${tr("ui.0a475d7c0314")}" style="margin-top:12px;margin-bottom:0"></section>${filtered.map(({i,g})=>`<section class="card"><h3>${i+1}. ${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="feedback"><b lang="ja">${esc(g[2])}</b><br><small>${esc(g[3])}</small></div><button class="btn secondary" data-grammar-say="${i}">${tr("ui.ddf514d231f1")}</button></section>`).join('')||`<section class="card empty">${tr("ui.bdb3719aff70")}</section>`}`;$('#grammarStart').onclick=startGrammarPractice;$('#sentenceStart').onclick=startSentencePractice;$('#clozeStart').onclick=startClozePractice;$('#typingStart').onclick=startTypingPractice;$('#listeningStart').onclick=startListeningPractice;$('#listenCompStart').onclick=()=>startListeningComp('');const gs=$('#grammarSearch');if(gs)gs.oninput=e=>{grammarQuery=e.target.value;const pos=gs.selectionStart;renderGrammar();const ns=$('#grammarSearch');if(ns){ns.focus();try{ns.setSelectionRange(pos,pos)}catch{}}};view.querySelectorAll('[data-grammar-say]').forEach(b=>b.onclick=()=>speakJapanese(grammarNotes[Number(b.dataset.grammarSay)][2]))}
+function renderGrammar(){if(grammarPractice){renderGrammarPractice();return}if(sentencePractice){renderSentencePractice();return}if(clozePractice){renderClozePractice();return}if(typingPractice){renderTypingPractice();return}if(listeningPractice){renderListeningPractice();return}if(shadowingPractice){renderShadowingPractice();return}if(listeningComp){renderListeningComp();return}view.innerHTML=`${subBackBtn('practice')}<section class="card"><h2>${tr("ui.b9e04700d0ce")}</h2><p class="muted">${grammarNotes.length} ${tr("ui.10d1d690c9e6")}</p><button id="grammarStart" class="btn wide">${tr("ui.084e6709b937")}</button><button id="sentenceStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.dbe801843a58")}</button><button id="clozeStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.b9afc667829c")}</button><button id="typingStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.c5424a247c9a")}</button><button id="listeningStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.4f3f22168f80")}</button><button id="listenCompStart" class="btn secondary wide" style="margin-top:10px">${tr("ui.39b8ad0c4746")}</button><input id="grammarSearch" class="cat-search" type="search" value="${esc(grammarQuery)}" placeholder="${tr("ui.0a475d7c0314")}" style="margin-top:12px;margin-bottom:0"></section><div id="grammarListResults"></div>`;const drawGrammar=()=>{const box=$('#grammarListResults');if(!box)return;const gq=grammarQuery.trim().toLowerCase(),filtered=grammarNotes.map((_,i)=>({i,g:grammarEntry(i)})).filter(({g})=>!gq||(g[0]+' '+g[1]+' '+g[2]+' '+g[3]).toLowerCase().includes(gq));box.innerHTML=filtered.map(({i,g})=>`<section class="card"><h3>${i+1}. ${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="feedback"><b lang="ja">${esc(g[2])}</b><br><small>${esc(g[3])}</small></div><button class="btn secondary" data-grammar-say="${i}">${tr("ui.ddf514d231f1")}</button></section>`).join('')||`<section class="card empty">${tr("ui.bdb3719aff70")}</section>`;box.querySelectorAll('[data-grammar-say]').forEach(b=>b.onclick=()=>speakJapanese(grammarNotes[Number(b.dataset.grammarSay)][2]))};drawGrammar();$('#grammarStart').onclick=startGrammarPractice;$('#sentenceStart').onclick=startSentencePractice;$('#clozeStart').onclick=startClozePractice;$('#typingStart').onclick=startTypingPractice;$('#listeningStart').onclick=startListeningPractice;$('#listenCompStart').onclick=()=>startListeningComp('');const gs=$('#grammarSearch');if(gs)gs.oninput=e=>{grammarQuery=e.target.value;drawGrammar()}}
 // Punkte 40, 41 & 42: Lesezeichen & durchsuchbares Wörterbuch mit Lazy-Index und Paginierung.
 function isBookmarked(key){return!!(state.bookmarks||{})[key]}
 function toggleBookmark(key){state.bookmarks=state.bookmarks||{};if(state.bookmarks[key])delete state.bookmarks[key];else state.bookmarks[key]=true;save()}
@@ -908,386 +910,42 @@ function dictIndex(){
  _dictIdx=out;_dictIdxLang=state.uiLang;return _dictIdx;
 }
 function renderDictionary(){
- const idx=dictIndex(),bmCount=bookmarkedKeys().length,q=dictQuery.trim().toLowerCase();
- const hits=idx.filter(x=>(!dictLevel||x.lvl===dictLevel)&&(!dictOnlySaved||isBookmarked(x.key))&&(!q||x.searchStr.includes(q)));
- const shown=hits.slice(0,dictLimit);
- const magicClass=q==='にじ'?' ee-rainbow':q==='じしん'?' ee-shake':'';
- if(['にじ','じしん','はなび','さくら'].includes(q)&&window._lastDictMagic!==q){
-  window._lastDictMagic=q;
-  if(q==='はなび')triggerConfetti('firework');
-  else if(q==='さくら')triggerConfetti('sakura');
-  else if(q==='にじ')triggerRainbowArc();
-  else if(q==='じしん')triggerEarthquake();
-  unlockEasterEgg('dictMagic',tr("ui.f52f42c6c2f4"));
- }else if(!['にじ','じしん','はなび','さくら'].includes(q)){window._lastDictMagic=''}
- view.innerHTML=`${subBackBtn('more')}<section class="card${magicClass}"><h2>${tr("ui.fe6a58bdc0fa")}</h2><p class="muted">${idx.length} ${tr("ui.a61c4956b8e8")}</p><input id="dictSearch" type="search" placeholder="${tr("ui.2e44d83f43c8")}" value="${esc(dictQuery)}" aria-label="${tr("ui.c1048d541de0")}" style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:6px 0 10px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['','A1','A2','B1','B2'].map(lv=>`<button class="btn ${lv===dictLevel?'':'secondary'}" style="padding:7px 11px;min-height:36px" data-dlvl="${lv}" aria-pressed="${lv===dictLevel}">${lv||tr("ui.2ba206ff3be0")}</button>`).join('')}<button class="btn ${dictOnlySaved?'':'secondary'}" style="padding:7px 11px;min-height:36px" id="dictSavedToggle" aria-pressed="${dictOnlySaved}">${tr("ui.ecb6f8b581e9")} (${bmCount})</button></div>${bmCount?`<button id="dictPracticeBm" class="btn secondary wide" style="margin-bottom:10px">🔁 ${tr("ui.069e25e1df85")} (${Math.min(10,bmCount)})</button>`:''}<p class="muted" style="font-size:13px;margin:4px 0 10px">${hits.length} ${tr("ui.7020567c7bd4")}${hits.length>shown.length?` · ${tr("ui.1d1bac483abf")} ${shown.length}`:''}</p>${shown.length?shown.map((x,n)=>{const bm=isBookmarked(x.key),showK=x.kRaw&&(x.lvl==='B2'||(x.lvl==='B1'&&state.kanjiHelp)),ex=exampleMap.get(x.key);return `<div class="feedback" style="margin:8px 0;padding:12px"><div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:150px"><b lang="ja" style="font-size:17px">${esc(x.jp)}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(x.lvl)}</span>${x.edited?` <span class="pill" style="font-size:11px;padding:2px 7px;background:var(--accent-soft);color:var(--accent)">${tr("ui.fda4ab291ecf")}</span>`:''}${showK?`<div lang="ja" style="font-size:15px;margin-top:2px">${esc(x.kRaw).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}</div>`:''}${state.romaji?`<small class="muted" style="display:block">${esc(x.rom)}</small>`:''}<div style="margin-top:2px">${esc(x.de)}</div>${ex?`<small class="muted" lang="ja" style="display:block;margin-top:4px">${esc(ex[0])}</small>`:''}${(()=>{const vf=factByJp(x.jp);return vf?`<small style="display:block;margin-top:4px;color:var(--accent)">💡 ${esc(isEn()?vf[5]:vf[4])}</small>`:''})()}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="ext-pill" href="${ytSearchUrl(x.jp+' 日本語')}" target="_blank" rel="noopener noreferrer">${tr("ui.audit.youtubeShort")}</a><a class="ext-pill" href="${ytmSearchUrl(x.jp+' 歌詞')}" target="_blank" rel="noopener noreferrer">${tr("ui.audit.ytMusicShort")}</a></div></div><div style="display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:118px"><button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dsay="${n}" aria-label="${tr("ui.3f10085c5384")}">🔊</button><button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dbm="${n}" aria-label="${tr("ui.d284d8ede14f")}" aria-pressed="${bm}">${bm?'⭐':'☆'}</button><button class="btn secondary" style="padding:6px 10px;min-height:38px" data-ddeck="${n}" aria-label="${tr("ui.95945d85d58e")}">📁</button>${isConjugableWord(x.jp)?`<button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dconj="${n}" aria-label="${tr("ui.889d749749f6")}">📐</button>`:''}<button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dedit="${n}" aria-label="${tr("ui.10885ef98850")}">✏️</button></div></div></div>`}).join(''):`<p class="muted empty">${tr("ui.1a19de4e69b6")}</p>`}${hits.length>shown.length?`<button id="dictMore" class="btn secondary wide" style="margin-top:10px">${tr("ui.12e6dcf22a97")} (${hits.length-shown.length})</button>`:''}</section>`;
- $('#dictSearch').oninput=e=>{dictQuery=e.target.value;dictLimit=60;const pos=e.target.selectionStart;renderDictionary();const ni=$('#dictSearch');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch{}}};
+ if(dictLevel&&!isLevelEnabled(dictLevel))dictLevel='';
+ const idx=dictIndex().filter(x=>isLevelEnabled(x.lvl)),bmCount=bookmarkedKeys().length;
+ view.innerHTML=`${subBackBtn('more')}<section id="dictCard" class="card"><h2>${tr("ui.fe6a58bdc0fa")}</h2><p class="muted">${fmtNum(idx.length)} ${tr("ui.a61c4956b8e8")}</p><input id="dictSearch" type="search" placeholder="${tr("ui.2e44d83f43c8")}" value="${esc(dictQuery)}" aria-label="${tr("ui.c1048d541de0")}" style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:6px 0 10px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['',...enabledLevelList()].map(lv=>`<button class="btn ${lv===dictLevel?'':'secondary'}" style="padding:7px 11px;min-height:36px" data-dlvl="${lv}" aria-pressed="${lv===dictLevel}">${lv||tr("ui.2ba206ff3be0")}</button>`).join('')}<button class="btn ${dictOnlySaved?'':'secondary'}" style="padding:7px 11px;min-height:36px" id="dictSavedToggle" aria-pressed="${dictOnlySaved}">${tr("ui.ecb6f8b581e9")} (${fmtNum(bmCount)})</button></div>${bmCount?`<button id="dictPracticeBm" class="btn secondary wide" style="margin-bottom:10px">🔁 ${tr("ui.069e25e1df85")} (${Math.min(10,bmCount)})</button>`:''}<div id="dictResults"></div></section>`;
+ const drawDict=()=>{
+  const box=$('#dictResults'),card=$('#dictCard');if(!box)return;
+  const q=dictQuery.trim().toLowerCase();
+  const hits=idx.filter(x=>(!dictLevel||x.lvl===dictLevel)&&(!dictOnlySaved||isBookmarked(x.key))&&(!q||x.searchStr.includes(q)));
+  const shown=hits.slice(0,dictLimit);
+  if(card){card.classList.toggle('ee-rainbow',q==='にじ');card.classList.toggle('ee-shake',q==='じしん')}
+  if(['にじ','じしん','はなび','さくら'].includes(q)&&window._lastDictMagic!==q){
+   window._lastDictMagic=q;
+   if(q==='はなび')triggerConfetti('firework');
+   else if(q==='さくら')triggerConfetti('sakura');
+   else if(q==='にじ')triggerRainbowArc();
+   else if(q==='じしん')triggerEarthquake();
+   unlockEasterEgg('dictMagic',tr("ui.f52f42c6c2f4"));
+  }else if(!['にじ','じしん','はなび','さくら'].includes(q)){window._lastDictMagic=''}
+  box.innerHTML=`<p class="muted" style="font-size:13px;margin:4px 0 10px">${fmtNum(hits.length)} ${tr("ui.7020567c7bd4")}${hits.length>shown.length?` · ${tr("ui.1d1bac483abf")} ${fmtNum(shown.length)}`:''}</p>${shown.length?shown.map((x,n)=>{const bm=isBookmarked(x.key),showK=x.kRaw&&(x.lvl==='B2'||(x.lvl==='B1'&&state.kanjiHelp)),ex=exampleMap.get(x.key);return `<div class="feedback" style="margin:8px 0;padding:12px"><div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:150px"><b lang="ja" style="font-size:17px">${esc(x.jp)}</b> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(x.lvl)}</span>${x.edited?` <span class="pill" style="font-size:11px;padding:2px 7px;background:var(--accent-soft);color:var(--accent)">${tr("ui.fda4ab291ecf")}</span>`:''}${showK?`<div lang="ja" style="font-size:15px;margin-top:2px">${esc(x.kRaw).replace(/\{([^|]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}</div>`:''}${state.romaji?`<small class="muted" style="display:block">${esc(x.rom)}</small>`:''}<div style="margin-top:2px">${esc(x.de)}</div>${ex?`<small class="muted" lang="ja" style="display:block;margin-top:4px">${esc(ex[0])}</small>`:''}${(()=>{const vf=factByJp(x.jp);return vf?`<small style="display:block;margin-top:4px;color:var(--accent)">💡 ${esc(isEn()?vf[5]:vf[4])}</small>`:''})()}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="ext-pill" href="${ytSearchUrl(x.jp+' 日本語')}" target="_blank" rel="noopener noreferrer">${tr("ui.audit.youtubeShort")}</a><a class="ext-pill" href="${ytmSearchUrl(x.jp+' 歌詞')}" target="_blank" rel="noopener noreferrer">${tr("ui.audit.ytMusicShort")}</a></div></div><div style="display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:118px"><button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dsay="${n}" aria-label="${tr("ui.3f10085c5384")}">🔊</button><button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dbm="${n}" aria-label="${tr("ui.d284d8ede14f")}" aria-pressed="${bm}">${bm?'⭐':'☆'}</button><button class="btn secondary" style="padding:6px 10px;min-height:38px" data-ddeck="${n}" aria-label="${tr("ui.95945d85d58e")}">📁</button>${isConjugableWord(x.jp)?`<button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dconj="${n}" aria-label="${tr("ui.889d749749f6")}">📐</button>`:''}<button class="btn secondary" style="padding:6px 10px;min-height:38px" data-dedit="${n}" aria-label="${tr("ui.10885ef98850")}">✏️</button></div></div></div>`}).join(''):`<p class="muted empty">${tr("ui.1a19de4e69b6")}</p>`}${hits.length>shown.length?`<button id="dictMore" class="btn secondary wide" style="margin-top:10px">${tr("ui.12e6dcf22a97")} (${hits.length-shown.length})</button>`:''}`;
+  if(box.querySelector('#dictMore'))box.querySelector('#dictMore').onclick=()=>{dictLimit+=60;drawDict()};
+  box.querySelectorAll('[data-dsay]').forEach(b=>b.onclick=()=>speakJapanese(shown[Number(b.dataset.dsay)].jp));
+  box.querySelectorAll('[data-dbm]').forEach(b=>b.onclick=()=>{toggleBookmark(shown[Number(b.dataset.dbm)].key);renderDictionary()});
+  box.querySelectorAll('[data-ddeck]').forEach(b=>b.onclick=()=>openDeckPickerModal(shown[Number(b.dataset.ddeck)].key));
+  box.querySelectorAll('[data-dconj]').forEach(b=>b.onclick=()=>openConjugatorWith(shown[Number(b.dataset.dconj)].jp));
+  box.querySelectorAll('[data-dedit]').forEach(b=>b.onclick=()=>openVocabEditModal(shown[Number(b.dataset.dedit)].key,()=>renderDictionary()));
+ };
+ drawDict();
+ $('#dictSearch').oninput=e=>{dictQuery=e.target.value;dictLimit=60;drawDict()};
  view.querySelectorAll('[data-dlvl]').forEach(b=>b.onclick=()=>{dictLevel=b.dataset.dlvl;dictLimit=60;renderDictionary()});
  $('#dictSavedToggle').onclick=()=>{dictOnlySaved=!dictOnlySaved;dictLimit=60;renderDictionary()};
  if($('#dictPracticeBm'))$('#dictPracticeBm').onclick=()=>startBookmarkReview();
- if($('#dictMore'))$('#dictMore').onclick=()=>{dictLimit+=60;renderDictionary()};
- view.querySelectorAll('[data-dsay]').forEach(b=>b.onclick=()=>speakJapanese(shown[Number(b.dataset.dsay)].jp));
- view.querySelectorAll('[data-dbm]').forEach(b=>b.onclick=()=>{toggleBookmark(shown[Number(b.dataset.dbm)].key);renderDictionary()});
- view.querySelectorAll('[data-ddeck]').forEach(b=>b.onclick=()=>openDeckPickerModal(shown[Number(b.dataset.ddeck)].key));
- view.querySelectorAll('[data-dconj]').forEach(b=>b.onclick=()=>openConjugatorWith(shown[Number(b.dataset.dconj)].jp));
- view.querySelectorAll('[data-dedit]').forEach(b=>b.onclick=()=>openVocabEditModal(shown[Number(b.dataset.dedit)].key,()=>renderDictionary()));
 }
 // === Stufe 8 Paket 1: Spezial-Drills (Punkte 49–52) ===
 let drillState=null;
 function stopDrill(){drillState=null}
 // EN-Texte zu den Drill- und Kanji-Tabellen (Schlüssel = deutscher Text)
-const PRACTICE_EN={
- "essen": "eat",
- "sehen": "see / watch",
- "aufstehen": "get up",
- "schlafen": "sleep",
- "unterrichten": "teach",
- "vergessen": "forget",
- [deText("de.0fb51f5b765e")]: "open",
- "hinausgehen": "go out",
- "geben": "give",
- "beginnen": "begin",
- [deText("de.bd4a24d2b5e7")]: "think / consider",
- [deText("de.8e68b15258e0")]: "look up / check",
- "schreiben": "write",
- [deText("de.63010cc9b2bd")]: "hear / ask",
- "gehen": "go",
- "schwimmen": "swim",
- "sprechen": "speak",
- "warten": "wait",
- "sterben": "die",
- "rufen": "call",
- "lesen": "read",
- "trinken": "drink",
- "spielen": "play",
- "kaufen": "buy",
- "nehmen": "take",
- "hineingehen": "enter",
- [deText("de.9cf51754d341")]: "give back",
- "wissen": "know",
- "gehen / spazieren": "walk",
- "laufen / rennen": "run",
- "machen / herstellen": "make",
- "benutzen": "use",
- "denken / meinen": "think / believe",
- "verstehen": "understand",
- "bekommen": "receive",
- [deText("de.ad5531e2bc69")]: "stop / stay overnight",
- "enden / fertig werden": "end / finish",
- "stehen / aufstehen": "stand / stand up",
- "tun / machen": "do / make",
- "kommen": "come",
- [deText("de.e088b812980a")]: "big",
- "klein": "small",
- "teuer / hoch": "expensive / high",
- [deText("de.5aed1e03fb2c")]: "cheap",
- [deText("de.1a8bb4a1e4a2")]: "new",
- "lecker": "delicious",
- "kalt": "cold",
- "gut": "good",
- [deText("de.3c132ca08034")]: "hot",
- [deText("de.83b4517bfd5a")]: "fun",
- "schwierig": "difficult",
- [deText("de.dcefae178e69")]: "busy",
- "ruhig": "quiet",
- "praktisch": "convenient",
- "gesund / munter": "healthy / lively",
- [deText("de.2a07539918d4")]: "to like",
- "wichtig / wertvoll": "important / precious",
- [deText("de.f32842cfca11")]: "famous",
- [deText("de.b3d507c7e3c5")]: "open (by itself) / open (something)",
- [deText("de.59d4dc13948f")]: "close (by itself) / close (something)",
- [deText("de.485edca0a1e3")]: "begin / start (something)",
- "enden / beenden": "end / finish (something)",
- "angehen / einschalten": "turn on (by itself) / switch on",
- "ausgehen / ausschalten": "go off / switch off",
- "herauskommen / herausholen": "come out / take out",
- "hineingehen / hineintun": "go in / put in",
- "fallen / fallen lassen": "fall / drop",
- "steigen / heben": "rise / raise",
- "sinken / senken": "go down / lower",
- [deText("de.300338778888")]: "change / change (something)",
- "stehen bleiben / anhalten": "stop / stop (something)",
- "sich bewegen / bewegen": "move / move (something)",
- "kaputtgehen / kaputtmachen": "break / break (something)",
- "geheilt sein / reparieren": "be fixed / repair",
- [deText("de.8ba1ab6b9b3b")]: "be found / find",
- "sich versammeln / sammeln": "gather / collect",
- [deText("de.0cccb8acd9be")]: "increase / increase (something)",
- "abnehmen / reduzieren": "decrease / reduce",
- [deText("de.1a68c25a2b6d")]: "が → intransitive (the door opens by itself).",
- [deText("de.b996f4388a5e")]: "を → transitive (someone closes the window).",
- "が → intransitiv (Besprechung beginnt).": "が → intransitive (the meeting begins).",
- "を → transitiv (Arbeit beenden).": "を → transitive (finish the work).",
- "を → transitiv (Licht einschalten).": "を → transitive (switch on the light).",
- "が → intransitiv (Fernseher geht aus).": "が → intransitive (the TV goes off).",
- "を → transitiv (Buch herausholen).": "を → transitive (take out a book).",
- [deText("de.336b469921e0")]: "に → intransitive (go into the room).",
- "を → transitiv (Handy fallen lassen).": "を → transitive (drop the phone).",
- "が → intransitiv (Preis steigt).": "が → intransitive (the price rises).",
- "を → transitiv (Temperatur senken).": "を → transitive (lower the temperature).",
- [deText("de.5ec315b89297")]: "が → intransitive (the plan changes).",
- "を → transitiv (Auto anhalten).": "を → transitive (stop the car).",
- [deText("de.360e8d68342a")]: "が → intransitive (the machine runs).",
- "が → intransitiv (Stuhl geht kaputt).": "が → intransitive (the chair breaks).",
- "を → transitiv (Uhr reparieren).": "を → transitive (repair the clock).",
- [deText("de.3bf2e12b908d")]: "が → intransitive (the key turns up).",
- [deText("de.3c273881f565")]: "が/で → intransitive (everyone comes together).",
- [deText("de.6cc719c76e71")]: "を → transitive (increase the time).",
- "が → intransitiv (Menge nimmt ab).": "が → intransitive (the amount decreases).",
- [deText("de.f7747f072dc3")]: "heart pounding (excitement/nervousness)",
- "voller Vorfreude": "full of anticipation",
- [deText("de.2f078c7f8390")]: "fluent (language)",
- [deText("de.a608b02272ce")]: "just barely",
- [deText("de.fccd361d3735")]: "sparkling / shiny",
- [deText("de.87dbe9164376")]: "munching happily",
- "faul herumliegen / grollen": "lazing around / rumbling",
- [deText("de.3e844694698b")]: "hectic / busy",
- [deText("de.ef8a13f08f25")]: "smiling warmly",
- "genervt / gereizt": "annoyed / irritated",
- "schwindelig / planlos": "dizzy / aimless",
- [deText("de.36ad1f03f34f")]: "smoothly / effortlessly (reading/speaking)",
- [deText("de.4816b5026f4c")]: "fast asleep",
- "aus Versehen / unachtsam": "by mistake / carelessly",
- "ordentlich / fest": "properly / firmly",
- [deText("de.78d9ccc5de93")]: "leisurely / relaxed",
- [deText("de.d16d88be24a6")]: "surprised / startled",
- [deText("de.9767983df27f")]: "clearly",
- "genau passend": "just right / a perfect fit",
- "erfrischt / befreit": "refreshed / relieved",
- [deText("de.a726515ce5d8")]: "pouring (rain)",
- "wau wau (Hundegebell)": "woof woof (dog barking)",
- "miau (Katze)": "meow (cat)",
- [deText("de.0771c8fa8bd8")]: "steadily / more and more",
- [deText("de.9e5c1632f8c0")]: "chopsticks",
- "Regen": "rain",
- "Gott": "god",
- "Auster": "oyster",
- "Lachs (しゃけ)": "salmon (しゃけ)",
- "Wolke": "cloud",
- "Blume": "flower",
- [deText("de.611899e12d0e")]: "hot (weather)",
- "schneiden": "to cut",
- [deText("de.7568444764fb")]: "to return",
- [deText("de.a7e45d6daa63")]: "now",
- "Morgen": "morning",
- "Wille / Absicht": "will / intention",
- "Meer": "sea",
- "Vogel": "bird",
- "fallen (Regen)": "to fall (rain)",
- "Herbst": "autumn",
- [deText("de.c9f9b402481f")]: "bridge",
- "Bonbon": "candy",
- "Papier / Haar": "paper / hair",
- "Kaki-Frucht": "persimmon",
- "Sake / Alkohol": "sake / alcohol",
- "Spinne": "spider",
- "Nase": "nose",
- "dick (Buch)": "thick (book)",
- "anziehen": "to put on (clothes)",
- "Frosch": "frog",
- "Wohnzimmer": "living room",
- "Hanf / Leinen": "hemp / linen",
- "Stein": "stone",
- "Eiter": "pus",
- "Torii-Tor (Region)": "torii gate (regional)",
- "Chrysantheme": "chrysanthemum",
- [deText("de.3f0d79ab7550")]: "to shake / wave",
- "Leere / freier Platz": "empty / free space",
- [deText("de.6fb28ed56126")]: "はし (H-L) = chopsticks · はし (L-H) = bridge.",
- "あめ (H-T) = Regen · あめ (T-H) = Bonbon.": "あめ (H-L) = rain · あめ (L-H) = candy.",
- "かみ (H-T) = Gott · かみ (T-H) = Papier/Haar.": "かみ (H-L) = god · かみ (L-H) = paper/hair.",
- "かき (H-T) = Auster · かき (T-H) = Kaki.": "かき (H-L) = oyster · かき (L-H) = persimmon.",
- "さけ (H-T) = Lachs · さけ (T-H) = Sake/Alkohol.": "さけ (H-L) = salmon · さけ (L-H) = sake/alcohol.",
- "くも (H-T) = Wolke · くも (T-H) = Spinne.": "くも (H-L) = cloud · くも (L-H) = spider.",
- [deText("de.3154abb83970")]: "はな (L-H, particle drops) = flower · はな (heiban) = nose.",
- [deText("de.1709b67beb01")]: "あつい (L-H-L) = hot · あつい (L-H-H) = thick.",
- "きる (H-T) = schneiden · きる (T-H) = anziehen.": "きる (H-L) = cut · きる (L-H) = put on.",
- [deText("de.877c9020343b")]: "かえる (H-L-L) = return · かえる (L-H-H) = frog.",
- [deText("de.561b471a5d5d")]: "いま (H-L) = now · いま (L-H) = living room.",
- "あさ (H-T) = Morgen · あさ (T-H) = Hanf/Leinen.": "あさ (H-L) = morning · あさ (L-H) = hemp/linen.",
- "いし (H-T) = Wille · いし (T-H) = Stein.": "いし (H-L) = will · いし (L-H) = stone.",
- "うみ (H-T) = Meer · うみ (T-H) = Eiter.": "うみ (H-L) = sea · うみ (L-H) = pus.",
- "とり (T-H) = Vogel · とり (H-T) = regional/Sonderfall.": "とり (L-H) = bird · とり (H-L) = regional/special case.",
- [deText("de.33da23b76489")]: "きく (L-H) = hear · きく (H-L) = chrysanthemum.",
- [deText("de.248734dbe6d2")]: "ふる (H-L) = fall (rain) · ふる (L-H) = shake.",
- [deText("de.96e47f4c863b")]: "あき (H-L) = autumn · あき (L-H) = gap/vacancy.",
- [deText("de.97790fac6945")]: "は marks the topic of the sentence.",
- [deText("de.d4786364bcda")]: "を marks the direct object of an action.",
- [deText("de.300469b8307a")]: "が marks the subject with います/あります.",
- "へ zeigt die Richtung einer Bewegung an.": "へ shows the direction of a movement.",
- [deText("de.9c845f0eb657")]: "の links nouns (possession).",
- "も bedeutet „auch“.": "も means “also”.",
- [deText("de.3fe49e1093da")]: "で marks the place of an active action.",
- [deText("de.09992cf94028")]: "に marks a fixed point in time.",
- [deText("de.a472491404ec")]: "と means “with” (company/partner).",
- [deText("de.b2aadd4233ba")]: "から marks the starting point (“from”).",
- [deText("de.c80c001233a1")]: "まで marks the goal/end (“to, until”).",
- [deText("de.4619bf643362")]: "で names the means of transport or tool.",
- [deText("de.521cfa71dfe7")]: "With あります, the existing thing takes が.",
- [deText("de.98936b51a9fe")]: "With わかります, what is understood takes が.",
- [deText("de.e42a59fc00ea")]: "With すき/きらい, the thing liked takes が.",
- [deText("de.ce6dcca4a1a1")]: "に marks the destination of いく/くる/かえる.",
- [deText("de.da6fc60a1e35")]: "With のる (board), the vehicle takes に.",
- [deText("de.401f9f6cc000")]: "で marks the place of getting off here (or から for the vehicle).",
- [deText("de.fd557ef56528")]: "に marks the recipient when giving (あげる).",
- [deText("de.81cc03b0c66d")]: "から/に marks the source when receiving (もらう).",
- "より bildet Vergleiche („als“).": "より forms comparisons (“than”).",
- [deText("de.3f51b6397a73")]: "を marks the direct object (watch a film).",
- "Bei Naturerscheinungen wie あめが ふる steht が.": "Natural phenomena such as あめが ふる take が.",
- [deText("de.7a540541710e")]: "With すむ (live), the place of residence takes に.",
- [deText("de.de6631937745")]: "に marks the exact starting time.",
- [deText("de.ec4015943bc7")]: "で names the place of the action (“photographed in Tokyo”).",
- [deText("de.e0d36e5e99d0")]: "までに means “by … at the latest”.",
- [deText("de.1977444cf865")]: "に places the event in time.",
- [deText("de.16794fba6ae5")]: "With いく, the destination takes に or へ.",
- [deText("de.8b985911e423")]: "を marks the direct object of つたえる.",
- [deText("de.add97b306120")]: "4:00 in Japanese",
- [deText("de.803e4910b602")]: "7:00 in Japanese",
- [deText("de.e57c6f540489")]: "9:00 in Japanese",
- [deText("de.f7cf09fecb0e")]: "8:30 in Japanese",
- [deText("de.6fdd4c075307")]: "10 minutes in Japanese",
- [deText("de.950f86c537b5")]: "The 1st day of the month",
- [deText("de.6f74bc511b20")]: "The 2nd day of the month",
- [deText("de.eec67a099244")]: "The 3rd day of the month",
- [deText("de.411a15f25377")]: "The 4th day of the month",
- [deText("de.06b564c50214")]: "The 8th day of the month",
- [deText("de.6633a45880e1")]: "The 10th day of the month",
- [deText("de.cb4dcce766f6")]: "The 20th day of the month",
- "300 Yen": "300 yen",
- "600 Yen": "600 yen",
- "800 Yen": "800 yen",
- "3.000 Yen": "3,000 yen",
- "8.000 Yen": "8,000 yen",
- "1 Person": "1 person",
- "2 Personen": "2 people",
- "4 Personen": "4 people",
- "1 langes Objekt (Stift/Flasche)": "1 long object (pen/bottle)",
- "3 lange Objekte (Stifte/Flaschen)": "3 long objects (pens/bottles)",
- "1 flaches Objekt (Papier/Hemd)": "1 flat object (paper/shirt)",
- "1 kleines Tier (Katze/Hund)": "1 small animal (cat/dog)",
- "3 kleine Tiere": "3 small animals",
- "2 Maschinen / Autos": "2 machines / cars",
- [deText("de.e6a2d3309a30")]: "3 books",
- "5 Dinge (allgemein)": "5 things (general)",
- "9 Dinge (allgemein)": "9 things (general)",
- [deText("de.ac025a8a67e0")]: "4 o'clock is irregular: よじ (not よんじ).",
- [deText("de.5b10f28c1250")]: "しちじ is the standard form for 7 o'clock.",
- [deText("de.c0de1d6b9596")]: "9 o'clock is irregular: くじ.",
- [deText("de.98c6fc2eb303")]: "“half past” a full hour is はん.",
- [deText("de.731b72bbb342")]: "10 minutes has the sound change to っぷん.",
- [deText("de.c451d8325443")]: "The 1st of the month is ついたち (いちにち = a duration of 1 day).",
- [deText("de.832d5828e4bc")]: "The 2nd is irregular: ふつか.",
- [deText("de.d8f12ea57080")]: "The 3rd is みっか.",
- [deText("de.dc1a67a65fbd")]: "The 4th is よっか (don't confuse it with ようか = 8th!).",
- [deText("de.6feac69967ae")]: "The 8th is ようか.",
- [deText("de.218ee5d08b22")]: "The 10th is とおか.",
- [deText("de.dddce034a701")]: "The 20th is irregular: はつか.",
- [deText("de.fbae9c6e6efa")]: "At 300, ひゃく changes to びゃく.",
- [deText("de.abf9aadea3a9")]: "600 becomes ろっぴゃくえん.",
- [deText("de.21ec9b5bb12b")]: "800 becomes はっぴゃくえん.",
- [deText("de.a129db1046e6")]: "At 3,000, せん changes to ぜん.",
- [deText("de.252f2f7ca358")]: "8,000 becomes はっせんえん.",
- "1 Person = ひとり, 2 Personen = ふたり.": "1 person = ひとり, 2 people = ふたり.",
- [deText("de.fe52c6be419a")]: "2 people is irregular: ふたり.",
- [deText("de.b5ca5a8baf4a")]: "4 people is よにん.",
- [deText("de.c4ab348bd49b")]: "ほん changes to っぽん after 1/6/8/10.",
- [deText("de.93920ea68869")]: "After 3, ほん changes to ぼん.",
- [deText("de.6d6d7d0bbb79")]: "まい counts flat things without sound changes.",
- [deText("de.effed44374a2")]: "ひき changes to っぴき after 1/6/8/10.",
- [deText("de.e1080cf071c2")]: "After 3, ひき changes to びき.",
- [deText("de.4ffb2bc9452f")]: "だい counts machines, vehicles and devices.",
- [deText("de.bcf9bcbad09a")]: "さつ counts bound books and notebooks.",
- "Die allgemeine Reihe: ひとつ, ふたつ, みっつ, よっつ, いつつ.": "The general series: ひとつ, ふたつ, みっつ, よっつ, いつつ.",
- [deText("de.328645526d02")]: "9 things in the general series is ここのつ.",
- "Uhrzeit": "Time",
- "Datum": "Date",
- [deText("de.a221a020f826")]: "Counter",
- "いく (gehen)": "いく (to go)",
- "くる (kommen)": "くる (to come)",
- "いる (sein)": "いる (to be)",
- "たべる (essen)": "たべる (to eat)",
- "のむ (trinken)": "のむ (to drink)",
- "みる (sehen)": "みる (to see)",
- "いう (sagen)": "いう (to say)",
- "する (tun)": "する (to do)",
- "しる (wissen)": "しる (to know)",
- "きく (fragen)": "きく (to ask)",
- "あう (treffen)": "あう (to meet)",
- "あげる (geben)": "あげる (to give)",
- "もらう (bekommen)": "もらう (to receive)",
- "くれる (mir geben)": "くれる (to give me)",
- "まつ (warten)": "まつ (to wait)",
- "よむ (lesen)": "よむ (to read)",
- [deText("de.7eb9cef98a47")]: "尊敬語 for others: いらっしゃる, 謙譲語 for yourself: まいる.",
- [deText("de.027dd187d91e")]: "いらっしゃる and まいる also mean “to come”.",
- [deText("de.aa08dda2eded")]: "おる is the humble form of “to be”.",
- [deText("de.19203a175126")]: "いただきます is the humble form of たべる/のむ.",
- [deText("de.6fe136d8e6f5")]: "Same for eating and drinking: めしあがる / いただく.",
- "はいけんする = „bescheiden anschauen“ (z. B. Unterlagen).": "はいけんする = “to look humbly” (e.g. at documents).",
- [deText("de.067b48acdc77")]: "もうします is used e.g. when introducing yourself: やまだと もうします.",
- [deText("de.89fa206645e0")]: "いたします = humble form for your own actions.",
- [deText("de.31a39ed790d9")]: "Polite “I don't know”: ぞんじません / しりません.",
- [deText("de.4cb93e2673e6")]: "うかがう means humbly “to ask” or “to visit”.",
- [deText("de.d58ffe499abe")]: "おめにかかる = “to have the honour of meeting someone”.",
- [deText("de.95fe8ad88220")]: "おあげになる honors the giver without changing あげる's direction. さしあげる = humbly giving upward.",
- "さしあげる = bescheiden nach oben geben.": "さしあげる = humbly giving to someone higher.",
- [deText("de.126d3090d749")]: "いただく is the polite form of もらう.",
- [deText("de.3dd9d3cc07fd")]: "くださる shows respect towards the giver.",
- "Typische Formel: しばらく おまちください.": "Typical phrase: しばらく おまちください.",
- [deText("de.f8a0447f3e2a")]: "はいけんする is also often used for letters/reports.",
- [deText("de.c0fd7779725b")]: "人 (person) + 木 (tree) → a person rests against a tree.",
- [deText("de.31de08f0b18c")]: "日 (sun) + 月 (moon) → sun and moon together make it bright.",
- [deText("de.cacfe1d33627")]: "門 (gate) + 耳 (ear) → listening with an ear at the gate / to hear.",
- [deText("de.0c6807343916")]: "田 (rice field) + 力 (power) → strength in the rice field.",
- [deText("de.9ab560168a6b")]: "女 (woman) + 子 (child) → a mother loves her child → to like.",
- [deText("de.aa05be8cf4c0")]: "人 (person) + 言 (word) → standing by one's words → to trust.",
- [deText("de.e764f2060157")]: "田 (field/head) + 心 (heart) → thoughts in the heart → to think.",
- [deText("de.a06ce5257f03")]: "雨 (rain) + 申 (lightning) → rain cloud with lightning → electricity.",
- [deText("de.72f6a0c0961c")]: "馬 (horse) + 尺 (measure) → former post station for horses → station.",
- "人 (Person) + 動 (bewegen) → Mensch in Bewegung → arbeiten.": "人 (person) + 動 (move) → a person in motion → to work.",
- [deText("de.143a2fe2bfa9")]: "木 + 木 → two trees = a grove.",
- [deText("de.f18183aa063e")]: "木 + 木 + 木 → three trees = a dense forest.",
- "目 (Auge) + 儿 (Beine) → Laufendes Auge → sehen.": "目 (eye) + 儿 (legs) → a walking eye → to see.",
- [deText("de.347cd7e4b72e")]: "口 (mouth) + sound waves → to speak / word.",
- [deText("de.fea6b097e61e")]: "言 (word) + 吾 (I / five mouths) → language.",
- [deText("de.b5af7cb58ae9")]: "言 (word) + 売 (sell) → reading words aloud.",
- [deText("de.492a52a9ecc5")]: "A hand holds a brush over paper → to write.",
- [deText("de.a8432087b022")]: "言 (word) + 舌 (tongue) → forming words with the tongue → to talk.",
- [deText("de.b6c280a1fe58")]: "網 (net) + 貝 (shell/money) → gathering with money → to buy.",
- "士 + 買-Unterteil → Waren anbieten → verkaufen.": "士 + lower part of 買 → offering goods → to sell.",
- "Dach + 良 (gut) → Gut essen.": "Roof + 良 (good) → eating well.",
- "食-Radikal + 欠 (Mund weit offen) → trinken.": "食 radical + 欠 (mouth wide open) → to drink.",
- [deText("de.a11650e8e00e")]: "A cart with wheels seen from above → car / vehicle.",
- [deText("de.7bc54eb05481")]: "Two door wings → gate.",
- "門 (Tor) + 日 (Sonne) → Licht scheint durchs Tor → Zwischenraum / Zeit.": "門 (gate) + 日 (sun) → light shines through the gate → gap / time.",
- [deText("de.02a71bf29d20")]: "日 (sun) + 寺 (temple) → the temple bell on the hour → time.",
- [deText("de.a2cd4463feb8")]: "A roof over a moment → now.",
- "Beine voran → vorher / voraus.": "Legs ahead → before / ahead.",
- [deText("de.f49dfd12aaf5")]: "A plant sprouting from the earth → life / born.",
- [deText("de.a0753780bc83")]: "A child (子) under a roof studying → to learn / school.",
- "木 (Holz) + 交 (Kreuzung) → Ort des Austauschs → Schule.": "木 (wood) + 交 (crossing) → a place of exchange → school.",
- [deText("de.d91488124d2e")]: "Two hands reaching out → friend.",
- [deText("de.63851faba020")]: "人 (person) + 本 (origin/tree) → body.",
- "Stilisiertes Herz → Herz / Geist.": "A stylised heart → heart / mind.",
- [deText("de.9abae1a7461b")]: "Three flowing lines → river.",
- [deText("de.4a583ebb7aed")]: "Three peaks → mountain.",
- [deText("de.83690866ae1e")]: "ます-form (polite)",
- [deText("de.bba807be9df1")]: "ません-form (polite neg.)",
- [deText("de.812b6d87bfc9")]: "ました-form (polite past)",
- "て-Form": "て-form",
- "ない-Form (verneint)": "ない-form (negative)",
- "た-Form (Vergangenheit)": "た-form (past)",
- "Volitionalform (lass uns / will)": "Volitional (let’s / want to)",
- [deText("de.d64ded6aa3cc")]: "Potential (can)",
- "Passivform": "Passive",
- "Kausativform (lassen)": "Causative (make/let)",
- "Verneinung (Gegenwart)": "Negative (present)",
- "Vergangenheit": "Past",
- "Verneinung (Vergangenheit)": "Negative (past)",
- "て-Form (Verbindung)": "て-form (connecting)"
-};
-function tx(de){return isEn()?(PRACTICE_EN[de]||de):de}
+function tx(de){const m=window.NIHONGO_EN_PRACTICE;return isEn()&&m&&m[de]?m[de]:de}
 const CONJ_VERBS=[
  ['たべる','ichidan','essen'],['みる','ichidan','sehen'],['おきる','ichidan','aufstehen'],['ねる','ichidan','schlafen'],
  ['おしえる','ichidan','unterrichten'],['わすれる','ichidan','vergessen'],['あける','ichidan',deText("de.0fb51f5b765e")],['でかける','ichidan','hinausgehen'],
@@ -1508,11 +1166,11 @@ function startPitchDrill(){
  const items=rand(PITCH_PAIRS).slice(0,8).map(([w1,p1,d1,w2,p2,d2,note])=>{
   const first=Math.random()<0.5;
   const target=first?[w1,p1,d1]:[w2,p2,d2];
-  const patLabel=target[1].map(x=>x?'H':'T').join('-');
+  const patLabel=target[1].map(x=>x?'H':tr("ui.drill.pitch.low")).join('-');
   const answer=tx(target[2]),pool=rand([tx(d1),tx(d2),tr("ui.77e86eb70cab"),tr("ui.0207bb8f87f5"),tr("ui.443df3c232ed")]).filter((v,i,a)=>v!==answer&&a.indexOf(v)===i).slice(0,3);
   return {tag:'Pitch-Accent',prompt:`${target[0]} (${patLabel})`,promptHtml:`${renderPitchWord(target[0],target[1])}<div class="muted" style="font-size:13px;margin-top:4px">(${esc(patLabel)})</div>`,sub:tr("ui.8c0aedfb7ace"),answer,options:rand([answer,...pool]),audio:target[0],note:tx(note)};
  });
- drillState={kind:'pitch',title:'Pitch-Accent-Minimalpaare',items,pos:0,score:0,selected:null};
+ drillState={kind:'pitch',title:tr("ui.drill.pitch.title"),items,pos:0,score:0,selected:null};
  renderDrillsHub();
 }
 const KANJI_MNEMONICS={
@@ -1622,7 +1280,7 @@ function startParticleDrill(){
   tag:`${tr("ui.2fca05c4cf79")} · ${lv}`,prompt:sent,sub:tr("ui.e83c6fe5139b"),
   answer:ans,options:rand(opts),audio:sent.replace('［　］',ans),note:tx(rule)
  }));
- drillState={kind:'particle',title:'Partikel-Spezialtrainer',items,pos:0,score:0,selected:null};
+ drillState={kind:'particle',title:tr("ui.drill.particle.title"),items,pos:0,score:0,selected:null};
  renderDrillsHub();
 }
 const COUNTER_TASKS=[
@@ -1719,7 +1377,7 @@ function renderDrillsHub(){
   $('#drillExit').onclick=()=>{drillState=null;renderDrillsHub()};
   return;
  }
- view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎯 ${tr("ui.b1267c9b14dd")}</span><h2 style="margin-top:10px">${tr("ui.452558378e9b")}</h2><p class="muted">${tr("ui.76374eab5126")}</p></section><div class="hub-list"><button class="hub-item" id="drillConj"><span class="hub-ico">🔄</span><span class="hub-body"><b>${tr("ui.9c2a761e03bb")}</b><small>${CONJ_VERBS.length} ${tr("ui.c63c118268a4")} · ${CONJ_ADJS.length} ${tr("ui.7d23aa02b2c8")} · ます/て/ない/た/${tr("ui.472a85b6d80c")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillParticle"><span class="hub-ico">🔗</span><span class="hub-body"><b>${tr("ui.84ca70e8204b")}</b><small>${PARTICLE_TASKS.length} ${tr("ui.759241bacb29")} (は/が/を/に/で/へ/と/から/まで/より)</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillCounter"><span class="hub-ico">🔢</span><span class="hub-body"><b>${tr("ui.88ffd62cca94")}</b><small>${COUNTER_TASKS.length} ${tr("ui.e6e8ec0c3e3a")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillKeigo"><span class="hub-ico">🙇</span><span class="hub-body"><b>${tr("ui.14240e3d50dd")}</b><small>${KEIGO_SETS.length} ${tr("ui.898af64a14d3")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillTrans"><span class="hub-ico">🚪</span><span class="hub-body"><b>${tr("ui.eb9a97ba74cd")}</b><small>${TRANS_PAIRS.length} ${tr("ui.79325c001eed")} (自動詞・他動詞, が vs. を)</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillOnom"><span class="hub-ico">✨</span><span class="hub-body"><b>${tr("ui.db61cccce5e2")}</b><small>${ONOM_LIST.length} ${tr("ui.23eae7515514")} (どきどき, わくわく, ぺらぺら…)</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillPitch"><span class="hub-ico">〰️</span><span class="hub-body"><b>${tr("ui.4114e3b4e55f")}</b><small>${PITCH_PAIRS.length} ${tr("ui.8b117310d964")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillKanaConf"><span class="hub-ico">🔤</span><span class="hub-body"><b>${tr("ui.66be6250bc55")}</b><small>${KANA_CONF_CHARS.length} ${tr("ui.d046e72d301f")} (ぬ/め · シ/ツ · ソ/ン) · ${KANA_LEN_PAIRS.length} ${tr("ui.c423bba7a0db")}</small></span><span class="hub-arrow">›</span></button></div><details class="card prac-group" data-drill-ref="pitch" style="margin-top:12px"><summary class="prac-group-sum"><span>〰️ <b>${tr("ui.545788cb1cc9")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="grid" style="margin:10px 0"><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.heiban")}</b><br>${renderPitchWord('さくら',[0,1,1])}<br><small class="muted">${tr("ui.16cf7cffa4fc")}</small></div><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.atamadaka")}</b><br>${renderPitchWord('いのち',[1,0,0])}<br><small class="muted">${tr("ui.b2ff1b627930")}</small></div><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.nakadaka")}</b><br>${renderPitchWord('こころ',[0,1,0])}<br><small class="muted">${tr("ui.1d40a67276d4")}</small></div><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.odaka")}</b><br>${renderPitchWord('おとこ',[0,1,1])}<br><small class="muted">${tr("ui.453e68faaea8")}</small></div></div><details><summary style="cursor:pointer;font-weight:700;padding:6px 0">${tr("ui.55240d7a132f", [PITCH_PAIRS.length], [PITCH_PAIRS.length])}</summary><div style="display:grid;gap:8px;margin-top:8px">${PITCH_PAIRS.map(([w1,p1,d1,w2,p2,d2])=>`<div class="feedback" style="margin:0;padding:10px"><div class="row"><div>${renderPitchWord(w1,p1)} <small>${esc(tx(d1))}</small></div><div>${renderPitchWord(w2,p2)} <small>${esc(tx(d2))}</small></div></div></div>`).join('')}</div></details></details><details class="card prac-group" data-drill-ref="counters" style="margin-top:12px"><summary class="prac-group-sum"><span>🔢 <b>${tr("ui.1233b15ffda8")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${[['','common.all'],['Uhrzeit','common.time'],['Datum','common.date'],['Yen','common.yen'],['Z?hlwort','common.counter']].map(([c,key])=>`<button class="btn secondary" style="min-height:36px;padding:6px 11px" data-ccat="${c}">${tr(key)}</button>`).join('')}</div></details><details class="card prac-group" data-drill-ref="keigo" style="margin-top:12px"><summary class="prac-group-sum"><span>🙇 <b>${tr("ui.07e4a1e3d2b2")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div style="overflow-x:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="border-bottom:1px solid var(--border);text-align:left"><th style="padding:6px">${tr("ui.73f936d257e0")}</th><th style="padding:6px">尊敬語</th><th style="padding:6px">謙譲語</th></tr></thead><tbody>${KEIGO_SETS.slice(0,10).map(r=>`<tr style="border-bottom:1px solid #a79aa822"><td style="padding:6px" lang="ja">${esc(r[0])}</td><td style="padding:6px" lang="ja">${esc(r[2])}</td><td style="padding:6px" lang="ja">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></details>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎯 ${tr("ui.b1267c9b14dd")}</span><h2 style="margin-top:10px">${tr("ui.452558378e9b")}</h2><p class="muted">${tr("ui.76374eab5126")}</p></section><div class="hub-list"><button class="hub-item" id="drillConj"><span class="hub-ico">🔄</span><span class="hub-body"><b>${tr("ui.9c2a761e03bb")}</b><small>${CONJ_VERBS.length} ${tr("ui.c63c118268a4")} · ${CONJ_ADJS.length} ${tr("ui.7d23aa02b2c8")} · ます/て/ない/た/${tr("ui.472a85b6d80c")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillParticle"><span class="hub-ico">🔗</span><span class="hub-body"><b>${tr("ui.84ca70e8204b")}</b><small>${PARTICLE_TASKS.length} ${tr("ui.759241bacb29")} (は/が/を/に/で/へ/と/から/まで/より)</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillCounter"><span class="hub-ico">🔢</span><span class="hub-body"><b>${tr("ui.88ffd62cca94")}</b><small>${COUNTER_TASKS.length} ${tr("ui.e6e8ec0c3e3a")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillKeigo"><span class="hub-ico">🙇</span><span class="hub-body"><b>${tr("ui.14240e3d50dd")}</b><small>${KEIGO_SETS.length} ${tr("ui.898af64a14d3")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillTrans"><span class="hub-ico">🚪</span><span class="hub-body"><b>${tr("ui.eb9a97ba74cd")}</b><small>${TRANS_PAIRS.length} ${tr("ui.79325c001eed")} (自動詞・他動詞, が vs. を)</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillOnom"><span class="hub-ico">✨</span><span class="hub-body"><b>${tr("ui.db61cccce5e2")}</b><small>${ONOM_LIST.length} ${tr("ui.23eae7515514")} (どきどき, わくわく, ぺらぺら…)</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillPitch"><span class="hub-ico">〰️</span><span class="hub-body"><b>${tr("ui.4114e3b4e55f")}</b><small>${PITCH_PAIRS.length} ${tr("ui.8b117310d964")}</small></span><span class="hub-arrow">›</span></button><button class="hub-item" id="drillKanaConf"><span class="hub-ico">🔤</span><span class="hub-body"><b>${tr("ui.66be6250bc55")}</b><small>${KANA_CONF_CHARS.length} ${tr("ui.d046e72d301f")} (ぬ/め · シ/ツ · ソ/ン) · ${KANA_LEN_PAIRS.length} ${tr("ui.c423bba7a0db")}</small></span><span class="hub-arrow">›</span></button></div><details class="card prac-group" data-drill-ref="pitch" style="margin-top:12px"><summary class="prac-group-sum"><span>〰️ <b>${tr("ui.545788cb1cc9")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="grid" style="margin:10px 0"><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.heiban")}</b><br>${renderPitchWord('さくら',[0,1,1])}<br><small class="muted">${tr("ui.16cf7cffa4fc")}</small></div><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.atamadaka")}</b><br>${renderPitchWord('いのち',[1,0,0])}<br><small class="muted">${tr("ui.b2ff1b627930")}</small></div><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.nakadaka")}</b><br>${renderPitchWord('こころ',[0,1,0])}<br><small class="muted">${tr("ui.1d40a67276d4")}</small></div><div class="feedback" style="margin:0;padding:10px"><b>${tr("ui.audit.pitch.odaka")}</b><br>${renderPitchWord('おとこ',[0,1,1])}<br><small class="muted">${tr("ui.453e68faaea8")}</small></div></div><details><summary style="cursor:pointer;font-weight:700;padding:6px 0">${tr("ui.55240d7a132f", [PITCH_PAIRS.length], [PITCH_PAIRS.length])}</summary><div style="display:grid;gap:8px;margin-top:8px">${PITCH_PAIRS.map(([w1,p1,d1,w2,p2,d2])=>`<div class="feedback" style="margin:0;padding:10px"><div class="row"><div>${renderPitchWord(w1,p1)} <small>${esc(tx(d1))}</small></div><div>${renderPitchWord(w2,p2)} <small>${esc(tx(d2))}</small></div></div></div>`).join('')}</div></details></details><details class="card prac-group" data-drill-ref="counters" style="margin-top:12px"><summary class="prac-group-sum"><span>🔢 <b>${tr("ui.1233b15ffda8")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${[['','common.all'],['Uhrzeit','common.time'],['Datum','common.date'],['Yen','common.yen'],[deText("de.a221a020f826"),'common.counter']].map(([c,key])=>`<button class="btn secondary" style="min-height:36px;padding:6px 11px" data-ccat="${c}">${tr(key)}</button>`).join('')}</div></details><details class="card prac-group" data-drill-ref="keigo" style="margin-top:12px"><summary class="prac-group-sum"><span>🙇 <b>${tr("ui.07e4a1e3d2b2")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div style="overflow-x:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="border-bottom:1px solid var(--border);text-align:left"><th style="padding:6px">${tr("ui.73f936d257e0")}</th><th style="padding:6px">尊敬語</th><th style="padding:6px">謙譲語</th></tr></thead><tbody>${KEIGO_SETS.slice(0,10).map(r=>`<tr style="border-bottom:1px solid #a79aa822"><td style="padding:6px">${esc(tx(r[0]))}</td><td style="padding:6px" lang="ja">${esc(r[2])}</td><td style="padding:6px" lang="ja">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></details>`;
  $('#drillConj').onclick=()=>startConjDrill(conjMode);
  $('#drillParticle').onclick=startParticleDrill;
  $('#drillCounter').onclick=()=>startCounterDrill('');
@@ -1969,18 +1627,23 @@ function renderKanjiFam(){
   $('#kqExit').onclick=()=>{kanjiQuizState=null;renderKanjiFam()};
   return;
  }
- const q=kanjiFamQuery.trim();
  const allKeys=[...idx.keys()].sort((a,b)=>idx.get(b).length-idx.get(a).length);
- const shownKeys=(q?allKeys.filter(k=>k===q||idx.get(k).some(x=>x.jp.includes(q)||x.de.toLowerCase().includes(q.toLowerCase()))):allKeys).filter(k=>!kanjiOnlyMnemonics||KANJI_MNEMONICS[k]).slice(0,60);
- const fam=kanjiFamSelected&&idx.has(kanjiFamSelected)?idx.get(kanjiFamSelected):[];
- const mnem=kanjiFamSelected?tx(KANJI_MNEMONICS[kanjiFamSelected]||''):'';
- view.innerHTML=`${subBackBtn('more')}<section class="card"><h2>${tr("ui.4f4aac8bd91a")}</h2><p class="muted">${tr("ui.159882ad4362", [idx.size, Object.keys(KANJI_MNEMONICS).length], [idx.size, Object.keys(KANJI_MNEMONICS).length])}</p><button id="kanjiQuizStart" class="btn wide" style="margin:8px 0 10px">${tr("ui.784edec69eea")}</button><div style="display:flex;gap:8px;margin-bottom:10px"><input id="kfSearch" type="search" placeholder="${tr("ui.e17a9551e28e")}" value="${esc(kanjiFamQuery)}" aria-label="${tr("ui.749a32a88cc0")}" style="flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit"><button id="kfMnemToggle" class="btn ${kanjiOnlyMnemonics?'':'secondary'}" style="min-height:42px;padding:6px 10px;white-space:nowrap">${tr("ui.6eb1c696201f")}</button></div>${kanjiFamSelected?`<div class="feedback" style="margin-bottom:12px"><div class="row"><b lang="ja" style="font-size:28px">${esc(kanjiFamSelected)}</b><button id="kfClose" class="btn secondary" style="min-height:34px;padding:4px 10px">${tr("ui.9738127012b7")}</button></div>${mnem?`<p style="margin:6px 0;padding:8px;border-radius:10px;background:var(--accent-soft)"><b>${tr("ui.dfba4dabbefa")}</b> ${esc(mnem)}</p>`:''}<p class="muted" style="font-size:13px">${fam.length} ${tr("ui.211a67326fdc")}</p>${fam.slice(0,30).map((w,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #a79aa822"><div><b lang="ja">${esc(w.kPlain)}</b> <small class="muted">(${esc(w.jp)})</small><br><small>${esc(w.de)} · ${esc(w.lvl)}</small></div><button class="btn secondary" style="min-height:34px;padding:5px 9px" data-kfsay="${i}" aria-label="${tr("ui.84eac7b7551e")}">🔊</button></div>`).join('')}</div>`:''}<div style="display:flex;flex-wrap:wrap;gap:6px">${shownKeys.map(k=>`<button class="btn ${k===kanjiFamSelected?'':'secondary'}" style="min-width:52px;min-height:48px;padding:6px 8px;flex-direction:column" data-kf="${esc(k)}"><span lang="ja" style="font-size:20px;line-height:1">${esc(k)}</span><small style="font-size:10px;opacity:.75">${KANJI_MNEMONICS[k]?'💡 ':''}${idx.get(k).length}</small></button>`).join('')}</div></section>`;
+ view.innerHTML=`${subBackBtn('more')}<section class="card"><h2>${tr("ui.4f4aac8bd91a")}</h2><p class="muted">${tr("ui.159882ad4362", [idx.size, Object.keys(KANJI_MNEMONICS).length], [idx.size, Object.keys(KANJI_MNEMONICS).length])}</p><button id="kanjiQuizStart" class="btn wide" style="margin:8px 0 10px">${tr("ui.784edec69eea")}</button><div style="display:flex;gap:8px;margin-bottom:10px"><input id="kfSearch" type="search" placeholder="${tr("ui.e17a9551e28e")}" value="${esc(kanjiFamQuery)}" aria-label="${tr("ui.749a32a88cc0")}" style="flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit"><button id="kfMnemToggle" class="btn ${kanjiOnlyMnemonics?'':'secondary'}" style="min-height:42px;padding:6px 10px;white-space:nowrap">${tr("ui.6eb1c696201f")}</button></div><div id="kfResults"></div></section>`;
+ const drawKf=()=>{
+  const box=$('#kfResults');if(!box)return;
+  const q=kanjiFamQuery.trim();
+  const shownKeys=(q?allKeys.filter(k=>k===q||idx.get(k).some(x=>x.jp.includes(q)||x.de.toLowerCase().includes(q.toLowerCase()))):allKeys).filter(k=>!kanjiOnlyMnemonics||KANJI_MNEMONICS[k]).slice(0,60);
+  const fam=kanjiFamSelected&&idx.has(kanjiFamSelected)?idx.get(kanjiFamSelected):[];
+  const mnem=kanjiFamSelected?tx(KANJI_MNEMONICS[kanjiFamSelected]||''):'';
+  box.innerHTML=`${kanjiFamSelected?`<div class="feedback" style="margin-bottom:12px"><div class="row"><b lang="ja" style="font-size:28px">${esc(kanjiFamSelected)}</b><button id="kfClose" class="btn secondary" style="min-height:34px;padding:4px 10px">${tr("ui.9738127012b7")}</button></div>${mnem?`<p style="margin:6px 0;padding:8px;border-radius:10px;background:var(--accent-soft)"><b>${tr("ui.dfba4dabbefa")}</b> ${esc(mnem)}</p>`:''}<p class="muted" style="font-size:13px">${fam.length} ${tr("ui.211a67326fdc")}</p>${fam.slice(0,30).map((w,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #a79aa822"><div><b lang="ja">${esc(w.kPlain)}</b> <small class="muted">(${esc(w.jp)})</small><br><small>${esc(w.de)} · ${esc(w.lvl)}</small></div><button class="btn secondary" style="min-height:34px;padding:5px 9px" data-kfsay="${i}" aria-label="${tr("ui.84eac7b7551e")}">🔊</button></div>`).join('')}</div>`:''}<div style="display:flex;flex-wrap:wrap;gap:6px">${shownKeys.map(k=>`<button class="btn ${k===kanjiFamSelected?'':'secondary'}" style="min-width:52px;min-height:48px;padding:6px 8px;flex-direction:column" data-kf="${esc(k)}"><span lang="ja" style="font-size:20px;line-height:1">${esc(k)}</span><small style="font-size:10px;opacity:.75">${KANJI_MNEMONICS[k]?'💡 ':''}${idx.get(k).length}</small></button>`).join('')}</div>`;
+  if(box.querySelector('#kfClose'))box.querySelector('#kfClose').onclick=()=>{kanjiFamSelected='';drawKf()};
+  box.querySelectorAll('[data-kf]').forEach(b=>b.onclick=()=>{kanjiFamSelected=b.dataset.kf;drawKf()});
+  box.querySelectorAll('[data-kfsay]').forEach(b=>b.onclick=()=>speakJapanese(fam[Number(b.dataset.kfsay)].jp));
+ };
+ drawKf();
  $('#kanjiQuizStart').onclick=startKanjiQuiz;
  $('#kfMnemToggle').onclick=()=>{kanjiOnlyMnemonics=!kanjiOnlyMnemonics;renderKanjiFam()};
- $('#kfSearch').oninput=e=>{kanjiFamQuery=e.target.value;const pos=e.target.selectionStart;renderKanjiFam();const ni=$('#kfSearch');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch{}}};
- if($('#kfClose'))$('#kfClose').onclick=()=>{kanjiFamSelected='';renderKanjiFam()};
- view.querySelectorAll('[data-kf]').forEach(b=>b.onclick=()=>{kanjiFamSelected=b.dataset.kf;renderKanjiFam()});
- view.querySelectorAll('[data-kfsay]').forEach(b=>b.onclick=()=>speakJapanese(fam[Number(b.dataset.kfsay)].jp));
+ $('#kfSearch').oninput=e=>{kanjiFamQuery=e.target.value;drawKf()};
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
 }
 
@@ -2165,9 +1828,9 @@ function exportWordsFile(kind,sep=','){
  if(kind==='custom')rows=(state.customWords||[]).map(w=>[w.jp,w.de,w.rom||'',w.deck||'Eigene']);
  else if(kind==='bm')rows=bookmarkedKeys().map(findItem).filter(Boolean).map(p=>[p.unit.items[p.index][0],wordMeaning(p.unit,p.index),wordRomaji(p.unit,p.index)||'',p.unit.title]);
  else rows=problemKeys().map(findItem).filter(Boolean).map(p=>[p.unit.items[p.index][0],wordMeaning(p.unit,p.index),wordRomaji(p.unit,p.index)||'',p.unit.title]);
- if(!rows.length){alert(tr("ui.7ab38b64bd1b"));return}
+ if(!rows.length){notifyUser(tr("ui.7ab38b64bd1b"));return}
  const ext=sep==='\t'?'tsv':'csv';
- const header=sep==='\t'?'':(isEn()?['Japanese','English','Romaji','Deck']:['Japanisch','Deutsch','Romaji','Deck']).join(sep)+'\n';
+ const header=sep==='\t'?'':tr('ui.csv.header').split(',').join(sep)+'\n';
  const body=rows.map(r=>r.map(csvEscape).join(sep)).join('\n');
  const blob=new Blob(['\uFEFF'+header+body],{type:sep==='\t'?'text/tab-separated-values;charset=utf-8':'text/csv;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -2224,6 +1887,8 @@ function createCustomDeck(rawName){
 }
 function deleteCustomDeck(id){
  state.customDecks=(state.customDecks||[]).filter(d=>d.id!==id);
+ if(state.gamePool==='deck:'+id)state.gamePool='all';
+ invalidateVocabCaches();
  save();
 }
 function toggleKeyInDeck(deckId,key){
@@ -2312,27 +1977,27 @@ function renderCustom(){
  const decks=[...new Set(state.customWords.map(w=>w.deck||'Allgemein'))];
  const shown=state.customWords.filter(w=>!customDeckFilter||w.deck===customDeckFilter);
  const cDecks=state.customDecks;
- view.innerHTML=`${subBackBtn('more')}<section class="card"><h2>${tr("ui.9aae2633954c")}</h2><p class="muted">${tr("ui.d0e2d4d4d8a1")}</p><div class="row" style="gap:8px;margin:10px 0"><input id="newDeckName" type="text" placeholder="${tr("ui.f9202be810c8")}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><button id="createDeckBtn" type="button" class="btn">${tr("ui.e2181f540842")}</button></div>${cDecks.length?cDecks.map(d=>{const cnt=(d.keys||[]).length;return `<div class="feedback" style="margin:8px 0;padding:10px"><div class="row" style="gap:8px"><b>📁 ${esc(d.name)} <span class="pill" style="font-size:11px;padding:1px 7px">${cnt}</span></b><button class="btn danger" style="min-height:32px;padding:4px 9px" data-dkdel="${esc(d.id)}" aria-label="${tr("ui.fbce1ed0629d")}">🗑</button></div>${cnt?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-fc="${esc(d.id)}">🃏 ${tr("ui.a19cd5fb4807")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-qz="${esc(d.id)}">🧠 ${tr("ui.7f4f6eb21da4")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-gm="${esc(d.id)}">🎮 ${tr("ui.ed154e80c618")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-cm="${esc(d.id)}">🎧 ${tr("ui.497761a1d80f")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-share="${esc(d.id)}">📤 ${tr("ui.3e6325996d4f")}</button></div>`:`<small class="muted">${tr("ui.4964dfc86b90")}</small>`}</div>`}).join(''):`<p class="muted empty">${tr("ui.14fb2e4f59ee")}</p>`}${deckShareCode?`<div id="deckShareBox" class="feedback" style="margin:10px 0;padding:10px"><div class="row" style="margin-bottom:6px"><b>📤 ${esc(deckShareName)}</b><button type="button" id="closeDeckShare" class="btn secondary" style="min-height:28px;padding:2px 8px;font-size:11px">✕</button></div><textarea id="deckShareOut" readonly rows="2" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:inherit;font-size:11px;font-family:monospace">${esc(deckShareCode)}</textarea><button type="button" id="deckShareCopy" class="btn secondary wide" style="margin-top:6px;min-height:34px;font-size:12px">📋 ${tr("ui.942416868948")}</button>${(()=>{const qm=buildQrMatrix(deckShareCode);return qm?`<div class="qr-box" style="margin-top:8px"><div class="qr-wrap">${renderQrSvg(deckShareCode,148)}</div></div>`:''})()}</div>`:''}<div class="row" style="gap:6px;margin-top:8px"><input id="deckImpIn" type="text" placeholder="${tr("ui.790fa0fcb5c8")}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:12px"><button type="button" id="deckImpBtn" class="btn secondary" style="min-height:36px;padding:5px 10px;font-size:12px">📥</button></div></section><section class="card"><h2>${tr("ui.1f76ef70839e")}</h2><p class="muted">${state.customWords.length} ${tr("ui.71506e732366")}</p><div style="display:flex;flex-direction:column;gap:8px;margin:10px 0"><input id="cwJp" type="text" placeholder="${tr("ui.ddcab00ce294")}" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDe" type="text" placeholder="${tr("ui.53637cf3ee0b")}" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><div class="row" style="gap:8px"><input id="cwRom" type="text" placeholder="${tr("ui.audit.vocab.romajiOptional")}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDeck" type="text" placeholder="${tr("ui.820c7c71a9a6")}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></div><button id="cwAdd" class="btn wide">${tr("ui.2c8678218e29")}</button></div>${shown.length?`<button id="customPractice" class="btn secondary wide" style="margin-bottom:10px">🔁 ${tr("ui.5a5915841926")} (${Math.min(10,shown.length)})</button>`:''}${decks.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['',...decks].map(dk=>`<button class="btn ${dk===customDeckFilter?'':'secondary'}" style="min-height:34px;padding:5px 10px" data-cwdeck="${esc(dk)}">${esc(dk?deckLbl(dk):tr("ui.2ba206ff3be0"))}</button>`).join('')}</div>`:''}${shown.length?shown.map(w=>`<div class="feedback" style="margin:6px 0;padding:10px"><div class="row" style="gap:8px"><div style="flex:1"><b lang="ja">${esc(w.jp)}</b> <span class="pill" style="font-size:11px;padding:1px 6px">${esc(deckLbl(w.deck))}</span><div>${esc(w.de)}</div>${w.rom?`<small class="muted">${esc(w.rom)}</small>`:''}</div><div style="display:flex;gap:5px"><button class="btn secondary" style="min-height:34px;padding:5px 9px" data-cwsay="${esc(w.jp)}" aria-label="${tr("ui.d5c9f1359a1f")}">🔊</button><button class="btn danger" style="min-height:34px;padding:5px 9px" data-cwdel="${esc(w.id)}" aria-label="${tr("ui.ce3727313380")}">🗑</button></div></div></div>`).join(''):`<p class="muted empty">${tr("ui.15f36f4d8c4c")}</p>`}</section><section class="card"><h3>${tr("ui.846b5f718d95")}</h3><p class="muted" style="font-size:13px">${tr("ui.82d9e36ad27d")}</p><div class="grid"><button id="expCustomCsv" class="btn secondary">${tr("ui.a1bbd2216383")}</button><button id="expCustomTsv" class="btn secondary">${tr("ui.9a63fd90bae1")}</button><button id="expBmCsv" class="btn secondary">${tr("ui.351dfb24c43e")}</button><button id="expProbCsv" class="btn secondary">${tr("ui.0735544dfc98")}</button></div><label class="btn secondary wide" style="margin-top:10px">${tr("ui.2627731e2667")}<input id="csvImport" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" style="display:none"></label></section>`;
+ view.innerHTML=`${subBackBtn('more')}<section class="card"><h2>${tr("ui.9aae2633954c")}</h2><p class="muted">${tr("ui.d0e2d4d4d8a1")}</p><div class="row" style="gap:8px;margin:10px 0"><input id="newDeckName" type="text" placeholder="${tr("ui.f9202be810c8")}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><button id="createDeckBtn" type="button" class="btn">${tr("ui.e2181f540842")}</button></div>${cDecks.length?cDecks.map(d=>{const cnt=(d.keys||[]).length;return `<div class="feedback" style="margin:8px 0;padding:10px"><div class="row" style="gap:8px"><b>📁 ${esc(d.name)} <span class="pill" style="font-size:11px;padding:1px 7px">${cnt}</span></b><button class="btn danger" style="min-height:32px;padding:4px 9px" data-dkdel="${esc(d.id)}" aria-label="${tr("ui.fbce1ed0629d")}">🗑</button></div>${cnt?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-fc="${esc(d.id)}">🃏 ${tr("ui.a19cd5fb4807")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-qz="${esc(d.id)}">🧠 ${tr("ui.7f4f6eb21da4")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-gm="${esc(d.id)}">🎮 ${tr("ui.ed154e80c618")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-cm="${esc(d.id)}">🎧 ${tr("ui.497761a1d80f")}</button><button class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12px" data-dk-share="${esc(d.id)}">📤 ${tr("ui.3e6325996d4f")}</button></div>`:`<small class="muted">${tr("ui.4964dfc86b90")}</small>`}</div>`}).join(''):`<p class="muted empty">${tr("ui.14fb2e4f59ee")}</p>`}${deckShareCode?`<div id="deckShareBox" class="feedback" style="margin:10px 0;padding:10px"><div class="row" style="margin-bottom:6px"><b>📤 ${esc(deckShareName)}</b><button type="button" id="closeDeckShare" class="btn secondary" style="min-height:28px;padding:2px 8px;font-size:11px">✕</button></div><textarea id="deckShareOut" readonly rows="2" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:inherit;font-size:16px;font-family:monospace">${esc(deckShareCode)}</textarea><button type="button" id="deckShareCopy" class="btn secondary wide" style="margin-top:6px;min-height:34px;font-size:12px">📋 ${tr("ui.942416868948")}</button>${(()=>{const qm=buildQrMatrix(deckShareCode);return qm?`<div class="qr-box" style="margin-top:8px"><div class="qr-wrap">${renderQrSvg(deckShareCode,148)}</div></div>`:''})()}</div>`:''}<div class="row" style="gap:6px;margin-top:8px"><input id="deckImpIn" type="text" placeholder="${tr("ui.790fa0fcb5c8")}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:16px"><button type="button" id="deckImpBtn" class="btn secondary" style="min-height:36px;padding:5px 10px;font-size:12px">📥</button></div></section><section class="card"><h2>${tr("ui.1f76ef70839e")}</h2><p class="muted">${state.customWords.length} ${tr("ui.71506e732366")}</p><div style="display:flex;flex-direction:column;gap:8px;margin:10px 0"><input id="cwJp" type="text" placeholder="${tr("ui.ddcab00ce294")}" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDe" type="text" placeholder="${tr("ui.53637cf3ee0b")}" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><div class="row" style="gap:8px"><input id="cwRom" type="text" placeholder="${tr("ui.audit.vocab.romajiOptional")}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><input id="cwDeck" type="text" placeholder="${tr("ui.820c7c71a9a6")}" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></div><button id="cwAdd" class="btn wide">${tr("ui.2c8678218e29")}</button></div>${shown.length?`<button id="customPractice" class="btn secondary wide" style="margin-bottom:10px">🔁 ${tr("ui.5a5915841926")} (${Math.min(10,shown.length)})</button>`:''}${decks.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['',...decks].map(dk=>`<button class="btn ${dk===customDeckFilter?'':'secondary'}" style="min-height:34px;padding:5px 10px" data-cwdeck="${esc(dk)}">${esc(dk?deckLbl(dk):tr("ui.2ba206ff3be0"))}</button>`).join('')}</div>`:''}${shown.length?shown.map(w=>`<div class="feedback" style="margin:6px 0;padding:10px"><div class="row" style="gap:8px"><div style="flex:1"><b lang="ja">${esc(w.jp)}</b> <span class="pill" style="font-size:11px;padding:1px 6px">${esc(deckLbl(w.deck))}</span><div>${esc(w.de)}</div>${w.rom?`<small class="muted">${esc(w.rom)}</small>`:''}</div><div style="display:flex;gap:5px"><button class="btn secondary" style="min-height:34px;padding:5px 9px" data-cwsay="${esc(w.jp)}" aria-label="${tr("ui.d5c9f1359a1f")}">🔊</button><button class="btn danger" style="min-height:34px;padding:5px 9px" data-cwdel="${esc(w.id)}" aria-label="${tr("ui.ce3727313380")}">🗑</button></div></div></div>`).join(''):`<p class="muted empty">${tr("ui.15f36f4d8c4c")}</p>`}</section><section class="card"><h3>${tr("ui.846b5f718d95")}</h3><p class="muted" style="font-size:13px">${tr("ui.82d9e36ad27d")}</p><div class="grid"><button id="expCustomCsv" class="btn secondary">${tr("ui.a1bbd2216383")}</button><button id="expCustomTsv" class="btn secondary">${tr("ui.9a63fd90bae1")}</button><button id="expBmCsv" class="btn secondary">${tr("ui.351dfb24c43e")}</button><button id="expProbCsv" class="btn secondary">${tr("ui.0735544dfc98")}</button></div><label class="btn secondary wide" style="margin-top:10px">${tr("ui.2627731e2667")}<input id="csvImport" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" style="display:none"></label></section>`;
  $('#createDeckBtn').onclick=()=>{const nm=$('#newDeckName').value;if(!nm.trim())return;createCustomDeck(nm);renderCustom()};
  view.querySelectorAll('[data-dkdel]').forEach(b=>b.onclick=()=>{deleteCustomDeck(b.dataset.dkdel);renderCustom()});
  view.querySelectorAll('[data-dk-fc]').forEach(b=>b.onclick=()=>{tab='flashcards';startFlashcards('deck:'+b.dataset.dkFc)});
  view.querySelectorAll('[data-dk-qz]').forEach(b=>b.onclick=()=>startDeckQuiz(b.dataset.dkQz));
- view.querySelectorAll('[data-dk-gm]').forEach(b=>b.onclick=()=>{state.gamePool='deck:'+b.dataset.dkGm;save();tab='games';renderGamesHub()});
+ view.querySelectorAll('[data-dk-gm]').forEach(b=>b.onclick=()=>{state.gamePool='deck:'+b.dataset.dkGm;invalidateVocabCaches();save();tab='games';renderGamesHub()});
  view.querySelectorAll('[data-dk-cm]').forEach(b=>b.onclick=()=>{commuterSource='deck:'+b.dataset.dkCm;commuterPos=0;tab='commuter';renderCommuter()});
  view.querySelectorAll('[data-dk-share]').forEach(b=>b.onclick=()=>{const d=(state.customDecks||[]).find(x=>x.id===b.dataset.dkShare);if(!d)return;deckShareName=d.name;deckShareCode=encodeSingleDeckPayload(d.id);renderCustom()});
  if($('#closeDeckShare'))$('#closeDeckShare').onclick=()=>{deckShareCode='';deckShareName='';renderCustom()};
  if($('#deckShareCopy'))$('#deckShareCopy').onclick=()=>{const t=$('#deckShareOut');if(!t)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).catch(()=>{});showEePop(tr("ui.03f8b8507b11"),1500)};
- if($('#deckImpBtn'))$('#deckImpBtn').onclick=async()=>{try{const p=decodeTransferPayload($('#deckImpIn').value);const res=await applyTransferPayload(p);showEePop(tr("ui.966fc26899e0", [res.addedD], [res.addedD]),1700);renderCustom()}catch(err){alert(tr("ui.14055632cda6")+err.message)}};
- $('#cwAdd').onclick=()=>{const jp=$('#cwJp').value.trim(),de=$('#cwDe').value.trim(),rom=$('#cwRom').value.trim(),deck=$('#cwDeck').value.trim()||'Allgemein';if(!jp||!de){alert(tr("ui.c85451d0a083"));return}state.customWords.push({id:'cw_'+Date.now().toString(36),jp,de,rom,deck});save();renderCustom()};
+ if($('#deckImpBtn'))$('#deckImpBtn').onclick=async()=>{try{const p=decodeTransferPayload($('#deckImpIn').value);const res=await applyTransferPayload(p);showEePop(tr("ui.966fc26899e0", [res.addedD], [res.addedD]),1700);renderCustom()}catch(err){notifyUser(tr("ui.14055632cda6")+err.message)}};
+ $('#cwAdd').onclick=()=>{const jp=$('#cwJp').value.trim(),de=$('#cwDe').value.trim(),rom=$('#cwRom').value.trim(),deck=$('#cwDeck').value.trim()||'Allgemein';if(!jp||!de){notifyUser(tr("ui.c85451d0a083"));return}state.customWords.push({id:'cw_'+Date.now().toString(36),jp,de,rom,deck});save();renderCustom()};
  if($('#customPractice'))$('#customPractice').onclick=startCustomPractice;
  view.querySelectorAll('[data-cwdeck]').forEach(b=>b.onclick=()=>{customDeckFilter=b.dataset.cwdeck;renderCustom()});
  view.querySelectorAll('[data-cwsay]').forEach(b=>b.onclick=()=>speakJapanese(b.dataset.cwsay));
- view.querySelectorAll('[data-cwdel]').forEach(b=>b.onclick=()=>{state.customWords=state.customWords.filter(w=>w.id!==b.dataset.cwdel);save();renderCustom()});
+ view.querySelectorAll('[data-cwdel]').forEach(b=>b.onclick=()=>{const cid=b.dataset.cwdel,cwKey='cw->'+cid;state.customWords=state.customWords.filter(w=>w.id!==cid);for(const d of (state.customDecks||[])){if(Array.isArray(d.keys))d.keys=d.keys.filter(k=>k!==cwKey)}if(state.reviewSchedule)delete state.reviewSchedule[cwKey];if(state.miss)delete state.miss[cwKey];invalidateVocabCaches();save();renderCustom()});
  $('#expCustomCsv').onclick=()=>exportWordsFile('custom',',');
  $('#expCustomTsv').onclick=()=>exportWordsFile('custom','\t');
  $('#expBmCsv').onclick=()=>exportWordsFile('bm',',');
  $('#expProbCsv').onclick=()=>exportWordsFile('prob',',');
- $('#csvImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>IMPORT_LIMITS.bytes)throw Error(tr("ui.64a22389e333"));const n=await importCsvText(await f.text());alert(tr("ui.2fe51507efe2", [n], [n]));renderCustom()}catch(err){alert(tr("ui.14055632cda6")+err.message)}};
+ $('#csvImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>IMPORT_LIMITS.bytes)throw Error(tr("ui.64a22389e333"));const n=await importCsvText(await f.text());notifyUser(tr("ui.2fe51507efe2", [n], [n]));renderCustom()}catch(err){notifyUser(tr("ui.14055632cda6")+err.message)}finally{e.target.value=''}};
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
 }
 function normalizeReminderTime(value){
@@ -2344,9 +2009,10 @@ function normalizeReminderTime(value){
 function downloadReminderIcs(hhmm){
  const [hh,mm]=normalizeReminderTime(hhmm).split(':');
  const d=today().replace(/-/g,'');
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nihongo PWA//DE','BEGIN:VEVENT',`UID:nihongo-daily-${d}@local`,`DTSTAMP:${d}T000000Z`,`DTSTART:${d}T${hh}${mm}00`,'RRULE:FREQ=DAILY',tr("ui.f6d8e185cad9"),tr("ui.331754000a02"),'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY',tr("ui.4570815a463d"),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const prodLang=(state.uiLang||'de').toUpperCase();
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//Nihongo PWA//${prodLang}`,'BEGIN:VEVENT',`UID:nihongo-daily-${d}@local`,`DTSTAMP:${d}T000000Z`,`DTSTART:${d}T${hh}${mm}00`,'RRULE:FREQ=DAILY',tr("ui.f6d8e185cad9"),tr("ui.331754000a02"),'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY',tr("ui.4570815a463d"),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='nihongo-erinnerung.ics';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ a.href=url;a.download=tr("ui.ics.filename");a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 // === Stufe 9 Paket 2: Live-IME (65), 60s-Blitzrunde (66), Hör-Diktat (67), Reise-Sprachführer (68) ===
 const ROMA_MAP={
@@ -2457,141 +2123,127 @@ function renderDictation(){
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
 }
 
-const TRAVEL_CAT_EN={
- 'Restaurant':'Restaurant',
- 'Bahnhof':'Station',
- 'Hotel':'Hotel',
- 'Arzt / Notfall':'Doctor / Emergency',
- 'Einkaufen':'Shopping',
- [deText("de.6a63e3a63e89")]:'Politeness',
- 'Café & Konbini':'Café & Konbini',
- 'Verabredungen':'Meetups',
- 'Smalltalk':'Smalltalk',
- 'Arbeit & Schule':'Work & School',
- 'Telefon & Chat':'Phone & Chat',
- 'Unterwegs':'Getting Around'
-};
 const TRAVEL_PHRASES=[
- ['Restaurant','すみません、めにゅーを おねがいします。','sumimasen, menyuu o onegai shimasu',deText("de.0840d3b79580"),'Excuse me, the menu please.'],
- ['Restaurant','みずを ください。','mizu o kudasai',deText("de.1dd49901fa22"),'Water, please.'],
- ['Restaurant','おかいけいを おねがいします。','okaikei o onegai shimasu',deText("de.510362ccb9d2"),'The check, please.'],
- ['Restaurant','これは なんですか。','kore wa nan desu ka',deText("de.282f58758533"),'What is this?'],
- ['Restaurant','べじたりあん りょうりは ありますか。','bejitarian ryouri wa arimasu ka','Haben Sie vegetarische Gerichte?','Do you have vegetarian dishes?'],
- ['Restaurant','おすすめは なんですか。','osusume wa nan desu ka','Was empfehlen Sie?','What do you recommend?'],
- ['Restaurant','たまご あれるぎーが あります。','tamago arerugii ga arimasu',deText("de.5fa680d27fbd"),'I have an egg allergy.'],
- ['Restaurant','あまり からくないのが いいです。','amari karakunai no ga ii desu',deText("de.779d58104779"),'Not too spicy, please.'],
- ['Restaurant','べつべつに はらえますか。','betsubetsu ni haraemasu ka',deText("de.b45fd5ec7efb"),'Can we pay separately?'],
- ['Restaurant','とても おいしかったです！','totemo oishikatta desu','Es war sehr lecker!','It was very delicious!'],
- ['Bahnhof','えきは どこですか。','eki wa doko desu ka',deText("de.cbbbb57ebbcf"),'Where is the train station?'],
- ['Bahnhof','この でんしゃは とうきょうに いきますか。','kono densha wa toukyou ni ikimasu ka',deText("de.d13a35124707"),'Does this train go to Tokyo?'],
- ['Bahnhof','きっぷは どこで かえますか。','kippu wa doko de kaemasu ka','Wo kann man Fahrkarten kaufen?','Where can I buy tickets?'],
- ['Bahnhof','なんばんせん から でますか。','nanbansen kara demasu ka',deText("de.b9266b1e9260"),'Which platform does it depart from?'],
- ['Bahnhof','ちずを みせて ください。','chizu o misete kudasai',deText("de.ff384179ea1c"),'Please show me the map.'],
- ['Bahnhof','のりかえは ありますか。','norikae wa arimasu ka',deText("de.d7e15198153d"),'Do I need to transfer?'],
- ['Bahnhof','つぎの でんしゃは なんじですか。','tsugi no densha wa nanji desu ka',deText("de.9965b983da88"),'What time is the next train?'],
- ['Bahnhof','しゅうでんは なんじですか。','shuuden wa nanji desu ka',deText("de.45856b4d1767"),'When is the last train?'],
- ['Bahnhof','こいんろっかーは どこですか。','koin rokkaa wa doko desu ka',deText("de.1927a1973731"),'Where are the coin lockers?'],
- ['Bahnhof','ICカードを ちゃーじしたいです。','IC kaado o chaaji shitai desu',deText("de.9522da2ff3fe"),'I would like to top up my IC card.'],
- ['Hotel','ちぇっくいんを おねがいします。','chekkuin o onegai shimasu',deText("de.03461be89e08"),'I would like to check in, please.'],
- ['Hotel','わいふぁいの ぱすわーどは なんですか。','waifai no pasuwaado wa nan desu ka',deText("de.5f7904e6ae88"),'What is the Wi-Fi password?'],
- ['Hotel','にもつを あずかって いただけますか。','nimotsu o azukatte itadakemasu ka',deText("de.71bbbf67bc71"),'Could you store my luggage?'],
- ['Hotel','ちぇっくあうとは なんじですか。','chekkuauto wa nanji desu ka',deText("de.49c1d5c1d5ab"),'What time is check-out?'],
- ['Hotel','たおるを もう いちまい ください。','taoru o mou ichimai kudasai',deText("de.db06c4476a92"),'One more towel, please.'],
- ['Hotel','あさごはんは なんじからですか。','asagohan wa nanji kara desu ka',deText("de.6aba8bd0c981"),'What time does breakfast start?'],
- ['Hotel','へやの かぎを わすれました。','heya no kagi o wasuremashita',deText("de.c3b5ebd59ff9"),'I forgot my room key.'],
- ['Hotel','えあこんが うごきません。','eakon ga ugokimasen',deText("de.70c457833e87"),'The air conditioner is not working.'],
- ['Hotel','たくしーを よんで いただけますか。','takushii o yonde itadakemasu ka',deText("de.d25dde7ea1c5"),'Could you call a taxi?'],
- ['Hotel','しずかな へやを おねがいします。','shizuka na heya o onegai shimasu',deText("de.46be05f79124"),'A quiet room, please.'],
- ['Arzt / Notfall','びょういんへ いきたいです。','byouin e ikitai desu',deText("de.dab2e6109470"),'I want to go to the hospital.'],
- ['Arzt / Notfall','あたまが いたいです。','atama ga itai desu',deText("de.08bfeb94bb54"),'I have a headache.'],
- ['Arzt / Notfall','ねつが あります。','netsu ga arimasu',deText("de.9a7b6942764b"),'I have a fever.'],
- ['Arzt / Notfall','たすけて ください！','tasukete kudasai',deText("de.8c043980907d"),'Help, please!'],
- ['Arzt / Notfall','くすりやは どこですか。','kusuriya wa doko desu ka',deText("de.f75eed24568b"),'Where is the pharmacy?'],
- ['Arzt / Notfall','おなかが いたいです。','onaka ga itai desu',deText("de.8ab888230f1c"),'I have a stomachache.'],
- ['Arzt / Notfall','かぜを ひきました。','kaze o hikimashita',deText("de.4cbd9ae6543a"),'I caught a cold.'],
- ['Arzt / Notfall','きゅうきゅうしゃを よんで ください！','kyuukyuusha o yonde kudasai',deText("de.e444edcc47fd"),'Please call an ambulance!'],
- ['Arzt / Notfall','さいふを なくしました。','saifu o nakushimashita',deText("de.7a163c16edc2"),'I lost my wallet.'],
- ['Arzt / Notfall','けいさつは どこですか。','keisatsu wa doko desu ka',deText("de.97d90051534f"),'Where is the police station?'],
- ['Einkaufen','これは いくらですか。','kore wa ikura desu ka',deText("de.9d2203d79476"),'How much is this?'],
- ['Einkaufen','かーどで はらえますか。','kaado de haraemasu ka',deText("de.549309fddb99"),'Can I pay by card?'],
- ['Einkaufen','ふくろは いりません。','fukuro wa irimasen',deText("de.956f888c3d46"),'I do not need a bag.'],
- ['Einkaufen','もう すこし おおきい さいずは ありますか。','mou sukoshi ookii saizu wa arimasu ka',deText("de.8f4b4dfc7f09"),'Do you have a slightly larger size?'],
- ['Einkaufen','これを ください。','kore o kudasai',deText("de.9c133ff63995"),'I will take this, please.'],
- ['Einkaufen','しちゃくしても いいですか。','shichaku shitemo ii desu ka',deText("de.808a3fc98a95"),'May I try this on?'],
- ['Einkaufen','ほかの いろは ありますか。','hoka no iro wa arimasu ka','Gibt es andere Farben?','Do you have other colors?'],
- ['Einkaufen','めんぜいで かえますか。','menzei de kaemasu ka',deText("de.68a4337533f7"),'Can I buy this tax-free?'],
- ['Einkaufen','れしーとを ください。','reshiito o kudasai',deText("de.e1721116d70e"),'The receipt, please.'],
- ['Einkaufen','ぷれぜんとように つつんで ください。','purezento you ni tsutsunde kudasai',deText("de.729cfed57f33"),'Please wrap it as a gift.'],
- [deText("de.6a63e3a63e89"),'もう いちど ゆっくり おねがいします。','mou ichido yukkuri onegai shimasu',deText("de.224673e0cbcf"),'Once more slowly, please.'],
- [deText("de.6a63e3a63e89"),'にほんごは すこし しか わかりません。','nihongo wa sukoshi shika wakarimasen',deText("de.1434a0e97f2a"),'I only understand a little Japanese.'],
- [deText("de.6a63e3a63e89"),'えいごを はなせますか。','eigo o hanasemasu ka','Sprechen Sie Englisch?','Do you speak English?'],
- [deText("de.6a63e3a63e89"),'といれは どこですか。','toire wa doko desu ka',deText("de.0d9a1bdcb381"),'Where is the restroom?'],
- [deText("de.6a63e3a63e89"),'ありがとう ございます！','arigatou gozaimasu','Vielen Dank!','Thank you very much!'],
- [deText("de.6a63e3a63e89"),'すみません、ちょっと いいですか。','sumimasen, chotto ii desu ka','Entschuldigung, haben Sie kurz Zeit?','Excuse me, do you have a moment?'],
- [deText("de.6a63e3a63e89"),'おじゃまします。','ojama shimasu',deText("de.e67fd706c901"),'Excuse me for intruding.'],
- [deText("de.6a63e3a63e89"),'ごめんなさい、おくれました。','gomennasai, okuremashita',deText("de.42e0aa901b33"),'Sorry, I am late.'],
- [deText("de.6a63e3a63e89"),'きに しないで ください。','ki ni shinaide kudasai','Machen Sie sich nichts draus.','Please do not worry about it.'],
- [deText("de.6a63e3a63e89"),'また よろしく おねがいします。','mata yoroshiku onegai shimasu',deText("de.86baf8110170"),'Looking forward to next time!'],
- ['Café & Konbini','あいすこーひーを ひとつ ください。','aisu koohii o hitotsu kudasai',deText("de.fa07b3ba4d2a"),'One iced coffee, please.'],
- ['Café & Konbini','ほっとで おねがいします。','hotto de onegai shimasu',deText("de.e86c5a6d427e"),'Hot, please.'],
- ['Café & Konbini','もちかえりで おねがいします。','mochikaeri de onegai shimasu',deText("de.f26ccd411e05"),'To go, please.'],
- ['Café & Konbini','ここで のんでいきます。','koko de nonde ikimasu',deText("de.ed50e3db13a7"),'I will drink it here.'],
- ['Café & Konbini','おべんとうを あたためて ください。','obentou o atatamete kudasai',deText("de.738fba334b36"),'Please heat up the bento.'],
- ['Café & Konbini','おはしを いちぜん ください。','ohashi o ichizen kudasai',deText("de.2b546c2668d0"),'One pair of chopsticks, please.'],
- ['Café & Konbini','すぷーんも おねがいします。','supuun mo onegai shimasu',deText("de.88562a04bb43"),'A spoon as well, please.'],
- ['Café & Konbini','わいふぁいは つかえますか。','waifai wa tsukaemasu ka','Kann man hier WLAN nutzen?','Can I use Wi-Fi here?'],
- ['Café & Konbini','じゅうでんしても いいですか。','juuden shitemo ii desu ka',deText("de.5aed0654a361"),'May I charge my device here?'],
- ['Café & Konbini','すとろーは どこですか。','sutoroo wa doko desu ka','Wo sind die Strohhalme?','Where are the straws?'],
- ['Verabredungen','こんしゅうの どようびは あいていますか。','konshuu no doyoubi wa aite imasu ka',deText("de.1b1370f2cea2"),'Are you free this Saturday?'],
- ['Verabredungen','いっしょに ごはんを たべませんか。','issho ni gohan o tabemasen ka','Wollen wir zusammen essen gehen?','Shall we eat together?'],
- ['Verabredungen','なんじに あいましょうか。','nanji ni aimashou ka','Um wie viel Uhr sollen wir uns treffen?','What time shall we meet?'],
- ['Verabredungen','えきの まえで まちあわせましょう。','eki no mae de machiawasemashou',deText("de.34f21dd5b80f"),'Let us meet in front of the station.'],
- ['Verabredungen','ごめんなさい、すこし おくれます。','gomennasai, sukoshi okuremasu',deText("de.c393e00e4705"),'Sorry, I will be a little late.'],
- ['Verabredungen','もうすぐ つきます。','mousugu tsukimasu',deText("de.824e829f0783"),'I will be there soon.'],
- ['Verabredungen','また らいしゅうに しませんか。','mata raishuu ni shimasen ka',deText("de.689f58f357e0"),'Shall we do it next week instead?'],
- ['Verabredungen','きょうは とても たのしかったです。','kyou wa totemo tanoshikatta desu',deText("de.6d7a86c88457"),'Today was really fun.'],
- ['Verabredungen','また いっしょに いきましょう。','mata issho ni ikimashou','Lass uns bald wieder zusammen gehen.','Let us go together again.'],
- ['Verabredungen','きをつけて かえってね。','ki o tsukete kaette ne','Komm gut nach Hause!','Get home safely!'],
- ['Smalltalk','きょうは いい てんきですね。','kyou wa ii tenki desu ne',deText("de.0afe036820c0"),'Nice weather today, is it not?'],
- ['Smalltalk','しゅうまつは なにを しましたか。','shuumatsu wa nani o shimashita ka',deText("de.541448bcbc08"),'What did you do on the weekend?'],
- ['Smalltalk','しゅみは なんですか。','shumi wa nan desu ka',deText("de.d4f62e5b17c9"),'What are your hobbies?'],
- ['Smalltalk','にほんに どのくらい すんでいますか。','nihon ni dono kurai sunde imasu ka',deText("de.89111f1ac8a3"),'How long have you been living in Japan?'],
- ['Smalltalk','おひさしぶりです！','ohisashiburi desu',deText("de.97b3bc8e7de8"),'Long time no see!'],
- ['Smalltalk','おげんきでしたか。','ogenki deshita ka','Wie ging es dir?','Have you been well?'],
- ['Smalltalk','にほんごが とても じょうずですね。','nihongo ga totemo jouzu desu ne',deText("de.72170e799f95"),'Your Japanese is really good!'],
- ['Smalltalk','なるほど、わかりました。','naruhodo, wakarimashita',deText("de.3fd12d654712"),'I see, got it.'],
- ['Smalltalk','それは すごいですね！','sore wa sugoi desu ne',deText("de.46c454563c8f"),'That is amazing!'],
- ['Smalltalk','わたしも そう おもいます。','watashi mo sou omoimasu',deText("de.6593e23bbed9"),'I think so too.'],
- ['Arbeit & Schule','しつもんが あります。','shitsumon ga arimasu',deText("de.3be3d5f86a14"),'I have a question.'],
- ['Arbeit & Schule','もういちど せつめいして ください。','mou ichido setsumei shite kudasai',deText("de.8718dbdff2a8"),'Please explain it once more.'],
- ['Arbeit & Schule','しめきりは いつですか。','shimekiri wa itsu desu ka',deText("de.4ce63bfb7be0"),'When is the deadline?'],
- ['Arbeit & Schule','あとで おくります。','atode okurimasu',deText("de.6388b5633d47"),'I will send it later.'],
- ['Arbeit & Schule','かくにんして いただけますか。','kakunin shite itadakemasu ka',deText("de.1f951fd8548f"),'Could you check this?'],
- ['Arbeit & Schule','きゅうけいに しましょう。','kyuukei ni shimashou',deText("de.724cad5da5e3"),'Let us take a break.'],
- ['Arbeit & Schule','おさきに しつれいします。','osaki ni shitsurei shimasu',deText("de.0840ee700fd4"),'Excuse me for leaving first.'],
- ['Arbeit & Schule','おつかれさまでした！','otsukaresama deshita',deText("de.b333df707063"),'Thanks for your hard work!'],
- ['Arbeit & Schule','あしたは やすみです。','ashita wa yasumi desu',deText("de.78e91683b331"),'Tomorrow is my day off.'],
- ['Arbeit & Schule','かいぎは なんじからですか。','kaigi wa nanji kara desu ka',deText("de.3ec5cda89d36"),'What time does the meeting start?'],
- ['Telefon & Chat','もしもし、きこえますか。','moshimoshi, kikoemasu ka',deText("de.1d188cfb7038"),'Hello, can you hear me?'],
- ['Telefon & Chat','あとで でんわします。','atode denwa shimasu',deText("de.9d195afe5a67"),'I will call back later.'],
- ['Telefon & Chat','いま でんしゃの なかです。','ima densha no naka desu',deText("de.40a8493b86ef"),'I am on the train right now.'],
- ['Telefon & Chat','へんじが おそくて ごめんなさい。','henji ga osokute gomennasai',deText("de.dc497994bfb1"),'Sorry for the late reply.'],
- ['Telefon & Chat','めーるを おくりました。','meeru o okurimashita',deText("de.7bc1c81d6f3a"),'I sent you an email.'],
- ['Telefon & Chat','しゃしんを おくって ください。','shashin o okutte kudasai',deText("de.99ad5376dcbc"),'Please send me the photo.'],
- ['Telefon & Chat','ばってりーが もう ありません。','batterii ga mou arimasen',deText("de.7101f2a349f7"),'My battery is almost dead.'],
- ['Telefon & Chat','みゅーとに なって いますよ。','myuuto ni natte imasu yo',deText("de.cccc4e450457"),'You are on mute.'],
- ['Telefon & Chat','れんらく ありがとう！','renraku arigatou',deText("de.ebb5885746d6"),'Thanks for reaching out!'],
- ['Telefon & Chat','また れんらくします。','mata renraku shimasu',deText("de.5b0b1cd7adec"),'I will be in touch again.'],
- ['Unterwegs','まっすぐ いって ください。','massugu itte kudasai',deText("de.fca7f4d20e19"),'Please go straight ahead.'],
- ['Unterwegs','みぎに まがって ください。','migi ni magatte kudasai',deText("de.84d751cfddf3"),'Please turn right.'],
- ['Unterwegs','ひだりに まがって ください。','hidari ni magatte kudasai',deText("de.c865d812221c"),'Please turn left.'],
- ['Unterwegs','あるいて どのくらい かかりますか。','aruite dono kurai kakarimasu ka',deText("de.7c5e672715c3"),'How long does it take on foot?'],
- ['Unterwegs','ばすていは どこですか。','basutei wa doko desu ka',deText("de.3a32ff329fe5"),'Where is the bus stop?'],
- ['Unterwegs','みちに まよいました。','michi ni mayoimashita',deText("de.61a15918291b"),'I got lost.'],
- ['Unterwegs','この じゅうしょへ いきたいです。','kono juusho e ikitai desu',deText("de.b11a1dbf5a31"),'I would like to go to this address.'],
- ['Unterwegs','ここで とまって ください。','koko de tomatte kudasai',deText("de.bd2db217dd8e"),'Please stop here.'],
- ['Unterwegs','しゃしんを とって いただけますか。','shashin o totte itadakemasu ka',deText("de.d320b85ad7a1"),'Could you take a photo for me?'],
- ['Unterwegs','ちかくに こんびにが ありますか。','chikaku ni konbini ga arimasu ka',deText("de.2f43fb2ec456"),'Is there a convenience store nearby?']
+ ['Restaurant','すみません、めにゅーを おねがいします。','sumimasen, menyuu o onegai shimasu',deText("de.0840d3b79580")],
+ ['Restaurant','みずを ください。','mizu o kudasai',deText("de.1dd49901fa22")],
+ ['Restaurant','おかいけいを おねがいします。','okaikei o onegai shimasu',deText("de.510362ccb9d2")],
+ ['Restaurant','これは なんですか。','kore wa nan desu ka',deText("de.282f58758533")],
+ ['Restaurant','べじたりあん りょうりは ありますか。','bejitarian ryouri wa arimasu ka','Haben Sie vegetarische Gerichte?'],
+ ['Restaurant','おすすめは なんですか。','osusume wa nan desu ka','Was empfehlen Sie?'],
+ ['Restaurant','たまご あれるぎーが あります。','tamago arerugii ga arimasu',deText("de.5fa680d27fbd")],
+ ['Restaurant','あまり からくないのが いいです。','amari karakunai no ga ii desu',deText("de.779d58104779")],
+ ['Restaurant','べつべつに はらえますか。','betsubetsu ni haraemasu ka',deText("de.b45fd5ec7efb")],
+ ['Restaurant','とても おいしかったです！','totemo oishikatta desu','Es war sehr lecker!'],
+ ['Bahnhof','えきは どこですか。','eki wa doko desu ka',deText("de.cbbbb57ebbcf")],
+ ['Bahnhof','この でんしゃは とうきょうに いきますか。','kono densha wa toukyou ni ikimasu ka',deText("de.d13a35124707")],
+ ['Bahnhof','きっぷは どこで かえますか。','kippu wa doko de kaemasu ka','Wo kann man Fahrkarten kaufen?'],
+ ['Bahnhof','なんばんせん から でますか。','nanbansen kara demasu ka',deText("de.b9266b1e9260")],
+ ['Bahnhof','ちずを みせて ください。','chizu o misete kudasai',deText("de.ff384179ea1c")],
+ ['Bahnhof','のりかえは ありますか。','norikae wa arimasu ka',deText("de.d7e15198153d")],
+ ['Bahnhof','つぎの でんしゃは なんじですか。','tsugi no densha wa nanji desu ka',deText("de.9965b983da88")],
+ ['Bahnhof','しゅうでんは なんじですか。','shuuden wa nanji desu ka',deText("de.45856b4d1767")],
+ ['Bahnhof','こいんろっかーは どこですか。','koin rokkaa wa doko desu ka',deText("de.1927a1973731")],
+ ['Bahnhof','ICカードを ちゃーじしたいです。','IC kaado o chaaji shitai desu',deText("de.9522da2ff3fe")],
+ ['Hotel','ちぇっくいんを おねがいします。','chekkuin o onegai shimasu',deText("de.03461be89e08")],
+ ['Hotel','わいふぁいの ぱすわーどは なんですか。','waifai no pasuwaado wa nan desu ka',deText("de.5f7904e6ae88")],
+ ['Hotel','にもつを あずかって いただけますか。','nimotsu o azukatte itadakemasu ka',deText("de.71bbbf67bc71")],
+ ['Hotel','ちぇっくあうとは なんじですか。','chekkuauto wa nanji desu ka',deText("de.49c1d5c1d5ab")],
+ ['Hotel','たおるを もう いちまい ください。','taoru o mou ichimai kudasai',deText("de.db06c4476a92")],
+ ['Hotel','あさごはんは なんじからですか。','asagohan wa nanji kara desu ka',deText("de.6aba8bd0c981")],
+ ['Hotel','へやの かぎを わすれました。','heya no kagi o wasuremashita',deText("de.c3b5ebd59ff9")],
+ ['Hotel','えあこんが うごきません。','eakon ga ugokimasen',deText("de.70c457833e87")],
+ ['Hotel','たくしーを よんで いただけますか。','takushii o yonde itadakemasu ka',deText("de.d25dde7ea1c5")],
+ ['Hotel','しずかな へやを おねがいします。','shizuka na heya o onegai shimasu',deText("de.46be05f79124")],
+ ['Arzt / Notfall','びょういんへ いきたいです。','byouin e ikitai desu',deText("de.dab2e6109470")],
+ ['Arzt / Notfall','あたまが いたいです。','atama ga itai desu',deText("de.08bfeb94bb54")],
+ ['Arzt / Notfall','ねつが あります。','netsu ga arimasu',deText("de.9a7b6942764b")],
+ ['Arzt / Notfall','たすけて ください！','tasukete kudasai',deText("de.8c043980907d")],
+ ['Arzt / Notfall','くすりやは どこですか。','kusuriya wa doko desu ka',deText("de.f75eed24568b")],
+ ['Arzt / Notfall','おなかが いたいです。','onaka ga itai desu',deText("de.8ab888230f1c")],
+ ['Arzt / Notfall','かぜを ひきました。','kaze o hikimashita',deText("de.4cbd9ae6543a")],
+ ['Arzt / Notfall','きゅうきゅうしゃを よんで ください！','kyuukyuusha o yonde kudasai',deText("de.e444edcc47fd")],
+ ['Arzt / Notfall','さいふを なくしました。','saifu o nakushimashita',deText("de.7a163c16edc2")],
+ ['Arzt / Notfall','けいさつは どこですか。','keisatsu wa doko desu ka',deText("de.97d90051534f")],
+ ['Einkaufen','これは いくらですか。','kore wa ikura desu ka',deText("de.9d2203d79476")],
+ ['Einkaufen','かーどで はらえますか。','kaado de haraemasu ka',deText("de.549309fddb99")],
+ ['Einkaufen','ふくろは いりません。','fukuro wa irimasen',deText("de.956f888c3d46")],
+ ['Einkaufen','もう すこし おおきい さいずは ありますか。','mou sukoshi ookii saizu wa arimasu ka',deText("de.8f4b4dfc7f09")],
+ ['Einkaufen','これを ください。','kore o kudasai',deText("de.9c133ff63995")],
+ ['Einkaufen','しちゃくしても いいですか。','shichaku shitemo ii desu ka',deText("de.808a3fc98a95")],
+ ['Einkaufen','ほかの いろは ありますか。','hoka no iro wa arimasu ka','Gibt es andere Farben?'],
+ ['Einkaufen','めんぜいで かえますか。','menzei de kaemasu ka',deText("de.68a4337533f7")],
+ ['Einkaufen','れしーとを ください。','reshiito o kudasai',deText("de.e1721116d70e")],
+ ['Einkaufen','ぷれぜんとように つつんで ください。','purezento you ni tsutsunde kudasai',deText("de.729cfed57f33")],
+ [deText("de.6a63e3a63e89"),'もう いちど ゆっくり おねがいします。','mou ichido yukkuri onegai shimasu',deText("de.224673e0cbcf")],
+ [deText("de.6a63e3a63e89"),'にほんごは すこし しか わかりません。','nihongo wa sukoshi shika wakarimasen',deText("de.1434a0e97f2a")],
+ [deText("de.6a63e3a63e89"),'えいごを はなせますか。','eigo o hanasemasu ka','Sprechen Sie Englisch?'],
+ [deText("de.6a63e3a63e89"),'といれは どこですか。','toire wa doko desu ka',deText("de.0d9a1bdcb381")],
+ [deText("de.6a63e3a63e89"),'ありがとう ございます！','arigatou gozaimasu','Vielen Dank!'],
+ [deText("de.6a63e3a63e89"),'すみません、ちょっと いいですか。','sumimasen, chotto ii desu ka','Entschuldigung, haben Sie kurz Zeit?'],
+ [deText("de.6a63e3a63e89"),'おじゃまします。','ojama shimasu',deText("de.e67fd706c901")],
+ [deText("de.6a63e3a63e89"),'ごめんなさい、おくれました。','gomennasai, okuremashita',deText("de.42e0aa901b33")],
+ [deText("de.6a63e3a63e89"),'きに しないで ください。','ki ni shinaide kudasai','Machen Sie sich nichts draus.'],
+ [deText("de.6a63e3a63e89"),'また よろしく おねがいします。','mata yoroshiku onegai shimasu',deText("de.86baf8110170")],
+ ['Café & Konbini','あいすこーひーを ひとつ ください。','aisu koohii o hitotsu kudasai',deText("de.fa07b3ba4d2a")],
+ ['Café & Konbini','ほっとで おねがいします。','hotto de onegai shimasu',deText("de.e86c5a6d427e")],
+ ['Café & Konbini','もちかえりで おねがいします。','mochikaeri de onegai shimasu',deText("de.f26ccd411e05")],
+ ['Café & Konbini','ここで のんでいきます。','koko de nonde ikimasu',deText("de.ed50e3db13a7")],
+ ['Café & Konbini','おべんとうを あたためて ください。','obentou o atatamete kudasai',deText("de.738fba334b36")],
+ ['Café & Konbini','おはしを いちぜん ください。','ohashi o ichizen kudasai',deText("de.2b546c2668d0")],
+ ['Café & Konbini','すぷーんも おねがいします。','supuun mo onegai shimasu',deText("de.88562a04bb43")],
+ ['Café & Konbini','わいふぁいは つかえますか。','waifai wa tsukaemasu ka','Kann man hier WLAN nutzen?'],
+ ['Café & Konbini','じゅうでんしても いいですか。','juuden shitemo ii desu ka',deText("de.5aed0654a361")],
+ ['Café & Konbini','すとろーは どこですか。','sutoroo wa doko desu ka','Wo sind die Strohhalme?'],
+ ['Verabredungen','こんしゅうの どようびは あいていますか。','konshuu no doyoubi wa aite imasu ka',deText("de.1b1370f2cea2")],
+ ['Verabredungen','いっしょに ごはんを たべませんか。','issho ni gohan o tabemasen ka','Wollen wir zusammen essen gehen?'],
+ ['Verabredungen','なんじに あいましょうか。','nanji ni aimashou ka','Um wie viel Uhr sollen wir uns treffen?'],
+ ['Verabredungen','えきの まえで まちあわせましょう。','eki no mae de machiawasemashou',deText("de.34f21dd5b80f")],
+ ['Verabredungen','ごめんなさい、すこし おくれます。','gomennasai, sukoshi okuremasu',deText("de.c393e00e4705")],
+ ['Verabredungen','もうすぐ つきます。','mousugu tsukimasu',deText("de.824e829f0783")],
+ ['Verabredungen','また らいしゅうに しませんか。','mata raishuu ni shimasen ka',deText("de.689f58f357e0")],
+ ['Verabredungen','きょうは とても たのしかったです。','kyou wa totemo tanoshikatta desu',deText("de.6d7a86c88457")],
+ ['Verabredungen','また いっしょに いきましょう。','mata issho ni ikimashou','Lass uns bald wieder zusammen gehen.'],
+ ['Verabredungen','きをつけて かえってね。','ki o tsukete kaette ne','Komm gut nach Hause!'],
+ ['Smalltalk','きょうは いい てんきですね。','kyou wa ii tenki desu ne',deText("de.0afe036820c0")],
+ ['Smalltalk','しゅうまつは なにを しましたか。','shuumatsu wa nani o shimashita ka',deText("de.541448bcbc08")],
+ ['Smalltalk','しゅみは なんですか。','shumi wa nan desu ka',deText("de.d4f62e5b17c9")],
+ ['Smalltalk','にほんに どのくらい すんでいますか。','nihon ni dono kurai sunde imasu ka',deText("de.89111f1ac8a3")],
+ ['Smalltalk','おひさしぶりです！','ohisashiburi desu',deText("de.97b3bc8e7de8")],
+ ['Smalltalk','おげんきでしたか。','ogenki deshita ka','Wie ging es dir?'],
+ ['Smalltalk','にほんごが とても じょうずですね。','nihongo ga totemo jouzu desu ne',deText("de.72170e799f95")],
+ ['Smalltalk','なるほど、わかりました。','naruhodo, wakarimashita',deText("de.3fd12d654712")],
+ ['Smalltalk','それは すごいですね！','sore wa sugoi desu ne',deText("de.46c454563c8f")],
+ ['Smalltalk','わたしも そう おもいます。','watashi mo sou omoimasu',deText("de.6593e23bbed9")],
+ ['Arbeit & Schule','しつもんが あります。','shitsumon ga arimasu',deText("de.3be3d5f86a14")],
+ ['Arbeit & Schule','もういちど せつめいして ください。','mou ichido setsumei shite kudasai',deText("de.8718dbdff2a8")],
+ ['Arbeit & Schule','しめきりは いつですか。','shimekiri wa itsu desu ka',deText("de.4ce63bfb7be0")],
+ ['Arbeit & Schule','あとで おくります。','atode okurimasu',deText("de.6388b5633d47")],
+ ['Arbeit & Schule','かくにんして いただけますか。','kakunin shite itadakemasu ka',deText("de.1f951fd8548f")],
+ ['Arbeit & Schule','きゅうけいに しましょう。','kyuukei ni shimashou',deText("de.724cad5da5e3")],
+ ['Arbeit & Schule','おさきに しつれいします。','osaki ni shitsurei shimasu',deText("de.0840ee700fd4")],
+ ['Arbeit & Schule','おつかれさまでした！','otsukaresama deshita',deText("de.b333df707063")],
+ ['Arbeit & Schule','あしたは やすみです。','ashita wa yasumi desu',deText("de.78e91683b331")],
+ ['Arbeit & Schule','かいぎは なんじからですか。','kaigi wa nanji kara desu ka',deText("de.3ec5cda89d36")],
+ ['Telefon & Chat','もしもし、きこえますか。','moshimoshi, kikoemasu ka',deText("de.1d188cfb7038")],
+ ['Telefon & Chat','あとで でんわします。','atode denwa shimasu',deText("de.9d195afe5a67")],
+ ['Telefon & Chat','いま でんしゃの なかです。','ima densha no naka desu',deText("de.40a8493b86ef")],
+ ['Telefon & Chat','へんじが おそくて ごめんなさい。','henji ga osokute gomennasai',deText("de.dc497994bfb1")],
+ ['Telefon & Chat','めーるを おくりました。','meeru o okurimashita',deText("de.7bc1c81d6f3a")],
+ ['Telefon & Chat','しゃしんを おくって ください。','shashin o okutte kudasai',deText("de.99ad5376dcbc")],
+ ['Telefon & Chat','ばってりーが もう ありません。','batterii ga mou arimasen',deText("de.7101f2a349f7")],
+ ['Telefon & Chat','みゅーとに なって いますよ。','myuuto ni natte imasu yo',deText("de.cccc4e450457")],
+ ['Telefon & Chat','れんらく ありがとう！','renraku arigatou',deText("de.ebb5885746d6")],
+ ['Telefon & Chat','また れんらくします。','mata renraku shimasu',deText("de.5b0b1cd7adec")],
+ ['Unterwegs','まっすぐ いって ください。','massugu itte kudasai',deText("de.fca7f4d20e19")],
+ ['Unterwegs','みぎに まがって ください。','migi ni magatte kudasai',deText("de.84d751cfddf3")],
+ ['Unterwegs','ひだりに まがって ください。','hidari ni magatte kudasai',deText("de.c865d812221c")],
+ ['Unterwegs','あるいて どのくらい かかりますか。','aruite dono kurai kakarimasu ka',deText("de.7c5e672715c3")],
+ ['Unterwegs','ばすていは どこですか。','basutei wa doko desu ka',deText("de.3a32ff329fe5")],
+ ['Unterwegs','みちに まよいました。','michi ni mayoimashita',deText("de.61a15918291b")],
+ ['Unterwegs','この じゅうしょへ いきたいです。','kono juusho e ikitai desu',deText("de.b11a1dbf5a31")],
+ ['Unterwegs','ここで とまって ください。','koko de tomatte kudasai',deText("de.bd2db217dd8e")],
+ ['Unterwegs','しゃしんを とって いただけますか。','shashin o totte itadakemasu ka',deText("de.d320b85ad7a1")],
+ ['Unterwegs','ちかくに こんびにが ありますか。','chikaku ni konbini ga arimasu ka',deText("de.2f43fb2ec456")]
 ];
 // === Feature: Sentence Mining (+ SRS) ===
 function isMinedSentence(jp){const s=String(jp||'').trim();return !!s&&(state.customWords||[]).some(w=>w.jp===s)}
@@ -2611,31 +2263,50 @@ function mineBtnHtml(jp,de,rom,extra=''){
  const mined=isMinedSentence(jp);
  return `<button type="button" class="btn secondary${mined?' mine-btn-on':''}" style="min-height:36px;padding:5px 10px;font-size:12px" data-mine-jp="${esc(jp)}" data-mine-de="${esc(de)}" data-mine-rom="${esc(rom||'')}" ${extra}${mined?' disabled':''}>${mined?tr("ui.17d38a3c0165"):tr("ui.c73ecef9dd8c")}</button>`;
 }
+function openMineMeaningModal(jp,onConfirm){
+ const old=$('#mineMeaningModal');if(old)closeManagedModal(old,false);
+ const wrap=document.createElement('div');
+ wrap.id='mineMeaningModal';wrap.className='tut-bg';
+ wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','mmTitle');
+ wrap.innerHTML=`<div class="tut-card" style="max-width:420px"><div class="row" style="gap:8px;align-items:center"><span id="mmTitle" class="pill" style="background:var(--accent-soft);color:var(--accent)">${tr("ui.c73ecef9dd8c")}</span><button id="mmClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${tr("ui.9738127012b7")}">✕</button></div><div class="feedback" style="margin:10px 0;text-align:center"><div lang="ja" style="font-size:22px;font-weight:800">${esc(jp)}</div></div><label style="display:block;margin:8px 0">${esc(tr("ui.e4ed25a7c5c9"))}<br><input id="mmInput" type="text" maxlength="200" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"></label><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><button id="mmSave" type="button" class="btn wide">${tr("ui.a683d81eda6d")}</button><button id="mmCancel" type="button" class="btn secondary wide">${tr("ui.035b7526ccbf")}</button></div></div>`;
+ const close=()=>closeManagedModal(wrap);
+ const submit=()=>{const val=wrap.querySelector('#mmInput').value.trim();if(!val)return;close();onConfirm(val)};
+ wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
+ wrap.querySelector('#mmClose').onclick=close;
+ wrap.querySelector('#mmCancel').onclick=close;
+ wrap.querySelector('#mmSave').onclick=submit;
+ wrap.querySelector('#mmInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+ document.body.appendChild(wrap);
+ bindModalA11y(wrap,{initialFocus:'#mmInput',onClose:close});
+}
 function bindMineButtons(root=view){
  root.querySelectorAll('[data-mine-jp]').forEach(b=>{
   if(b.dataset.mineBound)return;
   b.dataset.mineBound='1';
   b.onclick=()=>{
-   let meaning=String(b.dataset.mineDe||'').trim();
+   const applyMine=meaning=>{
+    const ok=mineSentence(b.dataset.mineJp,meaning,b.dataset.mineRom);
+    if(!ok)return;
+    b.textContent=tr("ui.17d38a3c0165");
+    b.classList.add('mine-btn-on');
+    b.disabled=true;
+    if(typeof showEePop==='function')showEePop(tr("ui.5e57743dc177"),1800);
+   };
+   const meaning=String(b.dataset.mineDe||'').trim();
    if(!meaning&&b.dataset.mineNeedsMeaning==='1'){
-    const answer=prompt(tr("ui.e4ed25a7c5c9"),'');
-    meaning=answer===null?'':answer.trim();
-    if(!meaning)return;
+    openMineMeaningModal(b.dataset.mineJp,applyMine);
+    return;
    }
-   const ok=mineSentence(b.dataset.mineJp,meaning,b.dataset.mineRom);
-   if(!ok)return;
-   b.textContent=tr("ui.17d38a3c0165");
-   b.classList.add('mine-btn-on');
-   b.disabled=true;
-   if(ok&&typeof showEePop==='function')showEePop(tr("ui.5e57743dc177"),1800);
+   applyMine(meaning);
   };
  });
 }
 let travelCat='Restaurant',showCardPhrase=null,showCardReturnIndex=null,showCardKeyHandler=null;
 let travelQuery='';
-function closeTravelShowCard(){
+function closeTravelShowCard(rerender=true){
  if(showCardKeyHandler){document.removeEventListener('keydown',showCardKeyHandler,true);showCardKeyHandler=null}
  showCardPhrase=null;
+ if(!rerender){showCardReturnIndex=null;return}
  renderTravelGuide();
  const returnIndex=showCardReturnIndex;
  showCardReturnIndex=null;
@@ -2662,16 +2333,21 @@ function bindTravelShowCardA11y(){
 }
 function renderTravelGuide(){
  const cats=[...new Set(TRAVEL_PHRASES.map(x=>x[0]))];
- const catLbl=c=>isEn()?(TRAVEL_CAT_EN[c]||c):c;
- const pTxt=p=>isEn()&&p[4]?p[4]:p[3];
- const tq=travelQuery.trim().toLowerCase();
- const list=tq?TRAVEL_PHRASES.filter(x=>(x[0]+' '+catLbl(x[0])+' '+x[1]+' '+x[2]+' '+x[3]+' '+(x[4]||'')).toLowerCase().includes(tq)):TRAVEL_PHRASES.filter(x=>x[0]===travelCat);
- view.innerHTML=`${subBackBtn('more')}<section class="card"><h2>${tr("ui.b80b62b76c4c")}</h2><p class="muted">${tr("ui.e3ac4e87dce0", [TRAVEL_PHRASES.length, cats.length], [TRAVEL_PHRASES.length, cats.length])}</p><input id="travelSearch" class="cat-search" type="search" value="${esc(travelQuery)}" placeholder="${tr("ui.9b778839b21b")}" style="margin:8px 0">${tq?'':`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${cats.map(c=>`<button class="btn ${c===travelCat?'':'secondary'}" style="min-height:36px;padding:6px 10px" data-tcat="${esc(c)}">${esc(catLbl(c))}</button>`).join('')}</div>`}${list.map((p,i)=>`<div class="feedback" style="margin:8px 0;padding:12px">${tq?`<small class="pill" style="font-size:11px;padding:2px 7px;margin-bottom:4px;display:inline-block">${esc(catLbl(p[0]))}</small>`:''}<b lang="ja" style="font-size:18px;display:block">${esc(p[1])}</b><small class="muted" style="display:block">${esc(p[2])}</small><div style="margin:4px 0 8px">${esc(pTxt(p))}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tsay="${i}" aria-label="${tr("ui.c68f58f07ba9")}">🔊</button><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tshow="${i}">${tr("ui.025a129c7538")}</button>${mineBtnHtml(p[1],pTxt(p),p[2])}</div></div>`).join('')||`<p class="empty">${tr("ui.4efa78579e85")}</p>`}</section>${showCardPhrase?`<div id="showCardModal" class="showcard-overlay" role="dialog" aria-modal="true" aria-label="${tr("ui.f7e80144b676")}"><div lang="ja" style="font-size:clamp(28px,8vw,46px);font-weight:800;line-height:1.5;margin-bottom:18px">${esc(showCardPhrase[1])}</div><p style="font-size:18px;color:var(--muted);margin:0 0 8px">${esc(showCardPhrase[2])}</p><p style="font-size:20px;margin:0 0 28px">${esc(pTxt(showCardPhrase))}</p><div style="display:flex;gap:10px"><button id="scSpeak" class="btn">${tr("ui.a96750dbb4a4")}</button><button id="scClose" class="btn secondary">${tr("ui.9738127012b7")}</button></div></div>`:''}`;
- const ts=$('#travelSearch');if(ts)ts.oninput=e=>{travelQuery=e.target.value;const pos=ts.selectionStart;renderTravelGuide();const ns=$('#travelSearch');if(ns){ns.focus();try{ns.setSelectionRange(pos,pos)}catch{}}};
- view.querySelectorAll('[data-tcat]').forEach(b=>b.onclick=()=>{travelCat=b.dataset.tcat;renderTravelGuide()});
- view.querySelectorAll('[data-tsay]').forEach(b=>b.onclick=()=>speakJapanese(list[Number(b.dataset.tsay)][1]));
- view.querySelectorAll('[data-tshow]').forEach(b=>b.onclick=()=>{showCardReturnIndex=Number(b.dataset.tshow);showCardPhrase=list[showCardReturnIndex];renderTravelGuide()});
- bindMineButtons(view);
+ const catLbl=c=>{const m=window.NIHONGO_EN_TRAVEL_CATS;return isEn()&&m&&m[c]?m[c]:c};
+ const pTxt=p=>{const m=window.NIHONGO_EN_TRAVEL_PHRASES;return isEn()&&m&&m[p[1]]?m[p[1]]:p[3]};
+ view.innerHTML=`${subBackBtn('more')}<section class="card"><h2>${tr("ui.b80b62b76c4c")}</h2><p class="muted">${tr("ui.e3ac4e87dce0", [TRAVEL_PHRASES.length, cats.length], [TRAVEL_PHRASES.length, cats.length])}</p><input id="travelSearch" class="cat-search" type="search" value="${esc(travelQuery)}" placeholder="${tr("ui.9b778839b21b")}" style="margin:8px 0"><div id="travelResults"></div></section>${showCardPhrase?`<div id="showCardModal" class="showcard-overlay" role="dialog" aria-modal="true" aria-label="${tr("ui.f7e80144b676")}"><div lang="ja" style="font-size:clamp(28px,8vw,46px);font-weight:800;line-height:1.5;margin-bottom:18px">${esc(showCardPhrase[1])}</div><p style="font-size:18px;color:var(--muted);margin:0 0 8px">${esc(showCardPhrase[2])}</p><p style="font-size:20px;margin:0 0 28px">${esc(pTxt(showCardPhrase))}</p><div style="display:flex;gap:10px"><button id="scSpeak" class="btn">${tr("ui.a96750dbb4a4")}</button><button id="scClose" class="btn secondary">${tr("ui.9738127012b7")}</button></div></div>`:''}`;
+ const drawTravel=()=>{
+  const box=$('#travelResults');if(!box)return;
+  const tq=travelQuery.trim().toLowerCase();
+  const list=tq?TRAVEL_PHRASES.filter(x=>(x[0]+' '+catLbl(x[0])+' '+x[1]+' '+x[2]+' '+x[3]+' '+((window.NIHONGO_EN_TRAVEL_PHRASES&&window.NIHONGO_EN_TRAVEL_PHRASES[x[1]])||'')).toLowerCase().includes(tq)):TRAVEL_PHRASES.filter(x=>x[0]===travelCat);
+  box.innerHTML=`${tq?'':`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${cats.map(c=>`<button class="btn ${c===travelCat?'':'secondary'}" style="min-height:36px;padding:6px 10px" data-tcat="${esc(c)}">${esc(catLbl(c))}</button>`).join('')}</div>`}${list.map((p,i)=>`<div class="feedback" style="margin:8px 0;padding:12px">${tq?`<small class="pill" style="font-size:11px;padding:2px 7px;margin-bottom:4px;display:inline-block">${esc(catLbl(p[0]))}</small>`:''}<b lang="ja" style="font-size:18px;display:block">${esc(p[1])}</b><small class="muted" style="display:block">${esc(p[2])}</small><div style="margin:4px 0 8px">${esc(pTxt(p))}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tsay="${i}" aria-label="${tr("ui.c68f58f07ba9")}">🔊</button><button class="btn secondary" style="min-height:36px;padding:5px 10px" data-tshow="${i}">${tr("ui.025a129c7538")}</button>${mineBtnHtml(p[1],pTxt(p),p[2])}</div></div>`).join('')||`<p class="empty">${tr("ui.4efa78579e85")}</p>`}`;
+  box.querySelectorAll('[data-tcat]').forEach(b=>b.onclick=()=>{travelCat=b.dataset.tcat;drawTravel()});
+  box.querySelectorAll('[data-tsay]').forEach(b=>b.onclick=()=>speakJapanese(list[Number(b.dataset.tsay)][1]));
+  box.querySelectorAll('[data-tshow]').forEach(b=>b.onclick=()=>{showCardReturnIndex=Number(b.dataset.tshow);showCardPhrase=list[showCardReturnIndex];renderTravelGuide()});
+  bindMineButtons(box);
+ };
+ drawTravel();
+ const ts=$('#travelSearch');if(ts)ts.oninput=e=>{travelQuery=e.target.value;drawTravel()};
  if($('#scSpeak'))$('#scSpeak').onclick=()=>speakJapanese(showCardPhrase[1]);
  if($('#scClose'))$('#scClose').onclick=closeTravelShowCard;
  bindTravelShowCardA11y();
@@ -2743,26 +2419,32 @@ function renderPracticeHub(){
  const toolMap=new Map(tools.map(t=>[t.id,t]));
  const favIds=(Array.isArray(state.practiceFavs)?state.practiceFavs:[]).filter(id=>toolMap.has(id));
  const recIds=(Array.isArray(state.practiceRecent)?state.practiceRecent:[]).filter(id=>toolMap.has(id)&&!favIds.includes(id));
- const q=practiceFilterQuery.trim().toLowerCase();
  const col=state.practiceCollapsed&&typeof state.practiceCollapsed==='object'?state.practiceCollapsed:{};
  const allCollapsed=PRACTICE_GROUPS.every(g=>!!col[g.id]);
  const quickHtml=(favIds.length||recIds.length)?`<section class="card prac-quick">${favIds.length?`<div class="prac-quick-lbl">⭐ ${tr("ui.e3a001012cb9")}</div><div class="quick-chips">${favIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}${recIds.length?`<div class="prac-quick-lbl" style="${favIds.length?'margin-top:8px':''}">🕒 ${tr("ui.e2ca802d5f3e")}</div><div class="quick-chips">${recIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}</section>`:'';
- const groupsHtml=PRACTICE_GROUPS.map(g=>{
-  const items=g.ids.map(id=>toolMap.get(id)).filter(t=>t&&(!q||(t.title+' '+t.sub).toLowerCase().includes(q)));
-  if(!items.length)return'';
-  const isOpen=q?true:!col[g.id];
-  return `<details class="card prac-group" data-prac-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(t=>{const fav=favIds.includes(t.id);return `<div class="hub-row"><button class="hub-item" data-go-tab="${t.id}"><span class="hub-ico">${t.ico}</span><span class="hub-body"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span><span class="hub-arrow">›</span></button><button type="button" class="hub-fav${fav?' on':''}" data-fav-tab="${t.id}" aria-pressed="${fav}" aria-label="${esc(fav?tr("ui.b93b795a14be"):tr("ui.4ea8fd154165"))}" title="${esc(tr("ui.eeec7a531756"))}">${fav?'⭐':'☆'}</button></div>`}).join('')}</div></details>`;
- }).join('')||`<section class="card empty">${tr("ui.31eaea1c926c")}</section>`;
- view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tools.length} Tools</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap">${groupsHtml}</div>`;
+ view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tools.length} Tools</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap"></div>`;
  const bindItems=root=>{
   root.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.goTab;trackPracticeRecent(dest);tab=dest;render()});
   root.querySelectorAll('[data-quick-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.quickTab;trackPracticeRecent(dest);tab=dest;render()});
   root.querySelectorAll('[data-fav-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePracticeFav(b.dataset.favTab);renderPracticeHub()});
   root.querySelectorAll('details[data-prac-group]').forEach(d=>d.addEventListener('toggle',()=>{if(practiceFilterQuery.trim())return;if(!state.practiceCollapsed||typeof state.practiceCollapsed!=='object')state.practiceCollapsed={};if(d.open)delete state.practiceCollapsed[d.dataset.pracGroup];else state.practiceCollapsed[d.dataset.pracGroup]=true;save();const bt=$('#practiceToggleAll');if(bt){const ac=PRACTICE_GROUPS.every(g=>state.practiceCollapsed&&state.practiceCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
  };
+ const drawPracticeGroups=()=>{
+  const wrap=$('#practiceGroupsWrap');if(!wrap)return;
+  const q=practiceFilterQuery.trim().toLowerCase();
+  const c=state.practiceCollapsed&&typeof state.practiceCollapsed==='object'?state.practiceCollapsed:{};
+  wrap.innerHTML=PRACTICE_GROUPS.map(g=>{
+   const items=g.ids.map(id=>toolMap.get(id)).filter(t=>t&&(!q||(t.title+' '+t.sub).toLowerCase().includes(q)));
+   if(!items.length)return'';
+   const isOpen=q?true:!c[g.id];
+   return `<details class="card prac-group" data-prac-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(t=>{const fav=favIds.includes(t.id);return `<div class="hub-row"><button class="hub-item" data-go-tab="${t.id}"><span class="hub-ico">${t.ico}</span><span class="hub-body"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span><span class="hub-arrow">›</span></button><button type="button" class="hub-fav${fav?' on':''}" data-fav-tab="${t.id}" aria-pressed="${fav}" aria-label="${esc(fav?tr("ui.b93b795a14be"):tr("ui.4ea8fd154165"))}" title="${esc(tr("ui.eeec7a531756"))}">${fav?'⭐':'☆'}</button></div>`}).join('')}</div></details>`;
+  }).join('')||`<section class="card empty">${tr("ui.31eaea1c926c")}</section>`;
+  bindItems(wrap);
+ };
  bindItems(view);
+ drawPracticeGroups();
  const pf=$('#practiceFilter');
- if(pf)pf.oninput=e=>{practiceFilterQuery=e.target.value;const st=pf.selectionStart;renderPracticeHub();const nf=$('#practiceFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
+ if(pf)pf.oninput=e=>{practiceFilterQuery=e.target.value;drawPracticeGroups()};
  const ta=$('#practiceToggleAll');
  if(ta)ta.onclick=()=>{const nowAll=PRACTICE_GROUPS.every(g=>state.practiceCollapsed&&state.practiceCollapsed[g.id]);state.practiceCollapsed={};if(!nowAll)for(const g of PRACTICE_GROUPS)state.practiceCollapsed[g.id]=true;save();renderPracticeHub()};
 }
@@ -3359,22 +3041,24 @@ function renderFactOfDayCardHtml(){
 }
 // Punkt 97: Klassischer Karteikarten-Modus (Flip & Swipe, mit SRS-Anbindung)
 let fcState=null;
-function fcSources(){const base=[['due',tr("ui.f20938b30906")],['bm',tr("ui.861006d20dcc")],['A1','A1 (N5)'],['A2','A2 (N4)'],['B1','B1 (N3)'],['B2','B2 (N2)'],['mix','Mix']];for(const d of (state.customDecks||[])){if(d.keys&&d.keys.length)base.push(['deck:'+d.id,'📁 '+d.name])}return base}
+function fcSources(){const lvLabels={A1:'A1 (N5)',A2:'A2 (N4)',B1:'B1 (N3)',B2:'B2 (N2)'};const base=[['due',tr("ui.f20938b30906")],['bm',tr("ui.861006d20dcc")],...enabledLevelList().map(l=>[l,lvLabels[l]||l]),['mix','Mix']];for(const d of (state.customDecks||[])){if(d.keys&&d.keys.length)base.push(['deck:'+d.id,'📁 '+d.name])}return base}
 function buildFcPool(source){
  if(source==='due')return dueKeys().map(findItem).filter(Boolean);
  if(source==='bm')return bookmarkedKeys().map(findItem).filter(Boolean);
  if(source&&source.startsWith('deck:'))return deckPairs(source.slice(5)).filter(p=>p.unit);
+ const effSrc=ALL_LEVELS.includes(source)&&!isLevelEnabled(source)?'mix':source;
  const all=[];
- for(const u of units){
+ for(const u of enabledUnits()){
   if(u.id==='hira'||u.id==='kata')continue;
-  for(let i=0;i<u.items.length;i++){
-   if(source==='mix'||wordLevel(u,i)===source)all.push({unit:u,index:i});
+  for(const i of enabledItemIndices(u)){
+   if(effSrc==='mix'||wordLevel(u,i)===effSrc)all.push({unit:u,index:i});
   }
  }
  return rand(all).slice(0,25);
 }
 function startFlashcards(source){
- const src=source||(dueKeys().length?'due':'mix');
+ const raw=source||(dueKeys().length?'due':'mix');
+ const src=ALL_LEVELS.includes(raw)&&!isLevelEnabled(raw)?'mix':raw;
  fcState={source:src,pairs:buildFcPool(src),pos:0,flipped:false,known:0,again:0};
  renderFlashcards();
 }
@@ -3488,8 +3172,8 @@ const _HIRA_ROM_MAP={
  な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',
  ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',
  ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',
- が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:deText("de.6fb3fb4c1df9"),ぜ:'ze',ぞ:'zo',
- だ:'da',ぢ:'ji',づ:deText("de.6fb3fb4c1df9"),で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',
+ が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',
+ だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',
  ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ー:'-'
 };
 function hiraganaToRomaji(src){
@@ -3509,12 +3193,12 @@ function genNumTask(mode){
  if(kind==='yen'){
   const pools=[100,150,280,300,350,420,480,500,680,750,800,980,1200,1500,1800,2400,3000,3500,4800,6500,8000,12000,15000,23500];
   const val=Math.random()<0.45?pools[Math.floor(Math.random()*pools.length)]:(Math.floor(Math.random()*190)+1)*10;
-  return{kind:'yen',label:tr("ui.b2a71d81ba2b"),kana:jpIntToKana(val)+'えん',answer:String(val),display:val.toLocaleString(isEn()?'en-US':'de-DE')+' ¥',placeholder:tr("ui.039a5271eca9")};
+  return{kind:'yen',label:tr("ui.b2a71d81ba2b"),kana:jpIntToKana(val)+'えん',answer:String(val),display:fmtNum(val)+' ¥',placeholder:tr("ui.039a5271eca9")};
  }
  if(kind==='big'){
   const bigPool=[10000,12000,15000,20000,25000,30000,35000,48000,50000,65000,80000,100000,120000,150000,200000,300000,500000,750000,1000000];
   const val=Math.random()<0.65?bigPool[Math.floor(Math.random()*bigPool.length)]:(Math.floor(Math.random()*49)+1)*10000+(Math.random()<0.5?Math.floor(Math.random()*9+1)*1000:0);
-  return{kind:'big',label:tr("ui.0b53873809df"),kana:jpIntToKana(val),answer:String(val),display:val.toLocaleString(isEn()?'en-US':'de-DE'),placeholder:tr("ui.3ebe9840425f")};
+  return{kind:'big',label:tr("ui.0b53873809df"),kana:jpIntToKana(val),answer:String(val),display:fmtNum(val),placeholder:tr("ui.3ebe9840425f")};
  }
  if(kind==='weekday'){
   const wd=_JP_WEEKDAYS[Math.floor(Math.random()*_JP_WEEKDAYS.length)];
@@ -3529,7 +3213,7 @@ function genNumTask(mode){
  const month=Math.floor(Math.random()*12)+1,maxD=month===2?28:([4,6,9,11].includes(month)?30:31);
  const specDays=Object.keys(_JP_DAY_SPEC).map(Number).filter(x=>x<=maxD);
  const day=Math.random()<0.5?specDays[Math.floor(Math.random()*specDays.length)]:Math.floor(Math.random()*maxD)+1;
- return{kind:'date',label:tr("ui.58c2908640c7"),kana:jpDateKana(day,month),answer:`${day}.${month}`,display:`${day}.${month}.`,placeholder:tr("ui.e9f2f01e5d4f")};
+ return{kind:'date',label:tr("ui.58c2908640c7"),kana:jpDateKana(day,month),answer:`${day}.${month}`,display:fmtDateDayMonth(day,month),placeholder:tr("ui.e9f2f01e5d4f")};
 }
 function normNumAnswer(kind,raw){
  const s=String(raw||'').trim().replace(/\s+/g,'').replace(/¥|円|uhr/gi,'');
@@ -3545,6 +3229,8 @@ function normNumAnswer(kind,raw){
   const m2=s.match(/^(\d{1,2})$/);if(m2)return `${Number(m2[1])}:00`;
   return s;
  }
+ const slash=s.match(/^(\d{1,2})\/(\d{1,2})$/);
+ if(slash&&isEn())return `${Number(slash[2])}.${Number(slash[1])}`;
  const md=s.match(/^(\d{1,2})[./-](\d{1,2})\.?$/);
  if(md)return `${Number(md[1])}.${Number(md[2])}`;
  return s;
@@ -3578,42 +3264,42 @@ function renderNumListen(){
 }
 // === Feature: Japanische Schilder & Speisekarten (Katakana- & Alltags-Lesetrainer) ===
 const JP_SIGNS=[
- ['s_v1','vending','つめた〜い','tsumetai',deText("de.19663a9e20c3"),'Ice cold (vending machine)',deText("de.c47341607db5"),'Blue label on Japanese vending machines.'],
- ['s_v2','vending','あったか〜い','attakai',deText("de.90e044d09d42"),'Hot / Warm (vending machine)',deText("de.d9d6dffcc7d3"),'Red label on vending machines (e.g. hot tea or coffee).'],
- ['s_v3','vending','うりきれ','urikire','Ausverkauft','Sold out',deText("de.8fe781c91de4"),'Lights up red when a drink is sold out.'],
- ['s_v4','vending','おつり','otsuri','Wechselgeld','Change',deText("de.80ed138425d0"),'Slot where coin change comes out.'],
- ['s_v5','vending','コーヒー','koohii','Kaffee','Coffee',deText("de.72558f7b90ed"),'Katakana classic on nearly every vending machine.'],
- ['s_v6','vending','おちゃ','ocha',deText("de.f572454313ab"),'Green tea','Meist zuckerfrei (むとう).','Usually unsweetened (むとう).'],
- ['s_v7','vending','コーラ','koora','Cola','Cola','Englisches Lehnwort in Katakana.','English loanword in Katakana.'],
- ['s_v8','vending','おみず','omizu',deText("de.f9d96ea6c488"),'Water',deText("de.d5a19fcb9078"),'Mineral water — often the cheapest option.'],
- ['s_v9','vending','サイダー','saidaa','Limonade / Sprudel','Lemon-lime soda',deText("de.3241bb8f8b07"),'In Japan, "Cider" is a sweet non-alcoholic fizzy drink.'],
- ['s_m1','menu','ラーメン','raamen','Ramen (Nudelsuppe)','Ramen (noodle soup)',deText("de.716d4eaebed8"),'Often written vertically on red noren curtains.'],
- ['s_m2','menu','うどん','udon','Udon (dicke Weizennudeln)','Udon (thick wheat noodles)',deText("de.66952414feaf"),'Mild broth, popular for a quick meal.'],
- ['s_m3','menu','ぎょうざ','gyouza','Gyoza (Teigtaschen)','Gyoza (dumplings)',deText("de.deccf3c9e5c7"),'Frequently ordered alongside ramen.'],
- ['s_m4','menu','チャーハン','chaahan','Gebratener Reis','Fried rice',deText("de.1e34d07ed2e4"),'Often offered as a half portion (はんチャーハン).'],
- ['s_m5','menu','カレーライス','karee raisu',deText("de.24d2ea47fbef"),'Curry rice','Beliebtes mildes japanisches Alltagsgericht.','Beloved mild Japanese comfort dish.'],
- ['s_m6','menu','ていしょく','teishoku',deText("de.79031dbe4625"),'Set meal','Hauptgericht + Reis + Misosuppe + Beilagen.','Main dish + rice + miso soup + sides.'],
- ['s_m7','menu','おかいけい','okaikei','Rechnung / Bezahlen','The bill / Check',deText("de.7cd417ffdb78"),'Say "okaikei onegaishimasu" when ready to pay.'],
- ['s_m8','menu','おすすめ','osusume','Empfehlung des Hauses','Recommended / Special',deText("de.5cf4293ddf53"),deText("de.b506492d027b")],
- ['s_m9','menu','からい','karai','Scharf / Pikant','Spicy',deText("de.4993cab68a71"),'Good to spot before ordering!'],
- ['s_st1','station','でぐち','deguchi','Ausgang','Exit',deText("de.00b49c830d25"),'Usually yellow signs with exit numbers.'],
- ['s_st2','station','いりぐち','iriguchi','Eingang','Entrance',deText("de.06a1cd32ebdb"),'Main entrance to a station or shop.'],
- ['s_st3','station','のりかえ','norikae','Umsteigen','Transfer',deText("de.ac6f5fa968d9"),'Points toward connecting train lines.'],
- ['s_st4','station','きっぷ','kippu','Fahrkarte','Ticket',deText("de.1726f618c834"),'Used at ticket machines (きっぷうりば).'],
- ['s_st5','station','かいさつ','kaisatsu','Fahrkartensperre','Ticket gate','Hier tippt man die IC-Karte (Suica/Pasmo) an.','Where you tap your IC card (Suica/Pasmo).'],
- ['s_st6','station','エレベーター','erebeetaa','Aufzug','Elevator',deText("de.94afc955887d"),'Handy with luggage or strollers.'],
- ['s_st7','station','トイレ','toire','Toilette','Restroom','Standard-Katakana an jedem Bahnhof.','Standard Katakana in every station.'],
- ['s_st8','station','コインロッカー','koin rokkaa',deText("de.dd7273715cb9"),'Coin locker',deText("de.7e1141938b29"),'Luggage storage inside the station.'],
- ['s_st9','station','ちかてつ','chikatetsu','U-Bahn','Subway',deText("de.4a365f57e86a"),'Fastest transit option in big cities.'],
- ['s_sh1','shop','セール','seeru','Sale / Ausverkauf','Sale',deText("de.2e7e060c7516"),'Often shown in red inside shop windows.'],
- ['s_sh2','shop','コンビニ','konbini','Convenience Store','Convenience store',deText("de.7b13b1eb4a26"),'Short for コンビニエンスストア.'],
- ['s_sh3','shop','レジ','reji','Kasse','Register / Checkout',deText("de.d11dcbf1eaf4"),'From English "register".'],
- ['s_sh4','shop','カード','kaado','Kartenzahlung / Karte','Card',deText("de.781c4defc15c"),'For credit or IC cards.'],
- ['s_sh5','shop','ふくろ','fukuro',deText("de.d6348c30331f"),'Bag',deText("de.a0365d44c7a4"),'Cashiers often ask "fukuro wa irimasu ka?".'],
- ['s_sh6','shop','おす','osu',deText("de.93e7fd1af822"),'Push (door)',deText("de.503f964f74e7"),'Opposite of ひく (Pull).'],
- ['s_sh7','shop','ひく','hiku',deText("de.99939ce199f7"),'Pull (door)',deText("de.24316486feb2"),'Opposite of おす (Push).'],
- ['s_sh8','shop','えいぎょうちゅう','eigyouchuu',deText("de.49ec6d971057"),'Open',deText("de.cb6177cc44af"),'Displayed outside while the shop is open.'],
- ['s_sh9','shop','じゅんびちゅう','junbichuu','In Vorbereitung / Geschlossen','Preparing / Closed',deText("de.23acf9b7410a"),'Often posted between lunch and dinner hours.']
+ ['s_v1','vending','つめた〜い','tsumetai',deText("de.19663a9e20c3"),deText("de.c47341607db5")],
+ ['s_v2','vending','あったか〜い','attakai',deText("de.90e044d09d42"),deText("de.d9d6dffcc7d3")],
+ ['s_v3','vending','うりきれ','urikire','Ausverkauft',deText("de.8fe781c91de4")],
+ ['s_v4','vending','おつり','otsuri','Wechselgeld',deText("de.80ed138425d0")],
+ ['s_v5','vending','コーヒー','koohii','Kaffee',deText("de.72558f7b90ed")],
+ ['s_v6','vending','おちゃ','ocha',deText("de.f572454313ab"),'Meist zuckerfrei (むとう).'],
+ ['s_v7','vending','コーラ','koora','Cola','Englisches Lehnwort in Katakana.'],
+ ['s_v8','vending','おみず','omizu',deText("de.f9d96ea6c488"),deText("de.d5a19fcb9078")],
+ ['s_v9','vending','サイダー','saidaa','Limonade / Sprudel',deText("de.3241bb8f8b07")],
+ ['s_m1','menu','ラーメン','raamen','Ramen (Nudelsuppe)',deText("de.716d4eaebed8")],
+ ['s_m2','menu','うどん','udon','Udon (dicke Weizennudeln)',deText("de.66952414feaf")],
+ ['s_m3','menu','ぎょうざ','gyouza','Gyoza (Teigtaschen)',deText("de.deccf3c9e5c7")],
+ ['s_m4','menu','チャーハン','chaahan','Gebratener Reis',deText("de.1e34d07ed2e4")],
+ ['s_m5','menu','カレーライス','karee raisu',deText("de.24d2ea47fbef"),'Beliebtes mildes japanisches Alltagsgericht.'],
+ ['s_m6','menu','ていしょく','teishoku',deText("de.79031dbe4625"),'Hauptgericht + Reis + Misosuppe + Beilagen.'],
+ ['s_m7','menu','おかいけい','okaikei','Rechnung / Bezahlen',deText("de.7cd417ffdb78")],
+ ['s_m8','menu','おすすめ','osusume','Empfehlung des Hauses',deText("de.5cf4293ddf53")],
+ ['s_m9','menu','からい','karai','Scharf / Pikant',deText("de.4993cab68a71")],
+ ['s_st1','station','でぐち','deguchi','Ausgang',deText("de.00b49c830d25")],
+ ['s_st2','station','いりぐち','iriguchi','Eingang',deText("de.06a1cd32ebdb")],
+ ['s_st3','station','のりかえ','norikae','Umsteigen',deText("de.ac6f5fa968d9")],
+ ['s_st4','station','きっぷ','kippu','Fahrkarte',deText("de.1726f618c834")],
+ ['s_st5','station','かいさつ','kaisatsu','Fahrkartensperre','Hier tippt man die IC-Karte (Suica/Pasmo) an.'],
+ ['s_st6','station','エレベーター','erebeetaa','Aufzug',deText("de.94afc955887d")],
+ ['s_st7','station','トイレ','toire','Toilette','Standard-Katakana an jedem Bahnhof.'],
+ ['s_st8','station','コインロッカー','koin rokkaa',deText("de.dd7273715cb9"),deText("de.7e1141938b29")],
+ ['s_st9','station','ちかてつ','chikatetsu','U-Bahn',deText("de.4a365f57e86a")],
+ ['s_sh1','shop','セール','seeru','Sale / Ausverkauf',deText("de.2e7e060c7516")],
+ ['s_sh2','shop','コンビニ','konbini','Convenience Store',deText("de.7b13b1eb4a26")],
+ ['s_sh3','shop','レジ','reji','Kasse',deText("de.d11dcbf1eaf4")],
+ ['s_sh4','shop','カード','kaado','Kartenzahlung / Karte',deText("de.781c4defc15c")],
+ ['s_sh5','shop','ふくろ','fukuro',deText("de.d6348c30331f"),deText("de.a0365d44c7a4")],
+ ['s_sh6','shop','おす','osu',deText("de.93e7fd1af822"),deText("de.503f964f74e7")],
+ ['s_sh7','shop','ひく','hiku',deText("de.99939ce199f7"),deText("de.24316486feb2")],
+ ['s_sh8','shop','えいぎょうちゅう','eigyouchuu',deText("de.49ec6d971057"),deText("de.cb6177cc44af")],
+ ['s_sh9','shop','じゅんびちゅう','junbichuu','In Vorbereitung / Geschlossen',deText("de.23acf9b7410a")]
 ];
 let signFilter='all',signVert=false,signState=null;
 function pickNextSign(){
@@ -3621,13 +3307,13 @@ function pickNextSign(){
  const undone=pool.filter(s=>!(state.signsDone||{})[s[0]]);
  const src=undone.length?undone:pool;
  const cur=src[Math.floor(Math.random()*src.length)]||JP_SIGNS[0];
- const mean=s=>isEn()?s[5]:s[4];
+ const mean=s=>{const m=window.NIHONGO_EN_SIGNS&&window.NIHONGO_EN_SIGNS[s[0]];return isEn()&&m?m[0]:s[4]};
  const distractors=rand(JP_SIGNS.filter(s=>s[0]!==cur[0])).slice(0,3).map(mean);
  return{cur,options:rand([mean(cur),...distractors]),selected:null};
 }
 function renderSigns(){
  if(!signState)signState=pickNextSign();
- const s=signState,cur=s.cur,mean=x=>isEn()?x[5]:x[4],tip=isEn()?cur[7]:cur[6];
+ const s=signState,cur=s.cur,mean=x=>{const m=window.NIHONGO_EN_SIGNS&&window.NIHONGO_EN_SIGNS[x[0]];return isEn()&&m?m[0]:x[4]},tip=(isEn()&&window.NIHONGO_EN_SIGNS&&window.NIHONGO_EN_SIGNS[cur[0]])?window.NIHONGO_EN_SIGNS[cur[0]][1]:cur[5];
  const cats=[['all',tr("ui.2ba206ff3be0")],['menu',tr("ui.a6cc92d718ee")],['vending',tr("ui.fc2d3dd218bc")],['station',tr("ui.32607c149954")],['shop',tr("ui.c659d170247d")]];
  const catLbl={vending:tr("ui.fc2d3dd218bc"),menu:tr("ui.824b71c1cf94"),station:tr("ui.32607c149954"),shop:tr("ui.c659d170247d")};
  const doneCount=Object.keys(state.signsDone||{}).filter(k=>state.signsDone[k]).length;
@@ -3864,7 +3550,7 @@ const _FLICK_DIR_ARROW=['●','←','↑','→','↓'];
 let flickState=null;
 function _pickFlickWord(){
  const pool=kanaWordPool('',false).filter(w=>/^[ぁ-んー]{2,5}$/.test(w.jp));
- const fallback=[{jp:'ねこ',de:'Katze',rom:'neko'},{jp:'いぬ',de:'Hund',rom:'inu'},{jp:'みず',de:deText("de.f9d96ea6c488"),rom:'mizu'},{jp:'りんご',de:'Apfel',rom:'ringo'},{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'}];
+ const fallback=[{jp:'ねこ',de:tr("ui.fallback.cat"),rom:'neko'},{jp:'いぬ',de:tr("ui.fallback.dog"),rom:'inu'},{jp:'みず',de:tr("ui.fallback.water"),rom:'mizu'},{jp:'りんご',de:tr("ui.fallback.apple"),rom:'ringo'},{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'}];
  const src=pool.length?pool:fallback;
  return src[Math.floor(Math.random()*src.length)];
 }
@@ -4154,23 +3840,26 @@ function renderSpeechCheck(){
  if(sc.idx>=list.length)sc.idx=0;
  const cur=list[sc.idx];
  const hasSR=!!localSpeechRecognizer();
- view.innerHTML=`${subBackBtn('practice')}${subModeBar([['shadowing',tr("ui.3fa0e98389bb")],['speechCheck',tr("ui.7c0ae6e209ab")]],'speechCheck')}<section class="card hero"><span class="pill">🎤 ${esc(levelWithJlpt(cur.level))}</span><h2 style="margin-top:10px">${tr("ui.46b646d2710b")}</h2><p class="muted">${tr("ui.c654ddb83710")}</p></section><section class="card"><div class="feedback" style="text-align:center"><b style="font-size:19px">${esc(isEn()?cur.en:cur.de)}</b><br><small class="muted">${esc(cur.jp.length)} ${tr("ui.d046e72d301f")}</small></div><div class="row" style="gap:8px;margin:8px 0"><button id="scMicBtn" type="button" class="btn" style="flex:1"${hasSR?'':' disabled'}>${sc.listening?tr("ui.cd28b36c8e3a"):tr("ui.4fb87e18f08d")}</button><button id="scSpeakModel" type="button" class="btn secondary">🔊 ${tr("ui.fa3b72f33063")}</button></div>${hasSR?'':`<p class="muted" style="font-size:12.5px">${tr("ui.9201a6d1a786")}</p>`}${sc.err?`<p class="muted" style="font-size:12.5px;color:#b91c1c">${esc(sc.err)}</p>`:''}<div class="row" style="gap:6px;margin-top:8px"><input id="scManualIn" type="text" lang="ja" value="${esc(sc.heard)}" placeholder="${tr("ui.33bea5db62f8")}" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:14px"><button id="scCheckBtn" type="button" class="btn secondary">${tr("ui.5351e06f18cb")}</button></div>${sc.diff?`<div id="scDiff" class="feedback" style="margin-top:10px"><b>${tr("ui.ba7c85ace788")}: ${sc.diff.pct} %</b><div class="sc-diff" lang="ja">${sc.diff.html}</div><small class="muted">${tr("ui.5a7ba07d41b3")} <span lang="ja">${esc(sc.heard||'—')}</span></small></div>`:''}<div style="margin-top:10px"><button id="scNextBtn" type="button" class="btn secondary wide">${tr("ui.52ca8b207601")}</button></div></section>`;
- bindSubModeBar(()=>{speechCheckState=null});
- view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{speechCheckState=null;tab=b.dataset.hubBack;render()});
+ view.innerHTML=`${subBackBtn('practice')}${subModeBar([['shadowing',tr("ui.3fa0e98389bb")],['speechCheck',tr("ui.7c0ae6e209ab")]],'speechCheck')}<section class="card hero"><span class="pill">🎤 ${esc(levelWithJlpt(cur.level))}</span><h2 style="margin-top:10px">${tr("ui.46b646d2710b")}</h2><p class="muted">${tr("ui.c654ddb83710")}</p></section><section class="card"><div class="feedback" style="text-align:center"><b style="font-size:19px">${esc(isEn()?cur.en:cur.de)}</b><br><small class="muted">${esc(cur.jp.length)} ${tr("ui.d046e72d301f")}</small></div><div class="row" style="gap:8px;margin:8px 0"><button id="scMicBtn" type="button" class="btn" style="flex:1"${hasSR?'':' disabled'}>${sc.listening?tr("ui.cd28b36c8e3a"):tr("ui.4fb87e18f08d")}</button><button id="scSpeakModel" type="button" class="btn secondary">🔊 ${tr("ui.fa3b72f33063")}</button></div>${hasSR?'':`<p class="muted" style="font-size:12.5px">${tr("ui.9201a6d1a786")}</p>`}${sc.err?`<p class="muted" style="font-size:12.5px;color:var(--err-text,#b91c1c)">${esc(sc.err)}</p>`:''}<div class="row" style="gap:6px;margin-top:8px"><input id="scManualIn" type="text" lang="ja" value="${esc(sc.heard)}" placeholder="${tr("ui.33bea5db62f8")}" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:16px"><button id="scCheckBtn" type="button" class="btn secondary">${tr("ui.5351e06f18cb")}</button></div>${sc.diff?`<div id="scDiff" class="feedback" style="margin-top:10px"><b>${tr("ui.ba7c85ace788")}: ${sc.diff.pct} %</b><div class="sc-diff" lang="ja">${sc.diff.html}</div><small class="muted">${tr("ui.5a7ba07d41b3")} <span lang="ja">${esc(sc.heard||'—')}</span></small></div>`:''}<div style="margin-top:10px"><button id="scNextBtn" type="button" class="btn secondary wide">${tr("ui.52ca8b207601")}</button></div></section>`;
+ bindSubModeBar(()=>{stopMic();speechCheckState=null});
+ view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopMic();speechCheckState=null;tab=b.dataset.hubBack;render()});
  $('#scSpeakModel').onclick=()=>speakJapanese(cur.jp);
- $('#scNextBtn').onclick=()=>{sc.idx=(sc.idx+1)%list.length;sc.heard='';sc.diff=null;sc.err='';sc.awarded=false;renderSpeechCheck()};
+ $('#scNextBtn').onclick=()=>{stopMic();sc.idx=(sc.idx+1)%list.length;sc.heard='';sc.diff=null;sc.err='';sc.listening=false;sc.awarded=false;renderSpeechCheck()};
  const runCheck=txt=>{sc.heard=txt;sc.diff=_computeJaDiff(cur.jp,txt);if(sc.diff.pct>=70){if(!sc.awarded){sc.awarded=true;state.xp+=10;recordActivity('answers',1,10);streak();save()}playFeedback(true)}else{playFeedback(false)}renderSpeechCheck()};
  $('#scCheckBtn').onclick=()=>runCheck($('#scManualIn').value);
  if($('#scMicBtn')&&hasSR)$('#scMicBtn').onclick=()=>{
+  if(sc.listening){stopMic();sc.listening=false;renderSpeechCheck();return}
   try{
+   stopMic();
    const rec=localSpeechRecognizer();
    if(!rec){sc.listening=false;sc.err=tr("ui.security.localSpeechUnavailable");renderSpeechCheck();return}
    rec.interimResults=false;rec.maxAlternatives=1;
+   activeRec=rec;
    sc.listening=true;sc.err='';renderSpeechCheck();
-   rec.onresult=e=>{sc.listening=false;runCheck((e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'')};
-   rec.onerror=e=>{sc.listening=false;sc.err=tr("ui.b7956a4c6077")+(e.error||'error');renderSpeechCheck()};
-   rec.onend=()=>{if(sc.listening){sc.listening=false;renderSpeechCheck()}};
+   rec.onresult=e=>{if(activeRec!==rec)return;activeRec=null;sc.listening=false;if(tab!=='speechCheck'||speechCheckState!==sc)return;runCheck((e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'')};
+   rec.onerror=e=>{if(activeRec!==rec)return;activeRec=null;sc.listening=false;if(tab!=='speechCheck'||speechCheckState!==sc)return;sc.err=tr("ui.b7956a4c6077")+(e.error||'error');renderSpeechCheck()};
+   rec.onend=()=>{if(activeRec!==rec)return;activeRec=null;if(sc.listening){sc.listening=false;if(tab==='speechCheck'&&speechCheckState===sc)renderSpeechCheck()}};
    rec.start();
-  }catch(err){sc.listening=false;sc.err=String(err.message||err);renderSpeechCheck()}
+  }catch(err){activeRec=null;sc.listening=false;sc.err=String(err.message||err);renderSpeechCheck()}
  };
 }
