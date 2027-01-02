@@ -886,6 +886,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     const ir = input.getBoundingClientRect(), br = button.getBoundingClientRect();
                     return {
                         inputWidth: ir.width,
+                        inputHeight: ir.height,
+                        buttonHeight: br.height,
                         buttonWidth: br.width,
                         overlap: ir.right > br.left + 1,
                         overflow: document.documentElement.scrollWidth - innerWidth
@@ -893,7 +895,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 }""",
                 [input_id, button_id],
             )
-            if toolbar["inputWidth"] < 190 or toolbar["overlap"] or toolbar["overflow"] > 1:
+            if toolbar["inputWidth"] < 190 or toolbar["inputHeight"] < 44 or toolbar["buttonHeight"] < 44 or toolbar["overlap"] or toolbar["overflow"] > 1:
                 toolbar_issues.append(f"{hub_name}:{toolbar}")
         check(
             "Filter-Toolbar bleibt bei 390 px breit, getrennt und ohne Overflow",

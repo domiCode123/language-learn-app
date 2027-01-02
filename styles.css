@@ -319,7 +319,8 @@ header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mix-sum-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);font-size:14px}
 /* Praxis-Hub Grouping, Favorites & Recent */
 .prac-toolbar{display:flex;gap:8px;align-items:center}
-.prac-toolbar .cat-search{min-width:0}
+.prac-toolbar .cat-search{min-width:0;min-height:44px}
+.prac-toolbar>.btn{min-height:44px}
 .home-holiday-banner{padding:12px 14px;border:1.5px solid var(--accent)}
 .home-holiday-banner p{font-size:13px;line-height:1.45;margin:6px 0 0}
 .prac-quick{padding:12px 14px}
