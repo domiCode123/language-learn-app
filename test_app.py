@@ -5680,6 +5680,124 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 not matrix_failures,
                 f"devices={len(device_matrix)}, failures={matrix_failures[:6]}" if matrix_failures else f"OK ({len(device_matrix)} viewports)",
             )
+
+            # === P0-Regressionstests: Issues #71, #72, #73 ===
+            p0_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                pp0 = p0_ctx.new_page()
+                pp0.set_default_timeout(15000)
+                pp0.goto(url, wait_until="networkidle")
+                pp0.wait_for_selector("#view .hero")
+
+                # Issue #71: Neon-Theme im Light-Mode (.stat & .pill >= WCAG AA)
+                neon_light_contrast = pp0.evaluate("""() => {
+                    const prevTheme = state.colorTheme, prevDark = state.dark, prevNeon = state.neonUnlocked;
+                    state.neonUnlocked = true; state.colorTheme = 'neon'; state.dark = false; render();
+                    const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1;
+                    const ctx = cv.getContext('2d', { willReadFrequently: true });
+                    const toRgba = c => { ctx.clearRect(0,0,1,1); ctx.fillStyle='rgba(0,0,0,0)'; ctx.fillStyle=c; ctx.fillRect(0,0,1,1); const d=ctx.getImageData(0,0,1,1).data; return [d[0],d[1],d[2],d[3]/255]; };
+                    const blend = (f, b) => [Math.round(f[0]*f[3]+b[0]*(1-f[3])), Math.round(f[1]*f[3]+b[1]*(1-f[3])), Math.round(f[2]*f[3]+b[2]*(1-f[3])), 1];
+                    const effBg = el => { const st=[]; for(let c=el;c&&c!==document.documentElement;c=c.parentElement) st.push(toRgba(getComputedStyle(c).backgroundColor)); let acc=[255,255,255,1]; for(let i=st.length-1;i>=0;i--) if(st[i][3]>0) acc=blend(st[i],acc); return acc; };
+                    const lum = ([r,g,b]) => { const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
+                    const ratio = (a,b) => (Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05);
+                    const fails = [];
+                    for (const el of document.querySelectorAll('#homeLevelPill, .pill, .stat strong, .stat small')) {
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || !el.textContent.trim()) continue;
+                        const bg = effBg(el), fg = blend(toRgba(cs.color), bg), cr = ratio(fg, bg);
+                        const fs = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700;
+                        const min = (fs >= 24 || (fs >= 18.66 && bold)) ? 3.0 : 4.5;
+                        if (cr < min) fails.push(`${el.id||el.className}:${cr.toFixed(2)}`);
+                    }
+                    state.colorTheme = prevTheme; state.dark = prevDark; state.neonUnlocked = prevNeon; render();
+                    return fails;
+                }""")
+                check(
+                    "Issue #71: Neon-Theme im Light-Mode lesbar (.stat & .pill erfuellen WCAG AA)",
+                    not neon_light_contrast,
+                    str(neon_light_contrast) if neon_light_contrast else "OK (alle >= WCAG AA)",
+                )
+
+                # Issue #72: Offline-Badge ueberlappt auf 320-430 px weder Header-Buttons noch Brand oder Inhalt
+                offline_overlap_72 = []
+                for vw, vh in [(320, 1024), (375, 667), (390, 844), (412, 915), (430, 932)]:
+                    pp0.set_viewport_size({"width": vw, "height": vh})
+                    for lcode in ("de", "en"):
+                        hits = pp0.evaluate(f"""() => {{
+                            state.uiLang = '{lcode}'; syncStaticChromeLang(); tab = 'home'; render();
+                            const pill = document.querySelector('#netStatus');
+                            pill.classList.add('offline');
+                            pill.textContent = 'Offline';
+                            const pr = pill.getBoundingClientRect();
+                            const bad = [];
+                            if (getComputedStyle(pill).display === 'none' || pr.width <= 0 || pr.height <= 0) bad.push('hidden');
+                            if (pr.left < 0 || pr.right > window.innerWidth + 1) bad.push('clipped');
+                            const overlaps = r => !(pr.right <= r.left + 1 || pr.left >= r.right - 1 || pr.bottom <= r.top + 1 || pr.top >= r.bottom - 1);
+                            const brand = document.querySelector('header .brand');
+                            if (brand && overlaps(brand.getBoundingClientRect())) bad.push('brand');
+                            for (const b of document.querySelectorAll('header .actions button')) {{
+                                if (overlaps(b.getBoundingClientRect())) bad.push(b.id || 'btn');
+                            }}
+                            const firstCard = document.querySelector('#view > *');
+                            if (firstCard && overlaps(firstCard.getBoundingClientRect())) bad.push('firstCard');
+                            pill.classList.remove('offline'); updateNetStatus();
+                            return bad;
+                        }}""")
+                        if hits:
+                            offline_overlap_72.append(f"{vw}px/{lcode}:{hits}")
+                pp0.set_viewport_size({"width": 390, "height": 844})
+                pp0.evaluate("() => { state.uiLang = 'de'; syncStaticChromeLang(); render(); }")
+                check(
+                    "Issue #72: Offline-Badge bei 320–430 px (DE/EN) ohne Overlap mit Brand, Header-Buttons & Inhalt",
+                    not offline_overlap_72,
+                    str(offline_overlap_72) if offline_overlap_72 else "OK (0 Overlaps)",
+                )
+
+                # Issue #73: Globale Space/Enter-Shortcuts kapern keine fokussierten Buttons/Summary-Elemente
+                shortcut_73 = pp0.evaluate("""() => {
+                    session = { pairs: [{ unit: units[2], index: 0 }, { unit: units[2], index: 1 }], pos: 0, score: 0, selected: null, review: true, mode: 'normal' };
+                    quiz();
+                    const quit = document.querySelector('#quit');
+                    const speak = document.querySelector('#speak');
+                    let speakCalls = 0;
+                    if (speak) speak.addEventListener('click', () => { speakCalls++; });
+                    quit.focus();
+                    const evSpaceBtn = new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evSpaceBtn);
+                    const spaceBlockedOnBtn = !evSpaceBtn.defaultPrevented && speakCalls === 0;
+
+                    // Wenn Fokus auf #view/body liegt, funktioniert Space weiterhin
+                    quit.blur();
+                    const evSpaceBody = new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evSpaceBody);
+                    const spaceWorksOnBody = evSpaceBody.defaultPrevented && speakCalls === 1;
+
+                    // Antwort waehlen damit #next erscheint, dann #quit fokussieren und Enter pruefen
+                    const ans = document.querySelector('#view .answer');
+                    if (ans) ans.click();
+                    const posBefore = session ? session.pos : -1;
+                    const quit2 = document.querySelector('#quit');
+                    if (quit2) quit2.focus();
+                    const evEnterBtn = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evEnterBtn);
+                    const enterNotHijacked = !evEnterBtn.defaultPrevented && session && session.pos === posBefore;
+
+                    // Wenn Fokus auf #view/body liegt, funktioniert Enter weiterhin
+                    if (quit2) quit2.blur();
+                    const evEnterBody = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evEnterBody);
+                    const enterWorksOnBody = evEnterBody.defaultPrevented && session && session.pos === posBefore + 1;
+
+                    session = null; tab = 'home'; render();
+                    return { spaceBlockedOnBtn, spaceWorksOnBody, enterNotHijacked, enterWorksOnBody };
+                }""")
+                check(
+                    "Issue #73: Globale Space/Enter-Shortcuts kapern keine fokussierten Buttons",
+                    all(shortcut_73.values()),
+                    str(shortcut_73),
+                )
+            finally:
+                p0_ctx.close()
         finally:
             tm_ctx.close()
 
