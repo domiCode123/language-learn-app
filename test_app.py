@@ -5488,6 +5488,174 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 )
             finally:
                 i35_ctx.close()
+
+            # === Issue #36: DE/EN Voll-Klick-Matrix & 7-Geraete-Viewport-Matrix (inkl. Element-/Modal-Overflow) ===
+            from check_i18n import is_german as _is_german_i36
+
+            def _check_elem_overflow(pg) -> list[str]:
+                return pg.evaluate(
+                    """() => {
+                        const vw = window.innerWidth, bad = [];
+                        const els = document.querySelectorAll('#view .card, #view button, #view input, #view select, .tut-card, .tut-dots, .scb-board, .su-grid, header');
+                        for (const el of els) {
+                            const s = getComputedStyle(el);
+                            if (s.display === 'none' || s.visibility === 'hidden') continue;
+                            const r = el.getBoundingClientRect();
+                            if (r.width === 0 || r.height === 0) continue;
+                            if (r.right > vw + 2) {
+                                bad.push(`${el.tagName.toLowerCase()}#${el.id || (el.className || '').toString().split(' ')[0] || '?'}:right=${Math.round(r.right)}>${vw}`);
+                            }
+                            if (bad.length >= 5) break;
+                        }
+                        return bad;
+                    }"""
+                )
+
+            i36_console: list[str] = []
+            i36_pageerr: list[str] = []
+            i36_route_failures: list[str] = []
+            i36_visited = 0
+            for lang_tag in ("de", "en"):
+                i36_ctx = tm_ctx.new_context(viewport={"width": 430, "height": 932})
+                try:
+                    p36 = i36_ctx.new_page()
+                    p36.set_default_timeout(15000)
+                    p36.on("dialog", lambda d: d.accept())
+                    p36.on("console", lambda m: i36_console.append(m.text) if m.type == "error" else None)
+                    p36.on("pageerror", lambda e: i36_pageerr.append(str(e)))
+                    p36.goto(url, wait_until="networkidle")
+                    p36.wait_for_selector("#view .hero")
+
+                    def _audit_route(lt: str, route_name: str):
+                        nonlocal i36_visited
+                        i36_visited += 1
+                        ov = p36.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                        if ov > 1:
+                            i36_route_failures.append(f"{lt}:{route_name}:doc-overflow={ov}px")
+                        eov = _check_elem_overflow(p36)
+                        if eov:
+                            i36_route_failures.append(f"{lt}:{route_name}:elem-overflow={eov[:2]}")
+                        if lt == "en":
+                            texts = p36.evaluate(
+                                """() => {
+                                    const out = [];
+                                    const walk = document.createTreeWalker(document.querySelector('#view') || document.body, NodeFilter.SHOW_TEXT);
+                                    for (let n; (n = walk.nextNode()); ) {
+                                        if (!n.parentElement || n.parentElement.closest('script,style,[lang="ja"]')) continue;
+                                        const t = n.textContent.trim();
+                                        if (t) out.push(t);
+                                    }
+                                    return out;
+                                }"""
+                            )
+                            for t in texts:
+                                if "undefined" in t.lower():
+                                    i36_route_failures.append(f"en:{route_name}:undefined={t[:50]!r}")
+                                    break
+                                if _is_german_i36(t):
+                                    i36_route_failures.append(f"en:{route_name}:de-leak={t[:50]!r}")
+                                    break
+
+                    if lang_tag == "en":
+                        p36.click("#langToggle")
+                        p36.wait_for_timeout(80)
+                    for main_tab in ("home", "learn", "practice", "review", "more"):
+                        p36.click(f'nav.nav button[data-tab="{main_tab}"]')
+                        _audit_route(lang_tag, f"tab:{main_tab}")
+                    # Alle Praxis-Tools per echtem UI-Klick besuchen
+                    p36.click('nav.nav button[data-tab="practice"]')
+                    prac_ids = p36.evaluate("() => [...document.querySelectorAll('#practiceGroupsWrap [data-go-tab]')].map(b => b.dataset.goTab)")
+                    for tid in prac_ids:
+                        p36.click('nav.nav button[data-tab="practice"]')
+                        p36.locator(f'#practiceGroupsWrap [data-go-tab="{tid}"]').first.click()
+                        p36.wait_for_timeout(40)
+                        _audit_route(lang_tag, f"practice:{tid}")
+                    # Alle Mehr-Tools per echtem UI-Klick besuchen
+                    p36.click('nav.nav button[data-tab="more"]')
+                    more_ids = p36.evaluate("() => [...document.querySelectorAll('#view [data-go-tab]')].map(b => b.dataset.goTab)")
+                    for tid in more_ids:
+                        p36.click('nav.nav button[data-tab="more"]')
+                        p36.locator(f'#view [data-go-tab="{tid}"]').first.click()
+                        p36.wait_for_timeout(40)
+                        _audit_route(lang_tag, f"more:{tid}")
+                    # Modals (Globale Suche & Tutorial) per Klick oeffnen & pruefen
+                    p36.click('nav.nav button[data-tab="home"]')
+                    p36.click("#openSearch")
+                    p36.wait_for_selector("#globalSearchModal")
+                    _audit_route(lang_tag, "modal:search")
+                    p36.click("#gsClose")
+                    p36.click("#openTutorial")
+                    p36.wait_for_selector("#tutorialModal")
+                    _audit_route(lang_tag, "modal:tutorial")
+                    p36.click("#tutClose")
+                finally:
+                    i36_ctx.close()
+            check(
+                "Issue #36a: Vollstaendige DE/EN UI-Klick-Matrix (Tabs, Hubs, Tools, Modals)",
+                i36_visited >= 60 and not i36_route_failures and not i36_console and not i36_pageerr,
+                f"visited={i36_visited}, failures={i36_route_failures[:6]}, console={len(i36_console)}, pageerr={len(i36_pageerr)}",
+            )
+
+            # 7-Geraete-Viewport-Matrix: iPhone SE, iPhone 16, Pixel 10, iPad Portrait/Landscape, Desktop 1440/1920
+            device_matrix = [
+                ("iPhone-SE", 375, 667),
+                ("iPhone-16", 393, 852),
+                ("Pixel-10", 412, 915),
+                ("iPad-Portrait", 768, 1024),
+                ("iPad-Landscape", 1024, 768),
+                ("Desktop-1440", 1440, 900),
+                ("Desktop-1920", 1920, 1080),
+            ]
+            matrix_failures: list[str] = []
+            for dev_name, vw, vh in device_matrix:
+                d_ctx = tm_ctx.new_context(viewport={"width": vw, "height": vh})
+                d_err: list[str] = []
+                try:
+                    dp = d_ctx.new_page()
+                    dp.set_default_timeout(15000)
+                    dp.on("dialog", lambda d: d.accept())
+                    dp.on("console", lambda m: d_err.append(m.text) if m.type == "error" else None)
+                    dp.on("pageerror", lambda e: d_err.append(str(e)))
+                    dp.goto(url, wait_until="networkidle")
+                    dp.wait_for_selector("#view .hero")
+                    for mtab in ("home", "learn", "practice", "review", "more"):
+                        dp.click(f'nav.nav button[data-tab="{mtab}"]')
+                        ov = dp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                        if ov > 1:
+                            matrix_failures.append(f"{dev_name}:{mtab}:doc-ov={ov}px")
+                        eov = _check_elem_overflow(dp)
+                        if eov:
+                            matrix_failures.append(f"{dev_name}:{mtab}:elem-ov={eov[:2]}")
+                    if vw >= 768 and not dp.locator("#netStatus").is_visible():
+                        matrix_failures.append(f"{dev_name}:netStatus-hidden")
+                    # Kritische Mini-Games (Scrabble & Suchsel) + Tutorial-Modal auf jedem Viewport
+                    dp.click('nav.nav button[data-tab="practice"]')
+                    dp.click('#practiceGroupsWrap [data-go-tab="games"]')
+                    for gid in ("#goScrabble", "#goSuchsel"):
+                        dp.wait_for_selector(gid)
+                        dp.click(gid)
+                        ov = dp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                        if ov > 1:
+                            matrix_failures.append(f"{dev_name}:{gid}:doc-ov={ov}px")
+                        eov = _check_elem_overflow(dp)
+                        if eov:
+                            matrix_failures.append(f"{dev_name}:{gid}:elem-ov={eov[:2]}")
+                        dp.click("#gameBackHub")
+                    dp.click("#openTutorial")
+                    dp.wait_for_selector("#tutorialModal")
+                    tov = _check_elem_overflow(dp)
+                    if tov:
+                        matrix_failures.append(f"{dev_name}:tutorial:elem-ov={tov[:2]}")
+                    dp.click("#tutClose")
+                    if d_err:
+                        matrix_failures.append(f"{dev_name}:errors={d_err[:2]}")
+                finally:
+                    d_ctx.close()
+            check(
+                "Issue #36b: 7-Geraete-Viewport-Matrix (375..1920px, Tabs, Spiele, Modals, Element-Overflow)",
+                not matrix_failures,
+                f"devices={len(device_matrix)}, failures={matrix_failures[:6]}" if matrix_failures else f"OK ({len(device_matrix)} viewports)",
+            )
         finally:
             tm_ctx.close()
 
