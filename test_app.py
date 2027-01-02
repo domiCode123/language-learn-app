@@ -4527,29 +4527,32 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 f"lt={lt_ok}, mt={mt_ok}, mf={mf_ok}, pEn={p_en_ok}, shEn={sh_en_ok}, overflow={st35_sw}px",
             )
 
-            # Stufe 36: bestStreak, abgelaufene Streak beim Start, Streak-Schutz & EN-Beispielsaetze
+            # Stufe 36: bestStreak, abgelaufene Streak beim Start, Streak-Schutz (Eisbloecke) & EN-Beispielsaetze
             st36 = tp.evaluate("""() => {
                 const daysAgo = (n) => {
                     const d = new Date();
                     d.setDate(d.getDate() - n);
                     return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
                 };
-                // 1) Abgelaufene Streak (vor 3 Tagen) -> activeStreak() === 0
+                // 1) Abgelaufene Streak (vor 3 Tagen, selbst mit Eisblock) -> activeStreak() === 0
                 state.streak = 7;
                 state.bestStreak = 0;
                 state.lastDay = daysAgo(3);
-                state.streakFreezeWeek = '';
+                state.streakFreezes = 1;
                 const expiredVal = activeStreak();
-                // 2) Vor 2 Tagen mit ungenutztem Streak-Schutz -> bleibt aktiv
+                // 2) Vor 2 Tagen mit 1 Eisblock -> bleibt aktiv; mit 0 Eisbloecken -> 0
                 state.lastDay = daysAgo(2);
                 const freezeVal = activeStreak();
-                // 3) Import sichert bestStreak
-                applyImportedData({ ...state, streak: 4, bestStreak: 12, lastDay: daysAgo(0) });
+                state.streakFreezes = 0;
+                const noFreezeVal = activeStreak();
+                // 3) Import sichert bestStreak & streakFreezes
+                applyImportedData({ ...state, streak: 4, bestStreak: 12, streakFreezes: 2, lastDay: daysAgo(0) });
                 const impBest = state.bestStreak;
-                // 4) Transfer-Code enthaelt bestStreak (bs)
+                const impFreeze = state.streakFreezes;
+                // 4) Transfer-Code enthaelt bestStreak (bs), streak (sk) & streakFreezes (sf)
                 const code = encodeTransferPayload('full');
                 const decoded = decodeTransferPayload(code);
-                const trOk = decoded.bs === 12 && decoded.sk === 4;
+                const trOk = decoded.bs === 12 && decoded.sk === 4 && decoded.sf === 2;
                 // 5) EN-Beispielsatz
                 const prevLang = state.uiLang;
                 state.uiLang = 'de';
@@ -4558,7 +4561,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 const exEn = getExample('words:ねこ');
                 state.uiLang = prevLang;
                 const exOk = !!(exDe && exDe[1].includes('Katze') && exEn && exEn[1] === 'There is a cat.');
-                return { expiredVal, freezeVal, impBest, trOk, exOk };
+                return { expiredVal, freezeVal, noFreezeVal, impBest, impFreeze, trOk, exOk };
             }""")
             tp.click('nav.nav button[data-tab="review"]')
             tp.click('button[data-review-tab="stats"]')
@@ -4578,7 +4581,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             mig_ok = mig["streak"] == 0 and mig["bestStreak"] == 9 and "0 🔥" in mig["hero"]
             check(
                 "Stufe 36: bestStreak, abgelaufene Streak (Migration+Reset), Freeze & EN-Beispielsaetze",
-                st36["expiredVal"] == 0 and st36["freezeVal"] == 7 and st36["impBest"] == 12
+                st36["expiredVal"] == 0 and st36["freezeVal"] == 7 and st36["noFreezeVal"] == 0
+                and st36["impBest"] == 12 and st36["impFreeze"] == 2
                 and st36["trOk"] and st36["exOk"] and rec_ok and mig_ok,
                 f"st36={st36}, rec={rec_ok}, mig={mig_ok}",
             )
@@ -6257,6 +6261,227 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     desk_85["topNavBelowHeader"] and desk_85["viewBelowNav"] and desk_85["horizontalBtns"]
                     and desk_85["appWide"] and desk_85["cols3"] and desk_85["ov"] <= 1,
                     str(desk_85),
+                )
+
+                # Issue #93a: Aufbau (0-6 vs 7/7 Tage), keine Doppel-Vergabe am 7. Tag, Max-Deckel bei 3
+                sf93_earn = p79.evaluate("""() => {
+                    state.streak = 0; state.bestStreak = 0; state.lastDay = '';
+                    state.streakFreezes = 0; state.streakFreezeEarnedWeek = ''; state.streakWeekDays = [];
+                    const w1 = ['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10'];
+                    const after6 = [];
+                    for (let i = 0; i < 6; i++) {
+                        streak(w1[i]);
+                        after6.push({ day: i + 1, cnt: currentWeekActiveDays(w1[i]).length, freezes: streakFreezeCount() });
+                    }
+                    const noneBefore7 = after6.every((r, idx) => r.cnt === idx + 1 && r.freezes === 0);
+                    // 7. Tag -> +1 Eisblock
+                    streak(w1[6]);
+                    const on7 = { cnt: currentWeekActiveDays(w1[6]).length, freezes: streakFreezeCount(), earnedWk: state.streakFreezeEarnedWeek };
+                    // Mehrfache Aktivitaet am 7. Tag -> keine Doppel-Vergabe
+                    streak(w1[6]); streak(w1[6]); streak(w1[6]);
+                    const afterRepeats = streakFreezeCount();
+                    // Max-Deckel bei 3/3 -> weitere volle Woche fuehrt nicht zu 4
+                    state.streakFreezes = 3; state.streakFreezeEarnedWeek = ''; state.streakWeekDays = []; state.lastDay = ''; state.streak = 0;
+                    const w2 = ['2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15','2027-01-16','2027-01-17'];
+                    for (const d of w2) streak(d);
+                    const capCheck = { freezes: streakFreezeCount(), earnedWk: state.streakFreezeEarnedWeek, days: currentWeekActiveDays(w2[6]).length };
+                    return { noneBefore7, on7, afterRepeats, capCheck };
+                }""")
+                check(
+                    "Issue #93a: Streak-Schutz Aufbau (0-6 Tage=0, 7/7=+1, keine Doppelvergabe, Cap bei 3)",
+                    sf93_earn["noneBefore7"]
+                    and sf93_earn["on7"]["cnt"] == 7 and sf93_earn["on7"]["freezes"] == 1 and sf93_earn["on7"]["earnedWk"] == "2027-W01"
+                    and sf93_earn["afterRepeats"] == 1
+                    and sf93_earn["capCheck"]["freezes"] == 3 and sf93_earn["capCheck"]["earnedWk"] == "2027-W02" and sf93_earn["capCheck"]["days"] == 7,
+                    str(sf93_earn),
+                )
+
+                # Issue #93b: Verbrauch (1 verpasster Tag mit >=1 vs 0 Eisbloecken, >1 Tag Luecke)
+                sf93_use = p79.evaluate("""() => {
+                    // 1) 1 Tag verpasst mit 2 Eisbloecken -> Streak bleibt, Eisbloecke sinken auf 1
+                    state.streak = 5; state.lastDay = '2027-01-18'; state.streakFreezes = 2; state.streakWeekDays = ['2027-01-18'];
+                    const activeWithFreeze = activeStreak('2027-01-20');
+                    streak('2027-01-20');
+                    const afterFreeze = { streak: state.streak, freezes: streakFreezeCount(), weekDays: currentWeekActiveDays('2027-01-20').length };
+                    // 2) 1 Tag verpasst mit 0 Eisbloecken -> Streak verfaellt (0 -> 1)
+                    state.streak = 5; state.lastDay = '2027-01-18'; state.streakFreezes = 0; state.streakWeekDays = ['2027-01-18'];
+                    const activeNoFreeze = activeStreak('2027-01-20');
+                    streak('2027-01-20');
+                    const afterNoFreeze = { streak: state.streak, freezes: streakFreezeCount() };
+                    // 3) >1 Tag Luecke (3 Tage Abstand) selbst mit 3 Eisbloecken -> Streak verfaellt, kein Eisblock verschwendet
+                    state.streak = 8; state.lastDay = '2027-01-18'; state.streakFreezes = 3; state.streakWeekDays = ['2027-01-18'];
+                    const activeGap3 = activeStreak('2027-01-21');
+                    streak('2027-01-21');
+                    const afterGap3 = { streak: state.streak, freezes: streakFreezeCount() };
+                    return { activeWithFreeze, afterFreeze, activeNoFreeze, afterNoFreeze, activeGap3, afterGap3 };
+                }""")
+                check(
+                    "Issue #93b: Streak-Schutz Verbrauch (1 Tag mit/ohne Eisblock & >1 Tag Luecke)",
+                    sf93_use["activeWithFreeze"] == 5 and sf93_use["afterFreeze"] == {"streak": 6, "freezes": 1, "weekDays": 2}
+                    and sf93_use["activeNoFreeze"] == 0 and sf93_use["afterNoFreeze"] == {"streak": 1, "freezes": 0}
+                    and sf93_use["activeGap3"] == 0 and sf93_use["afterGap3"] == {"streak": 1, "freezes": 3},
+                    str(sf93_use),
+                )
+
+                # Issue #93c: Wochenwechsel (So -> Mo), Migration alter Backups/IDB-States, Import/Export/Transfer + Clamping
+                sf93_mig = p79.evaluate("""async () => {
+                    // 1) Wochenwechsel Sonntag -> Montag
+                    state.streak = 0; state.lastDay = ''; state.streakFreezes = 0; state.streakFreezeEarnedWeek = ''; state.streakWeekDays = [];
+                    const w1 = ['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10'];
+                    for (const d of w1) streak(d);
+                    const sunDays = currentWeekActiveDays('2027-01-10').length;
+                    const monBefore = currentWeekActiveDays('2027-01-11').length;
+                    const monFreezesBefore = streakFreezeCount();
+                    streak('2027-01-11');
+                    const monAfter = { days: currentWeekActiveDays('2027-01-11').length, freezes: streakFreezeCount(), streak: state.streak };
+                    // 2) Migration altes Backup mit streakFreezeWeek (ohne streakFreezes / streakWeekDays)
+                    const legacyBackup = { v: 2, xp: 150, done: {}, miss: {}, streak: 3, bestStreak: 5, lastDay: today(), streakFreezeWeek: isoWeekKey(), dailyLog: { [today()]: { answers: 5, xp: 50 } } };
+                    applyImportedData(legacyBackup);
+                    const legOk = state.streakFreezes === 0 && !('streakFreezeWeek' in state) && currentWeekActiveDays().length === 1;
+                    // 3) Clamping bei Import (< 0 und > 3)
+                    applyImportedData({ ...legacyBackup, streakFreezes: -5, streakWeekDays: [] });
+                    const clampLow = state.streakFreezes;
+                    applyImportedData({ ...legacyBackup, streakFreezes: 99, streakWeekDays: [today()] });
+                    const clampHigh = state.streakFreezes;
+                    // 4) Transfer-Code Roundtrip & Clamping
+                    applyImportedData({ ...legacyBackup, streakFreezes: 2, streakFreezeEarnedWeek: '2027-W01', streakWeekDays: [today()] });
+                    const code = encodeTransferPayload('full');
+                    const dec = decodeTransferPayload(code);
+                    state.streakFreezes = 0; state.streakFreezeEarnedWeek = ''; state.streakWeekDays = [];
+                    await applyTransferPayload(dec);
+                    const trRoundtrip = state.streakFreezes === 2 && state.streakFreezeEarnedWeek === '2027-W01' && currentWeekActiveDays().length === 1;
+                    state.streakFreezes = 0;
+                    await applyTransferPayload({ v: 1, m: 'full', sf: 9 });
+                    const trClampHigh = state.streakFreezes;
+                    state.streakFreezes = 0;
+                    await applyTransferPayload({ v: 1, m: 'full', sf: -4 });
+                    const trClampLow = state.streakFreezes;
+                    // 5) Legacy IDB-Reload-Migration vorbereiten
+                    const rawLegacy = { ...structuredClone(defaults), xp: 200, streak: 2, lastDay: today(), streakFreezeWeek: isoWeekKey() };
+                    delete rawLegacy.streakFreezes; delete rawLegacy.streakFreezeEarnedWeek; delete rawLegacy.streakWeekDays;
+                    await persistStateSnapshot(rawLegacy);
+                    return { sunDays, monBefore, monFreezesBefore, monAfter, legOk, clampLow, clampHigh, trRoundtrip, trClampHigh, trClampLow };
+                }""")
+                p79.reload(wait_until="networkidle")
+                p79.wait_for_selector("#view .hero")
+                sf93_reload = p79.evaluate("() => ({ freezes: state.streakFreezes, hasLegacy: 'streakFreezeWeek' in state, weekDays: currentWeekActiveDays().length })")
+                check(
+                    "Issue #93c: Wochenwechsel (So->Mo), Legacy-Migration (Backup+Reload), Transfer & Clamping (0..3)",
+                    sf93_mig["sunDays"] == 7 and sf93_mig["monBefore"] == 0 and sf93_mig["monFreezesBefore"] == 1
+                    and sf93_mig["monAfter"] == {"days": 1, "freezes": 1, "streak": 8}
+                    and sf93_mig["legOk"] and sf93_mig["clampLow"] == 0 and sf93_mig["clampHigh"] == 3
+                    and sf93_mig["trRoundtrip"] and sf93_mig["trClampHigh"] == 3 and sf93_mig["trClampLow"] == 0
+                    and sf93_reload["freezes"] == 0 and not sf93_reload["hasLegacy"] and sf93_reload["weekDays"] == 1,
+                    f"mig={sf93_mig}, reload={sf93_reload}",
+                )
+
+                # Issue #93d: UI, Eisblock-Icon & i18n (DE + EN, 0/3, 1/3, 3/3, Y/7, kein Schild-Icon, Tutorial)
+                sf93_ui = p79.evaluate("""() => {
+                    const isoDays = (n) => {
+                        // n eindeutige Tage innerhalb derselben aktuellen ISO-Woche erzeugen
+                        const d = new Date();
+                        const dow = d.getDay() || 7;
+                        const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (dow - 1));
+                        const out = [];
+                        for (let i = 0; i < n; i++) {
+                            const cur = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+                            out.push(localDateKey(cur));
+                        }
+                        return out;
+                    };
+                    const inspectBar = (lang, freezes, dayCount) => {
+                        state.uiLang = lang;
+                        state.streakFreezes = freezes;
+                        state.streakWeekDays = isoDays(dayCount);
+                        tab = 'home';
+                        syncStaticChromeLang();
+                        render();
+                        const bar = document.querySelector('#streakFreezeBar');
+                        const heroTxt = document.querySelector('#view .hero').innerText;
+                        return {
+                            hasBar: !!bar,
+                            txt: bar ? bar.innerText : '',
+                            onSlots: bar ? bar.querySelectorAll('.sf-slots .ice-cube.on').length : -1,
+                            offSlots: bar ? bar.querySelectorAll('.sf-slots .ice-cube.off').length : -1,
+                            rewardIco: bar ? bar.querySelectorAll('.sf-week .ice-cube.sf-reward-ico.on').length : -1,
+                            noShieldInHero: !heroTxt.includes('🛡️') && !document.querySelector('#view .hero').innerHTML.includes('🛡️'),
+                        };
+                    };
+                    const de0 = inspectBar('de', 0, 0);
+                    const de1 = inspectBar('de', 1, 3);
+                    const de3 = inspectBar('de', 3, 7);
+                    const en1 = inspectBar('en', 1, 3);
+                    // Tutorial DE & EN pruefen (kein Schild-Icon, Eisblock-SVG vorhanden)
+                    const checkTut = (lang) => {
+                        state.uiLang = lang;
+                        syncStaticChromeLang();
+                        openTutorial(0);
+                        const mod = document.querySelector('#tutorialModal');
+                        const ok = !!mod && !mod.innerHTML.includes('🛡️') && mod.querySelectorAll('.ice-cube.tut-ice-ico').length >= 1
+                            && (lang === 'de' ? mod.innerText.includes('7/7 Tage') : mod.innerText.includes('7/7 days'));
+                        if (mod) closeManagedModal(mod, false);
+                        return ok;
+                    };
+                    const tutDe = checkTut('de');
+                    const tutEn = checkTut('en');
+                    state.uiLang = 'de'; syncStaticChromeLang(); render();
+                    return { de0, de1, de3, en1, tutDe, tutEn };
+                }""")
+                check(
+                    "Issue #93d: Eisblock-UI & i18n (DE/EN, 0/3, 1/3, 3/3, Y/7, Tutorial, kein Schild-Icon)",
+                    sf93_ui["de0"]["hasBar"] and sf93_ui["de0"]["onSlots"] == 0 and sf93_ui["de0"]["offSlots"] == 3 and sf93_ui["de0"]["rewardIco"] == 1
+                    and "Streak-Schutz: 0 / 3" in sf93_ui["de0"]["txt"] and "Diese Woche: 0/7 Tage → +1" in sf93_ui["de0"]["txt"]
+                    and sf93_ui["de1"]["onSlots"] == 1 and sf93_ui["de1"]["offSlots"] == 2
+                    and "Streak-Schutz: 1 / 3" in sf93_ui["de1"]["txt"] and "Diese Woche: 3/7 Tage → +1" in sf93_ui["de1"]["txt"]
+                    and sf93_ui["de3"]["onSlots"] == 3 and sf93_ui["de3"]["offSlots"] == 0
+                    and "Streak-Schutz: 3 / 3" in sf93_ui["de3"]["txt"] and "Diese Woche: 7/7 Tage → +1" in sf93_ui["de3"]["txt"]
+                    and "Streak freeze: 1 / 3" in sf93_ui["en1"]["txt"] and "This week: 3/7 days → +1" in sf93_ui["en1"]["txt"]
+                    and sf93_ui["de0"]["noShieldInHero"] and sf93_ui["en1"]["noShieldInHero"]
+                    and sf93_ui["tutDe"] and sf93_ui["tutEn"],
+                    str(sf93_ui),
+                )
+
+                # Issue #93e: Responsive Layout & Theme-Kompatibilitaet auf allen Viewports (320px bis 1280px, Portrait & Landscape, Light/Dark/Neon/HC)
+                sf93_vp_fails = []
+                for vp_name, vp_w, vp_h in [
+                    ("320px-split", 320, 568),
+                    ("iphone", 390, 844),
+                    ("pixel10", 412, 915),
+                    ("ipad", 768, 1024),
+                    ("landscape", 844, 390),
+                    ("desktop", 1280, 800),
+                ]:
+                    p79.set_viewport_size({"width": vp_w, "height": vp_h})
+                    for th_name, dark_on, theme_id, hc_on in [
+                        ("light", False, "sakura", False),
+                        ("dark", True, "midnight", False),
+                        ("neon", True, "neon", False),
+                        ("hc", False, "sakura", True),
+                    ]:
+                        res = p79.evaluate("""([d, th, hc]) => {
+                            state.dark = d; state.colorTheme = th; state.highContrast = hc;
+                            state.streakFreezes = 2; tab = 'home';
+                            render();
+                            const bar = document.querySelector('#streakFreezeBar');
+                            const pill = bar ? bar.querySelector('.sf-pill') : null;
+                            const wk = bar ? bar.querySelector('.sf-week') : null;
+                            const ov = document.documentElement.scrollWidth - window.innerWidth;
+                            const bR = bar ? bar.getBoundingClientRect() : null;
+                            const pR = pill ? pill.getBoundingClientRect() : null;
+                            const wR = wk ? wk.getBoundingClientRect() : null;
+                            return {
+                                ov,
+                                barOk: !!bR && bR.width > 0 && bR.right <= window.innerWidth + 1,
+                                pillOk: !!pR && pR.width > 0 && pR.right <= window.innerWidth + 1,
+                                wkOk: !!wR && wR.width > 0 && wR.right <= window.innerWidth + 1,
+                            };
+                        }""", [dark_on, theme_id, hc_on])
+                        if res["ov"] > 1 or not (res["barOk"] and res["pillOk"] and res["wkOk"]):
+                            sf93_vp_fails.append(f"{vp_name}/{th_name}:{res}")
+                check(
+                    "Issue #93e: Eisblock-Leiste responsiv auf allen Viewports (320-1280px, Landscape) & Themes (Light/Dark/Neon/HC)",
+                    len(sf93_vp_fails) == 0,
+                    f"fails={sf93_vp_fails[:4] if sf93_vp_fails else 'none (24/24 clean)'}",
                 )
             finally:
                 p79_ctx.close()
