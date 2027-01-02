@@ -5400,8 +5400,15 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 for _ in range(4):
                     if p35.locator("#tfAgain").count() > 0:
                         break
-                    is_ok = p35.evaluate("() => gameState.card.ok")
-                    p35.click("#tfFalse" if is_ok else "#tfTrue")
+                    is_ok = p35.evaluate("() => gameState && gameState.card ? gameState.card.ok : null")
+                    if is_ok is None:
+                        break
+                    try:
+                        p35.click("#tfFalse" if is_ok else "#tfTrue", timeout=3000)
+                    except Exception:
+                        if p35.locator("#tfAgain").count() > 0:
+                            break
+                        raise
                 p35.wait_for_selector("#tfAgain")
                 tf_hi = p35.evaluate("() => gameHighs().tf || 0")
                 p35.click("#tfAgain")
@@ -6171,18 +6178,19 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     f"noNative={no_native_confirm}, modal={c81}",
                 )
 
-                # Issue #82: SW-Update aktiviert erst per SKIP_WAITING postMessage + controllerchange
+                # Issue #82: SW-Update aktiviert abwaertskompatibel (skipWaiting + SKIP_WAITING postMessage + Nutzer-gesteuerter Reload)
                 sw_src_82 = (ROOT / "sw.js").read_text(encoding="utf-8-sig")
                 ui_src_82 = (ROOT / "app-ui.js").read_text(encoding="utf-8-sig")
                 sw_82_ok = (
                     "addEventListener('message'" in sw_src_82
                     and "SKIP_WAITING" in sw_src_82
-                    and ".then(() => self.skipWaiting())" not in sw_src_82
+                    and ".then(() => self.skipWaiting())" in sw_src_82
                     and "postMessage({type:'SKIP_WAITING'})" in ui_src_82
+                    and "swUserTriggeredReload" in ui_src_82
                     and "controllerchange" in ui_src_82
                 )
                 check(
-                    "Issue #82: Service-Worker nutzt kontrolliertes SKIP_WAITING per postMessage & controllerchange",
+                    "Issue #82: Service-Worker aktiviert abwaertskompatibel (skipWaiting + SKIP_WAITING + Nutzer-Reload)",
                     sw_82_ok,
                     str(sw_82_ok),
                 )
@@ -6206,6 +6214,49 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     "Issue #83: SpeechCheck-Fehlercodes in DE & EN lokalisiert & konsistente fmtNum()-Nutzung",
                     sp_83["deOk"] and sp_83["enOk"] and no_manual_num_locale,
                     f"speech={sp_83}, noManualLocale={no_manual_num_locale}",
+                )
+
+                # Issue #84: Keine Inline-Styles auf Header-Buttons in index.html, kein globales !important auf button-Touch-Targets, stopDrill genutzt
+                idx_src_84 = (ROOT / "index.html").read_text(encoding="utf-8-sig")
+                css_src_84 = (ROOT / "styles.css").read_text(encoding="utf-8-sig")
+                hygiene_84 = (
+                    'style="' not in idx_src_84
+                    and "min-height:44px!important" not in css_src_84
+                    and "min-width:44px!important" not in css_src_84
+                    and "stopDrill();" in ui_src_82
+                )
+                check(
+                    "Issue #84: CSS/Code-Hygiene (keine Inline-Styles in index.html, kein !important auf Touch-Targets, stopDrill aktiv)",
+                    hygiene_84,
+                    str(hygiene_84),
+                )
+
+                # Issue #85: Desktop-Ergonomie (>= 1024px Top-Tab-Nav, >= 1280px 1040px-Container & 3-Spalten-Grid ohne Overlap)
+                p79.set_viewport_size({"width": 1440, "height": 900})
+                p79.evaluate("() => { tab = 'practice'; render(); }")
+                p79.wait_for_timeout(60)
+                desk_85 = p79.evaluate("""() => {
+                    const hdr = document.querySelector('header').getBoundingClientRect();
+                    const nav = document.querySelector('nav.nav').getBoundingClientRect();
+                    const first = document.querySelector('#view > *').getBoundingClientRect();
+                    const app = document.querySelector('.app').getBoundingClientRect();
+                    const btnDir = getComputedStyle(document.querySelector('nav.nav button')).flexDirection;
+                    const gridEl = document.querySelector('.prac-group-list');
+                    const cols = gridEl ? getComputedStyle(gridEl).gridTemplateColumns.split(' ').length : 0;
+                    return {
+                        topNavBelowHeader: nav.top >= hdr.bottom - 1 && nav.top < 120,
+                        viewBelowNav: first.top >= nav.bottom - 1,
+                        horizontalBtns: btnDir === 'row',
+                        appWide: Math.round(app.width) >= 1000,
+                        cols3: cols === 3,
+                        ov: document.documentElement.scrollWidth - window.innerWidth,
+                    };
+                }""")
+                check(
+                    "Issue #85: Desktop-Ergonomie (1440x900: Top-Tab-Nav ohne Overlap, 1040px-Spalte & 3-Spalten-Grid)",
+                    desk_85["topNavBelowHeader"] and desk_85["viewBelowNav"] and desk_85["horizontalBtns"]
+                    and desk_85["appWide"] and desk_85["cols3"] and desk_85["ov"] <= 1,
+                    str(desk_85),
                 )
             finally:
                 p79_ctx.close()

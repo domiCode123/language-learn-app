@@ -157,7 +157,7 @@ body.has-sw-toast #backupRemindBanner,body.has-sw-toast #homeInstallBanner,body.
 .mem-card.open{background:var(--surface);border-color:var(--accent)}
 .mem-card.matched{background:var(--ok-bg);border-color:var(--ok-border);opacity:.78}
 .fall-arena{position:relative;height:300px;border-radius:14px;border:1px solid var(--border);background:var(--surface-soft);overflow:hidden;margin:10px 0}
-.fall-chip{position:absolute;width:30%;min-height:42px;padding:6px 4px;border-radius:10px;border:1px solid var(--accent);background:var(--surface);color:var(--text);font-weight:700;font-size:15px;cursor:pointer;text-align:center;box-shadow:0 3px 10px #00000018}
+.fall-chip{position:absolute;width:30%;min-height:44px;padding:6px 4px;border-radius:10px;border:1px solid var(--accent);background:var(--surface);color:var(--text);font-weight:700;font-size:15px;cursor:pointer;text-align:center;box-shadow:0 3px 10px #00000018}
 .tf-bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin:8px 0}
 .tf-fill{height:100%;background:var(--accent);transition:width .08s linear}
 .ext-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);text-decoration:none;font-size:12px;font-weight:600;min-height:32px}
@@ -300,7 +300,8 @@ body.dark .sc-ch-bad,body[data-theme="neon"] .sc-ch-bad{background:#450a0a;color
 /* Header Quick Search & compact mobile fit */
 header .brand{overflow:hidden}
 header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.header-btn{min-height:38px;min-width:38px;padding:6px 9px;border-radius:12px;font-size:15px}
+.header-btn{min-height:44px;min-width:44px;padding:6px 10px;border-radius:12px;font-size:15px}
+.header-btn-lang{font-weight:800;font-size:12px;padding:6px 9px}
 @media(max-width:430px){
   header{gap:6px}
   header:has(.net-pill.offline){margin-bottom:26px}
@@ -349,7 +350,7 @@ details[open]>.prac-group-sum .prac-chev,details.cat-group[open]>summary .prac-c
 .prac-group-list{margin-top:10px;gap:8px}
 .hub-row{display:flex;align-items:stretch;gap:6px}
 .hub-row .hub-item{flex:1;min-width:0;padding:12px;min-height:66px;box-shadow:none}
-.hub-fav{flex:0 0 42px;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft);color:var(--muted);font-size:18px;display:grid;place-items:center;padding:0}
+.hub-fav{flex:0 0 44px;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft);color:var(--muted);font-size:18px;display:grid;place-items:center;padding:0}
 .hub-fav.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 @media(max-width:430px){
   .prac-toolbar{flex-wrap:nowrap}
@@ -368,7 +369,7 @@ details[open]>.prac-group-sum .prac-chev,details.cat-group[open]>summary .prac-c
 .gs-body small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gs-word-row{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
 .gs-word-row .gs-item{margin-bottom:0;flex:1;min-width:0}
-.gs-act{flex:0 0 38px;border:1px solid var(--border);border-radius:12px;background:var(--surface-soft);color:var(--text);font-size:15px;display:grid;place-items:center;padding:0}
+.gs-act{flex:0 0 44px;border:1px solid var(--border);border-radius:12px;background:var(--surface-soft);color:var(--text);font-size:15px;display:grid;place-items:center;padding:0}
 /* Sub-Tab Switcher (Review & paired Practice tools) */
 .subtab-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border);margin:0 0 12px}
 .subtab-btn{border:0;border-radius:11px;padding:9px 8px;min-height:40px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -379,11 +380,10 @@ details[open]>.prac-group-sum .prac-chev,details.cat-group[open]>summary .prac-c
 .rev-group-body>.card>.row:first-child>h2{display:none}
 
 /* Consistent accessible touch targets across compact controls. */
-button:not(.tut-dot):not(.scb-cell):not(.scb-tile):not(.su-cell):not(.cr-cell){min-height:44px!important;min-width:44px!important}
+button:not(.tut-dot):not(.scb-cell):not(.scb-tile):not(.su-cell):not(.cr-cell){min-height:44px;min-width:44px}
 .btn{min-width:44px}
 .btn:not(.secondary):not(.danger){background:color-mix(in srgb,var(--accent) 82%,#000)}
 .btn.secondary{color:var(--text)}
-#langToggle,#openTutorial,#theme{min-width:44px!important}
 .skip-link{min-height:44px}
 summary{min-height:44px}
 select,input[type=text],input[type=search],input[type=time],input[type=color],input[type=file],label.btn{min-height:44px}
@@ -412,6 +412,19 @@ label:has(input[type=checkbox]){min-height:44px;display:flex;align-items:center}
   .card{padding:22px}
   .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .theme-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1024px) and (min-height:501px){
+  .app{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+  main#view{padding-top:64px}
+  .nav{top:calc(68px + env(safe-area-inset-top));bottom:auto;border-radius:16px;padding:5px}
+  .nav button{flex-direction:row;gap:7px;min-height:44px;padding:8px 12px;font-size:13.5px}
+  .nav button span.ni{font-size:17px}
+  .sw-toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+  .ee-pop{bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media(min-width:1280px){
+  .app{max-width:1040px}
+  .cat-body .grid,.hub-list,.prac-group-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(hover:hover){
   .btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
