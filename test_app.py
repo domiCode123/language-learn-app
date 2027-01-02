@@ -6104,6 +6104,50 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 )
             finally:
                 p77_ctx.close()
+
+            # === P2-Regressionstests: Issues #79 & #80 ===
+            p79_ctx = tm_ctx.new_context(viewport={"width": 844, "height": 390})
+            try:
+                p79 = p79_ctx.new_page()
+                p79.set_default_timeout(15000)
+                p79.goto(url, wait_until="networkidle")
+                p79.wait_for_selector("#view .hero")
+                land_79 = p79.evaluate("""() => {
+                    const hdr = document.querySelector('header').getBoundingClientRect();
+                    const nav = document.querySelector('nav.nav').getBoundingClientRect();
+                    const btns = [...document.querySelectorAll('nav.nav button')];
+                    const minBtnH = Math.min(...btns.map(b => b.getBoundingClientRect().height));
+                    const chromeH = Math.round(hdr.height + nav.height);
+                    return { chromeH, usableH: Math.round(window.innerHeight - hdr.height - nav.height), minBtnH: Math.round(minBtnH), ov: document.documentElement.scrollWidth - window.innerWidth };
+                }""")
+                check(
+                    "Issue #79: Kompaktes Smartphone-Landscape-Layout (844x390, Chrome <= 112px, Touch >= 44px)",
+                    land_79["chromeH"] <= 112 and land_79["usableH"] >= 278 and land_79["minBtnH"] >= 44 and land_79["ov"] <= 1,
+                    str(land_79),
+                )
+
+                p79.click("#openTutorial")
+                p79.wait_for_selector("#tutorialModal")
+                lock_on = p79.evaluate("() => document.body.classList.contains('modal-open') && getComputedStyle(document.body).overflow === 'hidden'")
+                p79.click("#tutClose")
+                lock_off = p79.evaluate("() => !document.body.classList.contains('modal-open') && getComputedStyle(document.body).overflow !== 'hidden'")
+                z_80 = p79.evaluate("""() => {
+                    const z = sel => { const e = document.querySelector(sel); return e ? parseInt(getComputedStyle(e).zIndex, 10) || 0 : -1; };
+                    const season = z('#seasonBg'), hdr = z('header'), nav = z('nav.nav');
+                    const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).map(r => r.cssText).join('\\n');
+                    const getRuleZ = pat => { const m = css.match(pat); return m ? parseInt(m[1], 10) : -1; };
+                    const eePop = getRuleZ(/\\.ee-pop\\s*\\{[^}]*z-index:\\s*(\\d+)/);
+                    const tut = getRuleZ(/\\.tut-bg\\s*\\{[^}]*z-index:\\s*(\\d+)/);
+                    const showcard = getRuleZ(/\\.showcard-overlay\\s*\\{[^}]*z-index:\\s*(\\d+)/);
+                    return { season, hdr, nav, eePop, tut, showcard, ok: season < hdr && hdr < nav && eePop < tut && tut < showcard };
+                }""")
+                check(
+                    "Issue #80: Modal Body-Scroll-Lock aktiv/freigegeben & Z-Index-Hierarchie sauber (#seasonBg < header < nav < ee < modals)",
+                    lock_on and lock_off and z_80["ok"],
+                    f"lock={lock_on}/{lock_off}, z={z_80}",
+                )
+            finally:
+                p79_ctx.close()
         finally:
             tm_ctx.close()
 

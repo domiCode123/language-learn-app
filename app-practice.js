@@ -11,6 +11,9 @@ const IMPORT_LIMITS=Object.freeze({
  deckKeys:500,
  mapEntries:5000
 });
+function syncModalScrollLock(){
+ document.body.classList.toggle('modal-open',!!document.querySelector('[aria-modal="true"]'));
+}
 function closeManagedModal(root,restoreFocus=true){
  if(!root)return;
  if(root._modalController){
@@ -18,6 +21,7 @@ function closeManagedModal(root,restoreFocus=true){
   return;
  }
  root.remove();
+ syncModalScrollLock();
 }
 function bindModalA11y(root,{initialFocus='',onClose,onKey}={}){
  const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -54,12 +58,14 @@ function bindModalA11y(root,{initialFocus='',onClose,onKey}={}){
   close(restoreFocus=true){
    if(closed)return;
    closed=true;
-     document.removeEventListener('keydown',handleKey,true);
+   document.removeEventListener('keydown',handleKey,true);
    root.remove();
+   syncModalScrollLock();
    if(restoreFocus&&previous&&previous.isConnected&&typeof previous.focus==='function')previous.focus();
   }
  };
  root._modalController=controller;
+ syncModalScrollLock();
  document.addEventListener('keydown',handleKey,true);
  setTimeout(()=>{if(!closed&&root.isConnected&&!root.contains(document.activeElement))focus()},20);
  return controller;
@@ -2306,8 +2312,9 @@ let travelQuery='';
 function closeTravelShowCard(rerender=true){
  if(showCardKeyHandler){document.removeEventListener('keydown',showCardKeyHandler,true);showCardKeyHandler=null}
  showCardPhrase=null;
- if(!rerender){showCardReturnIndex=null;return}
+ if(!rerender){showCardReturnIndex=null;syncModalScrollLock();return}
  renderTravelGuide();
+ syncModalScrollLock();
  const returnIndex=showCardReturnIndex;
  showCardReturnIndex=null;
  const trigger=view.querySelector(`[data-tshow="${returnIndex}"]`);
@@ -2316,6 +2323,7 @@ function closeTravelShowCard(rerender=true){
 function bindTravelShowCardA11y(){
  if(showCardKeyHandler){document.removeEventListener('keydown',showCardKeyHandler,true);showCardKeyHandler=null}
  const modal=$('#showCardModal');
+ syncModalScrollLock();
  if(!modal||!showCardPhrase)return;
  const focusable=()=>[...modal.querySelectorAll('button:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
  showCardKeyHandler=e=>{
