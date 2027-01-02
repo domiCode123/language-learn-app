@@ -51,7 +51,7 @@ function buildShiriChoices(tail,used){
 function startShiritori(){
  stopGames();
  const pool=kanaWordPool('').filter(w=>/^[ぁ-んァ-ヶー]{2,6}$/.test(cleanKanaForShiri(w.jp))&&shiriTail(w.jp)!=='ん');
- const first=pool[Math.floor(Math.random()*pool.length)]||{jp:'りんご',de:'Apfel',rom:'ringo',lvl:'A1',surf:'りんご'};
+ const first=pool[Math.floor(Math.random()*pool.length)]||{jp:'りんご',de:tr("ui.game.fallback.apple"),rom:'ringo',lvl:'A1',surf:'りんご'};
  const used=new Set([first.jp]),tail=shiriTail(first.jp);
  gameState={kind:'shiritori',chain:[{who:'app',jp:first.jp,de:first.de}],tail,used,score:0,over:false,reason:'',choices:buildShiriChoices(tail,used)};
  renderShiritori();
@@ -298,18 +298,18 @@ const KANA_CONF_CHARS=[
  ['k','yu','ユ',['コ','エ'],deText("de.2e19a59264d5")]
 ];
 const KANA_LEN_PAIRS=[
- ['きて','kite','komm! (て-Form)','きって','kitte','Briefmarke'],
- ['さか','saka','Hang','さっか','sakka','Schriftsteller/in'],
- ['おと','oto',deText("de.87f1c1f6e86c"),'おっと','otto','Ehemann'],
- ['おばさん','obasan','Tante','おばあさん','obaasan',deText("de.ba7a0c7d84ff")],
- ['おじさん','ojisan','Onkel','おじいさん','ojiisan',deText("de.ce7c396969e1")],
- ['ゆき','yuki','Schnee','ゆうき','yuuki','Mut'],
- ['びる','biru',deText("de.679152f3312c"),'びーる','biiru','Bier'],
- ['ここ','koko','hier','こうこう','koukou','Oberschule'],
- ['とる','toru','nehmen','とおる','tooru','durchgehen'],
- ['かれ','kare','er','かれー','karee','Curry'],
- ['ちず','chizu','Landkarte','ちーず','chiizu',deText("de.69e9331821c0")],
- ['しゅじん','shujin','Ehemann','しゅうじん','shuujin','Gefangene/r']
+ ['きて','kite',deText("de.i74.d4a100201a6f"),'きって','kitte',deText("de.i74.a061ae6369e1")],
+ ['さか','saka',deText("de.i74.a25e0d0cec87"),'さっか','sakka',deText("de.i74.4c2ceacbf8aa")],
+ ['おと','oto',deText("de.87f1c1f6e86c"),'おっと','otto',deText("de.i74.d98dc1212743")],
+ ['おばさん','obasan',deText("de.i74.884865037074"),'おばあさん','obaasan',deText("de.ba7a0c7d84ff")],
+ ['おじさん','ojisan',deText("de.i74.3f3a90464994"),'おじいさん','ojiisan',deText("de.ce7c396969e1")],
+ ['ゆき','yuki',deText("de.i74.882ec0ce952f"),'ゆうき','yuuki',deText("de.i74.51342461f6b5")],
+ ['びる','biru',deText("de.679152f3312c"),'びーる','biiru',deText("de.i74.eb7a87942caa")],
+ ['ここ','koko',deText("de.i74.529cbc8f2127"),'こうこう','koukou',deText("de.i74.55733297d702")],
+ ['とる','toru',deText("de.i74.4b7da3b65aec"),'とおる','tooru',deText("de.i74.d9bc8b83d093")],
+ ['かれ','kare',deText("de.i74.cc7e4412564b"),'かれー','karee',deText("de.i74.a2082a6c839b")],
+ ['ちず','chizu',deText("de.i74.07988367b4f5"),'ちーず','chiizu',deText("de.69e9331821c0")],
+ ['しゅじん','shujin',deText("de.i74.d98dc1212743"),'しゅうじん','shuujin',deText("de.i74.d0e96ea9a624")]
 ];
 let kanaConfMode='all';
 function buildKanaConfTasks(mode){const out=[],en=isEn();if(mode!=='len')KANA_CONF_CHARS.forEach(([sc,rom,ans,dis,note],ci)=>out.push({tag:tr("ui.e52fdcfbcd29"),sub:sc==='h'?tr("ui.f6c5a58eed0e"):tr("ui.096ac67cf3a6"),prompt:rom,options:rand([ans,...dis]),answer:ans,audio:ans,note:en?((window.NIHONGO_EN_KANA_CONF&&window.NIHONGO_EN_KANA_CONF[ci])||note):note}));if(mode!=='conf')KANA_LEN_PAIRS.forEach(([a,ra,da0,b,rb,db0],pi)=>{const da=en&&(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])?(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])[0]:da0,db=en&&(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])?(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])[1]:db0;const useB=Math.random()<.5,w=useB?b:a,d=useB?db:da;out.push({tag:tr("ui.a6c1e4090db4"),sub:tr("ui.3156b9b60168"),prompt:fmtQuote(d),options:rand([a,b]),answer:w,audio:w,note:`${a} (${ra}) = ${da} · ${b} (${rb}) = ${db}`})});return out}
@@ -317,7 +317,7 @@ function startKanaConfDrill(mode){if(typeof mode==='string')kanaConfMode=mode;co
 function kanaConfBarHtml(){return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">${[['all',tr("ui.2ba206ff3be0")],['conf',tr("ui.29ca554a69cb")],['len',tr("ui.a6c1e4090db4")]].map(([m,l])=>`<button type="button" class="btn ${kanaConfMode===m?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-kc-mode="${m}">${esc(l)}</button>`).join('')}</div>`}
 
 // Offline-Satz-Zerleger
-const PARSER_PARTICLES={'は':'Thema-Partikel („was … betrifft“)','が':'Subjekt-Partikel (betont, wer/was)','を':'Objekt-Partikel (direktes Objekt)','に':deText("de.c9d2f291e5c4"),'で':deText("de.b1aa96e78e46"),'へ':deText("de.37797b34d5c7"),'と':deText("de.56fa365ff786"),'から':deText("de.a9ff0b7d5fa4"),'まで':'„bis“','より':'„als“ (Vergleich)','の':deText("de.e39ee8437cde"),'も':'„auch“','や':deText("de.0d6d85973e63"),'ね':deText("de.5b7da8990da7"),'よ':deText("de.be7af67cc941"),'か':'Fragepartikel','けど':'„aber, obwohl“','ので':'„weil“ (sachlich)','のに':deText("de.82bcf8a34c8f"),'だけ':deText("de.2a67d7f8b130"),'しか':deText("de.c02ed36d9d93")};
+const PARSER_PARTICLES={'は':deText("de.i74.e3031b2c9563"),'が':deText("de.i74.08b4c3d59fe8"),'を':deText("de.i74.03d56a776d52"),'に':deText("de.c9d2f291e5c4"),'で':deText("de.b1aa96e78e46"),'へ':deText("de.37797b34d5c7"),'と':deText("de.56fa365ff786"),'から':deText("de.a9ff0b7d5fa4"),'まで':deText("de.i74.e100f4a89af8"),'より':deText("de.i74.6ac02d54d80a"),'の':deText("de.e39ee8437cde"),'も':deText("de.i74.8d5f78906772"),'や':deText("de.0d6d85973e63"),'ね':deText("de.5b7da8990da7"),'よ':deText("de.be7af67cc941"),'か':deText("de.i74.d54506e90fee"),'けど':deText("de.i74.631bc2c6cfba"),'ので':deText("de.i74.27d033ff8eee"),'のに':deText("de.82bcf8a34c8f"),'だけ':deText("de.2a67d7f8b130"),'しか':deText("de.c02ed36d9d93")};
 const PARSER_PART_KEYS=Object.keys(PARSER_PARTICLES).sort((a,b)=>b.length-a.length);
 function parserParticleDesc(p){return isEn()?((window.NIHONGO_EN_PARSER_PARTICLES&&window.NIHONGO_EN_PARSER_PARTICLES[p])||PARSER_PARTICLES[p]):PARSER_PARTICLES[p]}
 const PARSER_SAMPLES=[['A1','わたしは まいにち みずを のみます。'],['A1','ねこが へやに います。'],['A2','あしたは ともだちと えいがを みに いきます。'],['A2','えきまで ばすで いきますか。'],['B1','にほんごを べんきょうして いるので、まいにち にゅーすを ききます。'],['B2','経済の 問題について 意見を 交換しました。']];
@@ -333,7 +333,7 @@ function renderParser(){
  else if(sel&&sel.type==='word'){const e=sel.entry,bm=isBookmarked(e.key);detail=`<div id="parserDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:22px">${esc(sel.text)}</b><span class="pill">${esc(levelWithJlpt(e.lvl))}</span></div>${sel.text!==e.jp?`<div lang="ja" class="muted">${esc(e.jp)}</div>`:''}${state.romaji?`<small class="muted">${esc(e.rom)}</small><br>`:''}<b>${esc(e.de)}</b><div class="row" style="gap:8px;margin-top:8px"><button id="parserDetSpeak" type="button" class="btn secondary" style="flex:1">🔊 ${tr("ui.3ac57d7532e8")}</button><button id="parserDetBm" type="button" class="btn ${bm?'':'secondary'}" style="flex:1" aria-pressed="${bm}">${bm?tr("ui.58f46b238007"):tr("ui.3ce1000afc26")}</button><button id="parserDetEdit" type="button" class="btn secondary" aria-label="${tr("ui.10885ef98850")}">✏️</button></div></div>`}
  else detail=`<div id="parserDetail" class="feedback muted" style="font-size:13px">${tr("ui.d10df8cc252b")}</div>`;
  const mini='font-size:12px;min-height:0;padding:2px 7px;cursor:default';
- view.innerHTML=`${subBackBtn('practice')}${subModeBar([['parser',tr("ui.e9b0161ee96a")],['textReader',tr("ui.956d0d8a50d7")]],'parser')}<section class="card hero"><span class="pill">${tr("ui.12925238b4ce")}</span><h2 style="margin-top:10px">${tr("ui.275fd34fa6d4")}</h2><p class="muted">${tr("ui.d5e13766824e", [totalItems().toLocaleString('de-DE')], [totalItems().toLocaleString('en-US')])}</p></section><section class="card"><textarea id="parserInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(parserText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${PARSER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:5px 10px;font-size:13px" data-parser-sample="${i}">${tr("ui.5d8cde030988")} ${lv}</button>`).join('')}</div><button id="parserAnalyze" type="button" class="btn wide">${tr("ui.916793deccef")}</button><div class="row" style="gap:8px;margin-top:8px"><button id="parserSpeak" type="button" class="btn secondary" style="flex:1">${tr("ui.911844a24a97")}</button><button id="parserSlow" type="button" class="btn secondary">${tr("ui.b9b15b58c5ea")}</button></div></section><section class="card"><div class="row"><h3 style="margin:0">${tr("ui.1ad95289adf4")}</h3><small class="muted">${known} ${tr("ui.f616b34c54d5")} · ${parts} ${tr("ui.50316b2c83aa")}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):t.type==='other'?`<span class="tok-chip" style="cursor:default;opacity:.75">${esc(t.text)}</span>`:`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':'tok-word'}${parserSel===i?' active':''}" data-tok-idx="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}<p class="muted" style="font-size:12px;margin:8px 0 0"><span class="tok-chip tok-part" style="${mini}">は</span> ${tr("ui.2fca05c4cf79")} · <span class="tok-chip tok-word" style="${mini}">ねこ</span> ${tr("ui.65d9d2e48f53")} · <span class="tok-chip" style="${mini};opacity:.75">…</span> ${tr("ui.288a26e09765")}</p></section>`;
+ view.innerHTML=`${subBackBtn('practice')}${subModeBar([['parser',tr("ui.e9b0161ee96a")],['textReader',tr("ui.956d0d8a50d7")]],'parser')}<section class="card hero"><span class="pill">${tr("ui.12925238b4ce")}</span><h2 style="margin-top:10px">${tr("ui.275fd34fa6d4")}</h2><p class="muted">${tr("ui.d5e13766824e", [fmtNum(totalItems())])}</p></section><section class="card"><textarea id="parserInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(parserText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${PARSER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:5px 10px;font-size:13px" data-parser-sample="${i}">${tr("ui.5d8cde030988")} ${lv}</button>`).join('')}</div><button id="parserAnalyze" type="button" class="btn wide">${tr("ui.916793deccef")}</button><div class="row" style="gap:8px;margin-top:8px"><button id="parserSpeak" type="button" class="btn secondary" style="flex:1">${tr("ui.911844a24a97")}</button><button id="parserSlow" type="button" class="btn secondary">${tr("ui.b9b15b58c5ea")}</button></div></section><section class="card"><div class="row"><h3 style="margin:0">${tr("ui.1ad95289adf4")}</h3><small class="muted">${known} ${tr("ui.f616b34c54d5")} · ${parts} ${tr("ui.50316b2c83aa")}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):t.type==='other'?`<span class="tok-chip" style="cursor:default;opacity:.75">${esc(t.text)}</span>`:`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':'tok-word'}${parserSel===i?' active':''}" data-tok-idx="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}<p class="muted" style="font-size:12px;margin:8px 0 0"><span class="tok-chip tok-part" style="${mini}">は</span> ${tr("ui.2fca05c4cf79")} · <span class="tok-chip tok-word" style="${mini}">ねこ</span> ${tr("ui.65d9d2e48f53")} · <span class="tok-chip" style="${mini};opacity:.75">…</span> ${tr("ui.288a26e09765")}</p></section>`;
  bindSubModeBar();
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{tab=b.dataset.hubBack;render()});
  $('#parserAnalyze').onclick=()=>{parserText=($('#parserInput').value||'').trim()||PARSER_SAMPLES[0][1];parserSel=null;bumpDailyQuest('reading',1);streak();save();renderParser()};
@@ -526,7 +526,7 @@ function renderWordle(){
 }
 // Spiel 9: Wort-Snake (9x9 Wrap-around)
 const SN_N=9;
-function pickSnakeWord(){const pool=pureHiraWords(2,4);return pool[Math.floor(Math.random()*pool.length)]||{jp:'ねこ',de:'Katze',rom:'neko'}}
+function pickSnakeWord(){const pool=pureHiraWords(2,4);return pool[Math.floor(Math.random()*pool.length)]||{jp:'ねこ',de:tr("ui.game.fallback.cat"),rom:'neko'}}
 function snakeSpawnFoods(g){
  const occ=new Set(g.body.map(s=>`${s.x},${s.y}`));
  const pickFree=()=>{for(let k=0;k<200;k++){const x=Math.floor(Math.random()*SN_N),y=Math.floor(Math.random()*SN_N),key=`${x},${y}`;if(!occ.has(key)){occ.add(key);return{x,y}}}for(let y=0;y<SN_N;y++)for(let x=0;x<SN_N;x++){const key=`${x},${y}`;if(!occ.has(key)){occ.add(key);return{x,y}}}return null};
@@ -1004,7 +1004,7 @@ function buildCrossLayout(){
  // Fallback A1-Kreuzworträtsel
  const g=Array.from({length:CR_N},()=>Array(CR_N).fill(''));
  [['ねこ',2,1,'h'],['ねつ',2,1,'v'],['こえ',2,2,'v']].forEach(([jp,r,c,d])=>[...jp].forEach((ch,i)=>g[r+(d==='v'?i:0)][c+(d==='h'?i:0)]=ch));
- return{grid:g,words:[{jp:'ねこ',de:'Katze',r:2,c:1,dir:'h'},{jp:'ねつ',de:'Fieber',r:2,c:1,dir:'v'},{jp:'こえ',de:'Stimme',r:2,c:2,dir:'v'}]};
+ return{grid:g,words:[{jp:'ねこ',de:tr("ui.game.fallback.cat"),r:2,c:1,dir:'h'},{jp:'ねつ',de:tr("ui.game.fallback.fever"),r:2,c:1,dir:'v'},{jp:'こえ',de:tr("ui.game.fallback.voice"),r:2,c:2,dir:'v'}]};
 }
 function startCross(){
  stopGames();
@@ -1042,14 +1042,14 @@ function renderCross(){
   g.checked=true;let ok=true,filled=0,tot=0;
   for(let r=0;r<CR_N;r++)for(let c=0;c<CR_N;c++)if(g.sol[r][c]){tot++;if(g.user[r][c])filled++;if(g.user[r][c]!==g.sol[r][c])ok=false}
   if(ok){g.over=true;const h=gameHighs();h.cross=(h.cross||0)+1;state.xp+=30;recordActivity('answers',1,30);bumpDailyQuest('games',1);streak();save();playFeedback(true);g.msg=tr("ui.d30512f50de0")}
-  else{playFeedback(false);g.msg=tr("ui.9868e36aa234", [tot-filled>0?(tot-filled)+' Felder leer / ':''], [tot-filled>0?(tot-filled)+' squares empty / ':''])}
+  else{playFeedback(false);g.msg=tr("ui.9868e36aa234", [tot-filled>0?tr("ui.game.cross.emptyPrefix",[tot-filled]):''])}
   renderCross();
  };
 }
 // Spiel 15: Sushi-Fließband (Kaiten-Sushi)
 function sushiNextRound(g){
  const pool=rand(pureHiraWords(2,5));
- g.target=pool[0]||{jp:'えき',de:'Bahnhof',rom:'eki'};
+ g.target=pool[0]||{jp:'えき',de:tr("ui.game.fallback.station"),rom:'eki'};
  const decoys=pool.slice(1,4);
  const items=rand([g.target,...decoys]);
  g.plates=items.map((w,i)=>({id:i+1,jp:w.jp,de:w.de,ok:w.jp===g.target.jp,x:96+i*36}));
@@ -1078,7 +1078,7 @@ function sushiTick(){
 }
 function startSushi(){
  stopGames();
- const g={kind:'sushi',target:{jp:'えき',de:'Bahnhof'},plates:[],hearts:3,score:0,kombo:0,paused:false,msg:tr("ui.ffbf8c99b972"),over:false};
+ const g={kind:'sushi',target:{jp:'えき',de:tr("ui.game.fallback.station")},plates:[],hearts:3,score:0,kombo:0,paused:false,msg:tr("ui.ffbf8c99b972"),over:false};
  sushiNextRound(g);gameState=g;renderSushi();
  gameTimer=setInterval(sushiTick,180);
 }
@@ -1192,7 +1192,7 @@ function buildLadderPuzzle(){
   }
   if(found.length){const p=found[Math.floor(Math.random()*found.length)];return{path:p,start:byJp.get(p[0]),goal:byJp.get(p[p.length-1])}}
  }
- return{path:['あめ','あか','あさ'],start:{jp:'あめ',de:'Regen'},goal:{jp:'あさ',de:'Morgen'}};
+ return{path:['あめ','あか','あさ'],start:{jp:'あめ',de:tr("ui.game.fallback.rain")},goal:{jp:'あさ',de:tr("ui.game.fallback.morning")}};
 }
 function startLadder(){
  stopGames();
@@ -1360,13 +1360,13 @@ function renderMoreHub(){
   const item=(go,ico,title,sub)=>match(title,sub)?`<button class="hub-item" data-go-tab="${go}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${title}</b><small>${sub}</small></span><span class="hub-arrow">›</span></button>`:'';
   const grp=(id,ico,title,items)=>items.length?`<details class="card prac-group" data-more-group="${id}" ${q||!c[id]?'open':''}><summary class="prac-group-sum"><span>${ico} <b>${title}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.join('')}</div></details>`:'';
   const refItems=[
-   item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [totalItems().toLocaleString('de-DE'), bmCount], [totalItems().toLocaleString('en-US'), bmCount])),
+   item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [fmtNum(totalItems()), bmCount])),
    item('conjugator','📐',tr("ui.adfca193c6e2"),tr("ui.f1f615d96263")),
    item('travelGuide','🧭',tr("ui.2f3179584ad1"),tr("ui.08bf78cd622d")),
    item('kanjiFam','漢',tr("ui.70bba5c4ff4e"),tr("ui.e996d6fecdd5")),
    item('kanjiRadicals','部',tr("ui.6a252549b197"),tr("ui.e36ffbddde6f")),
    item('custom','📝',tr("ui.03c77e938a15"),`${(state.customWords||[]).length} ${tr("ui.22c5a1568b9f")}`),
-   item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${tr("ui.f913df550669", [ovCount===1?'':'en'], [ovCount===1?'':'s'])}`)
+   item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${(ovCount===1?tr("ui.overrides.label.one"):tr("ui.overrides.label.many"))}`)
   ].filter(Boolean);
   const planItems=[
    item('roadmap','🗺️',tr("ui.4ed415c01f42"),`${tr("ui.f4804d6f8d3f")} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),

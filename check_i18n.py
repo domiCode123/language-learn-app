@@ -200,6 +200,21 @@ def direct_ui_data_literals(name, src):
     if name == "app-games.js":
         inspect_fields("DAILY_QUEST_POOL", ("title", "desc"))
         inspect_fields("MEDIA_TIPS", ("cat", "title", "titleEn", "tip", "tipEn"))
+        for match in re.finditer(r"""\bde\s*:\s*(['"])([^'"\n]+)\1""", src):
+            if is_hard_ui_text(match.group(2)):
+                hits.append((match.start(2), f"fallback.de={match.group(2)!r}"))
+        klen_block = re.search(r"const\s+KANA_LEN_PAIRS\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+        if klen_block:
+            bsrc, boff = klen_block.group(1), klen_block.start(1)
+            for match in re.finditer(r"""(?:\[|,\s*)'[^']+',\s*'[^']+',\s*'([^']+)'""", bsrc):
+                if is_hard_ui_text(match.group(1)):
+                    hits.append((boff + match.start(1), f"KANA_LEN_PAIRS={match.group(1)!r}"))
+        part_block = re.search(r"const\s+PARSER_PARTICLES\s*=\s*\{(.*?)\};", src, re.S)
+        if part_block:
+            bsrc, boff = part_block.group(1), part_block.start(1)
+            for match in re.finditer(r""":\s*(['"])([^'"\n]+)\1""", bsrc):
+                if is_hard_ui_text(match.group(2)):
+                    hits.append((boff + match.start(2), f"PARSER_PARTICLES={match.group(2)!r}"))
         block = re.search(r"const\s+gCards\s*=\s*\[(.*?)\n\s*\];", src, re.S)
         if block:
             block_src, offset = block.group(1), block.start(1)
@@ -218,6 +233,23 @@ def direct_ui_data_literals(name, src):
             if is_hard_ui_text(match.group(2)):
                 hits.append((match.start(2), f"drillState.title={match.group(2)!r}"))
         inspect_fields("sentenceExercises", ("prompt", "promptEn"))
+        inspect_fields("_JP_WEEKDAYS", ("de",))
+        inspect_fields("MINI_SCENARIOS", ("title", "desc", "de"))
+        inspect_fields("SPEECH_PROMPTS", ("de",))
+        for var_name in ("CONJ_VERBS", "CONJ_ADJS"):
+            cblock = re.search(rf"const\s+{var_name}\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+            if cblock:
+                bsrc, boff = cblock.group(1), cblock.start(1)
+                for match in re.finditer(r"""\['[^']+','(?:ichidan|godan|suru|kuru|i|na)','([^']+)'\]""", bsrc):
+                    if is_hard_ui_text(match.group(1)):
+                        hits.append((boff + match.start(1), f"{var_name}={match.group(1)!r}"))
+        for var_name in ("VERB_FORMS", "ADJ_FORMS"):
+            fblock = re.search(rf"const\s+{var_name}\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+            if fblock:
+                bsrc, boff = fblock.group(1), fblock.start(1)
+                for match in re.finditer(r"""\['[a-zA-Z]+','([^']+)'\]""", bsrc):
+                    if is_hard_ui_text(match.group(1)):
+                        hits.append((boff + match.start(1), f"{var_name}={match.group(1)!r}"))
         inspect_tuple_lines("RARE_BG_FX", 1)
         inspect_tuple_lines("VOCAB_FACTS", 2)
         block = re.search(r"const\s+listeningTasks\s*=\s*\[(.*?)\n\s*\];", src, re.S)
@@ -231,12 +263,28 @@ def direct_ui_data_literals(name, src):
                     continue
                 hits.append((offset + pos, value))
             blocks.append((block_src, offset))
+    if name in ("data-core.js", "data-vocab.js"):
+        for match in re.finditer(r"""\b(title|desc)\s*:\s*(['"])([^'"\n]+)\2""", src):
+            if is_hard_ui_text(match.group(3)):
+                hits.append((match.start(3), f"{match.group(1)}={match.group(3)!r}"))
     for block_src, offset in blocks:
         for match in re.finditer(r"<text\b[^>]*>([^<]*)</text>", block_src, re.I):
             value = match.group(1).strip()
             if is_hard_ui_text(value):
                 hits.append((offset + match.start(1), value))
     return hits + direct_ui_data_locale_uses(name, src)
+
+
+def direct_tr_lang_args(src):
+    """Reject 3-arg tr(key, deArgs, enArgs) calls where DE and EN argument expressions diverge."""
+    hits = []
+    for match in re.finditer(
+        r"""\btr\(\s*(['"][^'"]+['"])\s*,\s*(\[[^\]]*\])\s*,\s*(\[[^\]]*\])\s*\)""",
+        src,
+    ):
+        if match.group(2).strip() != match.group(3).strip():
+            hits.append((match.start(2), f"abweichende tr()-Sprachargumente {match.group(2)} vs. {match.group(3)}"))
+    return hits
 
 
 def literals(src):
@@ -358,6 +406,9 @@ def static_check():
         for pos, text in direct_ui_data_literals(name, src):
             line = src.count("\n", 0, pos)
             hits.append(f"{name}:{line + 1}: harte UI-Metadaten {text[:100]!r}")
+        for pos, text in direct_tr_lang_args(src):
+            line = src.count("\n", 0, pos)
+            hits.append(f"{name}:{line + 1}: {text[:120]}")
     hits.extend(locale_catalog_checks(locale_files, js_sources))
     for lang, required in (("de", ("shell.title",)), ("en", ("shell.title",))):
         for key in required:

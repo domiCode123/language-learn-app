@@ -5884,6 +5884,226 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 not ext_vp_failures,
                 str(ext_vp_failures[:6]) if ext_vp_failures else "OK (3 Viewports x DE/EN)",
             )
+
+            # === P1-Regressionstests: Issues #74 & #75 ===
+            from check_i18n import direct_tr_lang_args as _direct_tr_lang_args, direct_ui_data_literals as _direct_ui_data_literals
+            i74_guard = (
+                bool(_direct_tr_lang_args('''tr("ui.x", [' Felder leer '], [' squares empty '])'''))
+                and bool(_direct_ui_data_literals("app-games.js", "const x = {jp:'えき',de:'Bahnhof'};"))
+                and bool(_direct_ui_data_literals("app-practice.js", "const CONJ_VERBS=[\n ['たべる','ichidan','essen']\n];"))
+            )
+            check(
+                "Issue #74: check_i18n erkennt abweichende tr()-Sprachargumente, Tabellen-Strings & Fallbacks",
+                i74_guard,
+                str(i74_guard),
+            )
+
+            p75_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                p75 = p75_ctx.new_page()
+                p75.set_default_timeout(15000)
+                p75.goto(url, wait_until="networkidle")
+                p75.wait_for_selector("#view .hero")
+                fb_75 = p75.evaluate("""() => {
+                    state.uiLang = 'en';
+                    const keys = ['apple','cat','fever','voice','station','rain','morning'];
+                    const enVals = keys.map(k => tr('ui.game.fallback.' + k));
+                    const deBad = ['Apfel','Katze','Fieber','Stimme','Bahnhof','Regen','Morgen'];
+                    const noDe = enVals.every((v, i) => v && v !== deBad[i] && !v.startsWith('[i18n:'));
+                    const crossEn = tr("ui.9868e36aa234", [tr("ui.game.cross.emptyPrefix", [2])]);
+                    const recEn = tr("ui.b1c9574544ff", ['A1', 1, 5, tr("ui.exam.rec.especially", ['Food'])]);
+                    state.uiLang = 'de';
+                    const crossDe = tr("ui.9868e36aa234", [tr("ui.game.cross.emptyPrefix", [2])]);
+                    return { noDe, enVals, crossEnOk: crossEn.includes('2 squares empty'), crossDeOk: crossDe.includes('2 Felder leer'), recEnOk: recEn.includes('especially Food') };
+                }""")
+                check(
+                    "Issue #75/#74: Mini-Game-Fallbacks & 2-Arg tr()-Lokalisierung sauber in DE & EN",
+                    fb_75["noDe"] and fb_75["crossEnOk"] and fb_75["crossDeOk"] and fb_75["recEnOk"],
+                    str(fb_75),
+                )
+            finally:
+                p75_ctx.close()
+
+            # === P0-Regressionstests: Issues #71, #72, #73 ===
+            p0_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                pp0 = p0_ctx.new_page()
+                pp0.set_default_timeout(15000)
+                pp0.goto(url, wait_until="networkidle")
+                pp0.wait_for_selector("#view .hero")
+
+                # Issue #71: Neon-Theme im Light-Mode (.stat & .pill >= WCAG AA)
+                neon_light_contrast = pp0.evaluate("""() => {
+                    const prevTheme = state.colorTheme, prevDark = state.dark, prevNeon = state.neonUnlocked;
+                    state.neonUnlocked = true; state.colorTheme = 'neon'; state.dark = false; render();
+                    const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1;
+                    const ctx = cv.getContext('2d', { willReadFrequently: true });
+                    const toRgba = c => { ctx.clearRect(0,0,1,1); ctx.fillStyle='rgba(0,0,0,0)'; ctx.fillStyle=c; ctx.fillRect(0,0,1,1); const d=ctx.getImageData(0,0,1,1).data; return [d[0],d[1],d[2],d[3]/255]; };
+                    const blend = (f, b) => [Math.round(f[0]*f[3]+b[0]*(1-f[3])), Math.round(f[1]*f[3]+b[1]*(1-f[3])), Math.round(f[2]*f[3]+b[2]*(1-f[3])), 1];
+                    const effBg = el => { const st=[]; for(let c=el;c&&c!==document.documentElement;c=c.parentElement) st.push(toRgba(getComputedStyle(c).backgroundColor)); let acc=[255,255,255,1]; for(let i=st.length-1;i>=0;i--) if(st[i][3]>0) acc=blend(st[i],acc); return acc; };
+                    const lum = ([r,g,b]) => { const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
+                    const ratio = (a,b) => (Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05);
+                    const fails = [];
+                    for (const el of document.querySelectorAll('#homeLevelPill, .pill, .stat strong, .stat small')) {
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || !el.textContent.trim()) continue;
+                        const bg = effBg(el), fg = blend(toRgba(cs.color), bg), cr = ratio(fg, bg);
+                        const fs = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700;
+                        const min = (fs >= 24 || (fs >= 18.66 && bold)) ? 3.0 : 4.5;
+                        if (cr < min) fails.push(`${el.id||el.className}:${cr.toFixed(2)}`);
+                    }
+                    state.colorTheme = prevTheme; state.dark = prevDark; state.neonUnlocked = prevNeon; render();
+                    return fails;
+                }""")
+                check(
+                    "Issue #71: Neon-Theme im Light-Mode lesbar (.stat & .pill erfuellen WCAG AA)",
+                    not neon_light_contrast,
+                    str(neon_light_contrast) if neon_light_contrast else "OK (alle >= WCAG AA)",
+                )
+
+                # Issue #72: Offline-Badge ueberlappt auf 320-430 px weder Header-Buttons noch Brand oder Inhalt
+                offline_overlap_72 = []
+                for vw, vh in [(320, 1024), (375, 667), (390, 844), (412, 915), (430, 932)]:
+                    pp0.set_viewport_size({"width": vw, "height": vh})
+                    for lcode in ("de", "en"):
+                        hits = pp0.evaluate(f"""() => {{
+                            state.uiLang = '{lcode}'; syncStaticChromeLang(); tab = 'home'; render();
+                            const pill = document.querySelector('#netStatus');
+                            pill.classList.add('offline');
+                            pill.textContent = 'Offline';
+                            const pr = pill.getBoundingClientRect();
+                            const bad = [];
+                            if (getComputedStyle(pill).display === 'none' || pr.width <= 0 || pr.height <= 0) bad.push('hidden');
+                            if (pr.left < 0 || pr.right > window.innerWidth + 1) bad.push('clipped');
+                            const overlaps = r => !(pr.right <= r.left + 1 || pr.left >= r.right - 1 || pr.bottom <= r.top + 1 || pr.top >= r.bottom - 1);
+                            const brand = document.querySelector('header .brand');
+                            if (brand && overlaps(brand.getBoundingClientRect())) bad.push('brand');
+                            for (const b of document.querySelectorAll('header .actions button')) {{
+                                if (overlaps(b.getBoundingClientRect())) bad.push(b.id || 'btn');
+                            }}
+                            const firstCard = document.querySelector('#view > *');
+                            if (firstCard && overlaps(firstCard.getBoundingClientRect())) bad.push('firstCard');
+                            pill.classList.remove('offline'); updateNetStatus();
+                            return bad;
+                        }}""")
+                        if hits:
+                            offline_overlap_72.append(f"{vw}px/{lcode}:{hits}")
+                pp0.set_viewport_size({"width": 390, "height": 844})
+                pp0.evaluate("() => { state.uiLang = 'de'; syncStaticChromeLang(); render(); }")
+                check(
+                    "Issue #72: Offline-Badge bei 320–430 px (DE/EN) ohne Overlap mit Brand, Header-Buttons & Inhalt",
+                    not offline_overlap_72,
+                    str(offline_overlap_72) if offline_overlap_72 else "OK (0 Overlaps)",
+                )
+
+                # Issue #73: Globale Space/Enter-Shortcuts kapern keine fokussierten Buttons/Summary-Elemente
+                shortcut_73 = pp0.evaluate("""() => {
+                    session = { pairs: [{ unit: units[2], index: 0 }, { unit: units[2], index: 1 }], pos: 0, score: 0, selected: null, review: true, mode: 'normal' };
+                    quiz();
+                    const quit = document.querySelector('#quit');
+                    const speak = document.querySelector('#speak');
+                    let speakCalls = 0;
+                    if (speak) speak.addEventListener('click', () => { speakCalls++; });
+                    quit.focus();
+                    const evSpaceBtn = new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evSpaceBtn);
+                    const spaceBlockedOnBtn = !evSpaceBtn.defaultPrevented && speakCalls === 0;
+
+                    // Wenn Fokus auf #view/body liegt, funktioniert Space weiterhin
+                    quit.blur();
+                    const evSpaceBody = new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evSpaceBody);
+                    const spaceWorksOnBody = evSpaceBody.defaultPrevented && speakCalls === 1;
+
+                    // Antwort waehlen damit #next erscheint, dann #quit fokussieren und Enter pruefen
+                    const ans = document.querySelector('#view .answer');
+                    if (ans) ans.click();
+                    const posBefore = session ? session.pos : -1;
+                    const quit2 = document.querySelector('#quit');
+                    if (quit2) quit2.focus();
+                    const evEnterBtn = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evEnterBtn);
+                    const enterNotHijacked = !evEnterBtn.defaultPrevented && session && session.pos === posBefore;
+
+                    // Wenn Fokus auf #view/body liegt, funktioniert Enter weiterhin
+                    if (quit2) quit2.blur();
+                    const evEnterBody = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+                    document.dispatchEvent(evEnterBody);
+                    const enterWorksOnBody = evEnterBody.defaultPrevented && session && session.pos === posBefore + 1;
+
+                    session = null; tab = 'home'; render();
+                    return { spaceBlockedOnBtn, spaceWorksOnBody, enterNotHijacked, enterWorksOnBody };
+                }""")
+                check(
+                    "Issue #73: Globale Space/Enter-Shortcuts kapern keine fokussierten Buttons",
+                    all(shortcut_73.values()),
+                    str(shortcut_73),
+                )
+            finally:
+                p0_ctx.close()
+
+            # === P1-Regressionstests: Issues #76 & #77 ===
+            css_src_76 = (ROOT / "styles.css").read_text(encoding="utf-8-sig")
+            m768 = re.search(r"@media\(min-width:768px\)\{(.*?)\n\}", css_src_76, re.S)
+            m1024 = re.search(r"@media\(min-width:1024px\)\{(.*?)\n\}", css_src_76, re.S)
+            b768 = m768.group(1) if m768 else ""
+            b1024 = m1024.group(1) if m1024 else ""
+            safe_area_76_ok = (
+                "env(safe-area-inset-left)" in b768
+                and "env(safe-area-inset-right)" in b768
+                and "env(safe-area-inset-bottom)" in b768
+                and "env(safe-area-inset-left)" in b1024
+                and "env(safe-area-inset-right)" in b1024
+            )
+            check(
+                "Issue #76: Safe-Area-Insets bleiben ab 768px & 1024px (iPad & Smartphone-Landscape) erhalten",
+                safe_area_76_ok,
+                f"768={bool(m768)}, 1024={bool(m1024)}",
+            )
+
+            p77_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                p77 = p77_ctx.new_page()
+                p77.set_default_timeout(15000)
+                p77.goto(url, wait_until="networkidle")
+                p77.wait_for_selector("nav.nav button.selected")
+                nav_contrast_77 = p77.evaluate("""() => {
+                    const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1;
+                    const ctx = cv.getContext('2d', { willReadFrequently: true });
+                    const toRgba = c => { ctx.clearRect(0,0,1,1); ctx.fillStyle='rgba(0,0,0,0)'; ctx.fillStyle=c; ctx.fillRect(0,0,1,1); const d=ctx.getImageData(0,0,1,1).data; return [d[0],d[1],d[2],d[3]/255]; };
+                    const blend = (f, b) => [Math.round(f[0]*f[3]+b[0]*(1-f[3])), Math.round(f[1]*f[3]+b[1]*(1-f[3])), Math.round(f[2]*f[3]+b[2]*(1-f[3])), 1];
+                    const effBg = el => { const st=[]; for(let c=el;c&&c!==document.documentElement;c=c.parentElement) st.push(toRgba(getComputedStyle(c).backgroundColor)); let acc=[255,255,255,1]; for(let i=st.length-1;i>=0;i--) if(st[i][3]>0) acc=blend(st[i],acc); return acc; };
+                    const lum = ([r,g,b]) => { const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
+                    const ratio = (a,b) => (Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05);
+                    const themes = ['fuji','sakura','matcha','indigo','momiji','midnight','yuzu','torii','neon',
+                        'hol-shogatsu','hol-setsubun','hol-hinamatsuri','hol-kodomo','hol-tanabata',
+                        'hol-obon','hol-tsukimi','hol-bunka','hol-kurisumasu','hol-omisoka'];
+                    const fails = [];
+                    const btn = document.querySelector('nav.nav button.selected');
+                    const prevT = document.body.dataset.theme, prevD = document.body.classList.contains('dark'), prevH = document.body.classList.contains('hc');
+                    for (const th of themes) {
+                        for (const dark of [false, true]) {
+                            for (const hc of [false, true]) {
+                                document.body.dataset.theme = th;
+                                document.body.classList.toggle('dark', dark);
+                                document.body.classList.toggle('hc', hc);
+                                const bg = effBg(btn), fg = blend(toRgba(getComputedStyle(btn).color), bg), cr = ratio(fg, bg);
+                                if (cr < 4.5) fails.push(`${th}(d=${dark?1:0},hc=${hc?1:0}):${cr.toFixed(2)}`);
+                            }
+                        }
+                    }
+                    document.body.dataset.theme = prevT || '';
+                    document.body.classList.toggle('dark', prevD);
+                    document.body.classList.toggle('hc', prevH);
+                    return { checked: themes.length * 4, fails };
+                }""")
+                check(
+                    "Issue #77: Aktiver Bottom-Nav-Tab erreicht WCAG AA (>= 4.5:1) in allen 76 Theme/Dark/HC-Kombinationen",
+                    not nav_contrast_77["fails"],
+                    f"checked={nav_contrast_77['checked']}, fails={nav_contrast_77['fails'][:6]}",
+                )
+            finally:
+                p77_ctx.close()
         finally:
             tm_ctx.close()
 
