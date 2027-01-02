@@ -1222,10 +1222,10 @@ function renderLadder(){
 }
 let gamesFilterQuery='';
 const GAME_GROUPS=[
- {id:'word',ico:'🔤',de:deText("de.bf314cba1a03"),en:enText("en.1b20a1c0bdb6"),ids:['goShiri','goSakura','goAnagram','goWordle','goWabe','goLadder']},
- {id:'speed',ico:'⚡',de:'Tempo & Arcade',en:enText("en.eeeda4654178"),ids:['goBlitz','goFall','goTf','goMatch5','goSnake','goSushi','goBombe']},
- {id:'puzzle',ico:'🧩',de:deText("de.1f89bbf0e755"),en:enText("en.1dab10d6c45e"),ids:['goScrabble','goSuchsel','goConn','goCross']},
- {id:'memory',ico:'🎧',de:deText("de.7c07f1d8191b"),en:enText("en.fe7b39e146a5"),ids:['goMemory','goAudioMem']}
+ {id:'word',ico:'🔤',labelKey:'ui.game.group.word',ids:['goShiri','goSakura','goAnagram','goWordle','goWabe','goLadder']},
+ {id:'speed',ico:'⚡',labelKey:'ui.game.group.speed',ids:['goBlitz','goFall','goTf','goMatch5','goSnake','goSushi','goBombe']},
+ {id:'puzzle',ico:'🧩',labelKey:'ui.game.group.puzzle',ids:['goScrabble','goSuchsel','goConn','goCross']},
+ {id:'memory',ico:'🎧',labelKey:'ui.game.group.memory',ids:['goMemory','goAudioMem']}
 ];
 function renderGamesHub(){
  if(gameState){
@@ -1249,19 +1249,18 @@ function renderGamesHub(){
   if(gameState.kind==='ladder'){renderLadder();return}
  }
  const h=gameHighs(),gp=_effectiveGamePool(),gpN=gamePoolCount(),totFmt=totalItems().toLocaleString(isEn()?'en-US':'de-DE');
- const gLbl=(id,deT,deD)=>[deT,deD];
  const gpOpts=[['all',tr("ui.ef9191ac2616")],['learned',tr("ui.ae08805bac92")],...(isLevelEnabled('A1')?[['A1','A1']]:[]),...((isLevelEnabled('A1')||isLevelEnabled('A2'))?[['A1A2','A1–A2']]:[]),...(isLevelEnabled('B1')?[['B1','B1']]:[]),...(isLevelEnabled('B2')?[['B2','B2']]:[]),...(state.customDecks||[]).filter(d=>d.keys&&d.keys.length).map(d=>['deck:'+d.id,'📁 '+d.name])];
  const gCards=[
   ['goBlitz','⚡',tr("ui.game.blitz.title"),tr("ui.game.blitz.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${Math.max(0,...Object.values(state.blitzBest||{}))}`],
   ['goShiri','🔗',tr("ui.game.shiritori.title"),tr("ui.game.shiritori.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.shiritori||0}`],
   ['goMemory','🃏',tr("ui.game.memory.title"),tr("ui.game.memory.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.memory?h.memory+' '+tr("ui.27a11603b815"):'—'}`],
-  ['goFall','🌧️',deText("de.ed15fc798073"),deText("de.f1da3bf65d42"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.fall||0}`],
-  ['goTf','⚡',deText("de.0fc9c0c919c3"),deText("de.2ef347880dac"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.tf||0}`],
+  ['goFall','🌧️',tr("ui.game.fall.title"),tr("ui.game.fall.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.fall||0}`],
+  ['goTf','⚡',tr("ui.game.tf.title"),tr("ui.game.tf.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.tf||0}`],
   ['goMatch5','🔗',tr("ui.game.match5.title"),tr("ui.game.match5.desc"),`🏆 ${tr("ui.92163f3f3daa")}: ${h.match5?h.match5.toFixed(1)+' s':'—'}`],
   ['goSakura','🌸',tr("ui.game.sakura.title"),tr("ui.game.sakura.desc"),`🏆 ${tr("ui.c8fa11515b11")}: ${h.sakura||0}`],
   ['goAnagram','🔀',tr("ui.game.anagram.title"),tr("ui.game.anagram.desc"),`🏆 ${tr("ui.c8fa11515b11")}: ${h.anagram||0}`],
   ['goWordle','🟩',tr("ui.game.wordle.title"),tr("ui.game.wordle.desc"),`🏆 ${tr("ui.44a3048fe1f8")}: ${h.wordle||0}`],
-  ['goSnake','🐍',deText("de.78ba780ba152"),deText("de.9c437c922410"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.snake||0}`],
+  ['goSnake','🐍',tr("ui.game.snake.title"),tr("ui.game.snake.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.snake||0}`],
   ['goScrabble','🀄',tr("ui.game.scrabble.title"),tr("ui.game.scrabble.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.scrabble||0}`],
   ['goSuchsel','🔍',tr("ui.game.suchsel.title"),tr("ui.game.suchsel.desc"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.suchsel||0}`],
   ['goWabe','🍯',tr("ui.game.wabe.title"),tr("ui.game.wabe.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.wabe||0}`],
@@ -1270,17 +1269,17 @@ function renderGamesHub(){
   ['goSushi','🍣',tr("ui.game.sushi.title"),tr("ui.game.sushi.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.sushi||0}`],
   ['goBombe','💣',tr("ui.game.bombe.title"),tr("ui.game.bombe.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.bombe||0}`],
   ['goAudioMem','🎧',tr("ui.game.audioMem.title"),tr("ui.game.audioMem.desc"),`🏆 ${tr("ui.1cd5a25a6f4a")}: ${h.audioMem?h.audioMem+' '+tr("ui.27a11603b815"):'—'}`],
-  ['goLadder','🪜',deText("de.4bb0fadf74ad"),deText("de.cd13d5928203"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.ladder||0}`]
+  ['goLadder','🪜',tr("ui.game.ladder.title"),tr("ui.game.ladder.desc"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.ladder||0}`]
  ];
  const cardMap=new Map(gCards.map(c=>[c[0],c]));
  const q=gamesFilterQuery.trim().toLowerCase();
  const col=state.gamesCollapsed&&typeof state.gamesCollapsed==='object'?state.gamesCollapsed:{};
  const allCollapsed=GAME_GROUPS.every(g=>!!col[g.id]);
  const groupsHtml=GAME_GROUPS.map(g=>{
-  const items=g.ids.map(id=>cardMap.get(id)).filter(c=>{if(!c)return false;const [t,d]=gLbl(c[0],c[2],c[3]);return !q||(t+' '+d).toLowerCase().includes(q)});
+  const items=g.ids.map(id=>cardMap.get(id)).filter(c=>{if(!c)return false;return !q||(c[2]+' '+c[3]).toLowerCase().includes(q)});
   if(!items.length)return'';
   const isOpen=q?true:!col[g.id];
-  return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(localePair(g.de,g.en))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,dt,dd,hs])=>{const [t,d]=gLbl(id,dt,dd);return `<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`}).join('')}</div></details>`;
+  return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,t,d,hs])=>`<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`).join('')}</div></details>`;
  }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
  view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 ${tr("ui.audit.miniGames")}</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${gpN} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${id}" aria-pressed="${gp===id}">${lbl}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section>${groupsHtml}`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});

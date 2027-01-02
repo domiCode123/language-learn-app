@@ -1927,6 +1927,23 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector('[data-go-tab="games"]')
         page.click('[data-go-tab="games"]')
         page.wait_for_selector("#goShiri")
+        page.click("#langToggle")
+        en_game_copy = page.evaluate(
+            """() => {
+                const expected = {
+                    goFall: ["ui.game.fall.title", "ui.game.fall.desc"],
+                    goTf: ["ui.game.tf.title", "ui.game.tf.desc"],
+                    goSnake: ["ui.game.snake.title", "ui.game.snake.desc"],
+                    goLadder: ["ui.game.ladder.title", "ui.game.ladder.desc"]
+                };
+                return Object.entries(expected).every(([id, keys]) => {
+                    const text = document.querySelector(`#${id}`)?.innerText || "";
+                    return keys.every(key => text.includes(tr(key)));
+                });
+            }"""
+        )
+        check("Mini-Games Hub ist im EN-Modus vollständig lokalisiert", en_game_copy)
+        page.click("#langToggle")
         gp_cnt = page.locator("#gamePoolBar [data-gpool]").count()
         page.click('[data-gpool="A1"]')
         page.wait_for_timeout(120)
