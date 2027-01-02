@@ -379,3 +379,32 @@ label:has(input[type=checkbox]){min-height:44px;display:flex;align-items:center}
 .header-btn,.ib-x,.hub-fav,.gs-act{min-height:44px;min-width:44px}
 .mix-btn,.quick-chip,.subtab-btn,.flick-row-bar button,.tut-jump-select,.kana-key,.ext-pill,.tok-chip{min-height:44px}
 .prac-group-sum{min-height:44px}
+
+/* Tablet (iPad) & Desktop responsive layout + mouse hover states */
+@media(min-width:768px){
+  .app{max-width:760px;padding-left:20px;padding-right:20px;padding-bottom:104px}
+  .nav{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:min(calc(100vw - 32px),680px);border:1px solid var(--border);border-radius:20px;padding:6px;box-shadow:0 10px 30px #1f14421a}
+  .sw-toast{bottom:88px}
+  .ee-pop{bottom:88px}
+  .tut-card{max-width:540px}
+  .gs-card{max-width:580px}
+  .install-sheet{max-width:520px}
+  .deck-modal{max-width:440px}
+  .theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hub-list,.prac-group-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  .app{max-width:900px;padding-left:24px;padding-right:24px}
+  .nav{width:min(calc(100vw - 48px),720px)}
+  .card{padding:22px}
+  .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .theme-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(hover:hover){
+  .btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+  .btn.secondary:hover:not(:disabled){filter:none;background:color-mix(in srgb,var(--accent) 16%,var(--surface-soft))}
+  .hub-item:hover,.lesson:hover:not(:disabled),.answer:hover:not(:disabled),.theme-chip:hover,.quick-chip:hover,.gs-item:hover,.quest-row:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 45%,var(--surface))}
+  .nav button:hover:not(.selected){color:var(--text);background:var(--surface-soft)}
+  .mem-card:hover:not(:disabled),.su-cell:hover:not(:disabled),.scb-cell:hover:not(:disabled),.scb-tile:hover:not(:disabled),.cr-cell:hover:not(:disabled),.kana-key:hover:not(:disabled),.flick-key:hover{border-color:var(--accent)}
+  .prac-group-sum:hover{color:var(--accent)}
+}
