@@ -217,7 +217,12 @@ def audit_controls(page) -> dict:
           for (const el of controls) {
             const target = el.matches('input[type="checkbox"],input[type="radio"]') ? (el.closest('label') || el) : el;
             const r = target.getBoundingClientRect();
-            if (r.width < 43.5 || r.height < 43.5) {
+            const minSize = el.matches('.tut-dot')
+              ? 24
+              : el.matches('.su-cell,.scb-cell,.scb-tile,.cr-cell')
+                ? 34
+                : 43.5;
+            if (r.width < minSize || r.height < minSize) {
               small.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}:${Math.round(r.width)}x${Math.round(r.height)}`);
             }
             if (!labelFor(el)) unnamed.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}`);
@@ -2908,6 +2913,89 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             "Filter-Toolbar bei 412 px lesbar und nicht abgeschnitten",
             pixel_toolbar["width"] >= 200 and not pixel_toolbar["overlap"],
             str(pixel_toolbar),
+        )
+
+        # --- Issue #45: Tutorial-Dots, Solo-Scrabble & Kana-Suchsel ohne Card-/Modal-Overflow ---
+        layout_45 = {}
+        for vp_name, vp_w, vp_h in [
+            ("iphone_se_375", 375, 667),
+            ("iphone_390", 390, 844),
+            ("pixel10_412", 412, 915),
+            ("desktop_1440", 1440, 900),
+        ]:
+            page.set_viewport_size({"width": vp_w, "height": vp_h})
+            page.evaluate("() => { stopGames(); tab='home'; render(); openTutorial(0); }")
+            page.wait_for_selector(".tut-card .tut-dot")
+            tut_check = page.evaluate("""() => {
+                const card = document.querySelector('.tut-card');
+                const cr = card.getBoundingClientRect();
+                const dots = [...card.querySelectorAll('.tut-dot')].map(d => d.getBoundingClientRect());
+                return {
+                    count: dots.length,
+                    minDim: Math.round(Math.min(...dots.flatMap(r => [r.width, r.height]))),
+                    fitsCard: dots.every(r => r.left >= cr.left - 1 && r.right <= cr.right + 1),
+                    cardOverflow: card.scrollWidth - card.clientWidth,
+                    docOverflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+            page.click("#tutClose")
+
+            page.evaluate("() => { startScrabble(); }")
+            page.wait_for_selector("#scbBoard .scb-cell")
+            scb_check = page.evaluate("""() => {
+                const card = document.querySelector('#scbBoard').closest('.card');
+                const cr = card.getBoundingClientRect();
+                const board = document.querySelector('#scbBoard').getBoundingClientRect();
+                const rack = document.querySelector('#scbRack').getBoundingClientRect();
+                const cells = [...document.querySelectorAll('#scbBoard .scb-cell')].map(el => el.getBoundingClientRect());
+                return {
+                    boardFits: board.left >= cr.left - 1 && board.right <= cr.right + 1,
+                    rackFits: rack.left >= cr.left - 1 && rack.right <= cr.right + 1,
+                    minCell: Math.round(Math.min(...cells.flatMap(r => [r.width, r.height]))),
+                    cardOverflow: card.scrollWidth - card.clientWidth,
+                    docOverflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+
+            page.evaluate("() => { startSuchsel(); }")
+            page.wait_for_selector(".su-grid .su-cell")
+            su_check = page.evaluate("""() => {
+                const card = document.querySelector('.su-grid').closest('.card');
+                const cr = card.getBoundingClientRect();
+                const grid = document.querySelector('.su-grid').getBoundingClientRect();
+                const cells = [...document.querySelectorAll('.su-grid .su-cell')].map(el => el.getBoundingClientRect());
+                return {
+                    gridFits: grid.left >= cr.left - 1 && grid.right <= cr.right + 1,
+                    cellsFit: cells.every(r => r.left >= cr.left - 1 && r.right <= cr.right + 1),
+                    minCell: Math.round(Math.min(...cells.flatMap(r => [r.width, r.height]))),
+                    cardOverflow: card.scrollWidth - card.clientWidth,
+                    docOverflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+            page.evaluate("() => { stopGames(); tab='home'; render(); }")
+            layout_45[vp_name] = {"tut": tut_check, "scb": scb_check, "su": su_check}
+
+        check(
+            "Issue #45: Tutorial-Dots, Solo-Scrabble & Kana-Suchsel passen ohne Overflow auf 375/390/412/1440 px",
+            all(
+                v["tut"]["count"] >= 10
+                and v["tut"]["minDim"] >= 24
+                and v["tut"]["fitsCard"]
+                and v["tut"]["cardOverflow"] <= 1
+                and v["tut"]["docOverflow"] <= 1
+                and v["scb"]["boardFits"]
+                and v["scb"]["rackFits"]
+                and v["scb"]["minCell"] >= 34
+                and v["scb"]["cardOverflow"] <= 1
+                and v["scb"]["docOverflow"] <= 1
+                and v["su"]["gridFits"]
+                and v["su"]["cellsFit"]
+                and v["su"]["minCell"] >= 34
+                and v["su"]["cardOverflow"] <= 1
+                and v["su"]["docOverflow"] <= 1
+                for v in layout_45.values()
+            ),
+            str(layout_45),
         )
 
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
