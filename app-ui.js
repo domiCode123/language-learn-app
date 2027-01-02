@@ -128,7 +128,7 @@ function renderLearnCatList(container,onToggle){
 }
 function isStandaloneMode(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
 function detectInstallEnv(){const ua=navigator.userAgent||'';const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const isAndroid=/Android/i.test(ua);const isIOSSafari=isIOS&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);return{isIOS,isAndroid,isIOSSafari,isIOSOther:isIOS&&!isIOSSafari}}
-async function copyAppLink(btn){const url=location.href;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url)}else{throw Error('no-clip')}}catch{prompt(tr("ui.6beea9abf9d6"),url);return}if(btn){const old=btn.textContent;btn.textContent=tr("ui.09599ce6f35a");setTimeout(()=>{btn.textContent=old},2200)}}
+async function copyAppLink(btn){const url=location.href;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url)}else{throw Error('no-clip')}}catch{notifyUser(tr("ui.6beea9abf9d6")+' '+url,5000);return}if(btn){const old=btn.textContent;btn.textContent=tr("ui.09599ce6f35a");setTimeout(()=>{btn.textContent=old},2200)}}
 function openInstallSheet(mode='ios'){
  const old=$('#installSheet');if(old)closeManagedModal(old,false);
  const shareSvg='<svg class="ios-share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
@@ -339,6 +339,10 @@ function displaySwToast({msg,actionLabel,onAction,autoHideMs},persistent=false){
   else document.body.classList.remove('has-sw-toast');
  },autoHideMs);
  return true;
+}
+function notifyUser(msg,durationMs=3400){
+ if(!msg)return;
+ showSwToast(String(msg),null,null,durationMs);
 }
 function showSwToast(msg,actionLabel,onAction,autoHideMs=0,preferHomeNotice=false,defer=false){
  const toast={msg,actionLabel,onAction,autoHideMs};
@@ -1541,23 +1545,23 @@ function renderSettingsTab() {
       try {
         const p = decodeTransferPayload($('#trIn').value);
         const res = await applyTransferPayload(p);
-        alert(tr("ui.42f9dcab33b7", [res.addedW, res.addedD], [res.addedW, res.addedD]))
+        notifyUser(tr("ui.42f9dcab33b7", [res.addedW, res.addedD], [res.addedW, res.addedD]))
       } catch (err) {
-        alert(tr("ui.cb793bf5a188") + err.message)
+        notifyUser(tr("ui.cb793bf5a188") + err.message)
       }
     };
     $('#restoreSnap').onclick = async () => {
       try {
         const snap = await idbGet(BACKUP_SNAP_KEY);
         if (!snap) {
-          alert(tr("ui.04326dd6456d"));
+          notifyUser(tr("ui.04326dd6456d"));
           return
         }
         if (!confirm(tr("ui.12dbe9111a07"))) return;
         await applyImportedData(snap);
-        alert(tr("ui.0fe4428883dd"))
+        notifyUser(tr("ui.0fe4428883dd"))
       } catch (err) {
-        alert(tr("ui.98d268c6ae1a") + err.message)
+        notifyUser(tr("ui.98d268c6ae1a") + err.message)
       }
     };
     $('#import').onchange = async e => {
@@ -1567,9 +1571,9 @@ function renderSettingsTab() {
         if (file.size > IMPORT_LIMITS.bytes) throw Error(tr("ui.64a22389e333"));
         const data = JSON.parse(await file.text());
         await applyImportedData(data);
-        alert(tr("ui.b7406d07ded1"))
+        notifyUser(tr("ui.b7406d07ded1"))
       } catch (err) {
-        alert(tr("ui.14055632cda6") + err.message)
+        notifyUser(tr("ui.14055632cda6") + err.message)
       }
     };
     $('#reset').onclick = async () => {
@@ -1623,15 +1627,20 @@ function playFeedback(ok){
   try{navigator.vibrate(ok?15:[25,35,25])}catch{}
  }
 }
+let _localVoiceWarned=false;
 function showLocalVoiceUnavailable(){
- alert(tr("ui.security.localVoiceUnavailable"));
+ if(typeof commuterRunning!=='undefined'&&commuterRunning&&typeof stopCommuter==='function')stopCommuter();
+ if(_localVoiceWarned)return false;
+ _localVoiceWarned=true;
+ notifyUser(tr("ui.security.localVoiceUnavailable"),4200);
+ return true;
 }
 function speakJapanese(text,rateOverride,onComplete){
  if(!('speechSynthesis' in window)){showLocalVoiceUnavailable();if(onComplete)onComplete();return false}
  const synth=window.speechSynthesis;
  function play(){const voice=selectedJaVoice();if(!voice){showLocalVoiceUnavailable();if(onComplete)onComplete();return false}const utter=new SpeechSynthesisUtterance(text);utter.lang='ja-JP';utter.rate=Number(rateOverride||state.speed)||0.85;utter.voice=voice;
  utter.onend=()=>{if(onComplete)onComplete()};
- utter.onerror=e=>{const code=e&&e.error||'unknown';if(code==='canceled'||code==='interrupted')return;if(code==='not-allowed'){alert(tr("ui.5608f3db6d76"));return}if(code==='language-unavailable'||code==='voice-unavailable'){showLocalVoiceUnavailable();if(onComplete)onComplete();return}alert(tr("ui.24f9a4573f06")+code+tr("ui.3059bfa85340"))};
+ utter.onerror=e=>{const code=e&&e.error||'unknown';if(code==='canceled'||code==='interrupted')return;if(code==='not-allowed'){notifyUser(tr("ui.5608f3db6d76"));return}if(code==='language-unavailable'||code==='voice-unavailable'){showLocalVoiceUnavailable();if(onComplete)onComplete();return}notifyUser(tr("ui.24f9a4573f06")+code+tr("ui.3059bfa85340"))};
  synth.cancel();if(synth.paused)synth.resume();synth.speak(utter)}
  if(synth.getVoices().length){play();return true}
  let finished=false;const once=()=>{if(finished)return;finished=true;synth.removeEventListener('voiceschanged',once);play()};
@@ -1766,7 +1775,7 @@ async function initApp(){
  if(!Number.isFinite(state.bestStreak)||state.bestStreak<_curSk){state.bestStreak=_curSk;save()}
  if(state.streak>0&&activeStreak()===0){state.streak=0;save()}
  if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');save()}
- if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){alert(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){notifyUser(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
  const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();save()}
  selectDailyRareSeasonFx();
  const _logoEl=document.querySelector('header .logo');if(_logoEl){_logoEl.style.cursor='pointer';_logoEl.onclick=()=>{const now=Date.now();window._lgTaps=(window._lgTaps||[]).filter(t=>now-t<2500);window._lgTaps.push(now);if(window._lgTaps.length>=5){window._lgTaps=[];showEePop(`🐱 <span>にゃー！${tr("ui.32d2f3af3322")}</span>`);triggerConfetti('sakura');unlockEasterEgg('maneki',tr("ui.0d93b45ae2bf"),25)}}}

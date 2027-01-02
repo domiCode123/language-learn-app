@@ -1272,41 +1272,46 @@ function renderGamesHub(){
   ['goLadder','🪜',tr("ui.game.ladder.title"),tr("ui.game.ladder.desc"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.ladder||0}`]
  ];
  const cardMap=new Map(gCards.map(c=>[c[0],c]));
- const q=gamesFilterQuery.trim().toLowerCase();
  const col=state.gamesCollapsed&&typeof state.gamesCollapsed==='object'?state.gamesCollapsed:{};
  const allCollapsed=GAME_GROUPS.every(g=>!!col[g.id]);
- const groupsHtml=GAME_GROUPS.map(g=>{
-  const items=g.ids.map(id=>cardMap.get(id)).filter(c=>{if(!c)return false;return !q||(c[2]+' '+c[3]).toLowerCase().includes(q)});
-  if(!items.length)return'';
-  const isOpen=q?true:!col[g.id];
-  return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,t,d,hs])=>`<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`).join('')}</div></details>`;
- }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
- view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 ${tr("ui.audit.miniGames")}</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${gpN} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${esc(id)}" aria-pressed="${gp===id}">${esc(lbl)}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section>${groupsHtml}`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 ${tr("ui.audit.miniGames")}</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${gpN} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${esc(id)}" aria-pressed="${gp===id}">${esc(lbl)}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section><div id="gamesGroupsWrap"></div>`;
+ const drawGamesGroups=()=>{
+  const wrap=$('#gamesGroupsWrap');if(!wrap)return;
+  const q=gamesFilterQuery.trim().toLowerCase();
+  const c=state.gamesCollapsed&&typeof state.gamesCollapsed==='object'?state.gamesCollapsed:{};
+  wrap.innerHTML=GAME_GROUPS.map(g=>{
+   const items=g.ids.map(id=>cardMap.get(id)).filter(it=>{if(!it)return false;return !q||(it[2]+' '+it[3]).toLowerCase().includes(q)});
+   if(!items.length)return'';
+   const isOpen=q?true:!c[g.id];
+   return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,t,d,hs])=>`<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`).join('')}</div></details>`;
+  }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
+  wrap.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
+  const bind=(id,fn)=>{const el=wrap.querySelector('#'+id);if(el)el.onclick=fn};
+  bind('goBlitz',()=>{stopGames();tab='blitz';render()});
+  bind('goShiri',startShiritori);
+  bind('goMemory',()=>startMemory(memLevel));
+  bind('goFall',startFallGame);
+  bind('goTf',startTfSprint);
+  bind('goMatch5',startMatch5);
+  bind('goSakura',()=>startSakura(false));
+  bind('goAnagram',()=>startAnagram(false));
+  bind('goWordle',()=>startWordle(wordleLen));
+  bind('goSnake',startSnake);
+  bind('goScrabble',startScrabble);
+  bind('goSuchsel',startSuchsel);
+  bind('goWabe',startWabe);
+  bind('goConn',startConn);
+  bind('goCross',startCross);
+  bind('goSushi',startSushi);
+  bind('goBombe',startBombe);
+  bind('goAudioMem',startAudioMem);
+  bind('goLadder',startLadder);
+ };
+ drawGamesGroups();
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
- const gf=$('#gamesFilter');if(gf)gf.oninput=e=>{gamesFilterQuery=e.target.value;const st=gf.selectionStart;renderGamesHub();const nf=$('#gamesFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
+ const gf=$('#gamesFilter');if(gf)gf.oninput=e=>{gamesFilterQuery=e.target.value;drawGamesGroups()};
  const gta=$('#gamesToggleAll');if(gta)gta.onclick=()=>{const nowAll=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);state.gamesCollapsed={};if(!nowAll)for(const g of GAME_GROUPS)state.gamesCollapsed[g.id]=true;save();renderGamesHub()};
- view.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
- const bind=(id,fn)=>{const el=$('#'+id);if(el)el.onclick=fn};
- bind('goBlitz',()=>{stopGames();tab='blitz';render()});
- bind('goShiri',startShiritori);
- bind('goMemory',()=>startMemory(memLevel));
- bind('goFall',startFallGame);
- bind('goTf',startTfSprint);
- bind('goMatch5',startMatch5);
- bind('goSakura',()=>startSakura(false));
- bind('goAnagram',()=>startAnagram(false));
- bind('goWordle',()=>startWordle(wordleLen));
- bind('goSnake',startSnake);
- bind('goScrabble',startScrabble);
- bind('goSuchsel',startSuchsel);
- bind('goWabe',startWabe);
- bind('goConn',startConn);
- bind('goCross',startCross);
- bind('goSushi',startSushi);
- bind('goBombe',startBombe);
- bind('goAudioMem',startAudioMem);
- bind('goLadder',startLadder);
 }
 function ytSearchUrl(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}
 function ytmSearchUrl(q){return 'https://music.youtube.com/search?q='+encodeURIComponent(q)}
@@ -1341,38 +1346,43 @@ function renderMediaHub(){
 let moreFilterQuery='';
 function renderMoreHub(){
  const w=weekNumber(),exDone=Object.keys(state.examResults||{}).length,bmCount=bookmarkedKeys().length,ovCount=Object.keys(state.vocabOverrides||{}).length;
- const q=moreFilterQuery.trim().toLowerCase();
  const col=state.moreCollapsed&&typeof state.moreCollapsed==='object'?state.moreCollapsed:{};
- const match=(t,s)=>!q||(t+' '+s).toLowerCase().includes(q);
- const item=(go,ico,title,sub)=>match(title,sub)?`<button class="hub-item" data-go-tab="${go}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${title}</b><small>${sub}</small></span><span class="hub-arrow">›</span></button>`:'';
- const grp=(id,ico,title,items)=>items.length?`<details class="card prac-group" data-more-group="${id}" ${q||!col[id]?'open':''}><summary class="prac-group-sum"><span>${ico} <b>${title}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.join('')}</div></details>`:'';
- const refItems=[
-  item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [totalItems().toLocaleString('de-DE'), bmCount], [totalItems().toLocaleString('en-US'), bmCount])),
-  item('conjugator','📐',tr("ui.adfca193c6e2"),tr("ui.f1f615d96263")),
-  item('travelGuide','🧭',tr("ui.2f3179584ad1"),tr("ui.08bf78cd622d")),
-  item('kanjiFam','漢',tr("ui.70bba5c4ff4e"),tr("ui.e996d6fecdd5")),
-  item('kanjiRadicals','部',tr("ui.6a252549b197"),tr("ui.e36ffbddde6f")),
-  item('custom','📝',tr("ui.03c77e938a15"),`${(state.customWords||[]).length} ${tr("ui.22c5a1568b9f")}`),
-  item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${tr("ui.f913df550669", [ovCount===1?'':'en'], [ovCount===1?'':'s'])}`)
- ].filter(Boolean);
- const planItems=[
-  item('roadmap','🗺️',tr("ui.4ed415c01f42"),`${tr("ui.f4804d6f8d3f")} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),
-  item('exams','🎯',tr("ui.67df164e43f7"),tr("ui.38d336bd6127", [exDone], [exDone])),
-  item('journal','📝',tr("ui.f8a8f830d27d"),tr("ui.a0f26e6f67a1")),
-  item('mediaHub','📺','YouTube &amp; YouTube Music',tr("ui.e3f920fce422"))
- ].filter(Boolean);
- const tutTitle=tr("ui.b0ff60aec4df"),tutSub=tr("ui.9d447583f7b1");
- const appItems=[
-  item('settings','💾',tr("ui.c2a8a74a264f"),tr("ui.8b56af025897")),
-  match(tutTitle,tutSub)?`<button class="hub-item" id="moreTutorial" type="button"><span class="hub-ico">🎓</span><span class="hub-body"><b>${tutTitle}</b><small>${tutSub}</small></span><span class="hub-arrow">›</span></button>`:''
- ].filter(Boolean);
  const mIds=['ref','plan','app'];
  const allCol=mIds.every(id=>!!col[id]);
- const groupsHtml=grp('ref','📚',tr("ui.b82099c21611"),refItems)+grp('plan','🗺️',tr("ui.01fcd2224237"),planItems)+grp('app','⚙️',tr("ui.940a0d371b7d"),appItems)||`<section class="card empty">${tr("ui.6888fee1e287")}</section>`;
- view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.1df8a6347620")}</span><h2 style="margin-top:10px">${tr("ui.782a78d0688e")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.eeaf73b21c3d")}</p><div class="prac-toolbar"><input id="moreFilter" class="cat-search" type="search" value="${esc(moreFilterQuery)}" placeholder="${tr("ui.f352c1ed8d03")}" style="margin:0;flex:1"><button id="moreToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCol?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${groupsHtml}`;
- const mf=$('#moreFilter');if(mf)mf.oninput=e=>{moreFilterQuery=e.target.value;const st=mf.selectionStart;renderMoreHub();const nf=$('#moreFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
+ view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.1df8a6347620")}</span><h2 style="margin-top:10px">${tr("ui.782a78d0688e")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.eeaf73b21c3d")}</p><div class="prac-toolbar"><input id="moreFilter" class="cat-search" type="search" value="${esc(moreFilterQuery)}" placeholder="${tr("ui.f352c1ed8d03")}" style="margin:0;flex:1"><button id="moreToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCol?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><div id="moreGroupsWrap"></div>`;
+ const drawMoreGroups=()=>{
+  const wrap=$('#moreGroupsWrap');if(!wrap)return;
+  const q=moreFilterQuery.trim().toLowerCase();
+  const c=state.moreCollapsed&&typeof state.moreCollapsed==='object'?state.moreCollapsed:{};
+  const match=(t,s)=>!q||(t+' '+s).toLowerCase().includes(q);
+  const item=(go,ico,title,sub)=>match(title,sub)?`<button class="hub-item" data-go-tab="${go}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${title}</b><small>${sub}</small></span><span class="hub-arrow">›</span></button>`:'';
+  const grp=(id,ico,title,items)=>items.length?`<details class="card prac-group" data-more-group="${id}" ${q||!c[id]?'open':''}><summary class="prac-group-sum"><span>${ico} <b>${title}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.join('')}</div></details>`:'';
+  const refItems=[
+   item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [totalItems().toLocaleString('de-DE'), bmCount], [totalItems().toLocaleString('en-US'), bmCount])),
+   item('conjugator','📐',tr("ui.adfca193c6e2"),tr("ui.f1f615d96263")),
+   item('travelGuide','🧭',tr("ui.2f3179584ad1"),tr("ui.08bf78cd622d")),
+   item('kanjiFam','漢',tr("ui.70bba5c4ff4e"),tr("ui.e996d6fecdd5")),
+   item('kanjiRadicals','部',tr("ui.6a252549b197"),tr("ui.e36ffbddde6f")),
+   item('custom','📝',tr("ui.03c77e938a15"),`${(state.customWords||[]).length} ${tr("ui.22c5a1568b9f")}`),
+   item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${tr("ui.f913df550669", [ovCount===1?'':'en'], [ovCount===1?'':'s'])}`)
+  ].filter(Boolean);
+  const planItems=[
+   item('roadmap','🗺️',tr("ui.4ed415c01f42"),`${tr("ui.f4804d6f8d3f")} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),
+   item('exams','🎯',tr("ui.67df164e43f7"),tr("ui.38d336bd6127", [exDone], [exDone])),
+   item('journal','📝',tr("ui.f8a8f830d27d"),tr("ui.a0f26e6f67a1")),
+   item('mediaHub','📺','YouTube &amp; YouTube Music',tr("ui.e3f920fce422"))
+  ].filter(Boolean);
+  const tutTitle=tr("ui.b0ff60aec4df"),tutSub=tr("ui.9d447583f7b1");
+  const appItems=[
+   item('settings','💾',tr("ui.c2a8a74a264f"),tr("ui.8b56af025897")),
+   match(tutTitle,tutSub)?`<button class="hub-item" id="moreTutorial" type="button"><span class="hub-ico">🎓</span><span class="hub-body"><b>${tutTitle}</b><small>${tutSub}</small></span><span class="hub-arrow">›</span></button>`:''
+  ].filter(Boolean);
+  wrap.innerHTML=grp('ref','📚',tr("ui.b82099c21611"),refItems)+grp('plan','🗺️',tr("ui.01fcd2224237"),planItems)+grp('app','⚙️',tr("ui.940a0d371b7d"),appItems)||`<section class="card empty">${tr("ui.6888fee1e287")}</section>`;
+  wrap.querySelectorAll('details[data-more-group]').forEach(d=>d.addEventListener('toggle',()=>{if(moreFilterQuery.trim())return;if(!state.moreCollapsed||typeof state.moreCollapsed!=='object')state.moreCollapsed={};if(d.open)delete state.moreCollapsed[d.dataset.moreGroup];else state.moreCollapsed[d.dataset.moreGroup]=true;save();const bt=$('#moreToggleAll');if(bt){const ac=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
+  if(wrap.querySelector('#moreTutorial'))wrap.querySelector('#moreTutorial').onclick=()=>openTutorial(0);
+  wrap.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.goTab;render()});
+ };
+ drawMoreGroups();
+ const mf=$('#moreFilter');if(mf)mf.oninput=e=>{moreFilterQuery=e.target.value;drawMoreGroups()};
  const mt=$('#moreToggleAll');if(mt)mt.onclick=()=>{const nowAll=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);state.moreCollapsed={};if(!nowAll)for(const id of mIds)state.moreCollapsed[id]=true;save();renderMoreHub()};
- view.querySelectorAll('details[data-more-group]').forEach(d=>d.addEventListener('toggle',()=>{if(moreFilterQuery.trim())return;if(!state.moreCollapsed||typeof state.moreCollapsed!=='object')state.moreCollapsed={};if(d.open)delete state.moreCollapsed[d.dataset.moreGroup];else state.moreCollapsed[d.dataset.moreGroup]=true;save();const bt=$('#moreToggleAll');if(bt){const ac=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
- if($('#moreTutorial'))$('#moreTutorial').onclick=()=>openTutorial(0);
- view.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.goTab;render()});
 }
