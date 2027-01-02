@@ -544,7 +544,7 @@ function vocabIndex(){
   for(let i=0;i<u.items.length;i++){
    const it=u.items[i],jp=it[0];
    if(!jp||jp.length<2||jp.includes(' '))continue;
-   if(!seen.has(jp))seen.set(jp,{jp,de:it[1],en:enWords[jp]||'',rom:it[2],lvl:wordLevel(u,i)})
+   if(!seen.has(jp)){const ov=vocabOverride(itemId(u,i));seen.set(jp,{jp,de:(ov&&ov.de)||it[1],en:(ov&&ov.en)||enWords[jp]||'',rom:wordRomaji(u,i),lvl:wordLevel(u,i)})}
   }
  }
  _vocabIdx=[...seen.values()].sort((a,b)=>b.jp.length-a.jp.length);
