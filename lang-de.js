@@ -721,5 +721,6 @@ Object.assign(window.NIHONGO_I18N_DE, {
   'ui.media.title.jpop': 'Aktueller J-Pop',
   'ui.media.title.citypop': 'City-Pop-Klassiker',
   'ui.media.title.anime': 'Anime-Openings & Endings (Aimer / RADWIMPS)',
-  'ui.media.title.yoasobi': 'YOASOBI, Kenshi Yonezu & Vaundy'
+  'ui.media.title.yoasobi': 'YOASOBI, Kenshi Yonezu & Vaundy',
+  'ui.ics.filename': 'nihongo-erinnerung.ics'
 });
