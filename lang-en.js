@@ -1441,7 +1441,6 @@ Object.assign(window.NIHONGO_I18N_EN, {
   "ui.badge.dailyGoal.name": "Daily Goal",
   "ui.badge.dailyGoal.desc": "Daily goal reached today",
   "ui.badge.secret.name": "Secrets ({0}/6)",
-  "ui.badge.secret.desc": "Hidden Easter eggs discovered"
+  "ui.badge.secret.desc": "Hidden Easter eggs discovered",
+  "ui.ics.filename": "nihongo-reminder.ics"
 });
-  'ui.media.title.yoasobi': 'YOASOBI, Kenshi Yonezu & Vaundy',
-  'ui.ics.filename': 'nihongo-reminder.ics'

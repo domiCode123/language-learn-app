@@ -62,6 +62,14 @@ BACKUP_NAME_RE = re.compile(r"^nihongo-backup-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.jso
 results: list[tuple[bool, str, str]] = []
 
 
+def launch_chromium(p):
+    """Startet gebuendeltes Playwright-Chromium (CI/Linux) mit Fallback auf Microsoft Edge (Windows)."""
+    try:
+        return p.chromium.launch(headless=True)
+    except Exception:
+        return p.chromium.launch(channel="msedge", headless=True)
+
+
 def check(name: str, ok: bool, detail: str = "") -> bool:
     results.append((ok, name, detail))
     tag = "[PASS]" if ok else "[FAIL]"
@@ -145,7 +153,7 @@ def run_dev_server_abort_test() -> None:
         if ready:
             client = socket.create_connection(("localhost", port), timeout=3)
             client.settimeout(3)
-            client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh", 1, 0))
+            client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if os.name == "nt" else "ii", 1, 0))
             client.sendall(b"GET /app-ui.js HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
             client.close()
             time.sleep(0.25)
@@ -573,7 +581,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector("#view .hero")
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="msedge", headless=True)
+        browser = launch_chromium(p)
         context = browser.new_context(
             viewport={"width": 390, "height": 844},
             accept_downloads=True,
@@ -3929,7 +3937,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             ios_browser.close()
 
         # --- Lokaler Testmodus (?test=1) ---
-        tm_ctx = p.chromium.launch(channel="msedge", headless=True)
+        tm_ctx = launch_chromium(p)
         try:
             tc = tm_ctx.new_context(viewport={"width": 390, "height": 844})
             tp = tc.new_page()
@@ -5667,7 +5675,7 @@ def run_dist_smoke_test(dist_url: str) -> None:
     dist_console_errors: list[str] = []
     dist_page_errors: list[str] = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="msedge", headless=True)
+        browser = launch_chromium(p)
         try:
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
             page = ctx.new_page()
