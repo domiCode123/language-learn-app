@@ -2998,6 +2998,185 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(layout_45),
         )
 
+        # --- Issue #48: Zählwort-Filter, ??-Platzhalter, Falling-Words-Crash, Speech-Check-Leak, Scrabble-Swap ---
+        bug48 = page.evaluate(
+            """() => {
+                const savedLevels = structuredClone(state.enabledLevels);
+                const savedPool = state.gamePool;
+                const savedTab = tab;
+
+                // 1. Zählwort-Filter liefert echte Aufgaben statt 0
+                drillState = null;
+                tab = 'drills';
+                renderDrillsHub();
+                const counterBtn = document.querySelector('[data-ccat="Zählwort"]');
+                let counterItems = 0;
+                if (counterBtn) {
+                    counterBtn.click();
+                    counterItems = drillState ? drillState.items.length : 0;
+                }
+                drillState = null;
+
+                // 2. Kein "??" im Mini-Games-Suchfeld (DE & EN)
+                const gamesPhDe = window.NIHONGO_I18N_DE['ui.bc0338c363ea'] || '';
+                const gamesPhEn = window.NIHONGO_I18N_EN['ui.bc0338c363ea'] || '';
+
+                // 3. Falling Words crasht nicht bei deaktiviertem A1 & A2
+                state.enabledLevels = { A1: false, A2: false, B1: true, B2: true };
+                state.gamePool = 'all';
+                let fallOk = false;
+                try {
+                    startFallGame();
+                    fallOk = !!(gameState && gameState.kind === 'fall' && gameState.target && gameState.chips.length >= 1);
+                } finally {
+                    stopGames();
+                    state.enabledLevels = savedLevels;
+                    state.gamePool = savedPool;
+                }
+
+                // 4. Solo-Scrabble Tauschen behält gelegte Steine (Gesamtsteinzahl konstant)
+                startScrabble();
+                const totalBefore = gameState.bag.length + gameState.rack.filter(Boolean).length;
+                const keptTile = gameState.rack[0];
+                gameState.placed.push({ r: 3, c: 3, ch: keptTile, ri: 0 });
+                renderScrabble();
+                document.querySelector('#scbSwap').click();
+                const totalAfter = gameState.bag.length + gameState.rack.filter(Boolean).length;
+                const keptStillInRack = gameState.rack.includes(keptTile);
+                stopGames();
+
+                // 5. Speech-Check registriert activeRec, stoppt bei Tab-Wechsel & überschreibt keinen fremden Tab
+                const ownSR = Object.getOwnPropertyDescriptor(window, 'SpeechRecognition');
+                let startedRec = null, stoppedCount = 0;
+                function FakeLocalRec() {
+                    this.processLocally = false;
+                    this.start = () => { startedRec = this; };
+                    this.stop = () => { stoppedCount += 1; };
+                    this.abort = () => { stoppedCount += 1; };
+                }
+                FakeLocalRec.prototype.processLocally = false;
+                let micLeakSafe = false;
+                try {
+                    Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: FakeLocalRec });
+                    speechCheckState = null;
+                    tab = 'speechCheck';
+                    renderSpeechCheck();
+                    document.querySelector('#scMicBtn').click();
+                    const activeAssigned = activeRec === startedRec && startedRec !== null;
+                    // Navigiere weg und feuere verspäteten onresult
+                    stopMic();
+                    tab = 'home';
+                    render();
+                    const homeBefore = document.querySelector('#view .hero') !== null;
+                    if (startedRec && startedRec.onresult) {
+                        startedRec.onresult({ results: [[{ transcript: 'テスト' }]] });
+                    }
+                    const homeStillIntact = document.querySelector('#view .hero') !== null && !document.querySelector('#scMicBtn');
+                    micLeakSafe = activeAssigned && stoppedCount >= 1 && homeBefore && homeStillIntact;
+                } finally {
+                    if (ownSR) Object.defineProperty(window, 'SpeechRecognition', ownSR);
+                    else delete window.SpeechRecognition;
+                    stopMic();
+                    speechCheckState = null;
+                    tab = savedTab;
+                    render();
+                }
+
+                return {
+                    counterBtnFound: !!counterBtn,
+                    counterItems,
+                    gamesPhOk: !gamesPhDe.includes('??') && !gamesPhEn.includes('??') && gamesPhDe.startsWith('🔍') && gamesPhEn.startsWith('🔍'),
+                    fallOk,
+                    scrabbleTotalSame: totalBefore === totalAfter && keptStillInRack,
+                    totalBefore,
+                    totalAfter,
+                    micLeakSafe
+                };
+            }"""
+        )
+        check(
+            "Issue #48: Zählwort-Filter, ??-Platzhalter, Falling-Words-Fallback, Scrabble-Swap & Speech-Check-Lifecycle",
+            bug48["counterBtnFound"]
+            and bug48["counterItems"] > 0
+            and bug48["gamesPhOk"]
+            and bug48["fallOk"]
+            and bug48["scrabbleTotalSame"]
+            and bug48["micLeakSafe"],
+            str(bug48),
+        )
+
+        # --- Issue #30: EN-Runtime-Leaks (Drills, Pitch H-L, Keigo-Tabelle, Vokabel-Editor & Memory lang) ---
+        en30 = page.evaluate(
+            """() => {
+                const savedLang = state.uiLang;
+                const savedTab = tab;
+                const savedOv = structuredClone(state.vocabOverrides || {});
+                state.uiLang = 'en';
+                syncStaticChromeLang();
+
+                // 1. Partikel-Drill Ergebnis-Titel auf EN
+                tab = 'drills';
+                startParticleDrill();
+                drillState.pos = drillState.items.length;
+                renderDrillsHub();
+                const particleResultText = document.querySelector('#view')?.innerText || '';
+
+                // 2. Pitch-Drill Notation (H-L/L-H statt H-T) & Ergebnis-Titel auf EN
+                startPitchDrill();
+                const pitchPromptText = document.querySelector('#view')?.innerText || '';
+                drillState.pos = drillState.items.length;
+                renderDrillsHub();
+                const pitchResultText = document.querySelector('#view')?.innerText || '';
+
+                // 3. Keigo-Referenztabelle im EN-Modus übersetzt
+                drillState = null;
+                renderDrillsHub();
+                const keigoDetails = document.querySelector('details[data-drill-ref="keigo"]');
+                if (keigoDetails) keigoDetails.open = true;
+                const keigoText = keigoDetails ? keigoDetails.innerText : '';
+
+                // 4. Vokabel-Editor & Overrides zeigen EN Original/Primär
+                const sampleUnit = units.find(u => u.id === 'words' || (u.id !== 'hira' && u.id !== 'kata'));
+                const sampleKey = itemId(sampleUnit, 0);
+                const sampleEn = (window.NIHONGO_EN_VOCAB && (window.NIHONGO_EN_VOCAB[sampleKey] || window.NIHONGO_EN_VOCAB[sampleUnit.items[0][0]])) || '';
+                openVocabEditModal(sampleKey);
+                const modalText = document.querySelector('#vocabEditModal')?.innerText || '';
+                const veClose = document.querySelector('#veClose');
+                if (veClose) veClose.click();
+                setVocabOverride(sampleKey, 'Haus-DE', 'House-EN', '');
+                tab = 'overrides';
+                renderOverrides();
+                const ovText = document.querySelector('#view')?.innerText || '';
+
+                // 5. Memory setzt lang="en" im EN-Modus
+                startMemory('');
+                const memLangs = [...document.querySelectorAll('.mem-card')].map(el => el.getAttribute('lang'));
+                stopGames();
+
+                state.vocabOverrides = savedOv;
+                invalidateVocabCaches();
+                state.uiLang = savedLang;
+                syncStaticChromeLang();
+                tab = savedTab;
+                render();
+
+                return {
+                    particleEn: particleResultText.includes('Particle Special Trainer') && !particleResultText.includes('Partikel-Spezialtrainer'),
+                    pitchNoHT: !pitchPromptText.includes('(H-T)') && !pitchPromptText.includes('(T-H)'),
+                    pitchEn: pitchResultText.includes('Pitch-Accent Minimal Pairs') && !pitchResultText.includes('Pitch-Accent-Minimalpaare'),
+                    keigoEn: keigoText.includes('to go') && !keigoText.includes('(gehen)') && !keigoText.includes('(essen)'),
+                    modalEn: !!sampleEn && modalText.includes(sampleEn),
+                    ovEn: !!sampleEn && ovText.includes(sampleEn) && ovText.includes('House-EN'),
+                    memLangEn: memLangs.length > 0 && memLangs.every(l => l === 'en')
+                };
+            }"""
+        )
+        check(
+            "Issue #30: EN-Runtime-Leaks behoben (Partikel/Pitch-Titel, H-L, Keigo, Vokabel-Editor, Memory-lang)",
+            all(en30.values()),
+            str(en30),
+        )
+
         # --- Issue #46: WCAG AA Kontrast (>=4.5:1) im Light & Dark Mode ueber alle Themes ---
         contrast_46 = page.evaluate(
             r"""() => {
