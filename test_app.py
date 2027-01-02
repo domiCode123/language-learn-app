@@ -6483,6 +6483,187 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     len(sf93_vp_fails) == 0,
                     f"fails={sf93_vp_fails[:4] if sf93_vp_fails else 'none (24/24 clean)'}",
                 )
+
+                # Issue #96: JLPT-Readiness-Kompass (B1-Ziel/B2-Ziel + echte A1/A2-Kana-Quote)
+                jlpt_96 = p79.evaluate(r"""() => {
+                    const savedDone = structuredClone(state.done || {});
+                    const savedExDet = structuredClone(state.examDetails || {});
+                    const savedExRes = structuredClone(state.examResults || {});
+                    try {
+                        state.done = {};
+                        state.examDetails = { 'B1-Ziel': { pct: 80 }, 'B2-Ziel': { pct: 64 } };
+                        state.examResults = { 'B1-Ziel': 80, 'B2-Ziel': 64 };
+                        const htmlFresh = renderJlptCompassCardHtml();
+                        const hiraUnit = units.find(u => u.id === 'hira');
+                        const kataUnit = units.find(u => u.id === 'kata');
+                        state.done = { hira: hiraUnit.items.map(x => x[0]), kata: kataUnit.items.map(x => x[0]) };
+                        const htmlKana = renderJlptCompassCardHtml();
+                        return {
+                            a1ZeroKana: /A1 \(N5\)[\s\S]*?Kana<\/b>:\s*0\s*%/.test(htmlFresh),
+                            a1FullKana: /A1 \(N5\)[\s\S]*?Kana<\/b>:\s*100\s*%/.test(htmlKana),
+                            b1Exam80: /B1 \(N3\)[\s\S]*?80\s*%/.test(htmlFresh),
+                            b2Exam64: /B2 \(N2\)[\s\S]*?64\s*%/.test(htmlFresh),
+                        };
+                    } finally {
+                        state.done = savedDone;
+                        state.examDetails = savedExDet;
+                        state.examResults = savedExRes;
+                    }
+                }""")
+                check(
+                    "Issue #96: JLPT-Kompass liest B1-Ziel/B2-Ziel & berechnet echte A1/A2-Kana-Quote",
+                    all(jlpt_96.values()),
+                    str(jlpt_96),
+                )
+
+                # Issue #97: Heute-Mix startet fuer Einsteiger im Einstiegsniveau (kein B2-Einstieg)
+                mix_97 = p79.evaluate("""() => {
+                    const savedDone = structuredClone(state.done || {});
+                    const savedSrs = structuredClone(state.srs || {});
+                    const savedMiss = structuredClone(state.miss || {});
+                    const savedMix = todayMixState;
+                    try {
+                        state.done = {};
+                        state.srs = {};
+                        state.miss = {};
+                        startTodayMix(5);
+                        const vocabSteps = (todayMixState?.items || []).filter(s => s.phase === 'vocab');
+                        const levels = vocabSteps.map(s => {
+                            const p = findItem(s.srsKey);
+                            return p ? wordLevel(p.unit, p.index) : null;
+                        });
+                        return { count: vocabSteps.length, levels, allA1: levels.length > 0 && levels.every(l => l === 'A1') };
+                    } finally {
+                        todayMixState = savedMix;
+                        state.done = savedDone;
+                        state.srs = savedSrs;
+                        state.miss = savedMiss;
+                    }
+                }""")
+                check(
+                    "Issue #97: Heute-Mix startet fuer Einsteiger auf A1-Niveau",
+                    mix_97["allA1"],
+                    str(mix_97),
+                )
+
+                # Issue #98: Desktop & iPad Landscape Top-Nav vollbreit maskiert & buendig unter Header
+                nav_98_res = {}
+                for vp_w, vp_h in [(1440, 900), (1180, 820)]:
+                    p79.set_viewport_size({"width": vp_w, "height": vp_h})
+                    p79.evaluate("() => { tab = 'practice'; render(); window.scrollTo(0, 300); }")
+                    p79.wait_for_timeout(80)
+                    nav_98_res[f"{vp_w}x{vp_h}"] = p79.evaluate("""() => {
+                        const hdr = document.querySelector('header').getBoundingClientRect();
+                        const nav = document.querySelector('nav.nav').getBoundingClientRect();
+                        const navBf = getComputedStyle(document.querySelector('nav.nav'), '::before');
+                        const hdrBf = getComputedStyle(document.querySelector('header'), '::before');
+                        return {
+                            navBackdropFull: parseFloat(navBf.width) >= window.innerWidth - 1 && navBf.content !== 'none',
+                            hdrBackdropFull: parseFloat(hdrBf.width) >= window.innerWidth - 1 && hdrBf.content !== 'none',
+                            flushBelowHeader: nav.top >= hdr.bottom - 1 && nav.top <= hdr.bottom + 2,
+                            navCompact: nav.width <= 725,
+                            ov: document.documentElement.scrollWidth - window.innerWidth,
+                        };
+                    }""")
+                check(
+                    "Issue #98: Desktop & iPad Landscape Top-Nav vollbreit maskiert & buendig unter Header beim Scrollen",
+                    all(v["navBackdropFull"] and v["hdrBackdropFull"] and v["flushBelowHeader"] and v["navCompact"] and v["ov"] <= 1 for v in nav_98_res.values()),
+                    str(nav_98_res),
+                )
+
+                # Issue #99: Keine Inline-Touch-Targets < 44px auf <button> in den JS-Dateien
+                small_inline_99 = []
+                for js_fn in ["data-core.js", "data-vocab.js", "app-practice.js", "app-games.js", "app-ui.js"]:
+                    for ln_no, ln_txt in enumerate((ROOT / js_fn).read_text(encoding="utf-8-sig").splitlines(), 1):
+                        if re.search(r"<button[^>]*min-height:\s*(?:[0-3]?[0-9]|4[0-3])px", ln_txt):
+                            small_inline_99.append(f"{js_fn}:{ln_no}")
+                check(
+                    "Issue #99: Keine <button> mit inline min-height < 44px in JS-Dateien",
+                    len(small_inline_99) == 0,
+                    str(small_inline_99[:8]),
+                )
+
+                # Issue #100: Kein natives confirm() in data-vocab.js & #ovResetAll oeffnet In-App-Modal
+                dv_src_100 = (ROOT / "data-vocab.js").read_text(encoding="utf-8-sig")
+                no_confirm_100 = not re.search(r"\b(?:window\.)?confirm\s*\(", dv_src_100)
+                ov_modal_100 = p79.evaluate("""() => {
+                    const prev = structuredClone(state.vocabOverrides || {});
+                    const u = units.find(x => x.id === 'words');
+                    const k = itemId(u, 0);
+                    state.vocabOverrides = { [k]: { de: 'Test' } };
+                    renderOverrides();
+                    const btn = document.querySelector('#ovResetAll');
+                    if (btn) btn.click();
+                    const hasModal = !!document.querySelector('#confirmModal');
+                    const cancel = document.querySelector('#confirmCancel');
+                    if (cancel) cancel.click();
+                    state.vocabOverrides = prev;
+                    return { hadBtn: !!btn, hasModal, closed: !document.querySelector('#confirmModal') };
+                }""")
+                check(
+                    "Issue #100: #ovResetAll nutzt In-App-Confirm-Modal statt window.confirm()",
+                    no_confirm_100 and ov_modal_100["hadBtn"] and ov_modal_100["hasModal"] and ov_modal_100["closed"],
+                    f"noNative={no_confirm_100}, modal={ov_modal_100}",
+                )
+
+                # Issue #101: .sw-toast button erfuellt WCAG AA (>= 4.5:1) in allen 76 Theme/Dark/HC-Kombinationen
+                toast_101 = p79.evaluate("""() => {
+                    const themeIds = ['', 'sakura', 'matcha', 'indigo', 'momiji', 'midnight', 'fuji', 'yuzu', 'torii', 'neon',
+                        'hol-shogatsu', 'hol-setsubun', 'hol-hinamatsuri', 'hol-kodomo', 'hol-tanabata', 'hol-obon',
+                        'hol-tsukimi', 'hol-bunka', 'hol-kurisumasu', 'hol-omisoka'];
+                    const cv = document.createElement('canvas');
+                    cv.width = 1; cv.height = 1;
+                    const ctx = cv.getContext('2d');
+                    const toRgb = c => {
+                        ctx.clearRect(0, 0, 1, 1);
+                        ctx.fillStyle = '#000';
+                        ctx.fillStyle = c;
+                        ctx.fillRect(0, 0, 1, 1);
+                        const d = ctx.getImageData(0, 0, 1, 1).data;
+                        return [d[0], d[1], d[2]];
+                    };
+                    const lum = ([r, g, b]) => {
+                        const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+                        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+                    };
+                    const ratio = (c1, c2) => {
+                        const l1 = lum(toRgb(c1)), l2 = lum(toRgb(c2));
+                        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+                    };
+                    const toast = document.createElement('div');
+                    toast.className = 'sw-toast';
+                    toast.innerHTML = '<span>Update</span><button type="button">OK</button>';
+                    document.body.appendChild(toast);
+                    const btn = toast.querySelector('button');
+                    const prevDark = document.body.classList.contains('dark');
+                    const prevHc = document.body.classList.contains('hc');
+                    const prevTheme = document.body.dataset.theme || '';
+                    const fails = [];
+                    let checked = 0;
+                    for (const th of themeIds.slice(1)) {
+                        for (const dark of [false, true]) {
+                            for (const hc of [false, true]) {
+                                document.body.classList.toggle('dark', dark);
+                                document.body.classList.toggle('hc', hc);
+                                document.body.dataset.theme = th;
+                                const cs = getComputedStyle(btn);
+                                const cr = ratio(cs.color, cs.backgroundColor);
+                                checked++;
+                                if (cr < 4.5) fails.push(`${th}/${dark?'d':'l'}/${hc?'hc':'std'}:${cr.toFixed(2)}`);
+                            }
+                        }
+                    }
+                    document.body.classList.toggle('dark', prevDark);
+                    document.body.classList.toggle('hc', prevHc);
+                    if (prevTheme) document.body.dataset.theme = prevTheme; else delete document.body.dataset.theme;
+                    toast.remove();
+                    return { checked, fails };
+                }""")
+                check(
+                    "Issue #101: .sw-toast button erfuellt WCAG AA (>= 4.5:1) in allen 76 Theme/Dark/HC-Kombinationen",
+                    toast_101["checked"] == 76 and len(toast_101["fails"]) == 0,
+                    f"checked={toast_101['checked']}, fails={toast_101['fails'][:8]}",
+                )
             finally:
                 p79_ctx.close()
         finally:
