@@ -947,32 +947,32 @@ function stopDrill(){drillState=null}
 // EN-Texte zu den Drill- und Kanji-Tabellen (Schlüssel = deutscher Text)
 function tx(de){const m=window.NIHONGO_EN_PRACTICE;return isEn()&&m&&m[de]?m[de]:de}
 const CONJ_VERBS=[
- ['たべる','ichidan','essen'],['みる','ichidan','sehen'],['おきる','ichidan','aufstehen'],['ねる','ichidan','schlafen'],
- ['おしえる','ichidan','unterrichten'],['わすれる','ichidan','vergessen'],['あける','ichidan',deText("de.0fb51f5b765e")],['でかける','ichidan','hinausgehen'],
- ['あげる','ichidan','geben'],['はじめる','ichidan','beginnen'],['かんがえる','ichidan',deText("de.bd4a24d2b5e7")],['しらべる','ichidan',deText("de.8e68b15258e0")],
- ['かく','godan','schreiben'],['きく','godan',deText("de.63010cc9b2bd")],['いく','godan','gehen'],['およぐ','godan','schwimmen'],
- ['はなす','godan','sprechen'],['まつ','godan','warten'],['しぬ','godan','sterben'],['よぶ','godan','rufen'],
- ['よむ','godan','lesen'],['のむ','godan','trinken'],['あそぶ','godan','spielen'],['かう','godan','kaufen'],
- ['とる','godan','nehmen'],['はいる','godan','hineingehen'],['かえす','godan',deText("de.9cf51754d341")],['しる','godan','wissen'],
- ['あるく','godan','gehen / spazieren'],['はしる','godan','laufen / rennen'],['つくる','godan','machen / herstellen'],['つかう','godan','benutzen'],
- ['おもう','godan','denken / meinen'],['わかる','godan','verstehen'],['もらう','godan','bekommen'],['とまる','godan',deText("de.ad5531e2bc69")],
- ['おわる','godan','enden / fertig werden'],['たつ','godan','stehen / aufstehen'],
- ['する','suru','tun / machen'],['くる','kuru','kommen']
+ ['たべる','ichidan',deText("de.i74.119ee6901316")],['みる','ichidan',deText("de.i74.b2e07b1cd677")],['おきる','ichidan',deText("de.i74.3003bdc228aa")],['ねる','ichidan',deText("de.i74.beeb26352f35")],
+ ['おしえる','ichidan',deText("de.i74.5e33aecb56bb")],['わすれる','ichidan',deText("de.i74.679e5df28b7d")],['あける','ichidan',deText("de.0fb51f5b765e")],['でかける','ichidan',deText("de.i74.701eac1db41b")],
+ ['あげる','ichidan',deText("de.i74.fb85930a8251")],['はじめる','ichidan',deText("de.i74.7d7a8b1f00f5")],['かんがえる','ichidan',deText("de.bd4a24d2b5e7")],['しらべる','ichidan',deText("de.8e68b15258e0")],
+ ['かく','godan',deText("de.i74.92da5df94e32")],['きく','godan',deText("de.63010cc9b2bd")],['いく','godan',deText("de.i74.837ceb63da79")],['およぐ','godan',deText("de.i74.79fd402e06e7")],
+ ['はなす','godan',deText("de.i74.71b9f9cbf552")],['まつ','godan',deText("de.i74.227835ebcc7b")],['しぬ','godan',deText("de.i74.b5e2e1f51234")],['よぶ','godan',deText("de.i74.1e67673cd8fb")],
+ ['よむ','godan',deText("de.i74.9508201864ad")],['のむ','godan',deText("de.i74.7ab5d8bd3e5f")],['あそぶ','godan',deText("de.i74.b98ccbb62227")],['かう','godan',deText("de.i74.168ec2b7d6cc")],
+ ['とる','godan',deText("de.i74.4b7da3b65aec")],['はいる','godan',deText("de.i74.1fa20a945152")],['かえす','godan',deText("de.9cf51754d341")],['しる','godan',deText("de.i74.ed83bb1519d2")],
+ ['あるく','godan',deText("de.i74.311fca48bbc6")],['はしる','godan',deText("de.i74.822b4d9415ae")],['つくる','godan',deText("de.i74.458b50bd895d")],['つかう','godan',deText("de.i74.49ed4d2f8d5f")],
+ ['おもう','godan',deText("de.i74.db2f84bde4e0")],['わかる','godan',deText("de.i74.bd001d4ba948")],['もらう','godan',deText("de.i74.8b6c7cebb1b1")],['とまる','godan',deText("de.ad5531e2bc69")],
+ ['おわる','godan',deText("de.i74.8f53bdb1197f")],['たつ','godan',deText("de.i74.8c6c876b2ffa")],
+ ['する','suru',deText("de.i74.2a3498bde24a")],['くる','kuru',deText("de.i74.529f00bc62df")]
 ];
 const CONJ_ADJS=[
- ['おおきい','i',deText("de.e088b812980a")],['ちいさい','i','klein'],['たかい','i','teuer / hoch'],['やすい','i',deText("de.5aed1e03fb2c")],
- ['あたらしい','i',deText("de.1a8bb4a1e4a2")],['おいしい','i','lecker'],['さむい','i','kalt'],['いい','i','gut'],
- ['あつい','i',deText("de.3c132ca08034")],['たのしい','i',deText("de.83b4517bfd5a")],['むずかしい','i','schwierig'],['いそがしい','i',deText("de.dcefae178e69")],
- ['しずか','na','ruhig'],['べんり','na','praktisch'],['げんき','na','gesund / munter'],['すき','na',deText("de.2a07539918d4")],
- ['たいせつ','na','wichtig / wertvoll'],['ゆうめい','na',deText("de.f32842cfca11")]
+ ['おおきい','i',deText("de.e088b812980a")],['ちいさい','i',deText("de.i74.e126893893b4")],['たかい','i',deText("de.i74.f4d5050d7ff5")],['やすい','i',deText("de.5aed1e03fb2c")],
+ ['あたらしい','i',deText("de.1a8bb4a1e4a2")],['おいしい','i',deText("de.i74.db21c41053b9")],['さむい','i',deText("de.i74.ae5a7b6a60c2")],['いい','i',deText("de.i74.77562953d4c8")],
+ ['あつい','i',deText("de.3c132ca08034")],['たのしい','i',deText("de.83b4517bfd5a")],['むずかしい','i',deText("de.i74.ae91f0faf4c2")],['いそがしい','i',deText("de.dcefae178e69")],
+ ['しずか','na',deText("de.i74.d29898d82af9")],['べんり','na',deText("de.i74.644039d078a7")],['げんき','na',deText("de.i74.4202f250c9e8")],['すき','na',deText("de.2a07539918d4")],
+ ['たいせつ','na',deText("de.i74.ba0b81507d63")],['ゆうめい','na',deText("de.f32842cfca11")]
 ];
 const VERB_FORMS=[
  ['masu',deText("de.83690866ae1e")],['masen',deText("de.bba807be9df1")],['mashita',deText("de.812b6d87bfc9")],
- ['te','て-Form'],['nai','ない-Form (verneint)'],['ta','た-Form (Vergangenheit)'],
- ['volitional','Volitionalform (lass uns / will)'],['potential',deText("de.d64ded6aa3cc")],['passive','Passivform'],['causative','Kausativform (lassen)']
+ ['te',deText("de.i74.ac1b4157da1d")],['nai',deText("de.i74.1b55b5c4cff6")],['ta',deText("de.i74.a9b29076e931")],
+ ['volitional',deText("de.i74.16c7f3cbaad9")],['potential',deText("de.d64ded6aa3cc")],['passive',deText("de.i74.6583c7d5c3f2")],['causative',deText("de.i74.9555b25a8741")]
 ];
 const ADJ_FORMS=[
- ['neg','Verneinung (Gegenwart)'],['past','Vergangenheit'],['pastNeg','Verneinung (Vergangenheit)'],['te','て-Form (Verbindung)']
+ ['neg',deText("de.i74.8e9e5f775f67")],['past',deText("de.i74.869a3894a0b3")],['pastNeg',deText("de.i74.893a7d2c78e9")],['te',deText("de.i74.663d3635327d")]
 ];
 function godanRow(ch,col){
  const m={
@@ -3154,13 +3154,13 @@ function jpDateKana(day,month){
  return mk+dk;
 }
 const _JP_WEEKDAYS=[
- {jp:'げつようび',rom:'getsuyoubi',de:'Montag',en:enText("en.932eeb1076c8"),abbr:['mo','mon','montag','monday']},
- {jp:'かようび',rom:'kayoubi',de:'Dienstag',en:enText("en.42e43b612a5d"),abbr:['di','tue','tues','dienstag','tuesday']},
- {jp:'すいようび',rom:'suiyoubi',de:'Mittwoch',en:enText("en.5656b9b79b03"),abbr:['mi','wed','mittwoch','wednesday']},
- {jp:'もくようび',rom:'mokuyoubi',de:'Donnerstag',en:enText("en.76031ddf9245"),abbr:['do','thu','thur','thurs','donnerstag','thursday']},
- {jp:'きんようび',rom:'kinyoubi',de:'Freitag',en:enText("en.d166e844a3f3"),abbr:['fr','fri','freitag','friday']},
- {jp:'どようび',rom:'doyoubi',de:'Samstag',en:enText("en.17063c506b81"),abbr:['sa','sat','samstag','saturday']},
- {jp:'にちようび',rom:'nichiyoubi',de:'Sonntag',en:enText("en.bc5dd045b862"),abbr:['so','sun','sonntag','sunday']}
+ {jp:'げつようび',rom:'getsuyoubi',de:deText("de.i74.b703fc6aeb9c"),en:enText("en.932eeb1076c8"),abbr:['mo','mon','montag','monday']},
+ {jp:'かようび',rom:'kayoubi',de:deText("de.i74.c2e102ca1f11"),en:enText("en.42e43b612a5d"),abbr:['di','tue','tues','dienstag','tuesday']},
+ {jp:'すいようび',rom:'suiyoubi',de:deText("de.i74.76c93ad154a5"),en:enText("en.5656b9b79b03"),abbr:['mi','wed','mittwoch','wednesday']},
+ {jp:'もくようび',rom:'mokuyoubi',de:deText("de.i74.b15c4daa80ba"),en:enText("en.76031ddf9245"),abbr:['do','thu','thur','thurs','donnerstag','thursday']},
+ {jp:'きんようび',rom:'kinyoubi',de:deText("de.i74.5815ddf1ffb1"),en:enText("en.d166e844a3f3"),abbr:['fr','fri','freitag','friday']},
+ {jp:'どようび',rom:'doyoubi',de:deText("de.i74.7c22aad82322"),en:enText("en.17063c506b81"),abbr:['sa','sat','samstag','saturday']},
+ {jp:'にちようび',rom:'nichiyoubi',de:deText("de.i74.a5984592501e"),en:enText("en.bc5dd045b862"),abbr:['so','sun','sonntag','sunday']}
 ];
 const _HIRA_ROM_MAP={
  きゃ:'kya',きゅ:'kyu',きょ:'kyo',しゃ:'sha',しゅ:'shu',しょ:'sho',ちゃ:'cha',ちゅ:'chu',ちょ:'cho',
@@ -3340,58 +3340,58 @@ function renderSigns(){
 // Punkt 103: Interaktive Alltags-Mini-Szenarien (A1/A2, strikt ohne Kanji)
 const MINI_SCENARIOS=[
  {id:'konbini',icon:'🏪',title:deText("de.15d9963f1783"),level:'A1',desc:deText("de.71f0a60c7f3c"),steps:[
-  {npc:'いらっしゃいませ！',de:'Willkommen!',opts:['こんにちは。','おやすみなさい。','さようなら。'],ok:0,reply:'おかいものですか？'},
+  {npc:'いらっしゃいませ！',de:deText("de.i74.8623eab123a9"),opts:['こんにちは。','おやすみなさい。','さようなら。'],ok:0,reply:'おかいものですか？'},
   {npc:'おべんとうは あたためますか？',de:deText("de.a0d170d89d92"),opts:['はい、おねがいします。','えきは どこですか。','あしたは あめです。'],ok:0,reply:'わかりました。あたためますね。'},
   {npc:'ふくろは いりますか？',de:deText("de.f5220fcd1c84"),opts:['いいえ、だいじょうぶです。','ねこが います。','にほんごを よみます。'],ok:0,reply:'かしこまりました。'},
   {npc:'おかいけいは ろっぴゃくえんです。',de:deText("de.7789f0c1f9ab"),opts:['かーどで おねがいします。','おなまえは なんですか。','あついですね。'],ok:0,reply:'ありがとうございます！'}
  ]},
  {id:'ramen',icon:'🍜',title:deText("de.ef4777cc67f2"),level:'A1',desc:deText("de.8c13d4461541"),steps:[
-  {npc:'いらっしゃいませ。なんめいさまですか？',de:'Willkommen. Wie viele Personen sind Sie?',opts:['ひとりです。','みぎです。','きっぷです。'],ok:0,reply:'かうんたーへ どうぞ！'},
+  {npc:'いらっしゃいませ。なんめいさまですか？',de:deText("de.i74.c02159cd3c65"),opts:['ひとりです。','みぎです。','きっぷです。'],ok:0,reply:'かうんたーへ どうぞ！'},
   {npc:'ごちゅうもんは おきまりですか？',de:deText("de.620eebe3a356"),opts:['らーめんを ひとつ ください。','でんしゃに のります。','いえに かえります。'],ok:0,reply:'はい、らーめん ひとつですね。'},
-  {npc:'からさは どうしますか？',de:'Wie scharf soll es sein?',opts:['ふつうで おねがいします。','いぬが すきです。','げんきです。'],ok:0,reply:'わかりました。しょうしょう おまちください。'},
+  {npc:'からさは どうしますか？',de:deText("de.i74.74da25f0b46d"),opts:['ふつうで おねがいします。','いぬが すきです。','げんきです。'],ok:0,reply:'わかりました。しょうしょう おまちください。'},
   {npc:'おまちどおさま。らーめんです！',de:deText("de.1a78ebd51316"),opts:['いただきます！','おつかれさまです！','おやすみなさい！'],ok:0,reply:'ごゆっくり どうぞ。'}
  ]},
- {id:'station',icon:'🚆',title:'Am Bahnhof',level:'A2',desc:'Ticket, Gleis & Umsteigen',steps:[
+ {id:'station',icon:'🚆',title:deText("de.i74.8f7243379133"),level:'A2',desc:deText("de.i74.605db554f2b7"),steps:[
   {npc:'なにか おこまりですか？',de:deText("de.6f06ca1f7e50"),opts:['しんじゅくへの きっぷを かいたいです。','あさごはんを たべました。','きょうは さむいです。'],ok:0,reply:'じどうはんばいきで かえますよ。'},
   {npc:'どの でんしゃに のりますか？',de:deText("de.75e40845d1a5"),opts:['いちばん はやい でんしゃです。','おちゃを のみます。','ほんを よみます。'],ok:0,reply:'それなら かいそくが いいですよ。'},
   {npc:'ホームは にばんせんです。',de:deText("de.b10057b22ac2"),opts:['にばんせんは どこですか？','これは いくらですか？','りんごが あります。'],ok:0,reply:'みぎの かいだんを あがって ください。'},
   {npc:'きをつけて いってらっしゃい！',de:deText("de.04101d8fe7f3"),opts:['ありがとう ございます！','すみません、おそいです。','また あした ねます。'],ok:0,reply:'よい たびを！'}
  ]},
  {id:'cafe',icon:'☕',title:deText("de.6ba51535efd7"),level:'A1',desc:deText("de.f36f9050af7a"),steps:[
-  {npc:'いらっしゃいませ。なにに しますか？',de:'Willkommen. Was darf es sein?',opts:['こーひーを ください。','くるまを かいます。','がっこうへ いきます。'],ok:0,reply:'あたたかいのと つめたいの、どちらに しますか？'},
+  {npc:'いらっしゃいませ。なにに しますか？',de:deText("de.i74.75dbd9a28ff6"),opts:['こーひーを ください。','くるまを かいます。','がっこうへ いきます。'],ok:0,reply:'あたたかいのと つめたいの、どちらに しますか？'},
   {npc:'さいずは どうしますか？',de:deText("de.0220807e59e9"),opts:['ちいさいので おねがいします。','はちじに おきます。','ともだちが きます。'],ok:0,reply:'はい、Sさいずですね。'},
   {npc:'こちらで おめしあがりですか？',de:deText("de.09e15438107e"),opts:['もちかえりで おねがいします。','にほんから きました。','うみは ひろいです。'],ok:0,reply:'かしこまりました。'},
   {npc:'おまたせしました！どうぞ。',de:deText("de.5164ca5e673d"),opts:['ありがとう ございます。','わかりません。','おなかが すきました。'],ok:0,reply:'また おこしください！'}
  ]},
- {id:'hotel',icon:'🏨',title:'Hotel Check-in',level:'A2',desc:deText("de.58272dd36ba6"),steps:[
+ {id:'hotel',icon:'🏨',title:deText("de.i74.303af4c83a7a"),level:'A2',desc:deText("de.58272dd36ba6"),steps:[
   {npc:'いらっしゃいませ。ちぇっくいんですか？',de:deText("de.d632e3d163a7"),opts:['はい、よやくして あります。','いいえ、くすりやです。','みぎに まがります。'],ok:0,reply:'おなまえを おねがいします。'},
   {npc:'あさごはんは なんじからですか？',de:deText("de.65873071d40c"),opts:['しちじから じゅうじまでです。','あかい かばんです。','すこし むずかしいです。'],ok:0,reply:'いちかいの れすとらんで たべられます。'},
-  {npc:'わいふぁいは つかえますか？',de:'Kann man WLAN nutzen?',opts:['はい、ぱすわーどは かぎに あります。','きのう えいがを みました。','ねこが かわいいです。'],ok:0,reply:'なにか あれば いつでも よんでください。'},
+  {npc:'わいふぁいは つかえますか？',de:deText("de.i74.35daa83181d0"),opts:['はい、ぱすわーどは かぎに あります。','きのう えいがを みました。','ねこが かわいいです。'],ok:0,reply:'なにか あれば いつでも よんでください。'},
   {npc:'こちらが おへやの かぎです。',de:deText("de.e0041ac8069c"),opts:['ありがとう ございます。','ごちそうさまでした。','いってきます。'],ok:0,reply:'ごゆっくり おやすみください！'}
  ]},
  {id:'pharmacy',icon:'💊',title:deText("de.b4e14198d8f3"),level:'A1',desc:deText("de.136bab71753e"),steps:[
-  {npc:'いらっしゃいませ。どうなさいましたか？',de:'Willkommen. Was fehlt Ihnen?',opts:['かぜを ひきました。','でんしゃが おそいです。','ねこが すきです。'],ok:0,reply:'ねつは ありますか？'},
-  {npc:'ねつは ありますか？',de:'Haben Sie Fieber?',opts:['すこし あります。','パンを かいます。','みぎに まがります。'],ok:0,reply:'では、この かぜぐすりが いいですよ。'},
-  {npc:'いつ のみますか？',de:'Wann sollen Sie es nehmen?',opts:['あさと よるに のみます。','えきで のります。','あした みます。'],ok:0,reply:'はい、ごはんの あとで のんでください。'},
-  {npc:'おだいじに どうぞ。',de:'Gute Besserung!',opts:['ありがとう ございます。','いただきます。','おやすみなさい。'],ok:0,reply:'また いつでも きてください。'}
+  {npc:'いらっしゃいませ。どうなさいましたか？',de:deText("de.i74.eeaa44caa212"),opts:['かぜを ひきました。','でんしゃが おそいです。','ねこが すきです。'],ok:0,reply:'ねつは ありますか？'},
+  {npc:'ねつは ありますか？',de:deText("de.i74.a3ed68738d11"),opts:['すこし あります。','パンを かいます。','みぎに まがります。'],ok:0,reply:'では、この かぜぐすりが いいですよ。'},
+  {npc:'いつ のみますか？',de:deText("de.i74.e61426735851"),opts:['あさと よるに のみます。','えきで のります。','あした みます。'],ok:0,reply:'はい、ごはんの あとで のんでください。'},
+  {npc:'おだいじに どうぞ。',de:deText("de.i74.43871cab46f1"),opts:['ありがとう ございます。','いただきます。','おやすみなさい。'],ok:0,reply:'また いつでも きてください。'}
  ]},
- {id:'supermarket',icon:'🛒',title:deText("de.9165ec16d416"),level:'A1',desc:'Obst suchen, Kasse & Beutel',steps:[
-  {npc:'なにか おさがしですか？',de:'Suchen Sie etwas Bestimmtes?',opts:['りんごは どこですか？','いま なんじですか？','なまえは なんですか？'],ok:0,reply:'あちらの みぎに ありますよ。'},
+ {id:'supermarket',icon:'🛒',title:deText("de.9165ec16d416"),level:'A1',desc:deText("de.i74.d068f2dacf1a"),steps:[
+  {npc:'なにか おさがしですか？',de:deText("de.i74.a47084432245"),opts:['りんごは どこですか？','いま なんじですか？','なまえは なんですか？'],ok:0,reply:'あちらの みぎに ありますよ。'},
   {npc:'ぽいんとかーどは おもちですか？',de:deText("de.79ef119b0f47"),opts:['いいえ、もっていません。','はい、おいしいです。','いいえ、ねこです。'],ok:0,reply:'かしこまりました。'},
   {npc:'ふくろは ごりようですか？',de:deText("de.bbf8ff9fb6ac"),opts:['いいえ、だいじょうぶです。','はい、あついです。','あした いきます。'],ok:0,reply:'では、このまま おわたしします。'},
   {npc:'おかいけいは にせんえんです。',de:deText("de.ac9b2b2f253f"),opts:['かーどで はらえますか？','えきは ちかいですか？','しずかですね。'],ok:0,reply:'はい、どうぞ こちらへ。'}
  ]},
  {id:'izakaya',icon:'🍱',title:deText("de.f462a23c75a6"),level:'A2',desc:deText("de.3365bab3142e"),steps:[
-  {npc:'いらっしゃいませ！なんめいさまですか？',de:'Willkommen! Wie viele Personen?',opts:['ふたりです。','みぎです。','きっぷです。'],ok:0,reply:'では、こちらの てーぶるへ どうぞ。'},
+  {npc:'いらっしゃいませ！なんめいさまですか？',de:deText("de.i74.8bcdafaf3fb8"),opts:['ふたりです。','みぎです。','きっぷです。'],ok:0,reply:'では、こちらの てーぶるへ どうぞ。'},
   {npc:'まずは おのみものを どうぞ。',de:deText("de.a05040ed054e"),opts:['おちゃと びーるを ください。','へやを そうじします。','ちずを みます。'],ok:0,reply:'すぐ おもちしますね！'},
   {npc:'おたべものは いかがですか？',de:deText("de.9deb91e2af79"),opts:['えだまめと やきとりを おねがいします。','はちじに おきます。','しごとが あります。'],ok:0,reply:'かしこまりました。'},
-  {npc:'おかいけいは ごいっしょですか？',de:'Zahlen Sie zusammen?',opts:['べつべつで おねがいします。','もうすぐ ねます。','はなが きれいです。'],ok:0,reply:'はい、わかりました！'}
+  {npc:'おかいけいは ごいっしょですか？',de:deText("de.i74.258a2b1a27f1"),opts:['べつべつで おねがいします。','もうすぐ ねます。','はなが きれいです。'],ok:0,reply:'はい、わかりました！'}
  ]},
- {id:'postoffice',icon:'📮',title:deText("de.4e38a90c6971"),level:'A2',desc:'Paket versenden & Laufzeit',steps:[
+ {id:'postoffice',icon:'📮',title:deText("de.4e38a90c6971"),level:'A2',desc:deText("de.i74.009ced0d00b1"),steps:[
   {npc:'いらっしゃいませ。ごようけんは？',de:deText("de.90a153a8e150"),opts:['この にもつを おくりたいです。','こーひーを ください。','びょういんへ いきます。'],ok:0,reply:'どちらへ おくりますか？'},
   {npc:'なかに われものは ありますか？',de:deText("de.fc4af2ef8283"),opts:['いいえ、ほんと ふくだけです。','はい、しちじです。','みぎに あります。'],ok:0,reply:'では、こちらに じゅうしょを かいてください。'},
   {npc:'ふつうびんと そくたつ、どちらにしますか？',de:deText("de.c445460701b7"),opts:['そくたつで おねがいします。','つめたいので おねがいします。','ちいさいので いいです。'],ok:0,reply:'かしこまりました。せんえんです。'},
-  {npc:'あしたの ごぜんに つきます。',de:'Es kommt morgen Vormittag an.',opts:['ありがとう ございます。','いただきます。','いってきます。'],ok:0,reply:'ありがとうございました！'}
+  {npc:'あしたの ごぜんに つきます。',de:deText("de.i74.96603c157a16"),opts:['ありがとう ございます。','いただきます。','いってきます。'],ok:0,reply:'ありがとうございました！'}
  ]},
  {id:'hairdresser',icon:'💇',title:deText("de.cc8115b8e36d"),level:'A2',desc:deText("de.fbc758ea427e"),steps:[
   {npc:'きょうは どのように しますか？',de:deText("de.3533fc8cbd2b"),opts:['すこし みじかく してください。','ごはんを たべます。','かさを かいます。'],ok:0,reply:'かしこまりました。'},
@@ -3402,23 +3402,23 @@ const MINI_SCENARIOS=[
  {id:'karaoke',icon:'🎤',title:deText("de.7cf70b2ee48a"),level:'A1',desc:deText("de.3f18dde962a4"),steps:[
   {npc:'いらっしゃいませ。なんじかん ごりようですか？',de:deText("de.9bfa1a2b2c0b"),opts:['にじかん おねがいします。','みぎに いきます。','パンが すきです。'],ok:0,reply:'かしこまりました。'},
   {npc:'どりんくばーは つけますか？',de:deText("de.7a2e679e7b11"),opts:['はい、おねがいします。','いいえ、ねこです。','いま あさです。'],ok:0,reply:'では、にばんの へやへ どうぞ。'},
-  {npc:'まいくは だいじょうぶですか？',de:'Funktionieren die Mikrofone?',opts:['はい、よく きこえます。','あしたは やすみです。','ほんを よみます。'],ok:0,reply:'たのしんで くださいね！'},
+  {npc:'まいくは だいじょうぶですか？',de:deText("de.i74.20d085e501d6"),opts:['はい、よく きこえます。','あしたは やすみです。','ほんを よみます。'],ok:0,reply:'たのしんで くださいね！'},
   {npc:'あと じゅっぷんで おじかんです。',de:deText("de.34003db27f76"),opts:['わかりました。ありがとう。','いただきます。','はじめまして。'],ok:0,reply:'ごりよう ありがとう ございました。'}
  ]},
- {id:'doctor',icon:'🏥',title:deText("de.39c028ac6d78"),level:'A2',desc:'Beschwerden, Dauer & Ruhe',steps:[
+ {id:'doctor',icon:'🏥',title:deText("de.39c028ac6d78"),level:'A2',desc:deText("de.i74.0c77cae610e7"),steps:[
   {npc:'きょうは どう しましたか？',de:deText("de.de8ae8e287da"),opts:['きのうから のどが いたいです。','あした かいものに いきます。','しんかんせんは はやいです。'],ok:0,reply:'ねつは はかりましたか？'},
-  {npc:'いつから いたいですか？',de:'Seit wann haben Sie Schmerzen?',opts:['おとといの よるからです。','みっつ ください。','とうきょうに すんでいます。'],ok:0,reply:'わかりました。のどを みせてください。'},
-  {npc:'おさけは のみますか？',de:'Trinken Sie Alkohol?',opts:['いいえ、のみません。','はい、いきます。','いいえ、さむいです。'],ok:0,reply:'では、くすりを だして おきますね。'},
+  {npc:'いつから いたいですか？',de:deText("de.i74.e655c3c9768c"),opts:['おとといの よるからです。','みっつ ください。','とうきょうに すんでいます。'],ok:0,reply:'わかりました。のどを みせてください。'},
+  {npc:'おさけは のみますか？',de:deText("de.i74.f8659141c149"),opts:['いいえ、のみません。','はい、いきます。','いいえ、さむいです。'],ok:0,reply:'では、くすりを だして おきますね。'},
   {npc:'きょうは ゆっくり やすんで ください。',de:deText("de.10d3e4e0c374"),opts:['はい、そう します。ありがとう。','いってきます！','おかいけいを おねがいします。'],ok:0,reply:'おだいじに！'}
  ]},
  {id:'taxi',icon:'🚕',title:deText("de.ecaa81c4a1f4"),level:'A1',desc:deText("de.6ad39248c935"),steps:[
-  {npc:'どちらまで いかれますか？',de:'Wohin soll es gehen?',opts:['とうきょうえきまで おねがいします。','これは いくらですか？','りんごを たべます。'],ok:0,reply:'かしこまりました。しゅっぱつしますね。'},
+  {npc:'どちらまで いかれますか？',de:deText("de.i74.74ba19726483"),opts:['とうきょうえきまで おねがいします。','これは いくらですか？','りんごを たべます。'],ok:0,reply:'かしこまりました。しゅっぱつしますね。'},
   {npc:'まどを あけても いいですか？',de:deText("de.be11ba3218c5"),opts:['はい、おねがいします。','いいえ、いぬです。','よみません。'],ok:0,reply:'はい、どうぞ。'},
   {npc:'ここで とめて ください。',de:deText("de.bd2db217dd8e"),opts:['はい、ここに とめますね。','あした あめです。','こーひーを のみます。'],ok:0,reply:'おつかれさまでした。'},
   {npc:'ごせんえんです。',de:deText("de.4974272c6709"),opts:['かーどで はらえますか？','えきは どこですか？','おやすみなさい。'],ok:0,reply:'はい、こちらに たっちして ください。'}
  ]},
  {id:'clothes',icon:'🛍️',title:deText("de.7ee166fc07ae"),level:'A2',desc:deText("de.33399b055d83"),steps:[
-  {npc:'いらっしゃいませ！',de:'Willkommen!',opts:['この しゃつの Mさいずは ありますか？','あさごはんは なんじですか？','でんしゃに のります。'],ok:0,reply:'はい、こちらに ありますよ。'},
+  {npc:'いらっしゃいませ！',de:deText("de.i74.8623eab123a9"),opts:['この しゃつの Mさいずは ありますか？','あさごはんは なんじですか？','でんしゃに のります。'],ok:0,reply:'はい、こちらに ありますよ。'},
   {npc:'しちゃくして みますか？',de:deText("de.ab43de799eba"),opts:['はい、おねがいします。','いいえ、あめです。','たかいです。'],ok:0,reply:'しちゃくしつは おくの ひだりです。'},
   {npc:'さいずは いかがでしたか？',de:deText("de.bbacf9921c4f"),opts:['すこし おおきいです。Sは ありますか？','とても おいしかったです。','しごとが あります。'],ok:0,reply:'すぐ おもちしますね！'},
   {npc:'ほかの いろは いかがですか？',de:deText("de.fe816b0e2bae"),opts:['くろが いいです。これを ください。','いえに かえります。','ねむいです。'],ok:0,reply:'ありがとうございます！れじへ どうぞ。'}
@@ -3427,7 +3427,7 @@ const MINI_SCENARIOS=[
   {npc:'おひさしぶり！げんき？',de:deText("de.f68b5d20ab21"),opts:['うん、げんきだよ！','ここは えきです。','かばんが おもいです。'],ok:0,reply:'よかった！'},
   {npc:'きょう なにを する？',de:deText("de.3dd1c73b7702"),opts:['かふぇで おちゃを のもうよ。','きのう ねました。','らいねん いきます。'],ok:0,reply:'いいね！いこう！'},
   {npc:'おなか すいたね。',de:deText("de.2eaf9c734c5c"),opts:['らーめんを たべに いかない？','でんわを かけます。','まどを しめます。'],ok:0,reply:'さんせい！'},
-  {npc:'そろそろ かえろうか。',de:'Sollen wir langsam nach Hause gehen?',opts:['そうだね、またね！','いらっしゃいませ。','すみません、わかりません。'],ok:0,reply:'うん、きをつけて かえってね！'}
+  {npc:'そろそろ かえろうか。',de:deText("de.i74.b9a1aa9035ee"),opts:['そうだね、またね！','いらっしゃいませ。','すみません、わかりません。'],ok:0,reply:'うん、きをつけて かえってね！'}
  ]}
 ];
 let scnState=null;
@@ -3815,7 +3815,7 @@ function renderFocusTimer(){
 
 // === Stufe 31.3: Sprach-Check per Mikrofon (SpeechRecognition ja-JP + Diff) ===
 const SPEECH_PROMPTS=[
- {level:'A1',jp:'おはようございます',de:'Guten Morgen',en:enText("en.0f7689264bc6")},
+ {level:'A1',jp:'おはようございます',de:deText("de.i74.c872cd6d08e1"),en:enText("en.0f7689264bc6")},
  {level:'A1',jp:'みずをください',de:deText("de.23f9f3533dcc"),en:enText("en.c6b791b49aac")},
  {level:'A1',jp:'えきはどこですか',de:deText("de.cbbbb57ebbcf"),en:enText("en.5ed5b87c945a")},
  {level:'A2',jp:'あしたえいがをみます',de:deText("de.e31d8316e998"),en:enText("en.7b82c4489441")},
