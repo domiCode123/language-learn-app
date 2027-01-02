@@ -3380,6 +3380,36 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(wrap_32),
         )
 
+        # --- Issue #41: iPad & Desktop Breakpoints, zentrierte Dock-Nav & 0px Overflow ---
+        layout_41 = {}
+        for vp_w, vp_h in [(768, 1024), (1024, 768), (1280, 800), (1440, 900), (1920, 1080)]:
+            page.set_viewport_size({"width": vp_w, "height": vp_h})
+            page.evaluate("() => { tab='home'; render(); }")
+            info = page.evaluate("""() => {
+                const app = document.querySelector('.app').getBoundingClientRect();
+                const nav = document.querySelector('nav.nav').getBoundingClientRect();
+                const navCenter = (nav.left + nav.right) / 2;
+                const vpCenter = window.innerWidth / 2;
+                return {
+                    appWidth: Math.round(app.width),
+                    navWidth: Math.round(nav.width),
+                    navCentered: Math.abs(navCenter - vpCenter) <= 2,
+                    navCompact: nav.width <= 725,
+                    overflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+            layout_41[f"{vp_w}x{vp_h}"] = info
+        page.set_viewport_size({"width": 390, "height": 844})
+        mobile_nav_full = page.evaluate("() => document.querySelector('nav.nav').getBoundingClientRect().width >= 388")
+        check(
+            "Issue #41: iPad- & Desktop-Layout skalieren sauber mit zentrierter Dock-Navigation (768–1920 px)",
+            all(v["navCentered"] and v["navCompact"] and v["overflow"] <= 1 for v in layout_41.values())
+            and layout_41["768x1024"]["appWidth"] >= 720
+            and layout_41["1440x900"]["appWidth"] >= 860
+            and mobile_nav_full,
+            f"mobileFull={mobile_nav_full}, viewports={layout_41}",
+        )
+
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
         ipad_overflows = []
