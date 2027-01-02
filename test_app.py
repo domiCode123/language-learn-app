@@ -6664,6 +6664,108 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     toast_101["checked"] == 76 and len(toast_101["fails"]) == 0,
                     f"checked={toast_101['checked']}, fails={toast_101['fails'][:8]}",
                 )
+
+                # Issue #102: activeNavigationFlow() erfasst alle 11 Sub-Flows & setzt Scroll zurueck
+                nav_102 = p79.evaluate("""() => {
+                    const keys = ['fcState','nlState','scnState','simState','flickState','registerState','radState','srsClozeState','speechCheckState','kanjiQuizState','customQuizState'];
+                    const missing = [];
+                    for (const k of keys) {
+                        const prev = eval(k);
+                        eval(`${k} = { _t: 1 }`);
+                        if (!activeNavigationFlow()) missing.push(k);
+                        eval(`${k} = prev`);
+                    }
+                    // Verify scroll reset when entering a sub-flow
+                    const prevFc = fcState;
+                    tab = 'flashcards';
+                    fcState = null;
+                    render();
+                    window.scrollTo(0, 250);
+                    fcState = { source: 'A1', pairs: buildFcPool('A1'), pos: 0, flipped: false, known: 0, again: 0 };
+                    render();
+                    const scrolledAfter = window.scrollY;
+                    fcState = prevFc;
+                    return { missing, scrolledAfter };
+                }""")
+                check(
+                    "Issue #102: activeNavigationFlow() erfasst alle 11 Sub-Flows & Scroll-Reset greift",
+                    len(nav_102["missing"]) == 0 and nav_102["scrolledAfter"] == 0,
+                    str(nav_102),
+                )
+
+                # Issue #103: Reverse-Pruefungsfragen setzen kein falsches lang="ja" auf DE/EN-Text
+                exam_103 = p79.evaluate("""() => {
+                    const prevExam = exam;
+                    try {
+                        beginExam(0);
+                        exam.pos = 0; exam.selected = null; exam.options = null;
+                        renderExam();
+                        const jpLang = document.querySelector('.question')?.getAttribute('lang');
+                        exam.pos = 1; exam.selected = null; exam.options = null;
+                        renderExam();
+                        const revLang = document.querySelector('.question')?.getAttribute('lang');
+                        stopExamTimer();
+                        return { jpLang, revLang };
+                    } finally {
+                        exam = prevExam;
+                    }
+                }""")
+                check(
+                    "Issue #103: Reverse-Pruefungsfragen haben kein lang='ja' auf DE/EN-Prompt",
+                    exam_103["jpLang"] == "ja" and exam_103["revLang"] is None,
+                    str(exam_103),
+                )
+
+                # Issue #104: App-Tour-Modal mit sticky Footer & kein CLS durch temporaeren Toast
+                p79.set_viewport_size({"width": 390, "height": 844})
+                ux_104 = p79.evaluate("""() => {
+                    state.tutorialSeen = false;
+                    tab = 'home'; render();
+                    openTutorial(0);
+                    const footer = document.querySelector('.tut-footer');
+                    const nextBtn = document.querySelector('#tutNext');
+                    const nextRect = nextBtn ? nextBtn.getBoundingClientRect() : null;
+                    const stickyOk = !!footer && getComputedStyle(footer).position === 'sticky'
+                        && !!nextRect && nextRect.bottom <= window.innerHeight + 1;
+                    const closeBtn = document.querySelector('#tutClose');
+                    if (closeBtn) closeBtn.click();
+                    // Temporary toast must NOT add has-sw-toast (prevents first-load CLS)
+                    if (typeof persistentSwToast !== 'undefined') persistentSwToast = null;
+                    const oldT = document.querySelector('#swToast');
+                    if (oldT) oldT.remove();
+                    document.body.classList.remove('has-sw-toast');
+                    showSwToast('Offline bereit', null, null, 200, true);
+                    const hasClassForTemp = document.body.classList.contains('has-sw-toast');
+                    const t2 = document.querySelector('#swToast');
+                    if (t2) t2.remove();
+                    document.body.classList.remove('has-sw-toast');
+                    return { stickyOk, footerPos: footer ? getComputedStyle(footer).position : null, hasClassForTemp };
+                }""")
+                check(
+                    "Issue #104: App-Tour-Footer sticky & temporaerer Toast loest kein has-sw-toast/CLS aus",
+                    ux_104["stickyOk"] and not ux_104["hasClassForTemp"],
+                    str(ux_104),
+                )
+
+                # Issue #105a: Statischer Scan ALLER 5 JS-Dateien auf native confirm/alert/prompt
+                native_dialogs_105 = []
+                for js_fn in ["data-core.js", "data-vocab.js", "app-practice.js", "app-games.js", "app-ui.js"]:
+                    for ln_no, ln_txt in enumerate((ROOT / js_fn).read_text(encoding="utf-8-sig").splitlines(), 1):
+                        if re.search(r"\b(?:window\.)?(?:confirm|alert|prompt)\s*\(", ln_txt) and "deferredInstallPrompt.prompt(" not in ln_txt and "deferredPrompt.prompt(" not in ln_txt:
+                            native_dialogs_105.append(f"{js_fn}:{ln_no}")
+                check(
+                    "Issue #105a: 0 native confirm/alert/prompt-Aufrufe in allen 5 JS-Dateien",
+                    len(native_dialogs_105) == 0,
+                    str(native_dialogs_105[:8]),
+                )
+
+                # Issue #105b: Touch-Target/ARIA/ID-Audit in Sub-Views (390x844)
+                p79.set_viewport_size({"width": 390, "height": 844})
+                subview_tabs_105 = ["roadmap", "writing", "journal", "reading", "exams", "custom", "overrides", "drills", "games"]
+                for sv_tab in subview_tabs_105:
+                    p79.evaluate("t => { resetActiveViews(); tab = t; render(); }", sv_tab)
+                    p79.wait_for_timeout(40)
+                    run_control_audit(p79, f"Issue #105b Sub-View {sv_tab} (390x844)")
             finally:
                 p79_ctx.close()
         finally:
