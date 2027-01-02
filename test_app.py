@@ -5681,6 +5681,210 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 f"devices={len(device_matrix)}, failures={matrix_failures[:6]}" if matrix_failures else f"OK ({len(device_matrix)} viewports)",
             )
 
+            # === Issue #78: Vollstaendige E2E-Abdeckung (19 Mini-Games, 8 Drills, 4 Simulatoren, Report, Modals, Landscape/Split-View) ===
+            i78_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                p78 = i78_ctx.new_page()
+                p78.set_default_timeout(15000)
+                p78_console: list[str] = []
+                p78_pageerr: list[str] = []
+                p78.on("dialog", lambda d: d.accept())
+                p78.on("console", lambda m: p78_console.append(m.text) if m.type == "error" else None)
+                p78.on("pageerror", lambda e: p78_pageerr.append(str(e)))
+                p78.goto(url, wait_until="networkidle")
+                p78.wait_for_selector("#view .hero")
+
+                # 78a: Alle 19 Mini-Games per UI-Klick starten, reale Spielaktion ausfuehren & sauber verlassen
+                all_19_games = [
+                    ("#goBlitz", "#bzStart"),
+                    ("#goShiri", "[data-shiri-i], #view .answer"),
+                    ("#goMemory", "[data-mem-idx]"),
+                    ("#goFall", ".fall-chip, #fallPause"),
+                    ("#goTf", "#tfTrue"),
+                    ("#goMatch5", '[data-m5-side="l"]'),
+                    ("#goSakura", "[data-sak-ch], .kana-key"),
+                    ("#goAnagram", "[data-anag-pick]"),
+                    ("#goWordle", ".kana-key"),
+                    ("#goSnake", "[data-sn-dir], #snPause"),
+                    ("#goScrabble", ".scb-tile, #scbSwap"),
+                    ("#goSuchsel", ".su-cell, #suHint"),
+                    ("#goWabe", ".wb-hex, #wbShuffle"),
+                    ("#goConn", ".cn-tile"),
+                    ("#goCross", "#crHint, .kana-key"),
+                    ("#goSushi", "#suPause, .su-plate"),
+                    ("#goBombe", "[data-bm-i]"),
+                    ("#goAudioMem", ".am-card"),
+                    ("#goLadder", "#ldHint, .kana-key"),
+                ]
+                games_78_fail: list[str] = []
+                p78.click('nav.nav button[data-tab="practice"]')
+                p78.click('#practiceGroupsWrap [data-go-tab="games"]')
+                for gid, action_sel in all_19_games:
+                    p78.wait_for_selector(gid)
+                    p78.click(gid)
+                    p78.wait_for_timeout(60)
+                    ov = p78.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                    if ov > 1:
+                        games_78_fail.append(f"{gid}:ov={ov}px")
+                    act = p78.locator(action_sel).first
+                    if act.count() > 0 and act.is_visible():
+                        try:
+                            act.click(timeout=2000)
+                            p78.wait_for_timeout(40)
+                            if gid == "#goBlitz" and p78.locator("[data-bzans]").count() > 0:
+                                p78.locator("[data-bzans]").first.click(timeout=2000)
+                                p78.wait_for_timeout(30)
+                                if p78.locator("#bzStop").count() > 0:
+                                    p78.click("#bzStop")
+                        except Exception as exc:
+                            games_78_fail.append(f"{gid}:click={str(exc).splitlines()[0][:50]}")
+                    else:
+                        games_78_fail.append(f"{gid}:no-action({action_sel})")
+                    if p78.locator("#gameBackHub").count() > 0:
+                        p78.click("#gameBackHub")
+                    elif p78.locator("[data-hub-back]").count() > 0:
+                        p78.locator("[data-hub-back]").first.click()
+                    if p78.locator("#gamesGroupsWrap").count() == 0:
+                        p78.click('nav.nav button[data-tab="practice"]')
+                        p78.click('#practiceGroupsWrap [data-go-tab="games"]')
+                check(
+                    "Issue #78a: Alle 19 Mini-Games per UI-Klick gestartet, interagiert & ohne Overflow/Fehler verlassen",
+                    len(all_19_games) == 19 and not games_78_fail and not p78_console and not p78_pageerr,
+                    f"games={len(all_19_games)}, fails={games_78_fail[:5]}, err={len(p78_console)}/{len(p78_pageerr)}",
+                )
+
+                # 78b: Alle 8 Spezial-Drills, alle 4 Simulatoren, report-Tab & Modals (Edit, Showcard, Deck, Install)
+                p78.click('nav.nav button[data-tab="practice"]')
+                p78.click('#practiceGroupsWrap [data-go-tab="drills"]')
+                drills_8 = ["#drillConj", "#drillParticle", "#drillCounter", "#drillKeigo", "#drillTrans", "#drillOnom", "#drillPitch", "#drillKanaConf"]
+                drills_ok = 0
+                for did in drills_8:
+                    p78.wait_for_selector(did)
+                    p78.click(did)
+                    p78.wait_for_selector("[data-drill-ans]")
+                    p78.locator("[data-drill-ans]").first.click()
+                    p78.wait_for_selector('#view [role="status"]')
+                    drills_ok += 1
+                    p78.click("#drillExit")
+
+                p78.click('nav.nav button[data-tab="practice"]')
+                p78.click('#practiceGroupsWrap [data-go-tab="scenarios"]')
+                p78.click('[data-sub-mode="simulators"]')
+                sim_ids = p78.evaluate("() => [...document.querySelectorAll('[data-sim-start]')].map(b => b.dataset.simStart)")
+                sims_completed = 0
+                for sid in sim_ids:
+                    p78.click(f'[data-sim-start="{sid}"]')
+                    for _ in range(10):
+                        if p78.locator("#simListBack").count() > 0:
+                            sims_completed += 1
+                            p78.click("#simListBack")
+                            break
+                        p78.locator("[data-sim-opt]").first.click()
+                        p78.wait_for_selector("#simNext")
+                        p78.click("#simNext")
+
+                # Review-Statistik-Subtab & report-Tab
+                p78.click('nav.nav button[data-tab="review"]')
+                p78.click('[data-review-tab="stats"]')
+                p78.wait_for_selector("#openReport")
+                p78.click("#openReport")
+                p78.wait_for_selector("#printReportBtn")
+                report_ok = (
+                    p78.locator("#printReportBtn").is_visible()
+                    and p78.evaluate("() => document.documentElement.scrollWidth - window.innerWidth") <= 1
+                )
+                p78.locator("[data-hub-back]").first.click()
+
+                # Modals: Vocab-Edit, Showcard, Deck-Picker, Install-Sheet
+                p78.click('nav.nav button[data-tab="home"]')
+                if p78.locator("#homeExtraDetails:not([open]) summary").count() > 0:
+                    p78.click("#homeExtraDetails summary")
+                p78.wait_for_selector("#wotdEdit")
+                p78.click("#wotdEdit")
+                p78.wait_for_selector("#veTitle")
+                edit_modal_ok = p78.locator("#veTitle").is_visible()
+                p78.keyboard.press("Escape")
+                p78.wait_for_timeout(40)
+
+                p78.click('nav.nav button[data-tab="more"]')
+                p78.click('#view [data-go-tab="travelGuide"]')
+                p78.wait_for_selector('[data-tshow="0"]')
+                p78.click('[data-tshow="0"]')
+                p78.wait_for_selector("#showCardModal")
+                showcard_ok = p78.locator("#showCardModal").is_visible()
+                p78.click("#scClose")
+
+                p78.click('nav.nav button[data-tab="more"]')
+                p78.click('#view [data-go-tab="dict"]')
+                p78.wait_for_selector('[data-ddeck="0"]')
+                p78.click('[data-ddeck="0"]')
+                p78.wait_for_selector("#deckPickerModal")
+                deck_modal_ok = p78.locator("#deckPickerModal").is_visible()
+                p78.keyboard.press("Escape")
+                p78.wait_for_timeout(40)
+
+                p78.evaluate("() => openInstallSheet('ios')")
+                p78.wait_for_selector("#installSheet")
+                install_modal_ok = p78.locator("#installSheet").is_visible()
+                p78.click("#closeInstallSheet")
+
+                check(
+                    "Issue #78b: Alle 8 Spezial-Drills, 4 Simulatoren, report-Tab & 4 Modals per UI-Klick abgedeckt",
+                    drills_ok == 8 and sims_completed == len(sim_ids) and len(sim_ids) >= 4
+                    and report_ok and edit_modal_ok and showcard_ok and deck_modal_ok and install_modal_ok
+                    and not p78_console and not p78_pageerr,
+                    f"drills={drills_ok}/8, sims={sims_completed}/{len(sim_ids)}, report={report_ok}, "
+                    f"modals=({edit_modal_ok},{showcard_ok},{deck_modal_ok},{install_modal_ok}), err={len(p78_console)}/{len(p78_pageerr)}",
+                )
+            finally:
+                i78_ctx.close()
+
+            # 78c: Erweiterte Viewport-Matrix (Smartphone-Landscape & iPad Split View in DE & EN)
+            ext_vp_failures: list[str] = []
+            for vp_label, vw, vh in [("iPhone15-Landscape", 844, 390), ("Pixel10-Landscape", 915, 412), ("iPad-SplitView", 320, 1024)]:
+                v_ctx = tm_ctx.new_context(viewport={"width": vw, "height": vh})
+                try:
+                    vp = v_ctx.new_page()
+                    vp.set_default_timeout(15000)
+                    vp_err: list[str] = []
+                    vp.on("console", lambda m: vp_err.append(m.text) if m.type == "error" else None)
+                    vp.on("pageerror", lambda e: vp_err.append(str(e)))
+                    vp.goto(url, wait_until="networkidle")
+                    vp.wait_for_selector("#view .hero")
+                    for lt in ("de", "en"):
+                        if lt == "en":
+                            vp.click("#langToggle")
+                            vp.wait_for_timeout(60)
+                        for mt in ("home", "learn", "practice", "review", "more"):
+                            vp.click(f'nav.nav button[data-tab="{mt}"]')
+                            ov = vp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                            if ov > 1:
+                                ext_vp_failures.append(f"{vp_label}/{lt}/{mt}:doc-ov={ov}px")
+                            eov = _check_elem_overflow(vp)
+                            if eov:
+                                ext_vp_failures.append(f"{vp_label}/{lt}/{mt}:elem-ov={eov[:2]}")
+                        vp.click("#openTutorial")
+                        vp.wait_for_selector("#tutorialModal")
+                        tov = _check_elem_overflow(vp)
+                        if tov:
+                            ext_vp_failures.append(f"{vp_label}/{lt}/tutorial:{tov[:2]}")
+                        vp.click("#tutClose")
+                        vp.click("#openSearch")
+                        vp.wait_for_selector("#globalSearchModal")
+                        sov = _check_elem_overflow(vp)
+                        if sov:
+                            ext_vp_failures.append(f"{vp_label}/{lt}/search:{sov[:2]}")
+                        vp.click("#gsClose")
+                    if vp_err:
+                        ext_vp_failures.append(f"{vp_label}:err={vp_err[:2]}")
+                finally:
+                    v_ctx.close()
+            check(
+                "Issue #78c: Smartphone-Landscape (844x390, 915x412) & iPad Split View (320x1024) in DE/EN ohne Overflow",
+                not ext_vp_failures,
+                str(ext_vp_failures[:6]) if ext_vp_failures else "OK (3 Viewports x DE/EN)",
+            )
+
             # === P1-Regressionstests: Issues #74 & #75 ===
             from check_i18n import direct_tr_lang_args as _direct_tr_lang_args, direct_ui_data_literals as _direct_ui_data_literals
             i74_guard = (
@@ -5942,6 +6146,31 @@ def run_dist_smoke_test(dist_url: str) -> None:
                 and len(dist_console_errors) == 0 and len(dist_page_errors) == 0,
                 f"total={dist_total}, no_dev={no_dev}, overflows={overflows or '0px'}, "
                 f"lang={en_ok}/{de_ok}, console={len(dist_console_errors)}, pageerr={len(dist_page_errors)}",
+            )
+
+            # Issue #78d: dist/ Service-Worker-Precache & echter Offline-Reload
+            sw_ready = page.evaluate("""async () => {
+                if (!('serviceWorker' in navigator)) return { ok: false, reason: 'no-sw' };
+                const reg = await navigator.serviceWorker.ready;
+                const keys = await caches.keys();
+                let entries = 0;
+                for (const k of keys) {
+                    const c = await caches.open(k);
+                    entries += (await c.keys()).length;
+                }
+                return { ok: !!reg.active && entries >= 15, keys, entries };
+            }""")
+            ctx.set_offline(True)
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_selector("#view .hero")
+            offline_text = page.inner_text("#view")
+            m_off = re.search(r"([\d.,]+)\s*/\s*([\d.,]+)", offline_text)
+            off_total = int(re.sub(r"[.,]", "", m_off.group(2))) if m_off else 0
+            ctx.set_offline(False)
+            check(
+                "Issue #78d: dist/ Service-Worker precacht Assets & uebersteht echten Offline-Reload",
+                sw_ready["ok"] and off_total >= 5000 and len(dist_page_errors) == 0,
+                f"sw={sw_ready}, offlineTotal={off_total}, pageerr={len(dist_page_errors)}",
             )
             ctx.close()
         finally:
