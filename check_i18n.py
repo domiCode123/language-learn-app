@@ -101,6 +101,29 @@ def direct_language_pairs(name, src):
     return hits
 
 
+def direct_ui_data_locale_uses(name, src):
+    """Reject language-specific helpers and literals in card/group metadata."""
+    hits = []
+    block_re = re.compile(
+        r"""\bconst\s+([A-Za-z_$][\w$]*(?:Cards|Groups))\s*=\s*\[(.*?)\n\s*\];""",
+        re.S,
+    )
+    for block in block_re.finditer(src):
+        variable, block_src = block.group(1), block.group(2)
+        offset = block.start(2)
+        for match in re.finditer(r"\b(deText|enText)\s*\(", block_src):
+            hits.append((offset + match.start(), f"{variable}: {match.group(1)}() erzwingt eine Sprache"))
+        for match in re.finditer(
+            r"""\b(de|en|title|desc|sub|label)\s*:\s*(['"])([^'"\n]+)\2""",
+            block_src,
+            re.I,
+        ):
+            value = match.group(3).strip()
+            if is_hard_ui_text(value):
+                hits.append((offset + match.start(3), f"{variable}.{match.group(1)}={value!r}"))
+    return hits
+
+
 def direct_ui_data_literals(name, src):
     """Find direct strings in known UI metadata blocks."""
     hits = []
@@ -179,7 +202,7 @@ def direct_ui_data_literals(name, src):
             value = match.group(1).strip()
             if is_hard_ui_text(value):
                 hits.append((offset + match.start(1), value))
-    return hits
+    return hits + direct_ui_data_locale_uses(name, src)
 
 
 def literals(src):
@@ -408,6 +431,15 @@ def runtime_check():
                     collect_text(where + " (nach Antwort)", page.evaluate(TEXT_JS))
             except Exception as exc:
                 errors.append(f"{where}: {str(exc).splitlines()[0][:120]}")
+        try:
+            fresh()
+            page.click('nav.nav button[data-tab="practice"]')
+            page.click('#view [data-go-tab="games"]')
+            page.wait_for_selector("#goFall")
+            collect_text("Mini-Games Hub (visible click)", page.evaluate(TEXT_JS))
+            visited += 1
+        except Exception as exc:
+            errors.append(f"Mini-Games Hub (visible click): {str(exc).splitlines()[0][:120]}")
         # Hör-Diktat nach Vergleichen im EN-Modus prüfen (Diff + Übersetzung)
         try:
             fresh()
