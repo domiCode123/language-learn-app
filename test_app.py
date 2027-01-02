@@ -5681,6 +5681,45 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 f"devices={len(device_matrix)}, failures={matrix_failures[:6]}" if matrix_failures else f"OK ({len(device_matrix)} viewports)",
             )
 
+            # === P1-Regressionstests: Issues #74 & #75 ===
+            from check_i18n import direct_tr_lang_args as _direct_tr_lang_args, direct_ui_data_literals as _direct_ui_data_literals
+            i74_guard = (
+                bool(_direct_tr_lang_args('''tr("ui.x", [' Felder leer '], [' squares empty '])'''))
+                and bool(_direct_ui_data_literals("app-games.js", "const x = {jp:'えき',de:'Bahnhof'};"))
+                and bool(_direct_ui_data_literals("app-practice.js", "const CONJ_VERBS=[\n ['たべる','ichidan','essen']\n];"))
+            )
+            check(
+                "Issue #74: check_i18n erkennt abweichende tr()-Sprachargumente, Tabellen-Strings & Fallbacks",
+                i74_guard,
+                str(i74_guard),
+            )
+
+            p75_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                p75 = p75_ctx.new_page()
+                p75.set_default_timeout(15000)
+                p75.goto(url, wait_until="networkidle")
+                p75.wait_for_selector("#view .hero")
+                fb_75 = p75.evaluate("""() => {
+                    state.uiLang = 'en';
+                    const keys = ['apple','cat','fever','voice','station','rain','morning'];
+                    const enVals = keys.map(k => tr('ui.game.fallback.' + k));
+                    const deBad = ['Apfel','Katze','Fieber','Stimme','Bahnhof','Regen','Morgen'];
+                    const noDe = enVals.every((v, i) => v && v !== deBad[i] && !v.startsWith('[i18n:'));
+                    const crossEn = tr("ui.9868e36aa234", [tr("ui.game.cross.emptyPrefix", [2])]);
+                    const recEn = tr("ui.b1c9574544ff", ['A1', 1, 5, tr("ui.exam.rec.especially", ['Food'])]);
+                    state.uiLang = 'de';
+                    const crossDe = tr("ui.9868e36aa234", [tr("ui.game.cross.emptyPrefix", [2])]);
+                    return { noDe, enVals, crossEnOk: crossEn.includes('2 squares empty'), crossDeOk: crossDe.includes('2 Felder leer'), recEnOk: recEn.includes('especially Food') };
+                }""")
+                check(
+                    "Issue #75/#74: Mini-Game-Fallbacks & 2-Arg tr()-Lokalisierung sauber in DE & EN",
+                    fb_75["noDe"] and fb_75["crossEnOk"] and fb_75["crossDeOk"] and fb_75["recEnOk"],
+                    str(fb_75),
+                )
+            finally:
+                p75_ctx.close()
+
             # === P0-Regressionstests: Issues #71, #72, #73 ===
             p0_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
             try:

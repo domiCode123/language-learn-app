@@ -25,7 +25,7 @@ const extraPacks=[
 ['communication2','🗨️','Kommunikation & Debatte',deText("de.2b0902065999")],
 ['technology2','🖥️','Digitale Welt',deText("de.f299111d45ac")]
 ];
-for(const [id,icon,title,raw] of extraPacks)units.push({id,icon,title,desc:'Vertiefender Wortschatz',items:raw.split(';').map(x=>x.split('|'))});
+for(const [id,icon,title,raw] of extraPacks)units.push({id,icon,title,desc:deText("de.i74.5894b05fc56c"),items:raw.split(';').map(x=>x.split('|'))});
 
 const milestonePacks=[
 ['animals2','🐾','Weitere Tiere',deText("de.3594795d0373")],
@@ -44,8 +44,8 @@ const milestonePacks=[
 for(const [id,icon,title,raw] of milestonePacks)units.push({id,icon,title,desc:deText("de.4f92487bed25"),items:raw.split(';').map(x=>x.split('|'))});
 
 units.push(
-{id:'music2',icon:'🎼',title:'Musik & Klang',desc:'Weitere musikalische Begriffe',items:deText("de.5b5fe41c7845").split(';').map(x=>x.split('|'))},
-{id:'community2',icon:'🏘️',title:'Gemeinschaft & Dienste',desc:deText("de.76ad3e2eaf7c"),items:deText("de.d22f7ff124e8").split(';').map(x=>x.split('|'))});
+{id:'music2',icon:'🎼',title:deText("de.i74.193c5f28eb15"),desc:deText("de.i74.effdfe528688"),items:deText("de.5b5fe41c7845").split(';').map(x=>x.split('|'))},
+{id:'community2',icon:'🏘️',title:deText("de.i74.247dd9c99c49"),desc:deText("de.76ad3e2eaf7c"),items:deText("de.d22f7ff124e8").split(';').map(x=>x.split('|'))});
 
 // Stage 2: curated thematic expansion; existing indices remain unchanged.
 const advancedPacks=[
@@ -72,7 +72,7 @@ advancedPacks.push(
  ['postal3','📮',deText("de.32e96ca6aa5a"),deText("de.4de3f34ea27d")],
  ['weatherobs3','🌡️',deText("de.e26898c36932"),deText("de.a7a0627aef50")]
 );
-for(const [id,icon,title,raw] of advancedPacks)units.push({id,icon,title,desc:'Erweiterter Wortschatz',items:raw.split(';').map(x=>x.split('|'))});
+for(const [id,icon,title,raw] of advancedPacks)units.push({id,icon,title,desc:deText("de.i74.256b5f6228ec"),items:raw.split(';').map(x=>x.split('|'))});
 units.find(u=>u.id==='technology2').items.push(
  ['ぱそこん','Computer','pasokon'],['たぶれっと','Tablet','taburetto'],['すまーとふぉん','Smartphone','sumaatofon'],['へっどほん',deText("de.627f316ca9af"),'heddohon'],['まいく','Mikrofon','maiku'],['かめら','Kamera','kamera'],['れんず','Objektiv','renzu'],['ばってりー','Batterie','batterii'],['じゅうでんき',deText("de.697ec118fccb"),'juudenki'],['けーぶる','Kabel','keeburu'],['さーばー','Server','saabaa'],['くらうど','Cloud (IT)','kuraudo'],['でーたほご','Datenschutz','deetahogo'],['ういるす','Computervirus','uirusu'],['しすてむこうしん','Systemaktualisierung','shisutemu koushin'],['そざい','Material (Datei)','sozai'],['へんしゅう','Bearbeitung','henshuu'],['きょうゆう','Teilen (digital)','kyouyuu'],['じどうほぞん',deText("de.25ce6eec9a1a"),'jidou hozon'],['ふぁいあうぉーる','Firewall','faia uooru'],['あくせす','Zugriff','akusesu'],['けんげん','Berechtigung','kengen'],['しょうにん','Genehmigung','shounin'],['ふくごうにんしょう','Mehrfachauthentifizierung','fukugou ninshou'],['じょうほうろうえい','Datenleck','jouhou rouei']
 );
@@ -284,10 +284,10 @@ units.push(
 {id:'household4',icon:'🧺',title:deText("de.ab6e230a0213"),desc:deText("de.67fea1ecc275"),items:[
 ['ものほし',deText("de.cb4898d810ea"),'monohoshi'],['せんたくばさみ',deText("de.f5191d1e97d5"),'sentakubasami'],['ぞうきん','Putzlappen','zoukin'],['ほうき','Besen','houki'],['ちりとり','Kehrschaufel','chiritori'],['ごみぶくろ',deText("de.1e26bf1be14c"),'gomibukuro'],['ごみばこ',deText("de.e5f08dffb8a6"),'gomibako'],['せんざい','Waschmittel','senzai'],['せんめんき',deText("de.e8a223d5c0ce"),'senmenki'],['かがみだい','Spiegelkommode','kagamidai'],['かべかけどけい','Wanduhr','kabekakedokei'],['でんきゅう',deText("de.0f2069432f7c"),'denkyuu'],['でんち','Batterie','denchi'],['のこぎり',deText("de.a905946ec3c5"),'nokogiri'],['かなづち','Hammer','kanazuchi'],['くぎぬき','Nagelzieher','kuginuki'],['ねじまわし','Schraubendreher','nejimawashi'],['ものさし','Lineal','monosashi'],['はさみ','Schere','hasami'],['せっちゃくざい','Klebstoff','setchakuzai'],['ぬいばり',deText("de.20ed1d3b7672"),'nuibari'],['いとまき','Garnspule','itomaki'],['ぬいめ','Naht','nuime'],['あなあけき','Locher','anaakeki'],['ひきだし','Schublade','hikidashi']
 ]},
-{id:'citylife4',icon:'🏙️',title:'Stadtleben',desc:deText("de.777ad8f89414"),items:[
+{id:'citylife4',icon:'🏙️',title:deText("de.i74.f3ca9b04a70c"),desc:deText("de.777ad8f89414"),items:[
 ['しやくしょ','Rathaus','shiyakusho'],['くやくしょ','Bezirksamt','kuyakusho'],['こうばん','Polizeiwache','kouban'],['しょうぼうしょ','Feuerwache','shoubousho'],['ほけんじょ','Gesundheitsamt','hokenjo'],['くりにっく','Klinik','kurinikku'],['しんりょうじょ','Arztpraxis','shinryoujo'],['やっきょく','Apotheke','yakkyoku'],['ほいくえん',deText("de.f3bd910530d5"),'hoikuen'],['ようちえん','Kindergarten','youchien'],['じどうかん','Jugendzentrum','jidoukan'],['こうみんかん',deText("de.8fd1bf818474"),'kouminkan'],['たいいくかん','Sporthalle','taiikukan'],['りくじょうきょうぎじょう','Leichtathletikstadion','rikujou kyougijou'],['すいぞくかん','Aquarium','suizokukan'],['どうぶつえん','Zoo','doubutsuen'],['てんぼうだい','Aussichtsplattform','tenboudai'],['ちゅうしゃじょう','Parkplatz','chuushajou'],['じてんしゃおきば','Fahrradstellplatz','jitensha okiba'],['しんごうき','Ampel','shingouki'],['おうだんほどう','Zebrastreifen','oudan hodou'],['ほどうきょう',deText("de.84be5ad7706b"),'hodoukyou'],['こうさてん','Kreuzung','kousaten'],['まちかど',deText("de.5b3f1a9de6e3"),'machikado'],['しょうてんがい',deText("de.cbc14b421b07"),'shoutengai']
 ]},
-{id:'dailyactions4',icon:'🧹',title:'Alltagshandlungen',desc:deText("de.d6e47411a897"),items:[
+{id:'dailyactions4',icon:'🧹',title:deText("de.i74.de905de54b3f"),desc:deText("de.d6e47411a897"),items:[
 ['かたづける',deText("de.3a87a0b0d571"),'katazukeru'],['しまう',deText("de.d8d0d2a4c830"),'shimau'],['とりだす','herausnehmen','toridasu'],['もちあげる','hochheben','mochiageru'],['おろす','herunternehmen','orosu'],['おちる','herunterfallen','ochiru'],['ころぶ',deText("de.841b79e98de6"),'korobu'],['すべる','ausrutschen','suberu'],['ぬれる','nass werden','nureru'],['かわかす','trocknen (lassen)','kawakasu'],['かわく','trocken werden','kawaku'],['こぼす',deText("de.a75c3dba44f6"),'kobosu'],['こぼれる',deText("de.349d677710c7"),'koboreru'],['まぜる','vermischen','mazeru'],['つつむ','einwickeln','tsutsumu'],['むすぶ','binden','musubu'],['ほどく',deText("de.22ffb51f54e2"),'hodoku'],['はずす',deText("de.af1769e731ad"),'hazusu'],['とりかえる','austauschen','torikaeru'],['なおす','reparieren','naosu'],['こわれる','kaputtgehen','kowareru'],['なおる','wieder in Ordnung kommen','naoru'],['ひろう','aufheben','hirou'],['すてる','wegwerfen','suteru'],['ならべる','nebeneinanderstellen','naraberu']
 ]},
 {id:'communitylife4',icon:'🤝',title:deText("de.936a41c6d8b9"),desc:deText("de.5b40cb998202"),items:[
@@ -376,7 +376,7 @@ const everydayPacks=[
 ];
 for(const [id,icon,title,raw] of everydayPacks){
  const cleaned=raw.split(';').map(r=>{const p=r.split('|');p[0]=p[0].replace(/^[^→]+→/,'');return p});
- units.push({id,icon,title,desc:'Hochfrequenter Alltagswortschatz',items:cleaned});
+ units.push({id,icon,title,desc:deText("de.i74.74e1268a812c"),items:cleaned});
 }
 // Thematisch doppelte Alltagspakete in Kern-Units zusammenführen & global deduplizieren (kein einziges eindeutiges Wort geht verloren).
 const mergeTargets={
@@ -677,7 +677,7 @@ function openVocabEditModal(key,onSaved){
 let ovQuery='';
 function renderOverrides(){
  const all=Object.entries(state.vocabOverrides||{}).map(([key,ov])=>{const p=findItem(key);if(!p||!ov||typeof ov!=='object')return null;return{key,ov,u:p.unit,i:p.index,it:p.unit.items[p.index],lvl:wordLevel(p.unit,p.index)}}).filter(Boolean);
- view.innerHTML=`${subBackBtn('more')}<section class="card hero"><span class="pill">${tr("ui.0a0181ccb315")}</span><h2 style="margin-top:10px">${tr("ui.81254b3e1314")}</h2><p class="muted">${tr("ui.4ba43698f1e4")}</p></section><section class="card"><div class="row" style="margin-bottom:8px"><b>${all.length} ${tr("ui.overrides.count", [all.length===1?'':'en'], [all.length===1?'':'s'])}</b>${all.length?`<button id="ovResetAll" type="button" class="btn danger" style="min-height:36px;padding:6px 12px;font-size:13px">${tr("ui.9b31dd9b2e4a")}</button>`:''}</div>${all.length?`<input id="ovSearch" type="search" value="${esc(ovQuery)}" placeholder="${tr("ui.416727461ef8")}" aria-label="${tr("ui.a41ea22a89eb")}" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:4px 0 10px">`:''}<div id="ovListResults"></div></section>`;
+ view.innerHTML=`${subBackBtn('more')}<section class="card hero"><span class="pill">${tr("ui.0a0181ccb315")}</span><h2 style="margin-top:10px">${tr("ui.81254b3e1314")}</h2><p class="muted">${tr("ui.4ba43698f1e4")}</p></section><section class="card"><div class="row" style="margin-bottom:8px"><b>${all.length} ${(all.length===1?tr("ui.overrides.count.one"):tr("ui.overrides.count.many"))}</b>${all.length?`<button id="ovResetAll" type="button" class="btn danger" style="min-height:36px;padding:6px 12px;font-size:13px">${tr("ui.9b31dd9b2e4a")}</button>`:''}</div>${all.length?`<input id="ovSearch" type="search" value="${esc(ovQuery)}" placeholder="${tr("ui.416727461ef8")}" aria-label="${tr("ui.a41ea22a89eb")}" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;margin:4px 0 10px">`:''}<div id="ovListResults"></div></section>`;
  const drawOv=()=>{
   const box=$('#ovListResults');if(!box)return;
   const q=ovQuery.trim().toLowerCase();

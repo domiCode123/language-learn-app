@@ -1707,7 +1707,7 @@ function openGlobalSearch(){
  const close=()=>closeManagedModal(wrap);
  const navTo=(dest,unitObj=null,isPrac=false)=>{close();resetActiveViews(unitObj);if(isPrac&&typeof trackPracticeRecent==='function')trackPracticeRecent(dest);tab=dest;render()};
  const moreTools=[
-  {id:'dict',ico:'🔎',title:tr("ui.b332f8d2c46b"),sub:tr("ui.ef26c75f4867", [totalItems().toLocaleString('de-DE')], [totalItems().toLocaleString('en-US')])},
+  {id:'dict',ico:'🔎',title:tr("ui.b332f8d2c46b"),sub:tr("ui.ef26c75f4867", [fmtNum(totalItems())])},
   {id:'conjugator',ico:'🔄',title:tr("ui.4ec52bfd172b"),sub:tr("ui.d4e4179502ea")},
   {id:'travelGuide',ico:'🧭',title:tr("ui.729d1ee5e7b1"),sub:tr("ui.38166efd0c4f")},
   {id:'exams',ico:'🎯',title:tr("ui.67df164e43f7"),sub:tr("ui.7f54ae1baebf")},
