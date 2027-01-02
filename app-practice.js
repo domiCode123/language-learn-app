@@ -1100,24 +1100,24 @@ function renderConjugator(){
 const TRANS_PAIRS=[
  ['あく','あける',deText("de.b3d507c7e3c5"),'どあが ［　］。','あく',deText("de.1a68c25a2b6d")],
  ['しまる','しめる',deText("de.59d4dc13948f"),'まどを ［　］。','しめる',deText("de.b996f4388a5e")],
- ['はじまる','はじめる',deText("de.485edca0a1e3"),'かいぎが ［　］。','はじまる','が → intransitiv (Besprechung beginnt).'],
- ['おわる','おえる','enden / beenden','しごとを ［　］。','おえる','を → transitiv (Arbeit beenden).'],
- ['つく','つける','angehen / einschalten','でんきを ［　］。','つける','を → transitiv (Licht einschalten).'],
- ['きえる','けす','ausgehen / ausschalten','てれびが ［　］。','きえる','が → intransitiv (Fernseher geht aus).'],
- ['でる','だす','herauskommen / herausholen','かばんから ほんを ［　］。','だす','を → transitiv (Buch herausholen).'],
- ['はいる','いれる','hineingehen / hineintun','へやに ［　］。','はいる',deText("de.336b469921e0")],
- ['おちる','おとす','fallen / fallen lassen','すまほを ［　］。','おとす','を → transitiv (Handy fallen lassen).'],
- ['あがる','あげる','steigen / heben','ねだんが ［　］。','あがる','が → intransitiv (Preis steigt).'],
- ['さがる','さげる','sinken / senken','おんどを ［　］。','さげる','を → transitiv (Temperatur senken).'],
+ ['はじまる','はじめる',deText("de.485edca0a1e3"),'かいぎが ［　］。','はじまる',deText("de.p0.bb1ac7932529")],
+ ['おわる','おえる',deText("de.p0.eef27a86448f"),'しごとを ［　］。','おえる',deText("de.p0.901ac6cfccc3")],
+ ['つく','つける',deText("de.p0.d205cd916375"),'でんきを ［　］。','つける',deText("de.p0.d5a2c9185a96")],
+ ['きえる','けす',deText("de.p0.adfe8d4f4e0c"),'てれびが ［　］。','きえる',deText("de.p0.8c66bbf04f65")],
+ ['でる','だす',deText("de.p0.6eb90bf55355"),'かばんから ほんを ［　］。','だす',deText("de.p0.1cbad2da3cf5")],
+ ['はいる','いれる',deText("de.p0.7751ff5b7d19"),'へやに ［　］。','はいる',deText("de.336b469921e0")],
+ ['おちる','おとす',deText("de.p0.b93a25879c0e"),'すまほを ［　］。','おとす',deText("de.p0.af3cf60995f9")],
+ ['あがる','あげる',deText("de.p0.98c8e4ada49f"),'ねだんが ［　］。','あがる',deText("de.p0.247733055479")],
+ ['さがる','さげる',deText("de.p0.8487afa5f36a"),'おんどを ［　］。','さげる',deText("de.p0.fee4e6c8580d")],
  ['かわる','かえる',deText("de.300338778888"),'よていが ［　］。','かわる',deText("de.5ec315b89297")],
- ['とまる','とめる','stehen bleiben / anhalten','くるまを ［　］。','とめる','を → transitiv (Auto anhalten).'],
- ['うごく','うごかす','sich bewegen / bewegen','きかいが ［　］。','うごく',deText("de.360e8d68342a")],
- ['こわれる','こわす','kaputtgehen / kaputtmachen','いすが ［　］。','こわれる','が → intransitiv (Stuhl geht kaputt).'],
- ['なおる','なおす','geheilt sein / reparieren','とけいを ［　］。','なおす','を → transitiv (Uhr reparieren).'],
+ ['とまる','とめる',deText("de.p0.1505b8e9a805"),'くるまを ［　］。','とめる',deText("de.p0.a62d68112c10")],
+ ['うごく','うごかす',deText("de.p0.a12b00e5e6c2"),'きかいが ［　］。','うごく',deText("de.360e8d68342a")],
+ ['こわれる','こわす',deText("de.p0.0057b31de735"),'いすが ［　］。','こわれる',deText("de.p0.57132a22de4c")],
+ ['なおる','なおす',deText("de.p0.a52cbdcd082e"),'とけいを ［　］。','なおす',deText("de.p0.dc3d7896ef43")],
  ['みつかる','みつける',deText("de.8ba1ab6b9b3b"),'かぎが ［　］。','みつかる',deText("de.3bf2e12b908d")],
- ['あつまる','あつめる','sich versammeln / sammeln','みんなで ［　］。','あつまる',deText("de.3c273881f565")],
+ ['あつまる','あつめる',deText("de.p0.519921b3b25c"),'みんなで ［　］。','あつまる',deText("de.3c273881f565")],
  ['ふえる','ふやす',deText("de.0cccb8acd9be"),'じかんを ［　］。','ふやす',deText("de.6cc719c76e71")],
- ['へる','へらす','abnehmen / reduzieren','りょうが ［　］。','へる','が → intransitiv (Menge nimmt ab).']
+ ['へる','へらす',deText("de.p0.7504d6f75c49"),'りょうが ［　］。','へる',deText("de.p0.47fa6bdf5da9")]
 ];
 function startTransDrill(){
  const items=rand(TRANS_PAIRS).slice(0,8).map(([vi,vt,de,sent,ans,note])=>({
@@ -1129,28 +1129,28 @@ function startTransDrill(){
 }
 const ONOM_LIST=[
  ['どきどき',deText("de.f7747f072dc3"),'はっぴょうの まえに どきどき します。'],
- ['わくわく','voller Vorfreude','りょこうが わくわく します。'],
+ ['わくわく',deText("de.p0.6a9eda9feee9"),'りょこうが わくわく します。'],
  ['ぺらぺら',deText("de.2f078c7f8390"),'にほんごが ぺらぺら です。'],
  ['ぎりぎり',deText("de.a608b02272ce"),'でんしゃに ぎりぎり まにあいました。'],
  ['ぴかぴか',deText("de.fccd361d3735"),'くつが ぴかぴか です。'],
  ['もぐもぐ',deText("de.87dbe9164376"),'ごはんを もぐもぐ たべます。'],
- ['ごろごろ','faul herumliegen / grollen','やすみの ひは いえで ごろごろ します。'],
+ ['ごろごろ',deText("de.p0.ae9ed1089c50"),'やすみの ひは いえで ごろごろ します。'],
  ['ばたばた',deText("de.3e844694698b"),'きょうは 朝から ばたばた です。'],
  ['にこにこ',deText("de.ef8a13f08f25"),'いつも にこにこ して います。'],
- ['いらいら','genervt / gereizt','じゅうたいで いらいら します。'],
- ['ふらふら','schwindelig / planlos','ねつが あって ふらふら します。'],
+ ['いらいら',deText("de.p0.80106fbc85fb"),'じゅうたいで いらいら します。'],
+ ['ふらふら',deText("de.p0.0902fc480268"),'ねつが あって ふらふら します。'],
  ['すらすら',deText("de.36ad1f03f34f"),'すらすら よめました。'],
  ['ぐっすり',deText("de.4816b5026f4c"),'きのうは ぐっすり ねました。'],
- ['うっかり','aus Versehen / unachtsam','うっかり わすれました。'],
- ['しっかり','ordentlich / fest','しっかり べんきょうします。'],
+ ['うっかり',deText("de.p0.a474fb54c73e"),'うっかり わすれました。'],
+ ['しっかり',deText("de.p0.d34025ffb4b4"),'しっかり べんきょうします。'],
  ['のんびり',deText("de.78d9ccc5de93"),'おんせんで のんびり します。'],
  ['びっくり',deText("de.d16d88be24a6"),'おおきな おとに びっくり しました。'],
  ['はっきり',deText("de.9767983df27f"),'はっきり いって ください。'],
- ['ぴったり','genau passend','この ふくは ぴったり です。'],
- ['すっきり','erfrischt / befreit','おふろの あとは すっきり します。'],
+ ['ぴったり',deText("de.p0.b82619420387"),'この ふくは ぴったり です。'],
+ ['すっきり',deText("de.p0.5646037895a6"),'おふろの あとは すっきり します。'],
  ['ざあざあ',deText("de.a726515ce5d8"),'あめが ざあざあ ふって います。'],
- ['わんわん','wau wau (Hundegebell)','いぬが わんわん ないて います。'],
- ['にゃあにゃあ','miau (Katze)','ねこが にゃあにゃあ ないて います。'],
+ ['わんわん',deText("de.p0.045b4b324faf"),'いぬが わんわん ないて います。'],
+ ['にゃあにゃあ',deText("de.p0.be0023ae547d"),'ねこが にゃあにゃあ ないて います。'],
  ['どんどん',deText("de.0771c8fa8bd8"),'どんどん じょうずに なります。']
 ];
 function startOnomDrill(){
@@ -1164,23 +1164,23 @@ function startOnomDrill(){
 // Pitch-Accent: pattern array of 'H' or 'L' (true=H, false=L)
 const PITCH_PAIRS=[
  ['はし',[1,0],deText("de.9e5c1632f8c0"),'はし',[0,1],deText("de.c9f9b402481f"),deText("de.6fb28ed56126")],
- ['あめ',[1,0],'Regen','あめ',[0,1],'Bonbon','あめ (H-T) = Regen · あめ (T-H) = Bonbon.'],
- ['かみ',[1,0],'Gott','かみ',[0,1],'Papier / Haar','かみ (H-T) = Gott · かみ (T-H) = Papier/Haar.'],
- ['かき',[1,0],'Auster','かき',[0,1],'Kaki-Frucht','かき (H-T) = Auster · かき (T-H) = Kaki.'],
- ['さけ',[1,0],'Lachs (しゃけ)','さけ',[0,1],'Sake / Alkohol','さけ (H-T) = Lachs · さけ (T-H) = Sake/Alkohol.'],
- ['くも',[1,0],'Wolke','くも',[0,1],'Spinne','くも (H-T) = Wolke · くも (T-H) = Spinne.'],
- ['はな',[1,0],'Blume','はな',[0,1],'Nase',deText("de.3154abb83970")],
- ['あつい',[0,1,0],deText("de.611899e12d0e"),'あつい',[0,1,1],'dick (Buch)',deText("de.1709b67beb01")],
- ['きる',[1,0],'schneiden','きる',[0,1],'anziehen','きる (H-T) = schneiden · きる (T-H) = anziehen.'],
- ['かえる',[1,0,0],deText("de.7568444764fb"),'かえる',[0,1,1],'Frosch',deText("de.877c9020343b")],
- ['いま',[1,0],deText("de.a7e45d6daa63"),'いま',[0,1],'Wohnzimmer',deText("de.561b471a5d5d")],
- ['あさ',[1,0],'Morgen','あさ',[0,1],'Hanf / Leinen','あさ (H-T) = Morgen · あさ (T-H) = Hanf/Leinen.'],
- ['いし',[1,0],'Wille / Absicht','いし',[0,1],'Stein','いし (H-T) = Wille · いし (T-H) = Stein.'],
- ['うみ',[1,0],'Meer','うみ',[0,1],'Eiter','うみ (H-T) = Meer · うみ (T-H) = Eiter.'],
- ['とり',[0,1],'Vogel','とり',[1,0],'Torii-Tor (Region)','とり (T-H) = Vogel · とり (H-T) = regional/Sonderfall.'],
- ['きく',[0,1],deText("de.63010cc9b2bd"),'きく',[1,0],'Chrysantheme',deText("de.33da23b76489")],
- ['ふる',[1,0],'fallen (Regen)','ふる',[0,1],deText("de.3f0d79ab7550"),deText("de.248734dbe6d2")],
- ['あき',[1,0],'Herbst','あき',[0,1],'Leere / freier Platz',deText("de.96e47f4c863b")]
+ ['あめ',[1,0],deText("de.p0.eb5c821caab9"),'あめ',[0,1],deText("de.p0.359ea79f5568"),deText("de.p0.1445c31b4ea1")],
+ ['かみ',[1,0],deText("de.p0.5ff9dc0b95ff"),'かみ',[0,1],deText("de.p0.0074545f36ee"),deText("de.p0.68892207d259")],
+ ['かき',[1,0],deText("de.p0.3e6bd840f4cc"),'かき',[0,1],deText("de.p0.550ca3e451df"),deText("de.p0.546e4de8319f")],
+ ['さけ',[1,0],deText("de.p0.709de0f7a3d2"),'さけ',[0,1],deText("de.p0.5d19e79082cd"),deText("de.p0.6bfe2e89af1b")],
+ ['くも',[1,0],deText("de.p0.c39cdc753a86"),'くも',[0,1],deText("de.p0.a7ee81efbfe6"),deText("de.p0.dfcbe428fe29")],
+ ['はな',[1,0],deText("de.p0.846bb45bc11b"),'はな',[0,1],deText("de.p0.4a8937be8208"),deText("de.3154abb83970")],
+ ['あつい',[0,1,0],deText("de.611899e12d0e"),'あつい',[0,1,1],deText("de.p0.074be5bde71a"),deText("de.1709b67beb01")],
+ ['きる',[1,0],deText("de.p0.6fd4542b2a63"),'きる',[0,1],deText("de.p0.ef4b6cf271da"),deText("de.p0.005e65c9f5a3")],
+ ['かえる',[1,0,0],deText("de.7568444764fb"),'かえる',[0,1,1],deText("de.p0.0d75d27d3cc8"),deText("de.877c9020343b")],
+ ['いま',[1,0],deText("de.a7e45d6daa63"),'いま',[0,1],deText("de.p0.7769113f1c3d"),deText("de.561b471a5d5d")],
+ ['あさ',[1,0],deText("de.p0.67c0dcf84ac0"),'あさ',[0,1],deText("de.p0.a4d4c1867203"),deText("de.p0.422e2f6963eb")],
+ ['いし',[1,0],deText("de.p0.23a61c29960f"),'いし',[0,1],deText("de.p0.f129fe69536c"),deText("de.p0.ed0065524efa")],
+ ['うみ',[1,0],deText("de.p0.be9491a982a7"),'うみ',[0,1],deText("de.p0.d627a1c912e2"),deText("de.p0.833f58e44bd6")],
+ ['とり',[0,1],deText("de.p0.c7532a62ba4a"),'とり',[1,0],deText("de.p0.9762611fc785"),deText("de.p0.fe148f822a15")],
+ ['きく',[0,1],deText("de.63010cc9b2bd"),'きく',[1,0],deText("de.p0.c061cf222e3d"),deText("de.33da23b76489")],
+ ['ふる',[1,0],deText("de.p0.fa389f5ee68e"),'ふる',[0,1],deText("de.3f0d79ab7550"),deText("de.248734dbe6d2")],
+ ['あき',[1,0],deText("de.p0.b728acf6a942"),'あき',[0,1],deText("de.p0.f61c2bb5f7c5"),deText("de.96e47f4c863b")]
 ];
 function renderPitchWord(word,pat){
  const chars=[...word];
@@ -1192,7 +1192,7 @@ function startPitchDrill(){
   const target=first?[w1,p1,d1]:[w2,p2,d2];
   const patLabel=target[1].map(x=>x?'H':tr("ui.drill.pitch.low")).join('-');
   const answer=tx(target[2]),pool=rand([tx(d1),tx(d2),tr("ui.77e86eb70cab"),tr("ui.0207bb8f87f5"),tr("ui.443df3c232ed")]).filter((v,i,a)=>v!==answer&&a.indexOf(v)===i).slice(0,3);
-  return {tag:'Pitch-Accent',prompt:`${target[0]} (${patLabel})`,promptHtml:`${renderPitchWord(target[0],target[1])}<div class="muted" style="font-size:13px;margin-top:4px">(${esc(patLabel)})</div>`,sub:tr("ui.8c0aedfb7ace"),answer,options:rand([answer,...pool]),audio:target[0],note:tx(note)};
+  return {tag:tr("ui.drill.pitch.badge"),prompt:`${target[0]} (${patLabel})`,promptHtml:`${renderPitchWord(target[0],target[1])}<div class="muted" style="font-size:13px;margin-top:4px">(${esc(patLabel)})</div>`,sub:tr("ui.8c0aedfb7ace"),answer,options:rand([answer,...pool]),audio:target[0],note:tx(note)};
  });
  drillState={kind:'pitch',title:tr("ui.drill.pitch.title"),items,pos:0,score:0,selected:null};
  renderDrillsHub();
@@ -1207,31 +1207,31 @@ const KANJI_MNEMONICS={
  '思':deText("de.e764f2060157"),
  '電':deText("de.a06ce5257f03"),
  '駅':deText("de.72f6a0c0961c"),
- '働':'人 (Person) + 動 (bewegen) → Mensch in Bewegung → arbeiten.',
+ '働':deText("de.p0.8af39f09071b"),
  '林':deText("de.143a2fe2bfa9"),
  '森':deText("de.f18183aa063e"),
- '見':'目 (Auge) + 儿 (Beine) → Laufendes Auge → sehen.',
+ '見':deText("de.p0.63a42e886fe9"),
  '言':deText("de.347cd7e4b72e"),
  '語':deText("de.fea6b097e61e"),
  '読':deText("de.b5af7cb58ae9"),
  '書':deText("de.492a52a9ecc5"),
  '話':deText("de.a8432087b022"),
  '買':deText("de.b6c280a1fe58"),
- '売':'士 + 買-Unterteil → Waren anbieten → verkaufen.',
- '食':'Dach + 良 (gut) → Gut essen.',
- '飲':'食-Radikal + 欠 (Mund weit offen) → trinken.',
+ '売':deText("de.p0.de3f9f23dc7e"),
+ '食':deText("de.p0.ccad3d5120c5"),
+ '飲':deText("de.p0.d009f238a405"),
  '車':deText("de.a11650e8e00e"),
  '門':deText("de.7bc54eb05481"),
- '間':'門 (Tor) + 日 (Sonne) → Licht scheint durchs Tor → Zwischenraum / Zeit.',
+ '間':deText("de.p0.c2b5202e0a5b"),
  '時':deText("de.02a71bf29d20"),
  '今':deText("de.a2cd4463feb8"),
- '先':'Beine voran → vorher / voraus.',
+ '先':deText("de.p0.78aa2be99ae9"),
  '生':deText("de.f49dfd12aaf5"),
  '学':deText("de.a0753780bc83"),
- '校':'木 (Holz) + 交 (Kreuzung) → Ort des Austauschs → Schule.',
+ '校':deText("de.p0.274528445797"),
  '友':deText("de.d91488124d2e"),
  '体':deText("de.63851faba020"),
- '心':'Stilisiertes Herz → Herz / Geist.',
+ '心':deText("de.p0.31f0df29cc15"),
  '川':deText("de.9abae1a7461b"),
  '山':deText("de.4a583ebb7aed")
 };
@@ -1271,9 +1271,9 @@ const PARTICLE_TASKS=[
  ['A1','わたし［　］ がくせいです。','は',['は','を','に','で'],deText("de.97790fac6945")],
  ['A1','みず［　］ のみます。','を',['を','が','に','へ'],deText("de.d4786364bcda")],
  ['A1','ねこ［　］ います。','が',['が','を','で','へ'],deText("de.300469b8307a")],
- ['A1','がっこう［　］ いきます。','へ',['へ','を','で','の'],'へ zeigt die Richtung einer Bewegung an.'],
+ ['A1','がっこう［　］ いきます。','へ',['へ','を','で','の'],deText("de.p0.261be6ea12c9")],
  ['A1','わたし［　］ ほんです。','の',['の','を','で','と'],deText("de.9c845f0eb657")],
- ['A1','わたし［　］ いきます。','も',['も','を','へ','まで'],'も bedeutet „auch“.'],
+ ['A1','わたし［　］ いきます。','も',['も','を','へ','まで'],deText("de.p0.64555fe8a0b7")],
  ['A1','いえ［　］ べんきょうします。','で',['で','に','を','へ'],deText("de.3fe49e1093da")],
  ['A1','しちじ［　］ おきます。','に',['に','で','を','が'],deText("de.09992cf94028")],
  ['A1','ともだち［　］ はなします。','と',['と','を','に','で'],deText("de.a472491404ec")],
@@ -1288,9 +1288,9 @@ const PARTICLE_TASKS=[
  ['A2','えき［　］ でんしゃを おります。','で',['で','を','に','から'],deText("de.401f9f6cc000")],
  ['A2','はは［　］ ぷれぜんとを あげました。','に',['に','を','で','と'],deText("de.fd557ef56528")],
  ['A2','せんせい［　］ ほんを もらいました。','から',['から','を','で','へ'],deText("de.81cc03b0c66d")],
- ['A2','なつ［　］ ふゆの ほうが さむいです。','より',['より','から','まで','と'],'より bildet Vergleiche („als“).'],
+ ['A2','なつ［　］ ふゆの ほうが さむいです。','より',['より','から','まで','と'],deText("de.p0.d12050fbe451")],
  ['A2','えいが［　］ みてから、ごはんを たべます。','を',['を','が','に','で'],deText("de.3f51b6397a73")],
- ['A2','あめ［　］ ふって います。','が',['が','を','で','に'],'Bei Naturerscheinungen wie あめが ふる steht が.'],
+ ['A2','あめ［　］ ふって います。','が',['が','を','で','に'],deText("de.p0.53f4aabe6cf2")],
  ['A2','とうきょう［　］ すんで います。','に',['に','で','を','へ'],deText("de.7a540541710e")],
  ['B1','かいぎは にじ［　］ はじまります。','に',['に','で','を','から'],deText("de.de6631937745")],
  ['B1','この しゃしんは とうきょう［　］ とりました。','で',['で','に','を','が'],deText("de.ec4015943bc7")],
@@ -1308,35 +1308,35 @@ function startParticleDrill(){
  renderDrillsHub();
 }
 const COUNTER_TASKS=[
- ['Uhrzeit',deText("de.add97b306120"),'よじ',['よんじ','よじ','しじ','よっじ'],deText("de.ac025a8a67e0")],
- ['Uhrzeit',deText("de.803e4910b602"),'しちじ',['ななじ','しちじ','ひちじ','しちぢ'],deText("de.5b10f28c1250")],
- ['Uhrzeit',deText("de.e57c6f540489"),'くじ',['きゅうじ','くじ','きゅじ','ぐじ'],deText("de.c0de1d6b9596")],
- ['Uhrzeit',deText("de.f7cf09fecb0e"),'はちじはん',['はちじさんじゅん','はちじはん','はっじはん','はちじじゅうはん'],deText("de.98c6fc2eb303")],
- ['Uhrzeit',deText("de.6fdd4c075307"),'じゅっぷん',['じゅうふん','じゅっぷん','じゅうぷん','じっふん'],deText("de.731b72bbb342")],
- ['Datum',deText("de.950f86c537b5"),'ついたち',['いちにち','ついたち','ひとつか','いちか'],deText("de.c451d8325443")],
- ['Datum',deText("de.6f74bc511b20"),'ふつか',['ににち','ふつか','みっか','ふっつか'],deText("de.832d5828e4bc")],
- ['Datum',deText("de.eec67a099244"),'みっか',['さんにち','みっか','みか','よっか'],deText("de.d8f12ea57080")],
- ['Datum',deText("de.411a15f25377"),'よっか',['よんにち','よっか','ようか','よか'],deText("de.dc1a67a65fbd")],
- ['Datum',deText("de.06b564c50214"),'ようか',['はちにち','ようか','よっか','はつか'],deText("de.6feac69967ae")],
- ['Datum',deText("de.6633a45880e1"),'とおか',['じゅうにち','とおか','はつか','むいか'],deText("de.218ee5d08b22")],
- ['Datum',deText("de.cb4dcce766f6"),'はつか',['にじゅうにち','はつか','ようか','ふつか'],deText("de.dddce034a701")],
- ['Yen','300 Yen','さんびゃくえん',['さんひゃくえん','さんびゃくえん','さんぴゃくえん','ざんひゃくえん'],deText("de.fbae9c6e6efa")],
- ['Yen','600 Yen','ろっぴゃくえん',['ろくひゃくえん','ろっぴゃくえん','ろくびゃくえん','ろっびゃくえん'],deText("de.abf9aadea3a9")],
- ['Yen','800 Yen','はっぴゃくえん',['はちひゃくえん','はっぴゃくえん','はちびゃくえん','はっびゃくえん'],deText("de.21ec9b5bb12b")],
- ['Yen','3.000 Yen','さんぜんえん',['さんせんえん','さんぜんえん','さんえん','さんじぇんえん'],deText("de.a129db1046e6")],
- ['Yen','8.000 Yen','はっせんえん',['はちせんえん','はっせんえん','はちぜんえん','はっぜんえん'],deText("de.252f2f7ca358")],
- [deText("de.a221a020f826"),'1 Person','ひとり',['いちにん','ひとり','いっにん','ひとつ'],'1 Person = ひとり, 2 Personen = ふたり.'],
- [deText("de.a221a020f826"),'2 Personen','ふたり',['ににん','ふたり','ふたつ','にじん'],deText("de.fe52c6be419a")],
- [deText("de.a221a020f826"),'4 Personen','よにん',['よんにん','よにん','しにん','よっにん'],deText("de.b5ca5a8baf4a")],
- [deText("de.a221a020f826"),'1 langes Objekt (Stift/Flasche)','いっぽん',['いちほん','いっぽん','いっほん','いちぼん'],deText("de.c4ab348bd49b")],
- [deText("de.a221a020f826"),'3 lange Objekte (Stifte/Flaschen)','さんぼん',['さんほん','さんぼん','さんぽん','ざんほん'],deText("de.93920ea68869")],
- [deText("de.a221a020f826"),'1 flaches Objekt (Papier/Hemd)','いちまい',['いちまい','いっまい','ひとつ','いちさつ'],deText("de.6d6d7d0bbb79")],
- [deText("de.a221a020f826"),'1 kleines Tier (Katze/Hund)','いっぴき',['いちひき','いっぴき','いっびき','いちびき'],deText("de.effed44374a2")],
- [deText("de.a221a020f826"),'3 kleine Tiere','さんびき',['さんひき','さんびき','さんぴき','さんみき'],deText("de.e1080cf071c2")],
- [deText("de.a221a020f826"),'2 Maschinen / Autos','にだい',['にだい','ふたつ','にさつ','にまい'],deText("de.4ffb2bc9452f")],
+ [deText("de.p0.b0b30059851a"),deText("de.add97b306120"),'よじ',['よんじ','よじ','しじ','よっじ'],deText("de.ac025a8a67e0")],
+ [deText("de.p0.b0b30059851a"),deText("de.803e4910b602"),'しちじ',['ななじ','しちじ','ひちじ','しちぢ'],deText("de.5b10f28c1250")],
+ [deText("de.p0.b0b30059851a"),deText("de.e57c6f540489"),'くじ',['きゅうじ','くじ','きゅじ','ぐじ'],deText("de.c0de1d6b9596")],
+ [deText("de.p0.b0b30059851a"),deText("de.f7cf09fecb0e"),'はちじはん',['はちじさんじゅん','はちじはん','はっじはん','はちじじゅうはん'],deText("de.98c6fc2eb303")],
+ [deText("de.p0.b0b30059851a"),deText("de.6fdd4c075307"),'じゅっぷん',['じゅうふん','じゅっぷん','じゅうぷん','じっふん'],deText("de.731b72bbb342")],
+ [deText("de.p0.df5c3008c765"),deText("de.950f86c537b5"),'ついたち',['いちにち','ついたち','ひとつか','いちか'],deText("de.c451d8325443")],
+ [deText("de.p0.df5c3008c765"),deText("de.6f74bc511b20"),'ふつか',['ににち','ふつか','みっか','ふっつか'],deText("de.832d5828e4bc")],
+ [deText("de.p0.df5c3008c765"),deText("de.eec67a099244"),'みっか',['さんにち','みっか','みか','よっか'],deText("de.d8f12ea57080")],
+ [deText("de.p0.df5c3008c765"),deText("de.411a15f25377"),'よっか',['よんにち','よっか','ようか','よか'],deText("de.dc1a67a65fbd")],
+ [deText("de.p0.df5c3008c765"),deText("de.06b564c50214"),'ようか',['はちにち','ようか','よっか','はつか'],deText("de.6feac69967ae")],
+ [deText("de.p0.df5c3008c765"),deText("de.6633a45880e1"),'とおか',['じゅうにち','とおか','はつか','むいか'],deText("de.218ee5d08b22")],
+ [deText("de.p0.df5c3008c765"),deText("de.cb4dcce766f6"),'はつか',['にじゅうにち','はつか','ようか','ふつか'],deText("de.dddce034a701")],
+ [deText("de.p0.061a6a52bf33"),deText("de.p0.caba09fde92b"),'さんびゃくえん',['さんひゃくえん','さんびゃくえん','さんぴゃくえん','ざんひゃくえん'],deText("de.fbae9c6e6efa")],
+ [deText("de.p0.061a6a52bf33"),deText("de.p0.44bbff6b8694"),'ろっぴゃくえん',['ろくひゃくえん','ろっぴゃくえん','ろくびゃくえん','ろっびゃくえん'],deText("de.abf9aadea3a9")],
+ [deText("de.p0.061a6a52bf33"),deText("de.p0.b7f3c2bd97eb"),'はっぴゃくえん',['はちひゃくえん','はっぴゃくえん','はちびゃくえん','はっびゃくえん'],deText("de.21ec9b5bb12b")],
+ [deText("de.p0.061a6a52bf33"),deText("de.p0.3a5ef438e6c3"),'さんぜんえん',['さんせんえん','さんぜんえん','さんえん','さんじぇんえん'],deText("de.a129db1046e6")],
+ [deText("de.p0.061a6a52bf33"),deText("de.p0.eacb6b785f9d"),'はっせんえん',['はちせんえん','はっせんえん','はちぜんえん','はっぜんえん'],deText("de.252f2f7ca358")],
+ [deText("de.a221a020f826"),deText("de.p0.5fcdefdfc285"),'ひとり',['いちにん','ひとり','いっにん','ひとつ'],deText("de.p0.b720dd6cb718")],
+ [deText("de.a221a020f826"),deText("de.p0.10d5cd29dd03"),'ふたり',['ににん','ふたり','ふたつ','にじん'],deText("de.fe52c6be419a")],
+ [deText("de.a221a020f826"),deText("de.p0.950c39a9b198"),'よにん',['よんにん','よにん','しにん','よっにん'],deText("de.b5ca5a8baf4a")],
+ [deText("de.a221a020f826"),deText("de.p0.bb15a8d7d52e"),'いっぽん',['いちほん','いっぽん','いっほん','いちぼん'],deText("de.c4ab348bd49b")],
+ [deText("de.a221a020f826"),deText("de.p0.41ed0c3231c0"),'さんぼん',['さんほん','さんぼん','さんぽん','ざんほん'],deText("de.93920ea68869")],
+ [deText("de.a221a020f826"),deText("de.p0.6c32c1d6a082"),'いちまい',['いちまい','いっまい','ひとつ','いちさつ'],deText("de.6d6d7d0bbb79")],
+ [deText("de.a221a020f826"),deText("de.p0.4a50db5fcfcb"),'いっぴき',['いちひき','いっぴき','いっびき','いちびき'],deText("de.effed44374a2")],
+ [deText("de.a221a020f826"),deText("de.p0.ecd4963fe105"),'さんびき',['さんひき','さんびき','さんぴき','さんみき'],deText("de.e1080cf071c2")],
+ [deText("de.a221a020f826"),deText("de.p0.db71f481c5cb"),'にだい',['にだい','ふたつ','にさつ','にまい'],deText("de.4ffb2bc9452f")],
  [deText("de.a221a020f826"),deText("de.e6a2d3309a30"),'さんさつ',['さんさつ','さんまい','さんほん','さんぼん'],deText("de.bcf9bcbad09a")],
- [deText("de.a221a020f826"),'5 Dinge (allgemein)','いつつ',['ごつ','いつつ','よっつ','むっつ'],'Die allgemeine Reihe: ひとつ, ふたつ, みっつ, よっつ, いつつ.'],
- [deText("de.a221a020f826"),'9 Dinge (allgemein)','ここのつ',['きゅうつ','ここのつ','ななつ','やっつ'],deText("de.328645526d02")]
+ [deText("de.a221a020f826"),deText("de.p0.31d7bec1e62a"),'いつつ',['ごつ','いつつ','よっつ','むっつ'],deText("de.p0.6291b991eddf")],
+ [deText("de.a221a020f826"),deText("de.p0.f8012e2156a6"),'ここのつ',['きゅうつ','ここのつ','ななつ','やっつ'],deText("de.328645526d02")]
 ];
 let counterCat='';
 function startCounterDrill(cat=''){
@@ -1350,22 +1350,22 @@ function startCounterDrill(cat=''){
  renderDrillsHub();
 }
 const KEIGO_SETS=[
- ['いく (gehen)','いきます','いらっしゃいます','まいります',deText("de.7eb9cef98a47")],
- ['くる (kommen)','きます','いらっしゃいます','まいります',deText("de.027dd187d91e")],
- ['いる (sein)','います','いらっしゃいます','おります',deText("de.aa08dda2eded")],
- ['たべる (essen)','たべます','めしあがります','いただきます',deText("de.19203a175126")],
- ['のむ (trinken)','のみます','めしあがります','いただきます',deText("de.6fe136d8e6f5")],
- ['みる (sehen)','みます','ごらんになります','はいけんします','はいけんする = „bescheiden anschauen“ (z. B. Unterlagen).'],
- ['いう (sagen)','いいます','おっしゃいます','もうします',deText("de.067b48acdc77")],
- ['する (tun)','します','なさいます','いたします',deText("de.89fa206645e0")],
- ['しる (wissen)','しっています','ごぞんじです','ぞんじております',deText("de.31a39ed790d9")],
- ['きく (fragen)','ききます','おききになります','うかがいます',deText("de.4cb93e2673e6")],
- ['あう (treffen)','あいます','おあいになります','おめにかかります',deText("de.d58ffe499abe")],
- ['あげる (geben)','あげます','おあげになります','さしあげます',deText("de.95fe8ad88220")],
- ['もらう (bekommen)','もらいます','—','いただきます',deText("de.126d3090d749")],
- ['くれる (mir geben)','くれます','くださいます','—',deText("de.3dd9d3cc07fd")],
- ['まつ (warten)','まちます','おまちになります','おまちしております','Typische Formel: しばらく おまちください.'],
- ['よむ (lesen)','よみます','およみになります','はいけんします',deText("de.f8a0447f3e2a")]
+ [deText("de.p0.0000a92ae732"),'いきます','いらっしゃいます','まいります',deText("de.7eb9cef98a47")],
+ [deText("de.p0.5e22e942c669"),'きます','いらっしゃいます','まいります',deText("de.027dd187d91e")],
+ [deText("de.p0.22d228ab48c8"),'います','いらっしゃいます','おります',deText("de.aa08dda2eded")],
+ [deText("de.p0.2f120cf6415f"),'たべます','めしあがります','いただきます',deText("de.19203a175126")],
+ [deText("de.p0.82503835dd36"),'のみます','めしあがります','いただきます',deText("de.6fe136d8e6f5")],
+ [deText("de.p0.e84af4cf48a1"),'みます','ごらんになります','はいけんします',deText("de.p0.2166492aeebf")],
+ [deText("de.p0.7305f22d126b"),'いいます','おっしゃいます','もうします',deText("de.067b48acdc77")],
+ [deText("de.p0.7f7bc8012d25"),'します','なさいます','いたします',deText("de.89fa206645e0")],
+ [deText("de.p0.ddc8c91b5c31"),'しっています','ごぞんじです','ぞんじております',deText("de.31a39ed790d9")],
+ [deText("de.p0.362c83fc9e90"),'ききます','おききになります','うかがいます',deText("de.4cb93e2673e6")],
+ [deText("de.p0.b48bdc7d803f"),'あいます','おあいになります','おめにかかります',deText("de.d58ffe499abe")],
+ [deText("de.p0.e666b9d8a026"),'あげます','おあげになります','さしあげます',deText("de.95fe8ad88220")],
+ [deText("de.p0.5a0f325d5131"),'もらいます','—','いただきます',deText("de.126d3090d749")],
+ [deText("de.p0.055d9fd75a16"),'くれます','くださいます','—',deText("de.3dd9d3cc07fd")],
+ [deText("de.p0.5c05775b283c"),'まちます','おまちになります','おまちしております',deText("de.p0.19daba42055e")],
+ [deText("de.p0.873029353794"),'よみます','およみになります','はいけんします',deText("de.f8a0447f3e2a")]
 ];
 function startKeigoDrill(){
  const items=rand(KEIGO_SETS).slice(0,8).map(([base,masu,son,ken,note])=>{
@@ -1386,7 +1386,7 @@ function renderDrillsHub(){
   if(d.pos>=d.items.length){
    const bonus=d.score>=Math.ceil(d.items.length*0.75)?20:0;
    if(bonus&&!d.awarded){d.awarded=true;state.xp+=bonus;recordActivity('answers',0,bonus);save()}
-   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">🎯 ${esc(d.title)}</span>${conjBar}<div style="font-size:48px;margin:12px">${d.score>=Math.ceil(d.items.length*0.75)?'🏆':'💪'}</div><h2>${d.score} ${tr("ui.575747298c8d")} ${d.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>Bonus: +${bonus} XP!</p>`:''}<button id="drillAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="drillBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.3c91894a3628")}</button></section>`;
+   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">🎯 ${esc(d.title)}</span>${conjBar}<div style="font-size:48px;margin:12px">${d.score>=Math.ceil(d.items.length*0.75)?'🏆':'💪'}</div><h2>${d.score} ${tr("ui.575747298c8d")} ${d.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>${tr("ui.bonus.xpBang",[bonus],[bonus])}</p>`:''}<button id="drillAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="drillBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.3c91894a3628")}</button></section>`;
    view.querySelectorAll('[data-conj-mode]').forEach(b=>b.onclick=()=>startConjDrill(b.dataset.conjMode));view.querySelectorAll('[data-kc-mode]').forEach(b=>b.onclick=()=>startKanaConfDrill(b.dataset.kcMode));
    $('#drillAgain').onclick=()=>{if(d.kind==='conj')startConjDrill(conjMode);else if(d.kind==='particle')startParticleDrill();else if(d.kind==='counter')startCounterDrill(counterCat);else if(d.kind==='trans')startTransDrill();else if(d.kind==='onom')startOnomDrill();else if(d.kind==='pitch')startPitchDrill();else if(d.kind==='kanaConf')startKanaConfDrill(kanaConfMode);else startKeigoDrill()};
    $('#drillBack').onclick=()=>{drillState=null;renderDrillsHub()};
@@ -1636,7 +1636,7 @@ function renderKanjiFam(){
   if(q.pos>=q.items.length){
    const bonus=q.score>=6?20:0;
    if(bonus&&!q.awarded){q.awarded=true;state.xp+=bonus;recordActivity('answers',0,bonus);save()}
-   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.2596942f2b73")}</span><div style="font-size:48px;margin:12px">${q.score>=6?'🏆':'💪'}</div><h2>${q.score} ${tr("ui.575747298c8d")} ${q.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>Bonus: +${bonus} XP!</p>`:''}<button id="kqAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="kqBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.882711bed4b0")}</button></section>`;
+   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.2596942f2b73")}</span><div style="font-size:48px;margin:12px">${q.score>=6?'🏆':'💪'}</div><h2>${q.score} ${tr("ui.575747298c8d")} ${q.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>${tr("ui.bonus.xpBang",[bonus],[bonus])}</p>`:''}<button id="kqAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="kqBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.882711bed4b0")}</button></section>`;
    $('#kqAgain').onclick=startKanjiQuiz;$('#kqBack').onclick=()=>{kanjiQuizState=null;renderKanjiFam()};return;
   }
   const cur=q.items[q.pos],ans=`${cur.sample.jp} (${cur.sample.de})`;
@@ -1849,7 +1849,7 @@ let customDeckFilter='',customQuizState=null;
 function csvEscape(s){const t=String(s??'');return /[",\t\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
 function exportWordsFile(kind,sep=','){
  let rows=[];
- if(kind==='custom')rows=(state.customWords||[]).map(w=>[w.jp,w.de,w.rom||'',w.deck||'Eigene']);
+ if(kind==='custom')rows=(state.customWords||[]).map(w=>[w.jp,w.de,w.rom||'',w.deck||tr("ui.csv.defaultDeck")]);
  else if(kind==='bm')rows=bookmarkedKeys().map(findItem).filter(Boolean).map(p=>[p.unit.items[p.index][0],wordMeaning(p.unit,p.index),wordRomaji(p.unit,p.index)||'',p.unit.title]);
  else rows=problemKeys().map(findItem).filter(Boolean).map(p=>[p.unit.items[p.index][0],wordMeaning(p.unit,p.index),wordRomaji(p.unit,p.index)||'',p.unit.title]);
  if(!rows.length){notifyUser(tr("ui.7ab38b64bd1b"));return}
@@ -1991,7 +1991,7 @@ function renderCustom(){
    q.options=rand([cur.de,...rand(distPool).slice(0,3)]);
   }
   const ok=q.selected===cur.de;
-  view.innerHTML=`<section class="card"><div class="row"><span class="pill">📝 Deck: ${esc(deckLbl(cur.deck))}</span><span class="muted">${q.pos+1}/${q.items.length}</span></div>${progress(q.pos,q.items.length)}<div class="question" lang="ja">${esc(cur.jp)}</div><div style="text-align:center;margin-bottom:8px"><button id="speak" class="btn secondary">${tr("ui.ddf514d231f1")}</button></div><div class="answers">${q.options.map((opt,i)=>`<button class="answer ${q.selected!==null?(opt===cur.de?'correct':opt===q.selected?'wrong':''):''}" data-cq-ans="${i}" ${q.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${q.selected!==null?`<div class="feedback" role="status">${ok?tr("ui.46d4842a80c4"):tr("ui.10bffa423a29")+esc(cur.de)}${cur.rom?`<br><small>${esc(cur.rom)}</small>`:''}</div><button id="drillNext" class="btn wide">${q.pos===q.items.length-1?tr("ui.f755105bdeae"):tr("ui.db6316e9f815")}</button>`:''}<button id="cqExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;
+  view.innerHTML=`<section class="card"><div class="row"><span class="pill">${tr("ui.deck.pill",[esc(deckLbl(cur.deck))],[esc(deckLbl(cur.deck))])}</span><span class="muted">${q.pos+1}/${q.items.length}</span></div>${progress(q.pos,q.items.length)}<div class="question" lang="ja">${esc(cur.jp)}</div><div style="text-align:center;margin-bottom:8px"><button id="speak" class="btn secondary">${tr("ui.ddf514d231f1")}</button></div><div class="answers">${q.options.map((opt,i)=>`<button class="answer ${q.selected!==null?(opt===cur.de?'correct':opt===q.selected?'wrong':''):''}" data-cq-ans="${i}" ${q.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${q.selected!==null?`<div class="feedback" role="status">${ok?tr("ui.46d4842a80c4"):tr("ui.10bffa423a29")+esc(cur.de)}${cur.rom?`<br><small>${esc(cur.rom)}</small>`:''}</div><button id="drillNext" class="btn wide">${q.pos===q.items.length-1?tr("ui.f755105bdeae"):tr("ui.db6316e9f815")}</button>`:''}<button id="cqExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;
   $('#speak').onclick=()=>speakJapanese(cur.jp);
   view.querySelectorAll('[data-cq-ans]').forEach(b=>b.onclick=()=>{if(q.selected!==null)return;q.selected=q.options[Number(b.dataset.cqAns)];const isOk=q.selected===cur.de;state.total++;if(isOk){state.correct++;state.xp+=10;q.score++;recordActivity('answers',1,10)}else recordActivity('answers',1,0);scheduleReview('cw->'+cur.id,isOk);playFeedback(isOk);streak();save();renderCustom();scheduleAutoNext(isOk,'#drillNext')});
   if($('#drillNext'))$('#drillNext').onclick=()=>{q.pos++;q.selected=null;q.options=null;renderCustom()};
@@ -2105,7 +2105,7 @@ function renderBlitz(ended){
  state.blitzBest=state.blitzBest||{};
  const best=state.blitzBest[blitzCat]||0;
  if(ended){
-  view.innerHTML=`${subBackBtn('games')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.1612dc5e0d25")} (${esc(blitzCat)})</span><div style="font-size:48px;margin:12px">⏱️</div><h2>${blitzScore} ${tr("ui.ec91020766ce")}</h2><p>${tr("ui.4b85a70c43e1")} <b>${best}</b> · Bonus: +${Math.min(50,blitzScore*2)} XP</p><button id="bzRestart" class="btn wide">${tr("ui.137dd8a902b0")}</button></section>`;
+  view.innerHTML=`${subBackBtn('games')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.1612dc5e0d25")} (${esc(blitzCat)})</span><div style="font-size:48px;margin:12px">⏱️</div><h2>${blitzScore} ${tr("ui.ec91020766ce")}</h2><p>${tr("ui.4b85a70c43e1")} <b>${best}</b> · ${tr("ui.bonus.xp",[Math.min(50,blitzScore*2)],[Math.min(50,blitzScore*2)])}</p><button id="bzRestart" class="btn wide">${tr("ui.137dd8a902b0")}</button></section>`;
   $('#bzRestart').onclick=()=>startBlitz(blitzCat);
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopBlitz();tab=b.dataset.hubBack;render()});return;
  }
@@ -2148,126 +2148,126 @@ function renderDictation(){
 }
 
 const TRAVEL_PHRASES=[
- ['Restaurant','すみません、めにゅーを おねがいします。','sumimasen, menyuu o onegai shimasu',deText("de.0840d3b79580")],
- ['Restaurant','みずを ください。','mizu o kudasai',deText("de.1dd49901fa22")],
- ['Restaurant','おかいけいを おねがいします。','okaikei o onegai shimasu',deText("de.510362ccb9d2")],
- ['Restaurant','これは なんですか。','kore wa nan desu ka',deText("de.282f58758533")],
- ['Restaurant','べじたりあん りょうりは ありますか。','bejitarian ryouri wa arimasu ka','Haben Sie vegetarische Gerichte?'],
- ['Restaurant','おすすめは なんですか。','osusume wa nan desu ka','Was empfehlen Sie?'],
- ['Restaurant','たまご あれるぎーが あります。','tamago arerugii ga arimasu',deText("de.5fa680d27fbd")],
- ['Restaurant','あまり からくないのが いいです。','amari karakunai no ga ii desu',deText("de.779d58104779")],
- ['Restaurant','べつべつに はらえますか。','betsubetsu ni haraemasu ka',deText("de.b45fd5ec7efb")],
- ['Restaurant','とても おいしかったです！','totemo oishikatta desu','Es war sehr lecker!'],
- ['Bahnhof','えきは どこですか。','eki wa doko desu ka',deText("de.cbbbb57ebbcf")],
- ['Bahnhof','この でんしゃは とうきょうに いきますか。','kono densha wa toukyou ni ikimasu ka',deText("de.d13a35124707")],
- ['Bahnhof','きっぷは どこで かえますか。','kippu wa doko de kaemasu ka','Wo kann man Fahrkarten kaufen?'],
- ['Bahnhof','なんばんせん から でますか。','nanbansen kara demasu ka',deText("de.b9266b1e9260")],
- ['Bahnhof','ちずを みせて ください。','chizu o misete kudasai',deText("de.ff384179ea1c")],
- ['Bahnhof','のりかえは ありますか。','norikae wa arimasu ka',deText("de.d7e15198153d")],
- ['Bahnhof','つぎの でんしゃは なんじですか。','tsugi no densha wa nanji desu ka',deText("de.9965b983da88")],
- ['Bahnhof','しゅうでんは なんじですか。','shuuden wa nanji desu ka',deText("de.45856b4d1767")],
- ['Bahnhof','こいんろっかーは どこですか。','koin rokkaa wa doko desu ka',deText("de.1927a1973731")],
- ['Bahnhof','ICカードを ちゃーじしたいです。','IC kaado o chaaji shitai desu',deText("de.9522da2ff3fe")],
- ['Hotel','ちぇっくいんを おねがいします。','chekkuin o onegai shimasu',deText("de.03461be89e08")],
- ['Hotel','わいふぁいの ぱすわーどは なんですか。','waifai no pasuwaado wa nan desu ka',deText("de.5f7904e6ae88")],
- ['Hotel','にもつを あずかって いただけますか。','nimotsu o azukatte itadakemasu ka',deText("de.71bbbf67bc71")],
- ['Hotel','ちぇっくあうとは なんじですか。','chekkuauto wa nanji desu ka',deText("de.49c1d5c1d5ab")],
- ['Hotel','たおるを もう いちまい ください。','taoru o mou ichimai kudasai',deText("de.db06c4476a92")],
- ['Hotel','あさごはんは なんじからですか。','asagohan wa nanji kara desu ka',deText("de.6aba8bd0c981")],
- ['Hotel','へやの かぎを わすれました。','heya no kagi o wasuremashita',deText("de.c3b5ebd59ff9")],
- ['Hotel','えあこんが うごきません。','eakon ga ugokimasen',deText("de.70c457833e87")],
- ['Hotel','たくしーを よんで いただけますか。','takushii o yonde itadakemasu ka',deText("de.d25dde7ea1c5")],
- ['Hotel','しずかな へやを おねがいします。','shizuka na heya o onegai shimasu',deText("de.46be05f79124")],
- ['Arzt / Notfall','びょういんへ いきたいです。','byouin e ikitai desu',deText("de.dab2e6109470")],
- ['Arzt / Notfall','あたまが いたいです。','atama ga itai desu',deText("de.08bfeb94bb54")],
- ['Arzt / Notfall','ねつが あります。','netsu ga arimasu',deText("de.9a7b6942764b")],
- ['Arzt / Notfall','たすけて ください！','tasukete kudasai',deText("de.8c043980907d")],
- ['Arzt / Notfall','くすりやは どこですか。','kusuriya wa doko desu ka',deText("de.f75eed24568b")],
- ['Arzt / Notfall','おなかが いたいです。','onaka ga itai desu',deText("de.8ab888230f1c")],
- ['Arzt / Notfall','かぜを ひきました。','kaze o hikimashita',deText("de.4cbd9ae6543a")],
- ['Arzt / Notfall','きゅうきゅうしゃを よんで ください！','kyuukyuusha o yonde kudasai',deText("de.e444edcc47fd")],
- ['Arzt / Notfall','さいふを なくしました。','saifu o nakushimashita',deText("de.7a163c16edc2")],
- ['Arzt / Notfall','けいさつは どこですか。','keisatsu wa doko desu ka',deText("de.97d90051534f")],
- ['Einkaufen','これは いくらですか。','kore wa ikura desu ka',deText("de.9d2203d79476")],
- ['Einkaufen','かーどで はらえますか。','kaado de haraemasu ka',deText("de.549309fddb99")],
- ['Einkaufen','ふくろは いりません。','fukuro wa irimasen',deText("de.956f888c3d46")],
- ['Einkaufen','もう すこし おおきい さいずは ありますか。','mou sukoshi ookii saizu wa arimasu ka',deText("de.8f4b4dfc7f09")],
- ['Einkaufen','これを ください。','kore o kudasai',deText("de.9c133ff63995")],
- ['Einkaufen','しちゃくしても いいですか。','shichaku shitemo ii desu ka',deText("de.808a3fc98a95")],
- ['Einkaufen','ほかの いろは ありますか。','hoka no iro wa arimasu ka','Gibt es andere Farben?'],
- ['Einkaufen','めんぜいで かえますか。','menzei de kaemasu ka',deText("de.68a4337533f7")],
- ['Einkaufen','れしーとを ください。','reshiito o kudasai',deText("de.e1721116d70e")],
- ['Einkaufen','ぷれぜんとように つつんで ください。','purezento you ni tsutsunde kudasai',deText("de.729cfed57f33")],
+ [deText("de.p0.3585d7553d86"),'すみません、めにゅーを おねがいします。','sumimasen, menyuu o onegai shimasu',deText("de.0840d3b79580")],
+ [deText("de.p0.3585d7553d86"),'みずを ください。','mizu o kudasai',deText("de.1dd49901fa22")],
+ [deText("de.p0.3585d7553d86"),'おかいけいを おねがいします。','okaikei o onegai shimasu',deText("de.510362ccb9d2")],
+ [deText("de.p0.3585d7553d86"),'これは なんですか。','kore wa nan desu ka',deText("de.282f58758533")],
+ [deText("de.p0.3585d7553d86"),'べじたりあん りょうりは ありますか。','bejitarian ryouri wa arimasu ka',deText("de.p0.f5e5b3106e37")],
+ [deText("de.p0.3585d7553d86"),'おすすめは なんですか。','osusume wa nan desu ka',deText("de.p0.0cd069d993fc")],
+ [deText("de.p0.3585d7553d86"),'たまご あれるぎーが あります。','tamago arerugii ga arimasu',deText("de.5fa680d27fbd")],
+ [deText("de.p0.3585d7553d86"),'あまり からくないのが いいです。','amari karakunai no ga ii desu',deText("de.779d58104779")],
+ [deText("de.p0.3585d7553d86"),'べつべつに はらえますか。','betsubetsu ni haraemasu ka',deText("de.b45fd5ec7efb")],
+ [deText("de.p0.3585d7553d86"),'とても おいしかったです！','totemo oishikatta desu',deText("de.p0.91eeb5329b91")],
+ [deText("de.p0.9d1a1e4c7128"),'えきは どこですか。','eki wa doko desu ka',deText("de.cbbbb57ebbcf")],
+ [deText("de.p0.9d1a1e4c7128"),'この でんしゃは とうきょうに いきますか。','kono densha wa toukyou ni ikimasu ka',deText("de.d13a35124707")],
+ [deText("de.p0.9d1a1e4c7128"),'きっぷは どこで かえますか。','kippu wa doko de kaemasu ka',deText("de.p0.0f08a5a3a935")],
+ [deText("de.p0.9d1a1e4c7128"),'なんばんせん から でますか。','nanbansen kara demasu ka',deText("de.b9266b1e9260")],
+ [deText("de.p0.9d1a1e4c7128"),'ちずを みせて ください。','chizu o misete kudasai',deText("de.ff384179ea1c")],
+ [deText("de.p0.9d1a1e4c7128"),'のりかえは ありますか。','norikae wa arimasu ka',deText("de.d7e15198153d")],
+ [deText("de.p0.9d1a1e4c7128"),'つぎの でんしゃは なんじですか。','tsugi no densha wa nanji desu ka',deText("de.9965b983da88")],
+ [deText("de.p0.9d1a1e4c7128"),'しゅうでんは なんじですか。','shuuden wa nanji desu ka',deText("de.45856b4d1767")],
+ [deText("de.p0.9d1a1e4c7128"),'こいんろっかーは どこですか。','koin rokkaa wa doko desu ka',deText("de.1927a1973731")],
+ [deText("de.p0.9d1a1e4c7128"),'ICカードを ちゃーじしたいです。','IC kaado o chaaji shitai desu',deText("de.9522da2ff3fe")],
+ [deText("de.p0.9c4ba7d047eb"),'ちぇっくいんを おねがいします。','chekkuin o onegai shimasu',deText("de.03461be89e08")],
+ [deText("de.p0.9c4ba7d047eb"),'わいふぁいの ぱすわーどは なんですか。','waifai no pasuwaado wa nan desu ka',deText("de.5f7904e6ae88")],
+ [deText("de.p0.9c4ba7d047eb"),'にもつを あずかって いただけますか。','nimotsu o azukatte itadakemasu ka',deText("de.71bbbf67bc71")],
+ [deText("de.p0.9c4ba7d047eb"),'ちぇっくあうとは なんじですか。','chekkuauto wa nanji desu ka',deText("de.49c1d5c1d5ab")],
+ [deText("de.p0.9c4ba7d047eb"),'たおるを もう いちまい ください。','taoru o mou ichimai kudasai',deText("de.db06c4476a92")],
+ [deText("de.p0.9c4ba7d047eb"),'あさごはんは なんじからですか。','asagohan wa nanji kara desu ka',deText("de.6aba8bd0c981")],
+ [deText("de.p0.9c4ba7d047eb"),'へやの かぎを わすれました。','heya no kagi o wasuremashita',deText("de.c3b5ebd59ff9")],
+ [deText("de.p0.9c4ba7d047eb"),'えあこんが うごきません。','eakon ga ugokimasen',deText("de.70c457833e87")],
+ [deText("de.p0.9c4ba7d047eb"),'たくしーを よんで いただけますか。','takushii o yonde itadakemasu ka',deText("de.d25dde7ea1c5")],
+ [deText("de.p0.9c4ba7d047eb"),'しずかな へやを おねがいします。','shizuka na heya o onegai shimasu',deText("de.46be05f79124")],
+ [deText("de.p0.65a0a2014131"),'びょういんへ いきたいです。','byouin e ikitai desu',deText("de.dab2e6109470")],
+ [deText("de.p0.65a0a2014131"),'あたまが いたいです。','atama ga itai desu',deText("de.08bfeb94bb54")],
+ [deText("de.p0.65a0a2014131"),'ねつが あります。','netsu ga arimasu',deText("de.9a7b6942764b")],
+ [deText("de.p0.65a0a2014131"),'たすけて ください！','tasukete kudasai',deText("de.8c043980907d")],
+ [deText("de.p0.65a0a2014131"),'くすりやは どこですか。','kusuriya wa doko desu ka',deText("de.f75eed24568b")],
+ [deText("de.p0.65a0a2014131"),'おなかが いたいです。','onaka ga itai desu',deText("de.8ab888230f1c")],
+ [deText("de.p0.65a0a2014131"),'かぜを ひきました。','kaze o hikimashita',deText("de.4cbd9ae6543a")],
+ [deText("de.p0.65a0a2014131"),'きゅうきゅうしゃを よんで ください！','kyuukyuusha o yonde kudasai',deText("de.e444edcc47fd")],
+ [deText("de.p0.65a0a2014131"),'さいふを なくしました。','saifu o nakushimashita',deText("de.7a163c16edc2")],
+ [deText("de.p0.65a0a2014131"),'けいさつは どこですか。','keisatsu wa doko desu ka',deText("de.97d90051534f")],
+ [deText("de.p0.23bbbaca67e8"),'これは いくらですか。','kore wa ikura desu ka',deText("de.9d2203d79476")],
+ [deText("de.p0.23bbbaca67e8"),'かーどで はらえますか。','kaado de haraemasu ka',deText("de.549309fddb99")],
+ [deText("de.p0.23bbbaca67e8"),'ふくろは いりません。','fukuro wa irimasen',deText("de.956f888c3d46")],
+ [deText("de.p0.23bbbaca67e8"),'もう すこし おおきい さいずは ありますか。','mou sukoshi ookii saizu wa arimasu ka',deText("de.8f4b4dfc7f09")],
+ [deText("de.p0.23bbbaca67e8"),'これを ください。','kore o kudasai',deText("de.9c133ff63995")],
+ [deText("de.p0.23bbbaca67e8"),'しちゃくしても いいですか。','shichaku shitemo ii desu ka',deText("de.808a3fc98a95")],
+ [deText("de.p0.23bbbaca67e8"),'ほかの いろは ありますか。','hoka no iro wa arimasu ka',deText("de.p0.97bcdf55479d")],
+ [deText("de.p0.23bbbaca67e8"),'めんぜいで かえますか。','menzei de kaemasu ka',deText("de.68a4337533f7")],
+ [deText("de.p0.23bbbaca67e8"),'れしーとを ください。','reshiito o kudasai',deText("de.e1721116d70e")],
+ [deText("de.p0.23bbbaca67e8"),'ぷれぜんとように つつんで ください。','purezento you ni tsutsunde kudasai',deText("de.729cfed57f33")],
  [deText("de.6a63e3a63e89"),'もう いちど ゆっくり おねがいします。','mou ichido yukkuri onegai shimasu',deText("de.224673e0cbcf")],
  [deText("de.6a63e3a63e89"),'にほんごは すこし しか わかりません。','nihongo wa sukoshi shika wakarimasen',deText("de.1434a0e97f2a")],
- [deText("de.6a63e3a63e89"),'えいごを はなせますか。','eigo o hanasemasu ka','Sprechen Sie Englisch?'],
+ [deText("de.6a63e3a63e89"),'えいごを はなせますか。','eigo o hanasemasu ka',deText("de.p0.8a4c1182c425")],
  [deText("de.6a63e3a63e89"),'といれは どこですか。','toire wa doko desu ka',deText("de.0d9a1bdcb381")],
- [deText("de.6a63e3a63e89"),'ありがとう ございます！','arigatou gozaimasu','Vielen Dank!'],
- [deText("de.6a63e3a63e89"),'すみません、ちょっと いいですか。','sumimasen, chotto ii desu ka','Entschuldigung, haben Sie kurz Zeit?'],
+ [deText("de.6a63e3a63e89"),'ありがとう ございます！','arigatou gozaimasu',deText("de.p0.f230174d4e43")],
+ [deText("de.6a63e3a63e89"),'すみません、ちょっと いいですか。','sumimasen, chotto ii desu ka',deText("de.p0.606b60b4b069")],
  [deText("de.6a63e3a63e89"),'おじゃまします。','ojama shimasu',deText("de.e67fd706c901")],
  [deText("de.6a63e3a63e89"),'ごめんなさい、おくれました。','gomennasai, okuremashita',deText("de.42e0aa901b33")],
- [deText("de.6a63e3a63e89"),'きに しないで ください。','ki ni shinaide kudasai','Machen Sie sich nichts draus.'],
+ [deText("de.6a63e3a63e89"),'きに しないで ください。','ki ni shinaide kudasai',deText("de.p0.ea98a8e456b7")],
  [deText("de.6a63e3a63e89"),'また よろしく おねがいします。','mata yoroshiku onegai shimasu',deText("de.86baf8110170")],
- ['Café & Konbini','あいすこーひーを ひとつ ください。','aisu koohii o hitotsu kudasai',deText("de.fa07b3ba4d2a")],
- ['Café & Konbini','ほっとで おねがいします。','hotto de onegai shimasu',deText("de.e86c5a6d427e")],
- ['Café & Konbini','もちかえりで おねがいします。','mochikaeri de onegai shimasu',deText("de.f26ccd411e05")],
- ['Café & Konbini','ここで のんでいきます。','koko de nonde ikimasu',deText("de.ed50e3db13a7")],
- ['Café & Konbini','おべんとうを あたためて ください。','obentou o atatamete kudasai',deText("de.738fba334b36")],
- ['Café & Konbini','おはしを いちぜん ください。','ohashi o ichizen kudasai',deText("de.2b546c2668d0")],
- ['Café & Konbini','すぷーんも おねがいします。','supuun mo onegai shimasu',deText("de.88562a04bb43")],
- ['Café & Konbini','わいふぁいは つかえますか。','waifai wa tsukaemasu ka','Kann man hier WLAN nutzen?'],
- ['Café & Konbini','じゅうでんしても いいですか。','juuden shitemo ii desu ka',deText("de.5aed0654a361")],
- ['Café & Konbini','すとろーは どこですか。','sutoroo wa doko desu ka','Wo sind die Strohhalme?'],
- ['Verabredungen','こんしゅうの どようびは あいていますか。','konshuu no doyoubi wa aite imasu ka',deText("de.1b1370f2cea2")],
- ['Verabredungen','いっしょに ごはんを たべませんか。','issho ni gohan o tabemasen ka','Wollen wir zusammen essen gehen?'],
- ['Verabredungen','なんじに あいましょうか。','nanji ni aimashou ka','Um wie viel Uhr sollen wir uns treffen?'],
- ['Verabredungen','えきの まえで まちあわせましょう。','eki no mae de machiawasemashou',deText("de.34f21dd5b80f")],
- ['Verabredungen','ごめんなさい、すこし おくれます。','gomennasai, sukoshi okuremasu',deText("de.c393e00e4705")],
- ['Verabredungen','もうすぐ つきます。','mousugu tsukimasu',deText("de.824e829f0783")],
- ['Verabredungen','また らいしゅうに しませんか。','mata raishuu ni shimasen ka',deText("de.689f58f357e0")],
- ['Verabredungen','きょうは とても たのしかったです。','kyou wa totemo tanoshikatta desu',deText("de.6d7a86c88457")],
- ['Verabredungen','また いっしょに いきましょう。','mata issho ni ikimashou','Lass uns bald wieder zusammen gehen.'],
- ['Verabredungen','きをつけて かえってね。','ki o tsukete kaette ne','Komm gut nach Hause!'],
- ['Smalltalk','きょうは いい てんきですね。','kyou wa ii tenki desu ne',deText("de.0afe036820c0")],
- ['Smalltalk','しゅうまつは なにを しましたか。','shuumatsu wa nani o shimashita ka',deText("de.541448bcbc08")],
- ['Smalltalk','しゅみは なんですか。','shumi wa nan desu ka',deText("de.d4f62e5b17c9")],
- ['Smalltalk','にほんに どのくらい すんでいますか。','nihon ni dono kurai sunde imasu ka',deText("de.89111f1ac8a3")],
- ['Smalltalk','おひさしぶりです！','ohisashiburi desu',deText("de.97b3bc8e7de8")],
- ['Smalltalk','おげんきでしたか。','ogenki deshita ka','Wie ging es dir?'],
- ['Smalltalk','にほんごが とても じょうずですね。','nihongo ga totemo jouzu desu ne',deText("de.72170e799f95")],
- ['Smalltalk','なるほど、わかりました。','naruhodo, wakarimashita',deText("de.3fd12d654712")],
- ['Smalltalk','それは すごいですね！','sore wa sugoi desu ne',deText("de.46c454563c8f")],
- ['Smalltalk','わたしも そう おもいます。','watashi mo sou omoimasu',deText("de.6593e23bbed9")],
- ['Arbeit & Schule','しつもんが あります。','shitsumon ga arimasu',deText("de.3be3d5f86a14")],
- ['Arbeit & Schule','もういちど せつめいして ください。','mou ichido setsumei shite kudasai',deText("de.8718dbdff2a8")],
- ['Arbeit & Schule','しめきりは いつですか。','shimekiri wa itsu desu ka',deText("de.4ce63bfb7be0")],
- ['Arbeit & Schule','あとで おくります。','atode okurimasu',deText("de.6388b5633d47")],
- ['Arbeit & Schule','かくにんして いただけますか。','kakunin shite itadakemasu ka',deText("de.1f951fd8548f")],
- ['Arbeit & Schule','きゅうけいに しましょう。','kyuukei ni shimashou',deText("de.724cad5da5e3")],
- ['Arbeit & Schule','おさきに しつれいします。','osaki ni shitsurei shimasu',deText("de.0840ee700fd4")],
- ['Arbeit & Schule','おつかれさまでした！','otsukaresama deshita',deText("de.b333df707063")],
- ['Arbeit & Schule','あしたは やすみです。','ashita wa yasumi desu',deText("de.78e91683b331")],
- ['Arbeit & Schule','かいぎは なんじからですか。','kaigi wa nanji kara desu ka',deText("de.3ec5cda89d36")],
- ['Telefon & Chat','もしもし、きこえますか。','moshimoshi, kikoemasu ka',deText("de.1d188cfb7038")],
- ['Telefon & Chat','あとで でんわします。','atode denwa shimasu',deText("de.9d195afe5a67")],
- ['Telefon & Chat','いま でんしゃの なかです。','ima densha no naka desu',deText("de.40a8493b86ef")],
- ['Telefon & Chat','へんじが おそくて ごめんなさい。','henji ga osokute gomennasai',deText("de.dc497994bfb1")],
- ['Telefon & Chat','めーるを おくりました。','meeru o okurimashita',deText("de.7bc1c81d6f3a")],
- ['Telefon & Chat','しゃしんを おくって ください。','shashin o okutte kudasai',deText("de.99ad5376dcbc")],
- ['Telefon & Chat','ばってりーが もう ありません。','batterii ga mou arimasen',deText("de.7101f2a349f7")],
- ['Telefon & Chat','みゅーとに なって いますよ。','myuuto ni natte imasu yo',deText("de.cccc4e450457")],
- ['Telefon & Chat','れんらく ありがとう！','renraku arigatou',deText("de.ebb5885746d6")],
- ['Telefon & Chat','また れんらくします。','mata renraku shimasu',deText("de.5b0b1cd7adec")],
- ['Unterwegs','まっすぐ いって ください。','massugu itte kudasai',deText("de.fca7f4d20e19")],
- ['Unterwegs','みぎに まがって ください。','migi ni magatte kudasai',deText("de.84d751cfddf3")],
- ['Unterwegs','ひだりに まがって ください。','hidari ni magatte kudasai',deText("de.c865d812221c")],
- ['Unterwegs','あるいて どのくらい かかりますか。','aruite dono kurai kakarimasu ka',deText("de.7c5e672715c3")],
- ['Unterwegs','ばすていは どこですか。','basutei wa doko desu ka',deText("de.3a32ff329fe5")],
- ['Unterwegs','みちに まよいました。','michi ni mayoimashita',deText("de.61a15918291b")],
- ['Unterwegs','この じゅうしょへ いきたいです。','kono juusho e ikitai desu',deText("de.b11a1dbf5a31")],
- ['Unterwegs','ここで とまって ください。','koko de tomatte kudasai',deText("de.bd2db217dd8e")],
- ['Unterwegs','しゃしんを とって いただけますか。','shashin o totte itadakemasu ka',deText("de.d320b85ad7a1")],
- ['Unterwegs','ちかくに こんびにが ありますか。','chikaku ni konbini ga arimasu ka',deText("de.2f43fb2ec456")]
+ [deText("de.p0.930dc3f3fd2e"),'あいすこーひーを ひとつ ください。','aisu koohii o hitotsu kudasai',deText("de.fa07b3ba4d2a")],
+ [deText("de.p0.930dc3f3fd2e"),'ほっとで おねがいします。','hotto de onegai shimasu',deText("de.e86c5a6d427e")],
+ [deText("de.p0.930dc3f3fd2e"),'もちかえりで おねがいします。','mochikaeri de onegai shimasu',deText("de.f26ccd411e05")],
+ [deText("de.p0.930dc3f3fd2e"),'ここで のんでいきます。','koko de nonde ikimasu',deText("de.ed50e3db13a7")],
+ [deText("de.p0.930dc3f3fd2e"),'おべんとうを あたためて ください。','obentou o atatamete kudasai',deText("de.738fba334b36")],
+ [deText("de.p0.930dc3f3fd2e"),'おはしを いちぜん ください。','ohashi o ichizen kudasai',deText("de.2b546c2668d0")],
+ [deText("de.p0.930dc3f3fd2e"),'すぷーんも おねがいします。','supuun mo onegai shimasu',deText("de.88562a04bb43")],
+ [deText("de.p0.930dc3f3fd2e"),'わいふぁいは つかえますか。','waifai wa tsukaemasu ka',deText("de.p0.60864194e059")],
+ [deText("de.p0.930dc3f3fd2e"),'じゅうでんしても いいですか。','juuden shitemo ii desu ka',deText("de.5aed0654a361")],
+ [deText("de.p0.930dc3f3fd2e"),'すとろーは どこですか。','sutoroo wa doko desu ka',deText("de.p0.1bbe2b9b2760")],
+ [deText("de.p0.27c3980dfbb3"),'こんしゅうの どようびは あいていますか。','konshuu no doyoubi wa aite imasu ka',deText("de.1b1370f2cea2")],
+ [deText("de.p0.27c3980dfbb3"),'いっしょに ごはんを たべませんか。','issho ni gohan o tabemasen ka',deText("de.p0.6fb9a7d875cb")],
+ [deText("de.p0.27c3980dfbb3"),'なんじに あいましょうか。','nanji ni aimashou ka',deText("de.p0.cd9ca95cfa81")],
+ [deText("de.p0.27c3980dfbb3"),'えきの まえで まちあわせましょう。','eki no mae de machiawasemashou',deText("de.34f21dd5b80f")],
+ [deText("de.p0.27c3980dfbb3"),'ごめんなさい、すこし おくれます。','gomennasai, sukoshi okuremasu',deText("de.c393e00e4705")],
+ [deText("de.p0.27c3980dfbb3"),'もうすぐ つきます。','mousugu tsukimasu',deText("de.824e829f0783")],
+ [deText("de.p0.27c3980dfbb3"),'また らいしゅうに しませんか。','mata raishuu ni shimasen ka',deText("de.689f58f357e0")],
+ [deText("de.p0.27c3980dfbb3"),'きょうは とても たのしかったです。','kyou wa totemo tanoshikatta desu',deText("de.6d7a86c88457")],
+ [deText("de.p0.27c3980dfbb3"),'また いっしょに いきましょう。','mata issho ni ikimashou',deText("de.p0.51f5f1b9138e")],
+ [deText("de.p0.27c3980dfbb3"),'きをつけて かえってね。','ki o tsukete kaette ne',deText("de.p0.cfa32721c4c5")],
+ [deText("de.p0.2e04b08c477d"),'きょうは いい てんきですね。','kyou wa ii tenki desu ne',deText("de.0afe036820c0")],
+ [deText("de.p0.2e04b08c477d"),'しゅうまつは なにを しましたか。','shuumatsu wa nani o shimashita ka',deText("de.541448bcbc08")],
+ [deText("de.p0.2e04b08c477d"),'しゅみは なんですか。','shumi wa nan desu ka',deText("de.d4f62e5b17c9")],
+ [deText("de.p0.2e04b08c477d"),'にほんに どのくらい すんでいますか。','nihon ni dono kurai sunde imasu ka',deText("de.89111f1ac8a3")],
+ [deText("de.p0.2e04b08c477d"),'おひさしぶりです！','ohisashiburi desu',deText("de.97b3bc8e7de8")],
+ [deText("de.p0.2e04b08c477d"),'おげんきでしたか。','ogenki deshita ka',deText("de.p0.c96f47289fc0")],
+ [deText("de.p0.2e04b08c477d"),'にほんごが とても じょうずですね。','nihongo ga totemo jouzu desu ne',deText("de.72170e799f95")],
+ [deText("de.p0.2e04b08c477d"),'なるほど、わかりました。','naruhodo, wakarimashita',deText("de.3fd12d654712")],
+ [deText("de.p0.2e04b08c477d"),'それは すごいですね！','sore wa sugoi desu ne',deText("de.46c454563c8f")],
+ [deText("de.p0.2e04b08c477d"),'わたしも そう おもいます。','watashi mo sou omoimasu',deText("de.6593e23bbed9")],
+ [deText("de.p0.50953477556c"),'しつもんが あります。','shitsumon ga arimasu',deText("de.3be3d5f86a14")],
+ [deText("de.p0.50953477556c"),'もういちど せつめいして ください。','mou ichido setsumei shite kudasai',deText("de.8718dbdff2a8")],
+ [deText("de.p0.50953477556c"),'しめきりは いつですか。','shimekiri wa itsu desu ka',deText("de.4ce63bfb7be0")],
+ [deText("de.p0.50953477556c"),'あとで おくります。','atode okurimasu',deText("de.6388b5633d47")],
+ [deText("de.p0.50953477556c"),'かくにんして いただけますか。','kakunin shite itadakemasu ka',deText("de.1f951fd8548f")],
+ [deText("de.p0.50953477556c"),'きゅうけいに しましょう。','kyuukei ni shimashou',deText("de.724cad5da5e3")],
+ [deText("de.p0.50953477556c"),'おさきに しつれいします。','osaki ni shitsurei shimasu',deText("de.0840ee700fd4")],
+ [deText("de.p0.50953477556c"),'おつかれさまでした！','otsukaresama deshita',deText("de.b333df707063")],
+ [deText("de.p0.50953477556c"),'あしたは やすみです。','ashita wa yasumi desu',deText("de.78e91683b331")],
+ [deText("de.p0.50953477556c"),'かいぎは なんじからですか。','kaigi wa nanji kara desu ka',deText("de.3ec5cda89d36")],
+ [deText("de.p0.8c1c9f1b7df3"),'もしもし、きこえますか。','moshimoshi, kikoemasu ka',deText("de.1d188cfb7038")],
+ [deText("de.p0.8c1c9f1b7df3"),'あとで でんわします。','atode denwa shimasu',deText("de.9d195afe5a67")],
+ [deText("de.p0.8c1c9f1b7df3"),'いま でんしゃの なかです。','ima densha no naka desu',deText("de.40a8493b86ef")],
+ [deText("de.p0.8c1c9f1b7df3"),'へんじが おそくて ごめんなさい。','henji ga osokute gomennasai',deText("de.dc497994bfb1")],
+ [deText("de.p0.8c1c9f1b7df3"),'めーるを おくりました。','meeru o okurimashita',deText("de.7bc1c81d6f3a")],
+ [deText("de.p0.8c1c9f1b7df3"),'しゃしんを おくって ください。','shashin o okutte kudasai',deText("de.99ad5376dcbc")],
+ [deText("de.p0.8c1c9f1b7df3"),'ばってりーが もう ありません。','batterii ga mou arimasen',deText("de.7101f2a349f7")],
+ [deText("de.p0.8c1c9f1b7df3"),'みゅーとに なって いますよ。','myuuto ni natte imasu yo',deText("de.cccc4e450457")],
+ [deText("de.p0.8c1c9f1b7df3"),'れんらく ありがとう！','renraku arigatou',deText("de.ebb5885746d6")],
+ [deText("de.p0.8c1c9f1b7df3"),'また れんらくします。','mata renraku shimasu',deText("de.5b0b1cd7adec")],
+ [deText("de.p0.63a6a78b9195"),'まっすぐ いって ください。','massugu itte kudasai',deText("de.fca7f4d20e19")],
+ [deText("de.p0.63a6a78b9195"),'みぎに まがって ください。','migi ni magatte kudasai',deText("de.84d751cfddf3")],
+ [deText("de.p0.63a6a78b9195"),'ひだりに まがって ください。','hidari ni magatte kudasai',deText("de.c865d812221c")],
+ [deText("de.p0.63a6a78b9195"),'あるいて どのくらい かかりますか。','aruite dono kurai kakarimasu ka',deText("de.7c5e672715c3")],
+ [deText("de.p0.63a6a78b9195"),'ばすていは どこですか。','basutei wa doko desu ka',deText("de.3a32ff329fe5")],
+ [deText("de.p0.63a6a78b9195"),'みちに まよいました。','michi ni mayoimashita',deText("de.61a15918291b")],
+ [deText("de.p0.63a6a78b9195"),'この じゅうしょへ いきたいです。','kono juusho e ikitai desu',deText("de.b11a1dbf5a31")],
+ [deText("de.p0.63a6a78b9195"),'ここで とまって ください。','koko de tomatte kudasai',deText("de.bd2db217dd8e")],
+ [deText("de.p0.63a6a78b9195"),'しゃしんを とって いただけますか。','shashin o totte itadakemasu ka',deText("de.d320b85ad7a1")],
+ [deText("de.p0.63a6a78b9195"),'ちかくに こんびにが ありますか。','chikaku ni konbini ga arimasu ka',deText("de.2f43fb2ec456")]
 ];
 // === Feature: Sentence Mining (+ SRS) ===
 function isMinedSentence(jp){const s=String(jp||'').trim();return !!s&&(state.customWords||[]).some(w=>w.jp===s)}
@@ -2448,7 +2448,7 @@ function renderPracticeHub(){
  const col=state.practiceCollapsed&&typeof state.practiceCollapsed==='object'?state.practiceCollapsed:{};
  const allCollapsed=PRACTICE_GROUPS.every(g=>!!col[g.id]);
  const quickHtml=(favIds.length||recIds.length)?`<section class="card prac-quick">${favIds.length?`<div class="prac-quick-lbl">⭐ ${tr("ui.e3a001012cb9")}</div><div class="quick-chips">${favIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}${recIds.length?`<div class="prac-quick-lbl" style="${favIds.length?'margin-top:8px':''}">🕒 ${tr("ui.e2ca802d5f3e")}</div><div class="quick-chips">${recIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}</section>`:'';
- view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tools.length} Tools</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:44px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap"></div>`;
+ view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tr("ui.practice.toolsCount",[tools.length],[tools.length])}</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:44px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap"></div>`;
  const bindItems=root=>{
   root.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.goTab;trackPracticeRecent(dest);tab=dest;render()});
   root.querySelectorAll('[data-quick-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.quickTab;trackPracticeRecent(dest);tab=dest;render()});
@@ -3292,40 +3292,40 @@ function renderNumListen(){
 const JP_SIGNS=[
  ['s_v1','vending','つめた〜い','tsumetai',deText("de.19663a9e20c3"),deText("de.c47341607db5")],
  ['s_v2','vending','あったか〜い','attakai',deText("de.90e044d09d42"),deText("de.d9d6dffcc7d3")],
- ['s_v3','vending','うりきれ','urikire','Ausverkauft',deText("de.8fe781c91de4")],
- ['s_v4','vending','おつり','otsuri','Wechselgeld',deText("de.80ed138425d0")],
- ['s_v5','vending','コーヒー','koohii','Kaffee',deText("de.72558f7b90ed")],
- ['s_v6','vending','おちゃ','ocha',deText("de.f572454313ab"),'Meist zuckerfrei (むとう).'],
- ['s_v7','vending','コーラ','koora','Cola','Englisches Lehnwort in Katakana.'],
+ ['s_v3','vending','うりきれ','urikire',deText("de.p0.40e0f2eed964"),deText("de.8fe781c91de4")],
+ ['s_v4','vending','おつり','otsuri',deText("de.p0.47525f235a35"),deText("de.80ed138425d0")],
+ ['s_v5','vending','コーヒー','koohii',deText("de.p0.7d86f6bfe3d9"),deText("de.72558f7b90ed")],
+ ['s_v6','vending','おちゃ','ocha',deText("de.f572454313ab"),deText("de.p0.cab395525afa")],
+ ['s_v7','vending','コーラ','koora',deText("de.p0.b51d3ece0ea9"),deText("de.p0.93103ae89129")],
  ['s_v8','vending','おみず','omizu',deText("de.f9d96ea6c488"),deText("de.d5a19fcb9078")],
- ['s_v9','vending','サイダー','saidaa','Limonade / Sprudel',deText("de.3241bb8f8b07")],
- ['s_m1','menu','ラーメン','raamen','Ramen (Nudelsuppe)',deText("de.716d4eaebed8")],
- ['s_m2','menu','うどん','udon','Udon (dicke Weizennudeln)',deText("de.66952414feaf")],
- ['s_m3','menu','ぎょうざ','gyouza','Gyoza (Teigtaschen)',deText("de.deccf3c9e5c7")],
- ['s_m4','menu','チャーハン','chaahan','Gebratener Reis',deText("de.1e34d07ed2e4")],
- ['s_m5','menu','カレーライス','karee raisu',deText("de.24d2ea47fbef"),'Beliebtes mildes japanisches Alltagsgericht.'],
- ['s_m6','menu','ていしょく','teishoku',deText("de.79031dbe4625"),'Hauptgericht + Reis + Misosuppe + Beilagen.'],
- ['s_m7','menu','おかいけい','okaikei','Rechnung / Bezahlen',deText("de.7cd417ffdb78")],
- ['s_m8','menu','おすすめ','osusume','Empfehlung des Hauses',deText("de.5cf4293ddf53")],
- ['s_m9','menu','からい','karai','Scharf / Pikant',deText("de.4993cab68a71")],
- ['s_st1','station','でぐち','deguchi','Ausgang',deText("de.00b49c830d25")],
- ['s_st2','station','いりぐち','iriguchi','Eingang',deText("de.06a1cd32ebdb")],
- ['s_st3','station','のりかえ','norikae','Umsteigen',deText("de.ac6f5fa968d9")],
- ['s_st4','station','きっぷ','kippu','Fahrkarte',deText("de.1726f618c834")],
- ['s_st5','station','かいさつ','kaisatsu','Fahrkartensperre','Hier tippt man die IC-Karte (Suica/Pasmo) an.'],
- ['s_st6','station','エレベーター','erebeetaa','Aufzug',deText("de.94afc955887d")],
- ['s_st7','station','トイレ','toire','Toilette','Standard-Katakana an jedem Bahnhof.'],
+ ['s_v9','vending','サイダー','saidaa',deText("de.p0.0f5d9d8b1508"),deText("de.3241bb8f8b07")],
+ ['s_m1','menu','ラーメン','raamen',deText("de.p0.2ccae6e6ce42"),deText("de.716d4eaebed8")],
+ ['s_m2','menu','うどん','udon',deText("de.p0.9faf62f4a894"),deText("de.66952414feaf")],
+ ['s_m3','menu','ぎょうざ','gyouza',deText("de.p0.7e22f30cde64"),deText("de.deccf3c9e5c7")],
+ ['s_m4','menu','チャーハン','chaahan',deText("de.p0.39c545b96dd8"),deText("de.1e34d07ed2e4")],
+ ['s_m5','menu','カレーライス','karee raisu',deText("de.24d2ea47fbef"),deText("de.p0.5a1d6f235f1a")],
+ ['s_m6','menu','ていしょく','teishoku',deText("de.79031dbe4625"),deText("de.p0.146638735ccc")],
+ ['s_m7','menu','おかいけい','okaikei',deText("de.p0.45ca7a418ff6"),deText("de.7cd417ffdb78")],
+ ['s_m8','menu','おすすめ','osusume',deText("de.p0.6bb78c299b65"),deText("de.5cf4293ddf53")],
+ ['s_m9','menu','からい','karai',deText("de.p0.249210614969"),deText("de.4993cab68a71")],
+ ['s_st1','station','でぐち','deguchi',deText("de.p0.64137e71baa2"),deText("de.00b49c830d25")],
+ ['s_st2','station','いりぐち','iriguchi',deText("de.p0.4dadb7f4ebb6"),deText("de.06a1cd32ebdb")],
+ ['s_st3','station','のりかえ','norikae',deText("de.p0.2795fa2e4ac9"),deText("de.ac6f5fa968d9")],
+ ['s_st4','station','きっぷ','kippu',deText("de.p0.abc1d11dd2c2"),deText("de.1726f618c834")],
+ ['s_st5','station','かいさつ','kaisatsu',deText("de.p0.c60a14b0612b"),deText("de.p0.7ad658f991c3")],
+ ['s_st6','station','エレベーター','erebeetaa',deText("de.p0.3698ee3abe7d"),deText("de.94afc955887d")],
+ ['s_st7','station','トイレ','toire',deText("de.p0.0f34713f900d"),deText("de.p0.ca030bb75c87")],
  ['s_st8','station','コインロッカー','koin rokkaa',deText("de.dd7273715cb9"),deText("de.7e1141938b29")],
- ['s_st9','station','ちかてつ','chikatetsu','U-Bahn',deText("de.4a365f57e86a")],
- ['s_sh1','shop','セール','seeru','Sale / Ausverkauf',deText("de.2e7e060c7516")],
- ['s_sh2','shop','コンビニ','konbini','Convenience Store',deText("de.7b13b1eb4a26")],
- ['s_sh3','shop','レジ','reji','Kasse',deText("de.d11dcbf1eaf4")],
- ['s_sh4','shop','カード','kaado','Kartenzahlung / Karte',deText("de.781c4defc15c")],
+ ['s_st9','station','ちかてつ','chikatetsu',deText("de.p0.107b0dbabb0e"),deText("de.4a365f57e86a")],
+ ['s_sh1','shop','セール','seeru',deText("de.p0.5b59b7256d77"),deText("de.2e7e060c7516")],
+ ['s_sh2','shop','コンビニ','konbini',deText("de.p0.cacef9e904c1"),deText("de.7b13b1eb4a26")],
+ ['s_sh3','shop','レジ','reji',deText("de.p0.9832303f2dc6"),deText("de.d11dcbf1eaf4")],
+ ['s_sh4','shop','カード','kaado',deText("de.p0.0cce7767dcda"),deText("de.781c4defc15c")],
  ['s_sh5','shop','ふくろ','fukuro',deText("de.d6348c30331f"),deText("de.a0365d44c7a4")],
  ['s_sh6','shop','おす','osu',deText("de.93e7fd1af822"),deText("de.503f964f74e7")],
  ['s_sh7','shop','ひく','hiku',deText("de.99939ce199f7"),deText("de.24316486feb2")],
  ['s_sh8','shop','えいぎょうちゅう','eigyouchuu',deText("de.49ec6d971057"),deText("de.cb6177cc44af")],
- ['s_sh9','shop','じゅんびちゅう','junbichuu','In Vorbereitung / Geschlossen',deText("de.23acf9b7410a")]
+ ['s_sh9','shop','じゅんびちゅう','junbichuu',deText("de.p0.10d222ece381"),deText("de.23acf9b7410a")]
 ];
 let signFilter='all',signVert=false,signState=null;
 function pickNextSign(){
@@ -3485,30 +3485,30 @@ function renderScenarios(){
 
 // === Stufe 28.1: Konbini-, Restaurant- & Ticketautomat-Simulator ===
 const REAL_SIMULATORS=[
- {id:'konbini_a1',level:'A1',ico:'🏪',titleDe:'Konbini-Kasse',titleEn:enText("en.af889a522c66"),descDe:deText("de.bb94fb9162c9"),descEn:enText("en.ef3b52b35d2d"),steps:[
-  {headDe:'SCHRITT 1 · KASSE',headEn:enText("en.cdaf371c856b"),jp:'ふくろは いりますか。',rom:'fukuro wa irimasu ka.',goalDe:deText("de.8d0d25993588"),goalEn:enText("en.dfe6e29dcaea"),opts:['だいじょうぶです。','おねがいします。','ありがとう。'],ok:0,expDe:deText("de.72ff27519031"),expEn:enText("en.43057b103afe")},
-  {headDe:'SCHRITT 2 · BENTO',headEn:enText("en.53b48e44250c"),jp:'おべんとうは あたためますか。',rom:'obentō wa atatamemasu ka.',goalDe:deText("de.5ebac87754bb"),goalEn:enText("en.308baca39bbe"),opts:['はい、おねがいします。','いいえ、けっこうです。','いくらですか。'],ok:0,expDe:deText("de.d42a8c868229"),expEn:enText("en.60dfc3d78aa2")},
-  {headDe:'SCHRITT 3 · BESTECK',headEn:enText("en.90e5a2c6852f"),jp:'おはしは おつけしますか。',rom:'ohashi wa otsuke shimasu ka.',goalDe:deText("de.aeda8fe8569b"),goalEn:enText("en.1001c90670b9"),opts:['はい、ひとくみ おねがいします。','すぷーんは いりません。','また きます。'],ok:0,expDe:deText("de.3a9c5e8544cf"),expEn:enText("en.cc72e14414fd")},
-  {headDe:'SCHRITT 4 · PUNKTKARTE',headEn:enText("en.226b38e4f76e"),jp:'ぽいんとかーどは おもちですか。',rom:'pointo kādo wa omochi desu ka.',goalDe:deText("de.3e7c9e438e2d"),goalEn:enText("en.e00584dac7f0"),opts:['もって いません。','はい、ここに あります。','おねがいします。'],ok:0,expDe:deText("de.d10a470615b0"),expEn:enText("en.908c70f5e492")},
-  {headDe:'SCHRITT 5 · BEZAHLEN',headEn:enText("en.a5d14cffeeb8"),jp:'おかいけいは 580えんです。',rom:'okaikei wa gohyakuhachijū-en desu.',goalDe:deText("de.70c9b21ddfd6"),goalEn:enText("en.bfb618baaa85"),opts:['すいかで おねがいします。','げんきんで おねがいします。','ふくろを ください。'],ok:0,expDe:'Die Zahlungsart + „で おねがいします“ versteht jede Kasse sofort.',expEn:enText("en.fcc58c01696f")}
+ {id:'konbini_a1',level:'A1',ico:'🏪',titleDe:deText("de.p0.6d841d4e220c"),titleEn:enText("en.af889a522c66"),descDe:deText("de.bb94fb9162c9"),descEn:enText("en.ef3b52b35d2d"),steps:[
+  {headDe:deText("de.p0.fdb77c17390b"),headEn:enText("en.cdaf371c856b"),jp:'ふくろは いりますか。',rom:'fukuro wa irimasu ka.',goalDe:deText("de.8d0d25993588"),goalEn:enText("en.dfe6e29dcaea"),opts:['だいじょうぶです。','おねがいします。','ありがとう。'],ok:0,expDe:deText("de.72ff27519031"),expEn:enText("en.43057b103afe")},
+  {headDe:deText("de.p0.320b82986eac"),headEn:enText("en.53b48e44250c"),jp:'おべんとうは あたためますか。',rom:'obentō wa atatamemasu ka.',goalDe:deText("de.5ebac87754bb"),goalEn:enText("en.308baca39bbe"),opts:['はい、おねがいします。','いいえ、けっこうです。','いくらですか。'],ok:0,expDe:deText("de.d42a8c868229"),expEn:enText("en.60dfc3d78aa2")},
+  {headDe:deText("de.p0.6004f3aa2782"),headEn:enText("en.90e5a2c6852f"),jp:'おはしは おつけしますか。',rom:'ohashi wa otsuke shimasu ka.',goalDe:deText("de.aeda8fe8569b"),goalEn:enText("en.1001c90670b9"),opts:['はい、ひとくみ おねがいします。','すぷーんは いりません。','また きます。'],ok:0,expDe:deText("de.3a9c5e8544cf"),expEn:enText("en.cc72e14414fd")},
+  {headDe:deText("de.p0.6f67ccbfe2c3"),headEn:enText("en.226b38e4f76e"),jp:'ぽいんとかーどは おもちですか。',rom:'pointo kādo wa omochi desu ka.',goalDe:deText("de.3e7c9e438e2d"),goalEn:enText("en.e00584dac7f0"),opts:['もって いません。','はい、ここに あります。','おねがいします。'],ok:0,expDe:deText("de.d10a470615b0"),expEn:enText("en.908c70f5e492")},
+  {headDe:deText("de.p0.5a2d6182d459"),headEn:enText("en.a5d14cffeeb8"),jp:'おかいけいは 580えんです。',rom:'okaikei wa gohyakuhachijū-en desu.',goalDe:deText("de.70c9b21ddfd6"),goalEn:enText("en.bfb618baaa85"),opts:['すいかで おねがいします。','げんきんで おねがいします。','ふくろを ください。'],ok:0,expDe:deText("de.p0.1eadf49a5895"),expEn:enText("en.fcc58c01696f")}
  ]},
- {id:'ticket_a2',level:'A2',ico:'🎫',titleDe:'Fahrkartenautomat',titleEn:enText("en.ab7ef73a84ac"),descDe:'Einzelfahrkarte, Erwachsene, Zielstation & Bargeld',descEn:enText("en.7e093567f6d4"),steps:[
-  {headDe:deText("de.0bf789e20c57"),headEn:enText("en.309b765ca553"),jp:'ごようけんを おえらびください。',rom:'goyōken o oerabi kudasai.',goalDe:deText("de.3dd14c6324af"),goalEn:enText("en.18aa1dd8b4b4"),opts:['きっぷを かう','あいしい かーどを ちゃーじする','りょうしゅうしょを だす'],ok:0,expDe:'„きっぷを かう“ = Einzelfahrkarte kaufen.',expEn:enText("en.798007c87d4c")},
-  {headDe:'AUTOMAT · PERSONEN',headEn:enText("en.6bc7f7ca710b"),jp:'にんずうを おしてください。',rom:'ninzū o oshite kudasai.',goalDe:deText("de.7fc75aa25559"),goalEn:enText("en.ee1a5778a07d"),opts:['おとな ひとり','こども ひとり','おとな ふたり'],ok:0,expDe:'„おとな ひとり“ = 1 Erwachsener.',expEn:enText("en.ab56e16c7766")},
-  {headDe:'AUTOMAT · TARIF',headEn:enText("en.9ed8e01b6dad"),jp:'しぶやまで 170えんです。',rom:'shibuya made hyakunanajū-en desu.',goalDe:deText("de.cfcc5366028a"),goalEn:enText("en.3f8862dfcc82"),opts:['170えん','210えん','140えん'],ok:0,expDe:deText("de.99c25078b1f8"),expEn:enText("en.97f792b6f096")},
-  {headDe:'AUTOMAT · ZAHLUNG',headEn:enText("en.6fe17d136503"),jp:'おかねを いれて ください。',rom:'okane o irete kudasai.',goalDe:deText("de.ae79270780b2"),goalEn:enText("en.c4925a69b71c"),opts:['おかねを いれる','とりけしを おす','かいさつへ いく'],ok:0,expDe:deText("de.5d059bd062d7"),expEn:enText("en.10a5ae765fd8")}
+ {id:'ticket_a2',level:'A2',ico:'🎫',titleDe:deText("de.p0.aff0c11a704d"),titleEn:enText("en.ab7ef73a84ac"),descDe:deText("de.p0.424de521d6eb"),descEn:enText("en.7e093567f6d4"),steps:[
+  {headDe:deText("de.0bf789e20c57"),headEn:enText("en.309b765ca553"),jp:'ごようけんを おえらびください。',rom:'goyōken o oerabi kudasai.',goalDe:deText("de.3dd14c6324af"),goalEn:enText("en.18aa1dd8b4b4"),opts:['きっぷを かう','あいしい かーどを ちゃーじする','りょうしゅうしょを だす'],ok:0,expDe:deText("de.p0.5971a68094ae"),expEn:enText("en.798007c87d4c")},
+  {headDe:deText("de.p0.097f55ea6766"),headEn:enText("en.6bc7f7ca710b"),jp:'にんずうを おしてください。',rom:'ninzū o oshite kudasai.',goalDe:deText("de.7fc75aa25559"),goalEn:enText("en.ee1a5778a07d"),opts:['おとな ひとり','こども ひとり','おとな ふたり'],ok:0,expDe:deText("de.p0.942390a537f7"),expEn:enText("en.ab56e16c7766")},
+  {headDe:deText("de.p0.ca4932dfca08"),headEn:enText("en.9ed8e01b6dad"),jp:'しぶやまで 170えんです。',rom:'shibuya made hyakunanajū-en desu.',goalDe:deText("de.cfcc5366028a"),goalEn:enText("en.3f8862dfcc82"),opts:['170えん','210えん','140えん'],ok:0,expDe:deText("de.99c25078b1f8"),expEn:enText("en.97f792b6f096")},
+  {headDe:deText("de.p0.1a30ee58ef48"),headEn:enText("en.6fe17d136503"),jp:'おかねを いれて ください。',rom:'okane o irete kudasai.',goalDe:deText("de.ae79270780b2"),goalEn:enText("en.c4925a69b71c"),opts:['おかねを いれる','とりけしを おす','かいさつへ いく'],ok:0,expDe:deText("de.5d059bd062d7"),expEn:enText("en.10a5ae765fd8")}
  ]},
- {id:'ramen_b1',level:'B1',ico:'🍜',titleDe:'Ramen-Automat & Bestellung',titleEn:enText("en.4ff0ada27f4b"),descDe:deText("de.64789de29df5"),descEn:enText("en.12c27b705b2d"),steps:[
-  {headDe:'RAMEN · AUTOMAT',headEn:enText("en.4c671ded8fc4"),jp:'しょうゆらーめんの けんを えらんで ください。',kanji:'{醤油|しょうゆ}らーめんの {券|けん}を {選|えら}んで ください。',rom:'shōyu rāmen no ken o erande kudasai.',goalDe:deText("de.a05bfb7b298b"),goalEn:enText("en.d2916e825455"),opts:['しょうゆらーめん','みそらーめん','しおらーめん'],ok:0,expDe:deText("de.ee84e392ef4b"),expEn:enText("en.49cdfa7366a2")},
-  {headDe:deText("de.9b4b3d35d92d"),headEn:enText("en.8a944f364643"),jp:'めんの かたさは どう なさいますか。',kanji:'{麺|めん}の {硬|かた}さは どう なさいますか。',rom:'men no katasa wa dō nasaimasu ka.',goalDe:deText("de.d503f4d04bc3"),goalEn:enText("en.1d87dc1160e7"),opts:['かためで おねがいします。','やわらかめで おねがいします。','ふつうで おねがいします。'],ok:0,expDe:'かため = fester, ふつう = normal, やわらかめ = weicher.',expEn:enText("en.4111b438df6f")},
-  {headDe:'RAMEN · TOPPING',headEn:enText("en.2c9d01ebb36f"),jp:'とっぴんぐは いりますか。',kanji:'とっぴんぐは {要|い}りますか。',rom:'toppingu wa irimasu ka.',goalDe:deText("de.df8c37c09c39"),goalEn:enText("en.008f7d6edae5"),opts:['あじたまを つけて ください。','のりは いりません。','おみずだけ ください。'],ok:0,expDe:deText("de.94bbb7bc9223"),expEn:enText("en.c4b5a2a603aa")},
-  {headDe:'RAMEN · ABSCHIED',headEn:enText("en.46ae1c6407e9"),jp:'おまちどうさまでした。どうぞ。',kanji:'お{待|ま}ちどおさまでした。どうぞ。',rom:'omachidōsama deshita. dōzo.',goalDe:deText("de.ae621ec4a52e"),goalEn:enText("en.22322f83e494"),opts:['ごちそうさまでした。','いただきます。','おねがいします。'],ok:0,expDe:deText("de.a3fac0ded27d"),expEn:enText("en.11e764db7666")}
+ {id:'ramen_b1',level:'B1',ico:'🍜',titleDe:deText("de.p0.48a6dfae527b"),titleEn:enText("en.4ff0ada27f4b"),descDe:deText("de.64789de29df5"),descEn:enText("en.12c27b705b2d"),steps:[
+  {headDe:deText("de.p0.7ffcb168aa7b"),headEn:enText("en.4c671ded8fc4"),jp:'しょうゆらーめんの けんを えらんで ください。',kanji:'{醤油|しょうゆ}らーめんの {券|けん}を {選|えら}んで ください。',rom:'shōyu rāmen no ken o erande kudasai.',goalDe:deText("de.a05bfb7b298b"),goalEn:enText("en.d2916e825455"),opts:['しょうゆらーめん','みそらーめん','しおらーめん'],ok:0,expDe:deText("de.ee84e392ef4b"),expEn:enText("en.49cdfa7366a2")},
+  {headDe:deText("de.9b4b3d35d92d"),headEn:enText("en.8a944f364643"),jp:'めんの かたさは どう なさいますか。',kanji:'{麺|めん}の {硬|かた}さは どう なさいますか。',rom:'men no katasa wa dō nasaimasu ka.',goalDe:deText("de.d503f4d04bc3"),goalEn:enText("en.1d87dc1160e7"),opts:['かためで おねがいします。','やわらかめで おねがいします。','ふつうで おねがいします。'],ok:0,expDe:deText("de.p0.e8689219bd87"),expEn:enText("en.4111b438df6f")},
+  {headDe:deText("de.p0.2c9d01ebb36f"),headEn:enText("en.2c9d01ebb36f"),jp:'とっぴんぐは いりますか。',kanji:'とっぴんぐは {要|い}りますか。',rom:'toppingu wa irimasu ka.',goalDe:deText("de.df8c37c09c39"),goalEn:enText("en.008f7d6edae5"),opts:['あじたまを つけて ください。','のりは いりません。','おみずだけ ください。'],ok:0,expDe:deText("de.94bbb7bc9223"),expEn:enText("en.c4b5a2a603aa")},
+  {headDe:deText("de.p0.43d24c8d22a5"),headEn:enText("en.46ae1c6407e9"),jp:'おまちどうさまでした。どうぞ。',kanji:'お{待|ま}ちどおさまでした。どうぞ。',rom:'omachidōsama deshita. dōzo.',goalDe:deText("de.ae621ec4a52e"),goalEn:enText("en.22322f83e494"),opts:['ごちそうさまでした。','いただきます。','おねがいします。'],ok:0,expDe:deText("de.a3fac0ded27d"),expEn:enText("en.11e764db7666")}
  ]},
- {id:'hotel_b2',level:'B2',ico:'🏨',titleDe:'Hotel Check-in & Schalter',titleEn:enText("en.d7603b31b93f"),descDe:deText("de.8fffe2ca7f94"),descEn:enText("en.71470e9980ab"),steps:[
+ {id:'hotel_b2',level:'B2',ico:'🏨',titleDe:deText("de.p0.e025d5075b96"),titleEn:enText("en.d7603b31b93f"),descDe:deText("de.8fffe2ca7f94"),descEn:enText("en.71470e9980ab"),steps:[
   {headDe:deText("de.1e1e912b5e47"),headEn:enText("en.09197f623cd2"),jp:'ご予約のお名前をうかがえますか。',kanji:'ご{予約|よやく}のお{名前|なまえ}をうかがえますか。',rom:'goyoyaku no onamae o ukagaemasu ka.',goalDe:deText("de.c3aa4a63422d"),goalEn:enText("en.216173b32f64"),opts:['よやくしている たなかです。ちぇっくいんを おねがいします。','いま から かえります。','へやの かぎを なくしました。'],ok:0,expDe:deText("de.fabf10fd2952"),expEn:enText("en.d9f1a995c406")},
   {headDe:deText("de.6162647b9953"),headEn:enText("en.2f276a25f615"),jp:'チェックイン前ですが、いかがいたしますか。',kanji:'チェックイン{前|まえ}ですが、いかがいたしますか。',rom:'chekku-in mae desu ga, ikaga itashimasu ka.',goalDe:deText("de.04e1c44b28c5"),goalEn:enText("en.bdcdf6150a25"),opts:['にもつを あずかって いただけますか。','あした また きます。','ちゃーじして ください。'],ok:0,expDe:deText("de.a3ced366567e"),expEn:enText("en.c02f87537563")},
   {headDe:deText("de.1afd0aa68d82"),headEn:enText("en.59b51f2482b4"),jp:'朝食は7時から10時まででございます。',kanji:'{朝食|ちょうしょく}は7{時|じ}から10{時|じ}まででございます。',rom:'chōshoku wa shichiji kara jūji made de gozaimasu.',goalDe:deText("de.e3d06c903aee"),goalEn:enText("en.0fbcfedd5a66"),opts:['なんがいで たべられますか。','いくらですか。','いつ つきますか。'],ok:0,expDe:deText("de.4d4a0ebd1197"),expEn:enText("en.660c16db1b9e")},
-  {headDe:'CHECK-OUT · QUITTUNG',headEn:enText("en.1b4ba7fd68db"),jp:'ご宿泊ありがとうございました。',kanji:'ご{宿泊|しゅくはく}ありがとうございました。',rom:'goshukuhaku arigatō gozaimashita.',goalDe:deText("de.d841c2530faf"),goalEn:enText("en.222a4873d758"),opts:['りょうしゅうしょを いただけますか。','ふくろは いりません。','また よやくします。'],ok:0,expDe:deText("de.1bcd247579a4"),expEn:enText("en.bf265f72823a")}
+  {headDe:deText("de.p0.c5e994394fdf"),headEn:enText("en.1b4ba7fd68db"),jp:'ご宿泊ありがとうございました。',kanji:'ご{宿泊|しゅくはく}ありがとうございました。',rom:'goshukuhaku arigatō gozaimashita.',goalDe:deText("de.d841c2530faf"),goalEn:enText("en.222a4873d758"),opts:['りょうしゅうしょを いただけますか。','ふくろは いりません。','また よやくします。'],ok:0,expDe:deText("de.1bcd247579a4"),expEn:enText("en.bf265f72823a")}
  ]}
 ];
 let simState=null;
@@ -3652,16 +3652,16 @@ let deckShareCode='',deckShareName='';
 
 // === Stufe 29.1: Register-Umschalter (Locker ↔ Standard ↔ Höflich) ===
 const REGISTER_SETS=[
- {id:'r1',level:'A1',de:'Danke',en:enText("en.6b50e31a7e13"),casual:'ありがとう',polite:'ありがとうございます',keigo:'まことにありがとうございます',noteDe:deText("de.b93c0f621c77"),noteEn:enText("en.6a1d6459b355")},
- {id:'r2',level:'A1',de:'Entschuldigung',en:enText("en.936e07a54533"),casual:'ごめん',polite:'すみません',keigo:'もうしわけございません',noteDe:deText("de.ab3a06db42f2"),noteEn:enText("en.86e0d1e71151")},
+ {id:'r1',level:'A1',de:deText("de.p0.888d82266f67"),en:enText("en.6b50e31a7e13"),casual:'ありがとう',polite:'ありがとうございます',keigo:'まことにありがとうございます',noteDe:deText("de.b93c0f621c77"),noteEn:enText("en.6a1d6459b355")},
+ {id:'r2',level:'A1',de:deText("de.p0.f56c05bad16b"),en:enText("en.936e07a54533"),casual:'ごめん',polite:'すみません',keigo:'もうしわけございません',noteDe:deText("de.ab3a06db42f2"),noteEn:enText("en.86e0d1e71151")},
  {id:'r3',level:'A1',de:deText("de.14712d4ac0cf"),en:enText("en.3b25e691e35e"),casual:'ちょっとまって',polite:'ちょっとまってください',keigo:'しょうしょうおまちください',noteDe:deText("de.d814febd28b9"),noteEn:enText("en.683e3416e5a7")},
  {id:'r4',level:'A2',de:deText("de.79194dbbe29a"),en:enText("en.842a9bdd000f"),casual:'わかった',polite:'わかりました',keigo:'かしこまりました',noteDe:deText("de.71c0c6ad409f"),noteEn:enText("en.133b2102f8eb")},
  {id:'r5',level:'A2',de:deText("de.1a6b1197f8cf"),en:enText("en.6b11d394e068"),casual:'いくよ',polite:'いきます',keigo:'まいります',noteDe:deText("de.1767eee828a7"),noteEn:enText("en.91418042bd8e")},
- {id:'r6',level:'A2',de:deText("de.f7f9ff30acb8"),en:enText("en.f0b22237929d"),casual:'たべる',polite:'たべます',keigo:'いただきます',noteDe:'Bescheidene Form: „いただきます“.',noteEn:enText("en.0ed9a0f00f9d")},
+ {id:'r6',level:'A2',de:deText("de.f7f9ff30acb8"),en:enText("en.f0b22237929d"),casual:'たべる',polite:'たべます',keigo:'いただきます',noteDe:deText("de.p0.e12cf859960c"),noteEn:enText("en.0ed9a0f00f9d")},
  {id:'r7',level:'B1',de:deText("de.d363f97a6f01"),en:enText("en.07afb512980c"),casual:'しらない',polite:'しりません',keigo:'ぞんじません',noteDe:deText("de.d4e520497b15"),noteEn:enText("en.036a8d8a4016")},
  {id:'r8',level:'B1',de:deText("de.8f833a2e9374"),en:enText("en.a0190e8c6b8a"),casual:'きて',polite:'きてください',keigo:'おこしください',noteDe:deText("de.1fc279044351"),noteEn:enText("en.09dd89905dff")},
  {id:'r9',level:'B1',de:deText("de.4cc47e97850f"),en:enText("en.e935452f143b"),casual:'みた',polite:'みました',keigo:'はいけんしました',noteDe:deText("de.b440e7ff75c1"),noteEn:enText("en.3a9669c28daa")},
- {id:'r10',level:'B2',de:deText("de.317f5eecee46"),en:enText("en.28140f8b6415"),casual:'これみて',polite:'これをみてください',keigo:'こちらをごらんください',noteDe:'Respektvoll (Sonkeigo): „ごらんください“ + „こちら“.',noteEn:enText("en.ce6ab85fa292")},
+ {id:'r10',level:'B2',de:deText("de.317f5eecee46"),en:enText("en.28140f8b6415"),casual:'これみて',polite:'これをみてください',keigo:'こちらをごらんください',noteDe:deText("de.p0.07dd9815991a"),noteEn:enText("en.ce6ab85fa292")},
  {id:'r11',level:'B2',de:deText("de.cb526ffce329"),en:enText("en.3a799cc03758"),casual:'かくにんして',polite:'かくにんしてください',keigo:'ごかくにんいただけますでしょうか',noteDe:deText("de.e07e06682744"),noteEn:enText("en.33888f53cb21")},
  {id:'r12',level:'B2',de:deText("de.29faa8113fd3"),en:enText("en.54f8a12d9614"),casual:'あしたいうね',polite:'あしたつたえます',keigo:'あしたもうしあげます',noteDe:deText("de.ebb6fe2bbbba"),noteEn:enText("en.15f42ab0dc76")}
 ];
@@ -3702,24 +3702,24 @@ function renderRegister(){
 
 // === Stufe 29.3: Kanji-Radikal-Baukasten (nur B1/B2) ===
 const KANJI_RADICALS=[
- {r:'氵',nameDe:deText("de.f9d96ea6c488"),nameEn:enText("en.de9b1be49dae"),items:[['海','うみ','Meer','sea','氵+毎'],['洗','あらう','waschen','wash','氵+先'],['泳','およぐ','schwimmen','swim','氵+永'],['清','きよい','klar','clear','氵+青']]},
- {r:'言',nameDe:'Sprache',nameEn:enText("en.d00d85949cca"),items:[['話','はなす','sprechen','speak','言+舌'],['語','ご','Sprache','language','言+吾'],['読','よむ','lesen','read','言+売'],['記','しるす','notieren','record','言+己']]},
- {r:'心',nameDe:'Herz',nameEn:enText("en.2a37335eebda"),items:[['思','おもう','denken','think','田+心'],['急','いそぐ','eilen','hurry','刍+心'],['忘','わすれる','vergessen','forget','亡+心'],['息','いき','Atem','breath','自+心']]},
- {r:'木',nameDe:'Baum',nameEn:enText("en.99f5ff6378a0"),items:[['休','やすむ','ausruhen','rest','亻+木'],['林','はやし',deText("de.773969de0167"),'grove','木+木'],['森','もり','Wald','forest','木+木+木'],['校','こう','Schule','school','木+交']]},
- {r:'日',nameDe:deText("de.1a0b11c803cd"),nameEn:enText("en.afa5d14dc8fe"),items:[['明','あかるい','hell','bright','日+月'],['時','とき','Zeit','time','日+寺'],['晴','はれる','sonnig','sunny','日+青'],['曜','よう','Wochentag','weekday','日+翟']]},
- {r:'口',nameDe:'Mund',nameEn:enText("en.8b89346ec194"),items:[['味','あじ','Geschmack','taste','口+未'],['鳴','なく','rufen/zwitschern','chirp','口+鳥'],['吸','すう','einatmen','inhale','口+及'],['呼','よぶ','rufen','call','口+乎']]},
- {r:'女',nameDe:'Frau',nameEn:enText("en.1cb72b910862"),items:[['好','すき',deText("de.2a07539918d4"),'like','女+子'],['妹','いもうと',deText("de.effac8a3a32b"),'younger sister','女+未'],['姉','あね',deText("de.1803be0e68e7"),'older sister','女+市'],['始','はじめる','beginnen','start','女+台']]},
- {r:'金',nameDe:'Metall / Geld',nameEn:enText("en.c4ce6f416e5a"),items:[['銀','ぎん','Silber','silver','金+艮'],['鉄','てつ','Eisen','iron','金+失'],['鐘','かね','Glocke','bell','金+童'],['釣','つる','angeln','fish','金+勺']]}
+ {r:'氵',nameDe:deText("de.f9d96ea6c488"),nameEn:enText("en.de9b1be49dae"),items:[['海','うみ',deText("de.p0.be9491a982a7"),enText("en.p0.6fa11fb296a8"),'氵+毎'],['洗','あらう',deText("de.p0.220e9052e13f"),enText("en.p0.6814a21e90f4"),'氵+先'],['泳','およぐ',deText("de.p0.73719498e296"),enText("en.p0.b89f90f328fa"),'氵+永'],['清','きよい',deText("de.p0.2d293d366f09"),enText("en.168cbb2ea52b"),'氵+青']]},
+ {r:'言',nameDe:deText("de.p0.3d9f5cb4ee69"),nameEn:enText("en.d00d85949cca"),items:[['話','はなす',deText("de.p0.6f43892e78f0"),enText("en.a65265946e25"),'言+舌'],['語','ご',deText("de.p0.3d9f5cb4ee69"),enText("en.p0.e11523c5ff23"),'言+吾'],['読','よむ',deText("de.p0.0e2670291e40"),enText("en.p0.a7afddb68260"),'言+売'],['記','しるす',deText("de.p0.79926afa4ef5"),enText("en.p0.275a700078f0"),'言+己']]},
+ {r:'心',nameDe:deText("de.p0.37d887439b4f"),nameEn:enText("en.2a37335eebda"),items:[['思','おもう',deText("de.p0.7e34bb3cf0f3"),enText("en.b7c61c80ab26"),'田+心'],['急','いそぐ',deText("de.p0.b2ae08fffb28"),enText("en.p0.cea2df1efde4"),'刍+心'],['忘','わすれる',deText("de.p0.195a3bad1546"),enText("en.p0.b96cfac54be6"),'亡+心'],['息','いき',deText("de.p0.2313baac9312"),enText("en.p0.a99a9c012ef7"),'自+心']]},
+ {r:'木',nameDe:deText("de.p0.ea5e682de8b7"),nameEn:enText("en.99f5ff6378a0"),items:[['休','やすむ',deText("de.p0.787db1253971"),enText("en.27ad1672d8c9"),'亻+木'],['林','はやし',deText("de.773969de0167"),enText("en.74b5148da8da"),'木+木'],['森','もり',deText("de.p0.a18d7cd0458b"),enText("en.vocabFacts.329.meaning"),'木+木+木'],['校','こう',deText("de.p0.9ac4bb0469fe"),enText("en.p0.655f83be7512"),'木+交']]},
+ {r:'日',nameDe:deText("de.1a0b11c803cd"),nameEn:enText("en.afa5d14dc8fe"),items:[['明','あかるい',deText("de.p0.a5cec7af5f7a"),enText("en.0570b92fa1d6"),'日+月'],['時','とき',deText("de.p0.d34f8dd0e537"),enText("en.p0.714eea0f4c98"),'日+寺'],['晴','はれる',deText("de.p0.bbe5b2e4f07c"),enText("en.p0.b892f067921d"),'日+青'],['曜','よう',deText("de.p0.9d24a14e52e5"),enText("en.p0.4a4b1ab4fa1a"),'日+翟']]},
+ {r:'口',nameDe:deText("de.p0.60735cbf4602"),nameEn:enText("en.8b89346ec194"),items:[['味','あじ',deText("de.p0.59b33247b321"),enText("en.p0.270fdbaac5af"),'口+未'],['鳴','なく',deText("de.p0.de7f4500a814"),enText("en.b91105648886"),'口+鳥'],['吸','すう',deText("de.p0.5d7a27d20080"),enText("en.p0.7b8950444063"),'口+及'],['呼','よぶ',deText("de.p0.0935b7cf993b"),enText("en.p0.bc8d8647b02d"),'口+乎']]},
+ {r:'女',nameDe:deText("de.p0.4527bdbe5c4b"),nameEn:enText("en.1cb72b910862"),items:[['好','すき',deText("de.2a07539918d4"),enText("en.c4eb7d7fea3c"),'女+子'],['妹','いもうと',deText("de.effac8a3a32b"),enText("en.p0.b44520c74a47"),'女+未'],['姉','あね',deText("de.1803be0e68e7"),enText("en.p0.c4e4fdc9475d"),'女+市'],['始','はじめる',deText("de.p0.529ef49535f9"),enText("en.p0.2b020927d3c6"),'女+台']]},
+ {r:'金',nameDe:deText("de.p0.b833f19272d6"),nameEn:enText("en.c4ce6f416e5a"),items:[['銀','ぎん',deText("de.p0.8c50fd66328e"),enText("en.p0.f8248e127277"),'金+艮'],['鉄','てつ',deText("de.p0.d036db3b9d58"),enText("en.p0.b6a8f8958154"),'金+失'],['鐘','かね',deText("de.p0.008ef24f24b5"),enText("en.p0.04bf886e8ac2"),'金+童'],['釣','つる',deText("de.p0.aed2a1cf9f5e"),enText("en.p0.64875fcccaac"),'金+勺']]}
 ];
 const RADICAL_COMBOS=[
- {parts:'日 ＋ 月',ans:'明',kana:'あかるい',de:'hell',en:enText("en.0570b92fa1d6"),wrong:['林','休','語']},
+ {parts:'日 ＋ 月',ans:'明',kana:'あかるい',de:deText("de.p0.a5cec7af5f7a"),en:enText("en.0570b92fa1d6"),wrong:['林','休','語']},
  {parts:'木 ＋ 木',ans:'林',kana:'はやし',de:deText("de.773969de0167"),en:enText("en.74b5148da8da"),wrong:['森','明','好']},
- {parts:'人 ＋ 木',ans:'休',kana:'やすむ',de:'ausruhen',en:enText("en.27ad1672d8c9"),wrong:['体','林','思']},
+ {parts:'人 ＋ 木',ans:'休',kana:'やすむ',de:deText("de.p0.787db1253971"),en:enText("en.27ad1672d8c9"),wrong:['体','林','思']},
  {parts:'女 ＋ 子',ans:'好',kana:'すき',de:deText("de.2a07539918d4"),en:enText("en.c4eb7d7fea3c"),wrong:['妹','明','鳴']},
- {parts:'口 ＋ 鳥',ans:'鳴',kana:'なく',de:'zwitschern',en:enText("en.b91105648886"),wrong:['味','話','清']},
- {parts:'氵 ＋ 青',ans:'清',kana:'きよい',de:'klar',en:enText("en.168cbb2ea52b"),wrong:['海','晴','洗']},
- {parts:'言 ＋ 舌',ans:'話',kana:'はなす',de:'sprechen',en:enText("en.a65265946e25"),wrong:['語','読','記']},
- {parts:'田 ＋ 心',ans:'思',kana:'おもう',de:'denken',en:enText("en.b7c61c80ab26"),wrong:['息','忘','男']}
+ {parts:'口 ＋ 鳥',ans:'鳴',kana:'なく',de:deText("de.p0.3bd8c083e1ca"),en:enText("en.b91105648886"),wrong:['味','話','清']},
+ {parts:'氵 ＋ 青',ans:'清',kana:'きよい',de:deText("de.p0.2d293d366f09"),en:enText("en.168cbb2ea52b"),wrong:['海','晴','洗']},
+ {parts:'言 ＋ 舌',ans:'話',kana:'はなす',de:deText("de.p0.6f43892e78f0"),en:enText("en.a65265946e25"),wrong:['語','読','記']},
+ {parts:'田 ＋ 心',ans:'思',kana:'おもう',de:deText("de.p0.7e34bb3cf0f3"),en:enText("en.b7c61c80ab26"),wrong:['息','忘','男']}
 ];
 let radState=null;
 function renderKanjiRadicals(){
@@ -3821,7 +3821,7 @@ function stopFocusTimer(){if(focusInterval){clearInterval(focusInterval);focusIn
 function renderFocusTimer(){
  if(!focusState)focusState={preset:15,sec:15*60,running:false,ambient:'off'};
  const fs=focusState;
- view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">⏱️ ${tr("ui.0e24e5c07477")} · ${state.focusSessions||0} ${tr("ui.0355d0edbba4")}</span><h2 style="margin-top:10px">${tr("ui.90bf6cb60d95")}</h2><p class="muted">${tr("ui.a05654ea7711")}</p></section><section class="card"><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">${[[5,'5 Min'],[15,'15 Min'],[25,'25 Min']].map(([m,lbl])=>`<button type="button" class="btn ${fs.preset===m?'':'secondary'}" style="min-height:44px;padding:4px 12px" data-ft-preset="${m}">${lbl}</button>`).join('')}</div><div id="ftClock" class="ft-clock">${formatMMSS(fs.sec)}</div><div class="row" style="gap:8px;margin-bottom:10px"><button id="ftStart" type="button" class="btn" style="flex:1">${fs.running?tr("ui.4d6d3ff71052"):tr("ui.03d7e7e3a147")}</button><button id="ftReset" type="button" class="btn secondary">${tr("ui.5a14239d3cff")}</button></div><label>${tr("ui.5e32b7e6b0bd")}<br><select id="ftAmbient"><option value="off">${tr("ui.7c5743ed49a2")}</option><option value="rain">${tr("ui.af9029e978f5")}</option><option value="brown">${tr("ui.1d3fef1946b6")}</option></select></label><button id="ftBellTest" type="button" class="btn secondary wide" style="margin-top:8px">🔔 ${tr("ui.9ec59b33783c")}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">⏱️ ${tr("ui.0e24e5c07477")} · ${state.focusSessions||0} ${tr("ui.0355d0edbba4")}</span><h2 style="margin-top:10px">${tr("ui.90bf6cb60d95")}</h2><p class="muted">${tr("ui.a05654ea7711")}</p></section><section class="card"><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">${[5,15,25].map(m=>`<button type="button" class="btn ${fs.preset===m?'':'secondary'}" style="min-height:44px;padding:4px 12px" data-ft-preset="${m}">${tr("ui.focus.min", [m])}</button>`).join('')}</div><div id="ftClock" class="ft-clock">${formatMMSS(fs.sec)}</div><div class="row" style="gap:8px;margin-bottom:10px"><button id="ftStart" type="button" class="btn" style="flex:1">${fs.running?tr("ui.4d6d3ff71052"):tr("ui.03d7e7e3a147")}</button><button id="ftReset" type="button" class="btn secondary">${tr("ui.5a14239d3cff")}</button></div><label>${tr("ui.5e32b7e6b0bd")}<br><select id="ftAmbient"><option value="off">${tr("ui.7c5743ed49a2")}</option><option value="rain">${tr("ui.af9029e978f5")}</option><option value="brown">${tr("ui.1d3fef1946b6")}</option></select></label><button id="ftBellTest" type="button" class="btn secondary wide" style="margin-top:8px">🔔 ${tr("ui.9ec59b33783c")}</button></section>`;
  $('#ftAmbient').value=fs.ambient||'off';
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopFocusTimer();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-ft-preset]').forEach(b=>b.onclick=()=>{stopFocusTimer();fs.preset=Number(b.dataset.ftPreset);fs.sec=fs.preset*60;renderFocusTimer()});
