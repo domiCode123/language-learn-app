@@ -61,7 +61,7 @@ function bindModalA11y(root,{initialFocus='',onClose,onKey}={}){
  };
  root._modalController=controller;
  document.addEventListener('keydown',handleKey,true);
- setTimeout(focus,20);
+ setTimeout(()=>{if(!closed&&root.isConnected&&!root.contains(document.activeElement))focus()},20);
  return controller;
 }
 function assertImportSize(value,label=tr("ui.4c88b81e4991")){

@@ -670,8 +670,9 @@ function openVocabEditModal(key,onSaved){
   if(typeof onSaved==='function')onSaved();else render();
  };
  document.body.appendChild(wrap);
+ const initialDe=(wrap.querySelector('#veDe')||{}).value;
  bindModalA11y(wrap,{initialFocus:'#veDe',onClose:close});
- setTimeout(()=>{const inp=wrap.querySelector('#veDe');if(inp){try{inp.select()}catch{}}},25);
+ setTimeout(()=>{const inp=wrap.querySelector('#veDe');if(wrap.isConnected&&inp&&document.activeElement===inp&&inp.value===initialDe){try{inp.select()}catch{}}},25);
 }
 let ovQuery='';
 function renderOverrides(){

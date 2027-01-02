@@ -525,35 +525,45 @@ def run_static_checks() -> str | None:
 
 def read_idb_state(page) -> dict | None:
     return page.evaluate(
-        """() => new Promise((resolve) => {
-            const req = indexedDB.open('nihongo_db');
-            req.onerror = () => resolve(null);
-            req.onsuccess = () => {
-                const db = req.result;
-                if (!db.objectStoreNames.contains('kv')) { resolve(null); return; }
-                const tx = db.transaction('kv', 'readonly');
-                const get = tx.objectStore('kv').get('nihongo_v2');
-                get.onsuccess = () => resolve(get.result || null);
-                get.onerror = () => resolve(null);
-            };
-        })"""
+        """async () => {
+            if (typeof saveQueue !== 'undefined' && saveQueue && typeof saveQueue.then === 'function') {
+                await saveQueue.catch(() => {});
+            }
+            return await new Promise((resolve) => {
+                const req = indexedDB.open('nihongo_db');
+                req.onerror = () => resolve(null);
+                req.onsuccess = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('kv')) { resolve(null); return; }
+                    const tx = db.transaction('kv', 'readonly');
+                    const get = tx.objectStore('kv').get('nihongo_v2');
+                    get.onsuccess = () => resolve(get.result || null);
+                    get.onerror = () => resolve(null);
+                };
+            });
+        }"""
     )
 
 
 def read_idb_snapshot(page) -> dict | None:
     return page.evaluate(
-        """() => new Promise((resolve) => {
-            const req = indexedDB.open('nihongo_db');
-            req.onerror = () => resolve(null);
-            req.onsuccess = () => {
-                const db = req.result;
-                if (!db.objectStoreNames.contains('kv')) { resolve(null); return; }
-                const tx = db.transaction('kv', 'readonly');
-                const get = tx.objectStore('kv').get('nihongo_backup_latest');
-                get.onsuccess = () => resolve(get.result || null);
-                get.onerror = () => resolve(null);
-            };
-        })"""
+        """async () => {
+            if (typeof saveQueue !== 'undefined' && saveQueue && typeof saveQueue.then === 'function') {
+                await saveQueue.catch(() => {});
+            }
+            return await new Promise((resolve) => {
+                const req = indexedDB.open('nihongo_db');
+                req.onerror = () => resolve(null);
+                req.onsuccess = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('kv')) { resolve(null); return; }
+                    const tx = db.transaction('kv', 'readonly');
+                    const get = tx.objectStore('kv').get('nihongo_backup_latest');
+                    get.onsuccess = () => resolve(get.result || null);
+                    get.onerror = () => resolve(null);
+                };
+            });
+        }"""
     )
 
 
@@ -2537,10 +2547,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.fill("#veDe", "Hauskatze (Test)")
         page.fill("#veEn", "House cat")
         page.click("#veSave")
-        page.wait_for_timeout(150)
+        page.wait_for_selector("#vocabEditModal", state="detached")
         dict_after_edit = page.inner_text("#view")
         ov_idb_1 = (read_idb_state(page) or {}).get("vocabOverrides") or {}
         page.reload(wait_until="domcontentloaded")
+        page.wait_for_function("() => typeof persistenceReady !== 'undefined' && persistenceReady")
         page.wait_for_selector('nav.nav button[data-tab="more"]')
         page.click('nav.nav button[data-tab="more"]')
         page.wait_for_selector('[data-go-tab="overrides"]')
@@ -2552,11 +2563,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector("#vocabEditModal #veDe")
         page.fill("#veDe", "Stubentiger")
         page.click("#veSave")
-        page.wait_for_timeout(150)
+        page.wait_for_selector("#vocabEditModal", state="detached")
         ov_txt_2 = page.inner_text("#view")
         ov_idb_2 = (read_idb_state(page) or {}).get("vocabOverrides") or {}
         page.click('[data-ov-del="0"]')
-        page.wait_for_timeout(150)
+        page.wait_for_selector('[data-ov-del="0"]', state="detached")
         ov_idb_3 = (read_idb_state(page) or {}).get("vocabOverrides") or {}
         page.click('nav.nav button[data-tab="more"]')
         page.wait_for_selector('[data-go-tab="dict"]')
@@ -2565,19 +2576,24 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.fill("#dictSearch", "ねこ")
         page.wait_for_timeout(100)
         dict_after_del = page.inner_text("#view")
+        ov1_des = [(v or {}).get("de") for v in ov_idb_1.values()]
+        ov2_des = [(v or {}).get("de") for v in ov_idb_2.values()]
         check(
             "Vokabel-Uebersetzung korrigieren, verwalten & loeschen (Stufe 21)",
             "Hauskatze (Test)" in dict_after_edit
-            and any((v or {}).get("de") == "Hauskatze (Test)" for v in ov_idb_1.values())
+            and "Hauskatze (Test)" in ov1_des
             and "Hauskatze (Test)" in ov_txt_1
             and "Katze" in ov_txt_1
             and "Stubentiger" in ov_txt_2
-            and any((v or {}).get("de") == "Stubentiger" for v in ov_idb_2.values())
+            and "Stubentiger" in ov2_des
             and len(ov_idb_3) == 0
             and "Stubentiger" not in dict_after_del
             and "Katze" in dict_after_del
             and ov_sw <= 1,
-            f"ov1={len(ov_idb_1)}, ov2={len(ov_idb_2)}, ov3={len(ov_idb_3)}, overflow={ov_sw}px",
+            f"ov1={len(ov_idb_1)}({ov1_des}), ov2={len(ov_idb_2)}({ov2_des}), ov3={len(ov_idb_3)}, "
+            f"dictEdit={'Hauskatze (Test)' in dict_after_edit}, ov1Txt={'Hauskatze (Test)' in ov_txt_1 and 'Katze' in ov_txt_1}, "
+            f"ov2Txt={'Stubentiger' in ov_txt_2}, dictDel={'Stubentiger' not in dict_after_del and 'Katze' in dict_after_del}, "
+            f"overflow={ov_sw}px",
         )
 
         # Visuelles App-Tutorial (10 Kapitel)
