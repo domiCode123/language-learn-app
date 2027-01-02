@@ -321,6 +321,9 @@ def static_check():
         for key in required:
             if key not in locale_keys[lang]:
                 hits.append(f"lang-{lang}.js: Pflichtschluessel {key!r} fehlt")
+        for m in re.finditer(r'"((?:ui|de|en|shell|common)\.[^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"', locale_files[lang]):
+            if "??" in m.group(2) or "\ufffd" in m.group(2):
+                hits.append(f"lang-{lang}.js: korrupter Platzhalter in {m.group(1)!r}: {m.group(2)[:60]!r}")
     manifests = [ROOT / "manifest.webmanifest", *(ROOT / "icons").glob("manifest-*.webmanifest")]
     for manifest_path in manifests:
         try:

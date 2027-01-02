@@ -137,8 +137,10 @@ function renderMemory(){
  });
 }
 function nextFallWave(g){
- const pool=rand((state.gamePool||'all')==='all'?kanaWordPool('A1').concat(kanaWordPool('A2')):kanaWordPool(''));
+ const a12=(state.gamePool||'all')==='all'?kanaWordPool('A1').concat(kanaWordPool('A2')):[];
+ const pool=rand(a12.length>=3?a12:kanaWordPool(''));
  const target=pool[0];
+ if(!target){g.target=null;g.chips=[];return}
  const distractors=pool.slice(1).filter(w=>w.jp!==target.jp&&w.de!==target.de).slice(0,2);
  const chips=rand([target,...distractors]).map((w,lane)=>({jp:w.jp,de:w.de,ok:w.jp===target.jp,lane,y:2}));
  g.target=target;g.chips=chips;
@@ -790,7 +792,7 @@ function renderScrabble(){
   const used=new Set(g.placed.map(p=>p.ri)),keep=[],swap=[];
   g.rack.forEach((ch,i)=>{if(!ch)return;if(used.has(i))keep.push(ch);else swap.push(ch)});
   g.placed=[];g.selRack=null;
-  const newBag=rand([...g.bag,...swap]),newRack=[];
+  const newBag=rand([...g.bag,...swap]),newRack=[...keep];
   while(newRack.length<7&&newBag.length)newRack.push(newBag.pop());
   g.bag=newBag;g.rack=newRack;g.msg=tr("ui.d158788b3c4a", [swap.length], [swap.length]);renderScrabble();
  };
