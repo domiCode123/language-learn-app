@@ -2998,6 +2998,45 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(layout_45),
         )
 
+        # --- Issue #31: Mobile-Header (320-430 px) nicht abgeschnitten & Offline-Badge sichtbar ---
+        header_31 = {}
+        for vw, vh in [(320, 568), (375, 667), (390, 844), (393, 852), (412, 915), (430, 932), (844, 390)]:
+            page.set_viewport_size({"width": vw, "height": vh})
+            page.evaluate("() => { tab='home'; render(); }")
+            header_31[f"{vw}x{vh}"] = page.evaluate("""() => {
+                const h1 = document.querySelector('header h1');
+                const sub = document.querySelector('header .sub');
+                const actions = document.querySelector('header .actions');
+                const h1r = h1.getBoundingClientRect();
+                const ar = actions.getBoundingClientRect();
+                const subSt = getComputedStyle(sub);
+                const subHidden = subSt.display === 'none';
+                const subFits = subHidden || sub.scrollWidth <= sub.clientWidth + 1;
+                return {
+                    h1Fits: h1.scrollWidth <= h1.clientWidth + 1 && h1r.right <= ar.left + 1,
+                    subHidden,
+                    subFits,
+                    overflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+        page.set_viewport_size({"width": 390, "height": 844})
+        offline_pill_visible_mobile = page.evaluate("""() => {
+            const pill = document.querySelector('#netStatus');
+            const hadOffline = pill.classList.contains('offline');
+            pill.classList.add('offline');
+            const st = getComputedStyle(pill);
+            const r = pill.getBoundingClientRect();
+            const vis = st.display !== 'none' && r.width > 0 && r.height > 0;
+            if (!hadOffline) pill.classList.remove('offline');
+            return vis;
+        }""")
+        check(
+            "Issue #31: Header bei 320–430 px (und Landscape) unbeschnitten & Offline-Badge mobil sichtbar",
+            all(v["h1Fits"] and v["subFits"] and v["overflow"] <= 1 for v in header_31.values())
+            and offline_pill_visible_mobile,
+            f"offlineVisible={offline_pill_visible_mobile}, widths={header_31}",
+        )
+
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
         ipad_overflows = []
