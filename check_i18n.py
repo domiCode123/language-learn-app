@@ -237,7 +237,7 @@ def direct_ui_data_literals(name, src):
         inspect_fields("MINI_SCENARIOS", ("title", "desc", "de"))
         inspect_fields("SPEECH_PROMPTS", ("de", "en"))
         inspect_fields("REAL_SIMULATORS", ("titleDe", "titleEn", "descDe", "descEn", "headDe", "headEn", "goalDe", "goalEn", "expDe", "expEn"))
-        inspect_fields("REGISTER_SETS", ("de", "en"))
+        inspect_fields("REGISTER_SETS", ("de", "en", "noteDe", "noteEn"))
         inspect_fields("KANJI_RADICALS", ("nameDe", "nameEn"))
         inspect_fields("RADICAL_COMBOS", ("de", "en"))
         for var_name in ("CONJ_VERBS", "CONJ_ADJS"):

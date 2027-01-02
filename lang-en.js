@@ -1592,3 +1592,6 @@ Object.assign(window.NIHONGO_I18N_EN, {
   "en.p0.fd0795565862": "Summarise a short story in your own words.",
   "en.p0.fd8e45bac7d3": "Direction"
 });
+Object.assign(window.NIHONGO_I18N_EN, {
+  "ui.focus.min": "{0} min"
+});
