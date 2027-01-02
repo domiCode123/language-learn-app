@@ -46,6 +46,8 @@ def is_hard_ui_text(text):
     candidate = text.strip()
     if not candidate or candidate in UI_TECHNICAL_ALLOWLIST:
         return False
+    if re.fullmatch(r"(?:ui|de|en|shell)\.[A-Za-z0-9_.-]+", candidate):
+        return False
     if re.fullmatch(r"\[\[(?:ui|de|en)\.[^\]]+\]\]", candidate):
         return False
     if re.fullmatch(r"(?:A[12]|B[12]|N[25]|N[34]|[0-9]\d*)(?:\s*[·/–-]\s*(?:A[12]|B[12]|N[25]|N[34]|[0-9]\d*|[✨🔥]))*", candidate):
@@ -114,6 +116,19 @@ def direct_ui_data_literals(name, src):
                     hits.append((offset + match.start(2), f"{field}={match.group(2)!r}"))
         blocks.append((block_src, offset))
 
+    def inspect_tuple_lines(variable, literal_offset):
+        block = re.search(rf"const\s+{variable}\s*=\s*\[(.*?)\]\s*;", src, re.S)
+        if not block:
+            return
+        block_src, offset = block.group(1), block.start(1)
+        line_offset = 0
+        for line in block_src.splitlines(True):
+            found = [item for item in literals(line) if is_hard_ui_text(item[1])]
+            for pos, value, _ in found[literal_offset:]:
+                hits.append((offset + line_offset + pos, value))
+            line_offset += len(line)
+        blocks.append((block_src, offset))
+
     if name == "app-ui.js":
         inspect_fields("COLOR_THEMES", ("sub", "desc"))
         inspect_fields("JP_HOLIDAYS", ("sub", "msg"))
@@ -130,6 +145,7 @@ def direct_ui_data_literals(name, src):
             blocks.append((block_src, offset))
     if name == "app-games.js":
         inspect_fields("DAILY_QUEST_POOL", ("title", "desc"))
+        inspect_fields("MEDIA_TIPS", ("cat", "title", "titleEn", "tip", "tipEn"))
         block = re.search(r"const\s+gCards\s*=\s*\[(.*?)\n\s*\];", src, re.S)
         if block:
             block_src, offset = block.group(1), block.start(1)
@@ -145,6 +161,8 @@ def direct_ui_data_literals(name, src):
             blocks.append((block_src, offset))
     if name == "app-practice.js":
         inspect_fields("sentenceExercises", ("prompt", "promptEn"))
+        inspect_tuple_lines("RARE_BG_FX", 1)
+        inspect_tuple_lines("VOCAB_FACTS", 2)
         block = re.search(r"const\s+listeningTasks\s*=\s*\[(.*?)\n\s*\];", src, re.S)
         if block:
             block_src, offset = block.group(1), block.start(1)
@@ -317,7 +335,7 @@ DATA_JS = r"""() => {
   list('Hoertests',listeningTasks,w.NIHONGO_EN_LISTENING,x=>x[0]);
   list('Hoertests-DE',listeningTasks,w.NIHONGO_DE_LISTENING,x=>x[0]);
   list('Szenarien',MINI_SCENARIOS,w.NIHONGO_EN_SCENARIOS,x=>x.id);
-  if(typeof RARE_BG_FX!=='undefined')RARE_BG_FX.forEach(x=>{if(!x[2])add('RARE_BG_FX',x[0])});
+  if(typeof RARE_BG_FX!=='undefined')RARE_BG_FX.forEach(x=>{if(!x[1]||!has(w.NIHONGO_I18N_EN,x[1]))add('RARE_BG_FX',x[0])});
   if(typeof MEDIA_TIPS!=='undefined')MEDIA_TIPS.forEach(x=>{if(!x.tipEn)add('MEDIA_TIPS',x.title)});
   if(typeof exampleMap!=='undefined')for(const k of exampleMap.keys()){if(!has(w.NIHONGO_EN_EXAMPLES,k))add('Beispielsaetze',k)}
   return miss;

@@ -1768,7 +1768,7 @@ async function initApp(){
  if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');save()}
  if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){alert(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
  const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();save()}
- if(state.seasonFx!=='off'&&Math.random()<0.01){const pick=RARE_BG_FX[Math.floor(Math.random()*RARE_BG_FX.length)];rareSeasonFx=pick[0];unlockEasterEgg('rareBg',tr("ui.2a7a4426bde6")+(isEn()?(pick[2]||pick[1]):pick[1]))}
+ selectDailyRareSeasonFx();
  const _logoEl=document.querySelector('header .logo');if(_logoEl){_logoEl.style.cursor='pointer';_logoEl.onclick=()=>{const now=Date.now();window._lgTaps=(window._lgTaps||[]).filter(t=>now-t<2500);window._lgTaps.push(now);if(window._lgTaps.length>=5){window._lgTaps=[];showEePop(`🐱 <span>にゃー！${tr("ui.32d2f3af3322")}</span>`);triggerConfetti('sakura');unlockEasterEgg('maneki',tr("ui.0d93b45ae2bf"),25)}}}
  weekNumber();
  if(navigator.storage&&navigator.storage.persist){
@@ -1784,11 +1784,11 @@ async function initApp(){
 if(location.search.includes('test=1')&&(location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  window.__NIHONGO_DEV__={
   getState:()=>state,save,render,syncSeasonFx,triggerConfetti,showEePop,showMoonRabbit,triggerRainbowArc,triggerEarthquake,unlockEasterEgg,openTutorial,toggleUiLang,setVocabOverride,
-  getHolidays:()=>JP_HOLIDAYS,getThemes:()=>availableColorThemes(),getBaseThemes:()=>COLOR_THEMES,getRareList:()=>RARE_BG_FX,
-  setRareFx:v=>{if(state.seasonFx==='off')state.seasonFx='auto';rareSeasonFx=v;_lastSeason='';syncSeasonFx()},
+  getHolidays:()=>JP_HOLIDAYS,getThemes:()=>availableColorThemes(),getBaseThemes:()=>COLOR_THEMES,getRareList:()=>RARE_BG_FX.map(([id,key])=>[id,tr(key)]),
+  setRareFx:v=>{if(!RARE_BG_FX.some(effect=>effect[0]===v))return;if(state.seasonFx==='off')state.seasonFx='auto';rareSeasonFx=v;state.rareSeasonDay=today();state.rareSeasonId=v;_lastSeason='';save();syncSeasonFx()},
   setHoliday:id=>{_devHolidayId=id||'';if(id){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=id}else if(state.colorTheme&&state.colorTheme.startsWith('hol-')){const prev=state.preHolidayTheme;state.colorTheme=isValidUserTheme(prev)?prev:'sakura';state.preHolidayTheme=''}save();render()},
   setTheme:id=>{if(id==='neon')state.neonUnlocked=true;state.colorTheme=id;if(!String(id||'').startsWith('hol-'))state.preHolidayTheme='';if(id==='random')pickDailyRandomTheme();save();render()},
-  setSeason:s=>{rareSeasonFx='';state.seasonFx=s;_lastSeason='';save();syncSeasonFx()},
+  setSeason:s=>{state.seasonFx=s;_lastSeason='';save();syncSeasonFx()},
   goTab:t=>{stopGames();stopKaraoke();tab=t;render()},
   markLearned:n=>{let added=0;for(const u of units){if(u.id==='hira'||u.id==='kata')continue;if(!state.done[u.id])state.done[u.id]=[];for(const it of u.items){if(added>=n)break;if(!state.done[u.id].includes(it[0])){state.done[u.id].push(it[0]);added++}}if(added>=n)break}save();render();return added},
   nextFact:()=>{factOffset=(factOffset+1)%VOCAB_FACTS.length;render()},

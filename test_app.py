@@ -516,13 +516,25 @@ def read_idb_snapshot(page) -> dict | None:
 def run_browser_tests(url: str, cache_name: str | None) -> None:
     print("\n=== Teil 2: Playwright Browser-E2E-Tests (Microsoft Edge) ===", flush=True)
     try:
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import Error as PlaywrightError, sync_playwright
     except ImportError as exc:
         check("Playwright importierbar", False, f"pip install playwright ausfuehren ({exc})")
         return
 
     console_errors: list[str] = []
     page_errors: list[str] = []
+
+    def accept_sw_update(page) -> None:
+        button = page.locator("#swToast button")
+        if button.count() != 1:
+            return
+        try:
+            with page.expect_navigation(wait_until="domcontentloaded", timeout=15000):
+                button.click(no_wait_after=True)
+        except PlaywrightError as exc:
+            if "Timeout" not in str(exc):
+                page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector("#view .hero")
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge", headless=True)
@@ -1256,7 +1268,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         dl.save_as(tmp_path)
         try:
             payload = json.loads(Path(tmp_path).read_text(encoding="utf-8"))
-            has_keys = all(k in payload for k in ("xp", "done", "miss", "bookmarks", "colorTheme", "seasonFx", "gameHighs"))
+            rare_day = page.evaluate("() => today()")
+            payload["rareSeasonDay"] = rare_day
+            payload["rareSeasonId"] = "lanterns"
+            Path(tmp_path).write_text(json.dumps(payload), encoding="utf-8")
+            has_keys = all(k in payload for k in ("xp", "done", "miss", "bookmarks", "colorTheme", "seasonFx", "rareSeasonDay", "rareSeasonId", "gameHighs"))
             name_ok = bool(BACKUP_NAME_RE.match(dl_name))
             check("Manueller Backup-Download Dateiname & gueltiges JSON", name_ok and has_keys, dl_name)
 
@@ -1287,8 +1303,10 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 and len(after_import.get("bookmarks", {})) == bm_before
                 and after_import.get("colorTheme") == "torii"
                 and after_import.get("seasonFx") == "winter"
+                and after_import.get("rareSeasonDay") == rare_day
+                and after_import.get("rareSeasonId") == "lanterns"
                 and gh_keys >= 18
-                and "s-winter" in season_cls
+                and "s-lanterns" in season_cls
                 and season_pts > 0,
                 f"bm={len(after_import.get('bookmarks', {})) if after_import else None}, theme={after_import.get('colorTheme') if after_import else None}, season={after_import.get('seasonFx') if after_import else None}, gh={gh_keys}, cls={season_cls}, pts={season_pts}",
             )
@@ -2211,16 +2229,30 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector('[data-go-tab="settings"]')
         page.click('[data-go-tab="settings"]')
         page.wait_for_selector("#seasonFx")
+        fx_rare_before = page.evaluate("() => state.rareSeasonId")
         page.select_option("#seasonFx", "spring")
         page.wait_for_timeout(150)
-        fx_spring_cnt = page.locator("#seasonBg.s-spring .s-pt").count()
+        fx_manual_cls = page.locator("#seasonBg").get_attribute("class") or ""
+        fx_manual_resolved = page.evaluate("() => resolveSeason()")
         fx_idb = read_idb_state(page).get("seasonFx")
         page.select_option("#seasonFx", "off")
         page.wait_for_timeout(100)
         fx_off_cnt = page.locator("#seasonBg .s-pt").count()
         page.select_option("#seasonFx", "auto")
+        page.wait_for_timeout(100)
+        fx_auto_resolved = page.evaluate("() => resolveSeason()")
         fx_sw = overflow_px()
-        check("Saisonale Effekte (Sakura, Aus, Auto & IndexedDB)", fx_spring_cnt == 16 and fx_idb == "spring" and fx_off_cnt == 0 and fx_sw <= 1, f"spring={fx_spring_cnt}, off={fx_off_cnt}, idb={fx_idb}, overflow={fx_sw}px")
+        check(
+            "Saisonale Effekte bewahren Tages-Rare bei manueller Wahl",
+            fx_rare_before == "lanterns"
+            and fx_manual_cls == "s-lanterns"
+            and fx_manual_resolved == fx_rare_before
+            and fx_idb == "spring"
+            and fx_off_cnt == 0
+            and fx_auto_resolved == fx_rare_before
+            and fx_sw <= 1,
+            f"rare={fx_rare_before}, manual={fx_manual_cls}/{fx_manual_resolved}, off={fx_off_cnt}, auto={fx_auto_resolved}, idb={fx_idb}, overflow={fx_sw}px",
+        )
 
         # Visuelle Easter Eggs (Maneki-Neko, Mondkaninchen, Neon Tokyo, Magisches Woerterbuch, Geheimnisse-Badge)
         page.click('nav.nav button[data-tab="home"]')
@@ -2995,9 +3027,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             ios_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=ios_ua)
             ios_page = ios_ctx.new_page()
             ios_page.goto(url, wait_until="networkidle")
-            if ios_page.locator("#swToast button").count() == 1:
-                ios_page.click("#swToast button")
-                ios_page.wait_for_load_state("networkidle")
+            accept_sw_update(ios_page)
             if ios_page.locator("#dismissSetupHint").count() == 1:
                 ios_page.click("#dismissSetupHint")
             ios_ok = ios_page.locator("#homeInstallBanner #openIosGuide").count() == 1
@@ -3103,9 +3133,7 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             ia_ctx = ios_browser.new_context(viewport={"width": 390, "height": 844}, user_agent=inapp_ua)
             ia_page = ia_ctx.new_page()
             ia_page.goto(url, wait_until="networkidle")
-            if ia_page.locator("#swToast button").count() == 1:
-                ia_page.click("#swToast button")
-                ia_page.wait_for_load_state("networkidle")
+            accept_sw_update(ia_page)
             if ia_page.locator("#dismissSetupHint").count() == 1:
                 ia_page.click("#dismissSetupHint")
             ia_txt = ia_page.inner_text("#homeInstallBanner") if ia_page.locator("#homeInstallBanner").count() else ""
@@ -3129,6 +3157,35 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.wait_for_selector("#devTestPanel:not(.hidden)")
             tp.click('[data-dev-rare="lanterns"]')
             rare_ok = tp.locator("#seasonBg.s-lanterns .s-pt").count() == 16
+            rare_daily = tp.evaluate(
+                """async () => {
+                    const random = Math.random;
+                    state.rareSeasonDay = '';
+                    state.rareSeasonId = '';
+                    Math.random = () => 0;
+                    try { selectDailyRareSeasonFx(); }
+                    finally { Math.random = random; }
+                    window.__NIHONGO_DEV__.setSeason('spring');
+                    await save();
+                    return {
+                        day: state.rareSeasonDay,
+                        id: state.rareSeasonId,
+                        resolved: resolveSeason()
+                    };
+                }"""
+            )
+            tp.reload(wait_until="domcontentloaded")
+            tp.wait_for_selector("#seasonBg.s-lanterns")
+            rare_stable = tp.evaluate(
+                """() => ({
+                    day: state.rareSeasonDay,
+                    id: state.rareSeasonId,
+                    resolved: resolveSeason(),
+                    stored: !!state.rareSeasonDay
+                })"""
+            )
+            tp.wait_for_selector("#devTestToggle")
+            tp.click("#devTestToggle")
             tp.evaluate(
                 "() => { state.setupHintDismissed=true; state.installDismissed=true; state.tutorialSeen=true; render(); }"
             )
@@ -3146,7 +3203,18 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tb = tp.locator("#devTestToggle").bounding_box()
             hc_ok = bool(tb) and tb["y"] < 844
             tm_sw = tp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
-            check("Lokaler Testmodus (?test=1, Rare-Effekt, Feiertag & Kontrast)", rare_ok and hol_ok and hc_ok and tm_sw <= 1, f"rare={rare_ok}, hol={hol_ok}, hc={hc_ok}, overflow={tm_sw}px")
+            check(
+                "Lokaler Testmodus (?test=1, Tages-Rare, Feiertag & Kontrast)",
+                rare_ok
+                and rare_daily == {"day": rare_stable["day"], "id": "lanterns", "resolved": "lanterns"}
+                and rare_stable["id"] == "lanterns"
+                and rare_stable["resolved"] == "lanterns"
+                and rare_stable["stored"]
+                and hol_ok
+                and hc_ok
+                and tm_sw <= 1,
+                f"rare={rare_ok}, daily={rare_daily}, reload={rare_stable}, hol={hol_ok}, hc={hc_ok}, overflow={tm_sw}px",
+            )
 
             # Feiertags-Rückkehr & Tägliches Zufalls-Theme
             theme_res = tp.evaluate("""() => {
