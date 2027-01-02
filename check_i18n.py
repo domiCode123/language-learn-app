@@ -183,6 +183,9 @@ def direct_ui_data_literals(name, src):
                     hits.append((offset + match.start(4), match.group(4)))
             blocks.append((block_src, offset))
     if name == "app-practice.js":
+        for match in re.finditer(r"""\bdrillState\s*=\s*\{[^{}]*\btitle\s*:\s*(['"])([^'"\n]+)\1""", src):
+            if is_hard_ui_text(match.group(2)):
+                hits.append((match.start(2), f"drillState.title={match.group(2)!r}"))
         inspect_fields("sentenceExercises", ("prompt", "promptEn"))
         inspect_tuple_lines("RARE_BG_FX", 1)
         inspect_tuple_lines("VOCAB_FACTS", 2)
@@ -422,6 +425,8 @@ def runtime_check():
                 fresh()
                 page.evaluate(js)
                 page.wait_for_timeout(100)
+                if where == "Tab drills":
+                    page.evaluate("() => document.querySelectorAll('#view details').forEach(d => { d.open = true; })")
                 collect_text(where, page.evaluate(TEXT_JS))
                 visited += 1
                 # erste Antwort anklicken, damit auch Feedback-Texte erscheinen

@@ -99,7 +99,7 @@ function startMemory(lvl){
  const cards=[];
  pool.forEach((w,pairId)=>{
   cards.push({id:pairId*2,pairId,lang:'ja',text:w.surf});
-  cards.push({id:pairId*2+1,pairId,lang:'de',text:w.de});
+  cards.push({id:pairId*2+1,pairId,lang:isEn()?'en':'de',text:w.de});
  });
  gameState={kind:'memory',cards:rand(cards),open:[],matched:[],moves:0,lock:false};
  renderMemory();
@@ -114,7 +114,7 @@ function renderMemory(){
   if(!hi||g.moves<hi)gameHighs().memory=g.moves;
   streak();save();
  }
- view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${tr("ui.b73eaff2efef")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${g.matched.length}/6 · ${tr("ui.c71e9f13400a")} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.404d05693524", [g.moves], [g.moves])}</b><br><small>${tr("ui.a5308b6880e3")} ${gameHighs().memory} ${tr("ui.27a11603b815")}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.2f5de282998b")}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':'de'}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${tr("ui.b73eaff2efef")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${g.matched.length}/6 · ${tr("ui.c71e9f13400a")} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.404d05693524", [g.moves], [g.moves])}</b><br><small>${tr("ui.a5308b6880e3")} ${gameHighs().memory} ${tr("ui.27a11603b815")}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.2f5de282998b")}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':(isEn()?'en':'de')}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
  view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
  view.querySelectorAll('[data-mem-lvl]').forEach(b=>b.onclick=()=>startMemory(b.dataset.memLvl));
@@ -461,7 +461,7 @@ function renderMatch5(){
  });
 }
 let sakuraStreak=0;
-function startSakura(keep){stopGames();if(!keep)sakuraStreak=0;const pool=pureHiraWords(3,5),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'};gameState={kind:'sakura',word:w,target:[...w.jp],hit:[],miss:[],lives:6,keys:kanaKeys(w.jp),over:false,won:false};renderSakura()}
+function startSakura(keep){stopGames();if(!keep)sakuraStreak=0;const pool=pureHiraWords(3,5),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'};gameState={kind:'sakura',word:w,target:[...w.jp],hit:[],miss:[],lives:6,keys:kanaKeys(w.jp),over:false,won:false};renderSakura()}
 function renderSakura(){
  const g=gameState;if(!g||g.kind!=='sakura')return;
  const best=gameHighs().sakura||0;
@@ -479,7 +479,7 @@ function renderSakura(){
  });
 }
 let anagramScore=0;
-function startAnagram(keep){stopGames();if(!keep)anagramScore=0;const pool=pureHiraWords(3,5).filter(w=>new Set(w.jp).size>=2),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'りんご',de:'Apfel',rom:'ringo'},chars=[...w.jp];let order=chars.map((c,i)=>i);for(let k=0;k<30;k++){order=rand(chars.map((c,i)=>i));if(order.map(i=>chars[i]).join('')!==w.jp)break}gameState={kind:'anagram',word:w,pool:order.map(i=>chars[i]),built:[],over:false,won:false,wrong:false};renderAnagram()}
+function startAnagram(keep){stopGames();if(!keep)anagramScore=0;const pool=pureHiraWords(3,5).filter(w=>new Set(w.jp).size>=2),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'りんご',de:tr("ui.fallback.apple"),rom:'ringo'},chars=[...w.jp];let order=chars.map((c,i)=>i);for(let k=0;k<30;k++){order=rand(chars.map((c,i)=>i));if(order.map(i=>chars[i]).join('')!==w.jp)break}gameState={kind:'anagram',word:w,pool:order.map(i=>chars[i]),built:[],over:false,won:false,wrong:false};renderAnagram()}
 function renderAnagram(){
  const g=gameState;if(!g||g.kind!=='anagram')return;
  const best=gameHighs().anagram||0;
@@ -500,7 +500,7 @@ function renderAnagram(){
  });
 }
 let wordleLen=3;
-function startWordle(len){stopGames();if(len===3||len===4)wordleLen=len;const pool=pureHiraWords(wordleLen,wordleLen),w=pool[Math.floor(Math.random()*pool.length)]||(wordleLen===3?{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'}:{jp:'ともだち',de:'Freund / Freundin',rom:'tomodachi'});gameState={kind:'wordle',word:w,target:[...w.jp],rows:[],cur:[],keys:kanaKeys(w.jp,15),hint:false,over:false,won:false};renderWordle()}
+function startWordle(len){stopGames();if(len===3||len===4)wordleLen=len;const pool=pureHiraWords(wordleLen,wordleLen),w=pool[Math.floor(Math.random()*pool.length)]||(wordleLen===3?{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'}:{jp:'ともだち',de:tr("ui.fallback.friend"),rom:'tomodachi'});gameState={kind:'wordle',word:w,target:[...w.jp],rows:[],cur:[],keys:kanaKeys(w.jp,15),hint:false,over:false,won:false};renderWordle()}
 function wordleMarks(guess,target){const res=Array(guess.length).fill('no'),left={};target.forEach((c,i)=>{if(guess[i]===c)res[i]='ok';else left[c]=(left[c]||0)+1});guess.forEach((c,i)=>{if(res[i]!=='ok'&&left[c]>0){res[i]='pos';left[c]--}});return res}
 function renderWordle(){
  const g=gameState;if(!g||g.kind!=='wordle')return;
@@ -748,7 +748,7 @@ function startScrabble(){
  const dict=scrabbleDict(),bag=scbBuildBag(dict);
  const starters=pureHiraWords(2,4).filter(w=>dict.has(w.jp));
  const pick3=starters.filter(w=>w.jp.length===3);
- const starter=(pick3.length?pick3:starters)[Math.floor(Math.random()*(pick3.length?pick3.length:starters.length))]||{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'};
+ const starter=(pick3.length?pick3:starters)[Math.floor(Math.random()*(pick3.length?pick3.length:starters.length))]||{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'};
  const rack=[...starter.jp];
  for(const ch of rack){const bi=bag.indexOf(ch);if(bi>=0)bag.splice(bi,1)}
  while(rack.length<7&&bag.length)rack.push(bag.pop());
