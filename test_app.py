@@ -2998,6 +2998,38 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(layout_45),
         )
 
+        # --- Issue #32: Lange zusammengesetzte Woerter umbrechen in .answer, .hub-item & .lesson ---
+        wrap_32 = {}
+        for vw in [320, 375, 390, 412]:
+            page.set_viewport_size({"width": vw, "height": 844})
+            wrap_32[str(vw)] = page.evaluate("""() => {
+                const host = document.createElement('div');
+                host.style.cssText = 'position:relative;width:100%';
+                host.innerHTML = `
+                    <div class="answers" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                        <button type="button" class="answer">Meinungsverschiedenheit</button>
+                        <button type="button" class="answer">Katastrophenschutz</button>
+                    </div>
+                    <div class="hub-list" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                        <button type="button" class="hub-item"><span class="hub-ico">🧩</span><span class="hub-body"><b>Meinungsverschiedenheit</b><small>Katastrophenschutz</small></span></button>
+                        <button type="button" class="lesson"><b>Katastrophenschutz</b><small>Meinungsverschiedenheit</small></button>
+                    </div>`;
+                const viewEl = document.querySelector('#view');
+                viewEl.appendChild(host);
+                const targets = [...host.querySelectorAll('.answer, .hub-item, .hub-body, .lesson')];
+                const bad = targets
+                    .filter(el => el.scrollWidth > el.clientWidth + 1)
+                    .map(el => `${el.className}:${el.scrollWidth}>${el.clientWidth}`);
+                const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+                host.remove();
+                return { bad, docOverflow };
+            }""")
+        check(
+            "Issue #32: Lange Woerter (Meinungsverschiedenheit/Katastrophenschutz) umbrechen ohne Overflow bei 320-412 px",
+            all(not v["bad"] and v["docOverflow"] <= 1 for v in wrap_32.values()),
+            str(wrap_32),
+        )
+
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
         ipad_overflows = []
