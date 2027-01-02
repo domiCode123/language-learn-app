@@ -919,6 +919,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     page.wait_for_timeout(35)
                     if page.locator("#view > *").count() == 0:
                         crawler_failures.append(f"{hub_name}:{tool_id}:leere Ansicht")
+                    elif page.locator("#view button:not([disabled]), #view input, #view select, #view textarea, #view canvas").count() == 0:
+                        crawler_failures.append(f"{hub_name}:{tool_id}:keine nutzbare Aktion")
                 except Exception as exc:
                     crawler_failures.append(f"{hub_name}:{tool_id}:{str(exc).splitlines()[0][:80]}")
         page.evaluate("() => { stopGames(); selectedUnit=null; session=null; todayMixState=null; tab='home'; render(); }")
@@ -1063,22 +1065,77 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         check("Hoerverstaendnis-Aufgabe beantwortbar", page.locator("#lcNext, #lcExit").count() > 0)
         page.click("#lcExit")
 
-        # Shadowing starten (im Praxis-Hub)
+        # Shadowing: sichtbaren Primärflow und echte Browser-Mikrofonverweigerung prüfen
         page.click('nav.nav button[data-tab="practice"]')
         page.click('button[data-go-tab="shadowing"]')
         page.wait_for_selector("#shadowPlay")
-        check("Shadowing-Uebung startet", True)
+        cdp = context.new_cdp_session(page)
+        permission_error = None
+        try:
+            cdp.send(
+                "Browser.setPermission",
+                {
+                    "permission": {"name": "microphone"},
+                    "setting": "denied",
+                    "origin": url.rstrip("/"),
+                },
+            )
+            page.click("#shadowRecBtn")
+            page.wait_for_selector("#view [role='alert']")
+            permission_error = page.locator("#view [role='alert']").inner_text()
+        except Exception as exc:
+            permission_error = f"CDP permission test failed: {exc}"
+        finally:
+            try:
+                cdp.send(
+                    "Browser.setPermission",
+                    {
+                        "permission": {"name": "microphone"},
+                        "setting": "prompt",
+                        "origin": url.rstrip("/"),
+                    },
+                )
+            except Exception:
+                pass
+            cdp.detach()
+        page.click("#shadowPlay")
+        page.wait_for_selector("#shadowGood")
+        shadow_position_before = page.evaluate("() => shadowingPractice.pos")
+        page.click("#shadowGood")
+        page.wait_for_selector("#shadowNext")
+        page.click("#shadowNext")
+        shadow_position_after = page.evaluate("() => shadowingPractice.pos")
+        check(
+            "Shadowing-Primärflow ist bedienbar und Browser-Mikrofon wird verweigert",
+            bool(permission_error)
+            and not permission_error.startswith("CDP permission test failed:")
+            and shadow_position_after == shadow_position_before + 1,
+            f"permission={permission_error!r}, position={shadow_position_before}->{shadow_position_after}",
+        )
         page.click("#shadowExit")
 
         # --- Mehr: Lernjournal & Prüfungen ---
         page.click('nav.nav button[data-tab="more"]')
         page.click('button[data-go-tab="journal"]')
         page.wait_for_selector("textarea")
-        page.locator("textarea").first.fill("きょうは てすとを しました。")
-        save_btn = page.locator("#jSave, button:has-text('Speichern')").first
-        if save_btn.count() > 0:
-            save_btn.click()
-        check("Lernjournal oeffnet & speichert", True)
+        journal_entry = "きょうは てすとを しました。"
+        page.locator("#entry").fill(journal_entry)
+        page.click("#saveEntry")
+        page.wait_for_timeout(150)
+        journal_saved = page.evaluate(
+            """text => Object.values(state.journal || {}).includes(text)""",
+            journal_entry,
+        )
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector("#view .hero")
+        page.click('nav.nav button[data-tab="more"]')
+        page.click('button[data-go-tab="journal"]')
+        journal_restored = page.locator("#entry").input_value() == journal_entry
+        check(
+            "Lernjournal speichert und stellt den Eintrag nach Reload wieder her",
+            journal_saved and journal_restored,
+            f"saved={journal_saved}, restored={journal_restored}",
+        )
 
         page.click('nav.nav button[data-tab="more"]')
         page.click('button[data-go-tab="exams"]')
