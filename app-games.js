@@ -62,14 +62,14 @@ function renderShiritori(){
  if(g.over){
   if(!g.qd){g.qd=true;bumpDailyQuest('games',1);save()}view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">🔗 ${tr("ui.audit.shiritori.full")}</span><h2>${tr("ui.4b6292617e92")}</h2><p>${esc(g.reason)}</p><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.e436c522acd5")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div><div class="stat"><strong>+${g.score*5}</strong><small>XP</small></div></div><div class="scn-log">${g.chain.slice(-6).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><button id="shiriAgain" type="button" class="btn wide" style="margin-top:10px">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
   $('#shiriAgain').onclick=startShiritori;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
  }
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🔗 ${tr("ui.audit.shiritori")}</h2><span class="pill">✅ ${g.score} · 🏆 ${hi}</span></div><p class="muted" style="margin:4px 0 8px">${tr("ui.09effa5943dd")} <b lang="ja" style="font-size:16px">「${esc(g.tail)}」</b> ${tr("ui.f8388f926164")} <b lang="ja">「ん」</b>!</p><div class="scn-log">${g.chain.slice(-5).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><div class="feedback" style="text-align:center">${tr("ui.69598c1cc409")} <b lang="ja" style="font-size:26px">${esc(g.tail)}</b></div><div class="answers">${g.choices.map((c,i)=>`<button type="button" class="answer" data-shiri-idx="${i}"><span lang="ja" style="font-size:19px">${esc(c.jp)}</span><br><small class="muted">${esc(c.de)}</small></button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:10px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  view.querySelectorAll('[data-shiri-idx]').forEach(b=>b.onclick=()=>{
   const pick=g.choices[Number(b.dataset.shiriIdx)];if(!pick)return;
@@ -95,11 +95,14 @@ let memLevel='';
 function startMemory(lvl){
  stopGames();
  if(typeof lvl==='string')memLevel=lvl;
- const pool=rand(kanaWordPool(memLevel)).slice(0,6);
+ if(memLevel&&!isLevelEnabled(memLevel))memLevel='';
+ let basePool=kanaWordPool(memLevel);
+ if(basePool.length<6)basePool=kanaWordPool('');
+ const pool=rand(basePool).slice(0,6);
  const cards=[];
  pool.forEach((w,pairId)=>{
   cards.push({id:pairId*2,pairId,lang:'ja',text:w.surf});
-  cards.push({id:pairId*2+1,pairId,lang:'de',text:w.de});
+  cards.push({id:pairId*2+1,pairId,lang:isEn()?'en':'de',text:w.de});
  });
  gameState={kind:'memory',cards:rand(cards),open:[],matched:[],moves:0,lock:false};
  renderMemory();
@@ -107,16 +110,16 @@ function startMemory(lvl){
 function renderMemory(){
  const g=gameState;if(!g||g.kind!=='memory')return;
  const hi=gameHighs().memory||0;
- const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${memLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mem-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;
+ const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${['',...enabledLevelList()].map(l=>`<button type="button" class="btn ${memLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mem-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;
  const done=g.matched.length===6;
  if(done&&!g.awarded){
   g.awarded=true;state.xp+=20;recordActivity('answers',6,20);bumpDailyQuest('games',1);
   if(!hi||g.moves<hi)gameHighs().memory=g.moves;
   streak();save();
  }
- view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${tr("ui.b73eaff2efef")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${g.matched.length}/6 · ${tr("ui.c71e9f13400a")} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.404d05693524", [g.moves], [g.moves])}</b><br><small>${tr("ui.a5308b6880e3")} ${gameHighs().memory} ${tr("ui.27a11603b815")}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.2f5de282998b")}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':'de'}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${tr("ui.b73eaff2efef")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${g.matched.length}/6 · ${tr("ui.c71e9f13400a")} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.404d05693524", [g.moves], [g.moves])}</b><br><small>${tr("ui.a5308b6880e3")} ${gameHighs().memory} ${tr("ui.27a11603b815")}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.2f5de282998b")}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':(isEn()?'en':'de')}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  view.querySelectorAll('[data-mem-lvl]').forEach(b=>b.onclick=()=>startMemory(b.dataset.memLvl));
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  if($('#memAgain'))$('#memAgain').onclick=()=>startMemory(memLevel);
@@ -137,8 +140,10 @@ function renderMemory(){
  });
 }
 function nextFallWave(g){
- const pool=rand((state.gamePool||'all')==='all'?kanaWordPool('A1').concat(kanaWordPool('A2')):kanaWordPool(''));
+ const a12=(state.gamePool||'all')==='all'?kanaWordPool('A1').concat(kanaWordPool('A2')):[];
+ const pool=rand(a12.length>=3?a12:kanaWordPool(''));
  const target=pool[0];
+ if(!target){g.target=null;g.chips=[];return}
  const distractors=pool.slice(1).filter(w=>w.jp!==target.jp&&w.de!==target.de).slice(0,2);
  const chips=rand([target,...distractors]).map((w,lane)=>({jp:w.jp,de:w.de,ok:w.jp===target.jp,lane,y:2}));
  g.target=target;g.chips=chips;
@@ -175,7 +180,7 @@ function renderFallGame(){
  if(g.over){
   view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">🌧️ ${tr("ui.f1c5dddd6298")}</span><h2>${tr("ui.audit.gameOver")}</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.9e0f0fb73fad")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div></div><button id="fallAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
   $('#fallAgain').onclick=startFallGame;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
@@ -184,7 +189,7 @@ function renderFallGame(){
  const lefts=['2%','35%','68%'];
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🌧️ ${tr("ui.f1c5dddd6298")}</h2><span class="pill">${hearts} · ${g.score} ${tr("ui.ded28389271a")}</span></div><div class="feedback" style="text-align:center;margin:8px 0"><small class="muted">${tr("ui.92549f5dd36a")}</small><br><b style="font-size:20px">${esc(g.target.de)}</b></div><div class="fall-arena">${g.chips.map((c,i)=>`<button type="button" class="fall-chip" data-fall-idx="${i}" style="left:${lefts[c.lane]};top:${c.y}%" lang="ja">${esc(c.jp)}</button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide">${tr("ui.67b01466f740")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  view.querySelectorAll('[data-fall-idx]').forEach(b=>b.onclick=()=>{
   const c=g.chips[Number(b.dataset.fallIdx)];if(!c)return;
@@ -229,7 +234,7 @@ function renderTfSprint(){
  if(g.over){
   view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.d340a1c9d4e0")}</span><h2>${tr("ui.eb350fc0bccb")}</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.9e0f0fb73fad")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div></div><button id="tfAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
   $('#tfAgain').onclick=startTfSprint;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
@@ -238,7 +243,7 @@ function renderTfSprint(){
  const hearts='❤️'.repeat(Math.max(0,g.lives))+'🤍'.repeat(Math.max(0,3-g.lives));
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">⚡ ${tr("ui.a8b5ef7876ec")}</h2><span class="pill">${hearts} · ${g.score} ${tr("ui.ded28389271a")} · ×${mult}</span></div><div class="tf-bar"><div id="tfFill" class="tf-fill" style="width:${Math.max(0,Math.round(100*g.timeLeft/3000))}%"></div></div><div class="question" lang="ja" style="margin:18px 0 8px">${esc(g.card.jp)}</div><p style="text-align:center;font-size:21px;font-weight:700;margin:0 0 18px">= ${esc(g.card.de)}?</p><div class="grid"><button id="tfFalse" type="button" class="btn danger" style="min-height:56px;font-size:17px">${tr("ui.2d0c161fd166")}</button><button id="tfTrue" type="button" class="btn" style="min-height:56px;font-size:17px">${tr("ui.635df6fb82b1")}</button></div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:12px">${tr("ui.67b01466f740")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  const answerTf=val=>{
   if(g.over)return;
@@ -307,17 +312,14 @@ const KANA_LEN_PAIRS=[
  ['しゅじん','shujin','Ehemann','しゅうじん','shuujin','Gefangene/r']
 ];
 let kanaConfMode='all';
-const KANA_CONF_NOTES_EN=['ぬ has a small loop at the bottom right – め ends open.','め ends open with no loop – ぬ has a loop.','わ ends round, れ with an outward hook, ね with a loop.','れ ends with a hook to the right.','ね ends with a small loop.','る has a loop at the bottom, ろ is open.','ろ is open at the bottom – る has a loop.','ほ has an extra horizontal stroke on top, は does not.','ほ has an extra horizontal stroke on top.','さ and ち are almost mirror images – さ opens to the lower left.','ち has its belly to the right – like a mirrored さ.','シ: dots stacked on the left, long stroke from bottom to top.','ツ: dots side by side on top, long stroke from top to bottom.','ソ: one dot on top, long stroke from top to bottom.','ン: dot on the left, long stroke from bottom to top.','ク starts with a short slanted stroke, ワ with a vertical one.','ワ starts with a vertical stroke, no dot on top.','ウ has a small stroke on top like a hat.','ア has a long stroke down to the left.','マ has a short stroke to the right at the bottom.','チ has a slanted stroke on top, テ a straight one.','テ has a straight stroke on top.','コ is open on the left, ユ has a continuous bottom stroke.','ユ has a long continuous stroke at the bottom.'];
-const KANA_LEN_EN=[['come! (te-form)','stamp'],['slope','writer'],['sound / noise','husband'],['aunt','grandmother'],['uncle','grandfather'],['snow','courage'],['building','beer'],['here','high school'],['take','pass through'],['he','curry'],['map','cheese'],['husband','prisoner']];
-function buildKanaConfTasks(mode){const out=[],en=isEn();if(mode!=='len')KANA_CONF_CHARS.forEach(([sc,rom,ans,dis,note],ci)=>out.push({tag:tr("ui.e52fdcfbcd29"),sub:sc==='h'?tr("ui.f6c5a58eed0e"):tr("ui.096ac67cf3a6"),prompt:rom,options:rand([ans,...dis]),answer:ans,audio:ans,note:en?(KANA_CONF_NOTES_EN[ci]||note):note}));if(mode!=='conf')KANA_LEN_PAIRS.forEach(([a,ra,da0,b,rb,db0],pi)=>{const da=en&&KANA_LEN_EN[pi]?KANA_LEN_EN[pi][0]:da0,db=en&&KANA_LEN_EN[pi]?KANA_LEN_EN[pi][1]:db0;const useB=Math.random()<.5,w=useB?b:a,d=useB?db:da;out.push({tag:tr("ui.a6c1e4090db4"),sub:tr("ui.3156b9b60168"),prompt:fmtQuote(d),options:rand([a,b]),answer:w,audio:w,note:`${a} (${ra}) = ${da} · ${b} (${rb}) = ${db}`})});return out}
+function buildKanaConfTasks(mode){const out=[],en=isEn();if(mode!=='len')KANA_CONF_CHARS.forEach(([sc,rom,ans,dis,note],ci)=>out.push({tag:tr("ui.e52fdcfbcd29"),sub:sc==='h'?tr("ui.f6c5a58eed0e"):tr("ui.096ac67cf3a6"),prompt:rom,options:rand([ans,...dis]),answer:ans,audio:ans,note:en?((window.NIHONGO_EN_KANA_CONF&&window.NIHONGO_EN_KANA_CONF[ci])||note):note}));if(mode!=='conf')KANA_LEN_PAIRS.forEach(([a,ra,da0,b,rb,db0],pi)=>{const da=en&&(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])?(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])[0]:da0,db=en&&(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])?(window.NIHONGO_EN_KANA_LEN&&window.NIHONGO_EN_KANA_LEN[pi])[1]:db0;const useB=Math.random()<.5,w=useB?b:a,d=useB?db:da;out.push({tag:tr("ui.a6c1e4090db4"),sub:tr("ui.3156b9b60168"),prompt:fmtQuote(d),options:rand([a,b]),answer:w,audio:w,note:`${a} (${ra}) = ${da} · ${b} (${rb}) = ${db}`})});return out}
 function startKanaConfDrill(mode){if(typeof mode==='string')kanaConfMode=mode;const items=rand(buildKanaConfTasks(kanaConfMode)).slice(0,10);drillState={kind:'kanaConf',title:tr("ui.8f45baa3d8a7"),items,pos:0,score:0,selected:null};renderDrillsHub()}
 function kanaConfBarHtml(){return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">${[['all',tr("ui.2ba206ff3be0")],['conf',tr("ui.29ca554a69cb")],['len',tr("ui.a6c1e4090db4")]].map(([m,l])=>`<button type="button" class="btn ${kanaConfMode===m?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-kc-mode="${m}">${esc(l)}</button>`).join('')}</div>`}
 
 // Offline-Satz-Zerleger
 const PARSER_PARTICLES={'は':'Thema-Partikel („was … betrifft“)','が':'Subjekt-Partikel (betont, wer/was)','を':'Objekt-Partikel (direktes Objekt)','に':deText("de.c9d2f291e5c4"),'で':deText("de.b1aa96e78e46"),'へ':deText("de.37797b34d5c7"),'と':deText("de.56fa365ff786"),'から':deText("de.a9ff0b7d5fa4"),'まで':'„bis“','より':'„als“ (Vergleich)','の':deText("de.e39ee8437cde"),'も':'„auch“','や':deText("de.0d6d85973e63"),'ね':deText("de.5b7da8990da7"),'よ':deText("de.be7af67cc941"),'か':'Fragepartikel','けど':'„aber, obwohl“','ので':'„weil“ (sachlich)','のに':deText("de.82bcf8a34c8f"),'だけ':deText("de.2a67d7f8b130"),'しか':deText("de.c02ed36d9d93")};
 const PARSER_PART_KEYS=Object.keys(PARSER_PARTICLES).sort((a,b)=>b.length-a.length);
-const PARSER_PARTICLES_EN={'は':'Topic particle (“as for …”)','が':'Subject particle (emphasizes who/what)','を':'Object particle (direct object)','に':'Goal, point in time or place of existence (“in, at, to”)','で':'Place of action or means (“in, with, by”)','へ':'Direction (“to, towards”)','と':'“and” / “with” / quotation','から':'“from” or “because”','まで':'“until, up to”','より':'“than” (comparison)','の':'Possession / link (“of, ’s”)','も':'“also, too”','や':'“and (among others)”','ね':'Sentence end: “right?”','よ':'Sentence end: emphasis / new info','か':'Question particle','けど':'“but, although”','ので':'“because” (objective)','のに':'“although” (disappointment)','だけ':'“only”','しか':'“only” (with negation)'};
-function parserParticleDesc(p){return isEn()?(PARSER_PARTICLES_EN[p]||PARSER_PARTICLES[p]):PARSER_PARTICLES[p]}
+function parserParticleDesc(p){return isEn()?((window.NIHONGO_EN_PARSER_PARTICLES&&window.NIHONGO_EN_PARSER_PARTICLES[p])||PARSER_PARTICLES[p]):PARSER_PARTICLES[p]}
 const PARSER_SAMPLES=[['A1','わたしは まいにち みずを のみます。'],['A1','ねこが へやに います。'],['A2','あしたは ともだちと えいがを みに いきます。'],['A2','えきまで ばすで いきますか。'],['B1','にほんごを べんきょうして いるので、まいにち にゅーすを ききます。'],['B2','経済の 問題について 意見を 交換しました。']];
 let _parserIdx=null,_parserMax=2,parserText='',parserSel=null;
 function parserIndex(){if(_parserIdx)return _parserIdx;const m=new Map();for(const u of units){if(u.id==='hira'||u.id==='kata')continue;for(let i=0;i<u.items.length;i++){const it=u.items[i],lv=wordLevel(u,i),e={jp:it[0],de:wordMeaning(u,i),rom:wordRomaji(u,i),lvl:lv,key:itemId(u,i)},forms=[it[0]];if(lv==='B2'){try{const s=b2KanjiSurface(it);if(s&&s!==it[0])forms.push(s)}catch{}}for(const f of forms){if(!f||f.length<2||/\s/.test(f))continue;if(!m.has(f)){m.set(f,e);if(f.length>_parserMax)_parserMax=Math.min(12,f.length)}}}}_parserIdx=m;return m}
@@ -362,7 +364,7 @@ function renderTextReader(){
   const e=sel.entry,inCw=(state.customWords||[]).some(w=>w.jp===e.jp);
   detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${esc(levelWithJlpt(e.lvl))}</span></div>${state.romaji?`<small class="muted">${esc(e.rom)}</small><br>`:''}<b>${esc(e.de)}</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="trDetSpeak" type="button" class="btn secondary" style="min-height:36px;padding:5px 10px">🔊 ${tr("ui.3ac57d7532e8")}</button><button id="trMineBtn" type="button" class="btn ${inCw?'secondary mine-btn-on':''}" style="min-height:36px;padding:5px 10px">${inCw?tr("ui.759425e5542d"):tr("ui.c73ecef9dd8c")}</button></div></div>`;
  }else if(sel&&sel.type==='other'){
-  detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${tr("ui.a7fab1addd82")}</span></div><div class="row" style="gap:6px;margin-top:8px"><input id="trNewMeaning" type="text" placeholder="${tr("ui.34525fe06c6f")}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:13px"><button id="trMineBtn" type="button" class="btn" style="min-height:36px;padding:5px 10px">${tr("ui.c73ecef9dd8c")}</button></div></div>`;
+  detail=`<div id="trDetail" class="feedback"><div class="row"><b lang="ja" style="font-size:21px">${esc(sel.text)}</b><span class="pill">${tr("ui.a7fab1addd82")}</span></div><div class="row" style="gap:6px;margin-top:8px"><input id="trNewMeaning" type="text" placeholder="${tr("ui.34525fe06c6f")}" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:16px"><button id="trMineBtn" type="button" class="btn" style="min-height:36px;padding:5px 10px">${tr("ui.c73ecef9dd8c")}</button></div></div>`;
  }
  view.innerHTML=`${subBackBtn('practice')}${subModeBar([['parser',tr("ui.e9b0161ee96a")],['textReader',tr("ui.956d0d8a50d7")]],'textReader')}<section class="card hero"><span class="pill">📖 ${tr("ui.98a542ee1a9e")}</span><h2 style="margin-top:10px">${tr("ui.3f7a07dab316")}</h2><p class="muted">${tr("ui.04fe06ce8473")}</p></section><section class="card"><textarea id="trInput" rows="3" lang="ja" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font-size:17px">${esc(textReaderText)}</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${READER_SAMPLES.map(([lv],i)=>`<button type="button" class="btn secondary" style="min-height:34px;padding:4px 10px;font-size:12.5px" data-tr-sample="${i}">${tr("ui.5d8cde030988")} ${lv}</button>`).join('')}</div><button id="trAnalyzeBtn" type="button" class="btn wide">🔍 ${tr("ui.bc63200d9148")}</button></section><section class="card"><div class="row"><h3 style="margin:0">${tr("ui.be1f9ed6ebb6")}</h3><small class="muted">${known} ${tr("ui.0125ac9cf9b2")} · ${unknown} ${tr("ui.83b4258ea1d7")} · ${parts} ${tr("ui.5d4d82029df1")}</small></div><div class="tok-flow" lang="ja">${toks.map((t,i)=>t.type==='punct'?(t.text.trim()?`<span style="align-self:center">${esc(t.text)}</span>`:''):`<button type="button" class="tok-chip ${t.type==='part'?'tok-part':t.type==='word'?'tok-word':''}${textReaderSel===i?' active':''}" data-tr-tok="${i}">${esc(t.text)}</button>`).join('')}</div>${detail}</section>`;
  bindSubModeBar();
@@ -461,7 +463,7 @@ function renderMatch5(){
  });
 }
 let sakuraStreak=0;
-function startSakura(keep){stopGames();if(!keep)sakuraStreak=0;const pool=pureHiraWords(3,5),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'};gameState={kind:'sakura',word:w,target:[...w.jp],hit:[],miss:[],lives:6,keys:kanaKeys(w.jp),over:false,won:false};renderSakura()}
+function startSakura(keep){stopGames();if(!keep)sakuraStreak=0;const pool=pureHiraWords(3,5),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'};gameState={kind:'sakura',word:w,target:[...w.jp],hit:[],miss:[],lives:6,keys:kanaKeys(w.jp),over:false,won:false};renderSakura()}
 function renderSakura(){
  const g=gameState;if(!g||g.kind!=='sakura')return;
  const best=gameHighs().sakura||0;
@@ -479,7 +481,7 @@ function renderSakura(){
  });
 }
 let anagramScore=0;
-function startAnagram(keep){stopGames();if(!keep)anagramScore=0;const pool=pureHiraWords(3,5).filter(w=>new Set(w.jp).size>=2),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'りんご',de:'Apfel',rom:'ringo'},chars=[...w.jp];let order=chars.map((c,i)=>i);for(let k=0;k<30;k++){order=rand(chars.map((c,i)=>i));if(order.map(i=>chars[i]).join('')!==w.jp)break}gameState={kind:'anagram',word:w,pool:order.map(i=>chars[i]),built:[],over:false,won:false,wrong:false};renderAnagram()}
+function startAnagram(keep){stopGames();if(!keep)anagramScore=0;const pool=pureHiraWords(3,5).filter(w=>new Set(w.jp).size>=2),w=pool[Math.floor(Math.random()*pool.length)]||{jp:'りんご',de:tr("ui.fallback.apple"),rom:'ringo'},chars=[...w.jp];let order=chars.map((c,i)=>i);for(let k=0;k<30;k++){order=rand(chars.map((c,i)=>i));if(order.map(i=>chars[i]).join('')!==w.jp)break}gameState={kind:'anagram',word:w,pool:order.map(i=>chars[i]),built:[],over:false,won:false,wrong:false};renderAnagram()}
 function renderAnagram(){
  const g=gameState;if(!g||g.kind!=='anagram')return;
  const best=gameHighs().anagram||0;
@@ -500,7 +502,7 @@ function renderAnagram(){
  });
 }
 let wordleLen=3;
-function startWordle(len){stopGames();if(len===3||len===4)wordleLen=len;const pool=pureHiraWords(wordleLen,wordleLen),w=pool[Math.floor(Math.random()*pool.length)]||(wordleLen===3?{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'}:{jp:'ともだち',de:'Freund / Freundin',rom:'tomodachi'});gameState={kind:'wordle',word:w,target:[...w.jp],rows:[],cur:[],keys:kanaKeys(w.jp,15),hint:false,over:false,won:false};renderWordle()}
+function startWordle(len){stopGames();if(len===3||len===4)wordleLen=len;const pool=pureHiraWords(wordleLen,wordleLen),w=pool[Math.floor(Math.random()*pool.length)]||(wordleLen===3?{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'}:{jp:'ともだち',de:tr("ui.fallback.friend"),rom:'tomodachi'});gameState={kind:'wordle',word:w,target:[...w.jp],rows:[],cur:[],keys:kanaKeys(w.jp,15),hint:false,over:false,won:false};renderWordle()}
 function wordleMarks(guess,target){const res=Array(guess.length).fill('no'),left={};target.forEach((c,i)=>{if(guess[i]===c)res[i]='ok';else left[c]=(left[c]||0)+1});guess.forEach((c,i)=>{if(res[i]!=='ok'&&left[c]>0){res[i]='pos';left[c]--}});return res}
 function renderWordle(){
  const g=gameState;if(!g||g.kind!=='wordle')return;
@@ -748,7 +750,7 @@ function startScrabble(){
  const dict=scrabbleDict(),bag=scbBuildBag(dict);
  const starters=pureHiraWords(2,4).filter(w=>dict.has(w.jp));
  const pick3=starters.filter(w=>w.jp.length===3);
- const starter=(pick3.length?pick3:starters)[Math.floor(Math.random()*(pick3.length?pick3.length:starters.length))]||{jp:'さくら',de:deText("de.4032f6485747"),rom:'sakura'};
+ const starter=(pick3.length?pick3:starters)[Math.floor(Math.random()*(pick3.length?pick3.length:starters.length))]||{jp:'さくら',de:tr("ui.fallback.sakura"),rom:'sakura'};
  const rack=[...starter.jp];
  for(const ch of rack){const bi=bag.indexOf(ch);if(bi>=0)bag.splice(bi,1)}
  while(rack.length<7&&bag.length)rack.push(bag.pop());
@@ -790,7 +792,7 @@ function renderScrabble(){
   const used=new Set(g.placed.map(p=>p.ri)),keep=[],swap=[];
   g.rack.forEach((ch,i)=>{if(!ch)return;if(used.has(i))keep.push(ch);else swap.push(ch)});
   g.placed=[];g.selRack=null;
-  const newBag=rand([...g.bag,...swap]),newRack=[];
+  const newBag=rand([...g.bag,...swap]),newRack=[...keep];
   while(newRack.length<7&&newBag.length)newRack.push(newBag.pop());
   g.bag=newBag;g.rack=newRack;g.msg=tr("ui.d158788b3c4a", [swap.length], [swap.length]);renderScrabble();
  };
@@ -1272,41 +1274,46 @@ function renderGamesHub(){
   ['goLadder','🪜',tr("ui.game.ladder.title"),tr("ui.game.ladder.desc"),`🏆 ${tr("ui.5866e1c1e8ba")}: ${h.ladder||0}`]
  ];
  const cardMap=new Map(gCards.map(c=>[c[0],c]));
- const q=gamesFilterQuery.trim().toLowerCase();
  const col=state.gamesCollapsed&&typeof state.gamesCollapsed==='object'?state.gamesCollapsed:{};
  const allCollapsed=GAME_GROUPS.every(g=>!!col[g.id]);
- const groupsHtml=GAME_GROUPS.map(g=>{
-  const items=g.ids.map(id=>cardMap.get(id)).filter(c=>{if(!c)return false;return !q||(c[2]+' '+c[3]).toLowerCase().includes(q)});
-  if(!items.length)return'';
-  const isOpen=q?true:!col[g.id];
-  return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,t,d,hs])=>`<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`).join('')}</div></details>`;
- }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
- view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 ${tr("ui.audit.miniGames")}</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${fmtNum(gpN)} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${esc(id)}" aria-pressed="${gp===id}">${esc(lbl)}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section>${groupsHtml}`;
+ view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 ${tr("ui.audit.miniGames")}</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${fmtNum(gpN)} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${esc(id)}" aria-pressed="${gp===id}">${esc(lbl)}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section><div id="gamesGroupsWrap"></div>`;
+ const drawGamesGroups=()=>{
+  const wrap=$('#gamesGroupsWrap');if(!wrap)return;
+  const q=gamesFilterQuery.trim().toLowerCase();
+  const c=state.gamesCollapsed&&typeof state.gamesCollapsed==='object'?state.gamesCollapsed:{};
+  wrap.innerHTML=GAME_GROUPS.map(g=>{
+   const items=g.ids.map(id=>cardMap.get(id)).filter(it=>{if(!it)return false;return !q||(it[2]+' '+it[3]).toLowerCase().includes(q)});
+   if(!items.length)return'';
+   const isOpen=q?true:!c[g.id];
+   return `<details class="card prac-group" data-game-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(([id,ico,t,d,hs])=>`<button type="button" class="hub-item" id="${id}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${t}</b><small>${d} · ${hs}</small></span><span class="hub-arrow">›</span></button>`).join('')}</div></details>`;
+  }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
+  wrap.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
+  const bind=(id,fn)=>{const el=wrap.querySelector('#'+id);if(el)el.onclick=fn};
+  bind('goBlitz',()=>{stopGames();tab='blitz';render()});
+  bind('goShiri',startShiritori);
+  bind('goMemory',()=>startMemory(memLevel));
+  bind('goFall',startFallGame);
+  bind('goTf',startTfSprint);
+  bind('goMatch5',startMatch5);
+  bind('goSakura',()=>startSakura(false));
+  bind('goAnagram',()=>startAnagram(false));
+  bind('goWordle',()=>startWordle(wordleLen));
+  bind('goSnake',startSnake);
+  bind('goScrabble',startScrabble);
+  bind('goSuchsel',startSuchsel);
+  bind('goWabe',startWabe);
+  bind('goConn',startConn);
+  bind('goCross',startCross);
+  bind('goSushi',startSushi);
+  bind('goBombe',startBombe);
+  bind('goAudioMem',startAudioMem);
+  bind('goLadder',startLadder);
+ };
+ drawGamesGroups();
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
- const gf=$('#gamesFilter');if(gf)gf.oninput=e=>{gamesFilterQuery=e.target.value;const st=gf.selectionStart;renderGamesHub();const nf=$('#gamesFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
+ const gf=$('#gamesFilter');if(gf)gf.oninput=e=>{gamesFilterQuery=e.target.value;drawGamesGroups()};
  const gta=$('#gamesToggleAll');if(gta)gta.onclick=()=>{const nowAll=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);state.gamesCollapsed={};if(!nowAll)for(const g of GAME_GROUPS)state.gamesCollapsed[g.id]=true;save();renderGamesHub()};
- view.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
- const bind=(id,fn)=>{const el=$('#'+id);if(el)el.onclick=fn};
- bind('goBlitz',()=>{stopGames();tab='blitz';render()});
- bind('goShiri',startShiritori);
- bind('goMemory',()=>startMemory(memLevel));
- bind('goFall',startFallGame);
- bind('goTf',startTfSprint);
- bind('goMatch5',startMatch5);
- bind('goSakura',()=>startSakura(false));
- bind('goAnagram',()=>startAnagram(false));
- bind('goWordle',()=>startWordle(wordleLen));
- bind('goSnake',startSnake);
- bind('goScrabble',startScrabble);
- bind('goSuchsel',startSuchsel);
- bind('goWabe',startWabe);
- bind('goConn',startConn);
- bind('goCross',startCross);
- bind('goSushi',startSushi);
- bind('goBombe',startBombe);
- bind('goAudioMem',startAudioMem);
- bind('goLadder',startLadder);
 }
 function ytSearchUrl(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}
 function ytmSearchUrl(q){return 'https://music.youtube.com/search?q='+encodeURIComponent(q)}
@@ -1341,38 +1348,43 @@ function renderMediaHub(){
 let moreFilterQuery='';
 function renderMoreHub(){
  const w=weekNumber(),exDone=Object.keys(state.examResults||{}).length,bmCount=bookmarkedKeys().length,ovCount=Object.keys(state.vocabOverrides||{}).length;
- const q=moreFilterQuery.trim().toLowerCase();
  const col=state.moreCollapsed&&typeof state.moreCollapsed==='object'?state.moreCollapsed:{};
- const match=(t,s)=>!q||(t+' '+s).toLowerCase().includes(q);
- const item=(go,ico,title,sub)=>match(title,sub)?`<button class="hub-item" data-go-tab="${go}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${title}</b><small>${sub}</small></span><span class="hub-arrow">›</span></button>`:'';
- const grp=(id,ico,title,items)=>items.length?`<details class="card prac-group" data-more-group="${id}" ${q||!col[id]?'open':''}><summary class="prac-group-sum"><span>${ico} <b>${title}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.join('')}</div></details>`:'';
- const refItems=[
-  item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [totalItems().toLocaleString('de-DE'), bmCount], [totalItems().toLocaleString('en-US'), bmCount])),
-  item('conjugator','📐',tr("ui.adfca193c6e2"),tr("ui.f1f615d96263")),
-  item('travelGuide','🧭',tr("ui.2f3179584ad1"),tr("ui.08bf78cd622d")),
-  item('kanjiFam','漢',tr("ui.70bba5c4ff4e"),tr("ui.e996d6fecdd5")),
-  item('kanjiRadicals','部',tr("ui.6a252549b197"),tr("ui.e36ffbddde6f")),
-  item('custom','📝',tr("ui.03c77e938a15"),`${(state.customWords||[]).length} ${tr("ui.22c5a1568b9f")}`),
-  item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${tr("ui.f913df550669", [ovCount===1?'':'en'], [ovCount===1?'':'s'])}`)
- ].filter(Boolean);
- const planItems=[
-  item('roadmap','🗺️',tr("ui.4ed415c01f42"),`${tr("ui.f4804d6f8d3f")} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),
-  item('exams','🎯',tr("ui.67df164e43f7"),tr("ui.38d336bd6127", [exDone], [exDone])),
-  item('journal','📝',tr("ui.f8a8f830d27d"),tr("ui.a0f26e6f67a1")),
-  item('mediaHub','📺','YouTube &amp; YouTube Music',tr("ui.e3f920fce422"))
- ].filter(Boolean);
- const tutTitle=tr("ui.b0ff60aec4df"),tutSub=tr("ui.9d447583f7b1");
- const appItems=[
-  item('settings','💾',tr("ui.c2a8a74a264f"),tr("ui.8b56af025897")),
-  match(tutTitle,tutSub)?`<button class="hub-item" id="moreTutorial" type="button"><span class="hub-ico">🎓</span><span class="hub-body"><b>${tutTitle}</b><small>${tutSub}</small></span><span class="hub-arrow">›</span></button>`:''
- ].filter(Boolean);
  const mIds=['ref','plan','app'];
  const allCol=mIds.every(id=>!!col[id]);
- const groupsHtml=grp('ref','📚',tr("ui.b82099c21611"),refItems)+grp('plan','🗺️',tr("ui.01fcd2224237"),planItems)+grp('app','⚙️',tr("ui.940a0d371b7d"),appItems)||`<section class="card empty">${tr("ui.6888fee1e287")}</section>`;
- view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.1df8a6347620")}</span><h2 style="margin-top:10px">${tr("ui.782a78d0688e")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.eeaf73b21c3d")}</p><div class="prac-toolbar"><input id="moreFilter" class="cat-search" type="search" value="${esc(moreFilterQuery)}" placeholder="${tr("ui.f352c1ed8d03")}" style="margin:0;flex:1"><button id="moreToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCol?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${groupsHtml}`;
- const mf=$('#moreFilter');if(mf)mf.oninput=e=>{moreFilterQuery=e.target.value;const st=mf.selectionStart;renderMoreHub();const nf=$('#moreFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
+ view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.1df8a6347620")}</span><h2 style="margin-top:10px">${tr("ui.782a78d0688e")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.eeaf73b21c3d")}</p><div class="prac-toolbar"><input id="moreFilter" class="cat-search" type="search" value="${esc(moreFilterQuery)}" placeholder="${tr("ui.f352c1ed8d03")}" style="margin:0;flex:1"><button id="moreToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCol?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><div id="moreGroupsWrap"></div>`;
+ const drawMoreGroups=()=>{
+  const wrap=$('#moreGroupsWrap');if(!wrap)return;
+  const q=moreFilterQuery.trim().toLowerCase();
+  const c=state.moreCollapsed&&typeof state.moreCollapsed==='object'?state.moreCollapsed:{};
+  const match=(t,s)=>!q||(t+' '+s).toLowerCase().includes(q);
+  const item=(go,ico,title,sub)=>match(title,sub)?`<button class="hub-item" data-go-tab="${go}"><span class="hub-ico">${ico}</span><span class="hub-body"><b>${title}</b><small>${sub}</small></span><span class="hub-arrow">›</span></button>`:'';
+  const grp=(id,ico,title,items)=>items.length?`<details class="card prac-group" data-more-group="${id}" ${q||!c[id]?'open':''}><summary class="prac-group-sum"><span>${ico} <b>${title}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.join('')}</div></details>`:'';
+  const refItems=[
+   item('dict','🔎',tr("ui.b332f8d2c46b"),tr("ui.318e3d146532", [totalItems().toLocaleString('de-DE'), bmCount], [totalItems().toLocaleString('en-US'), bmCount])),
+   item('conjugator','📐',tr("ui.adfca193c6e2"),tr("ui.f1f615d96263")),
+   item('travelGuide','🧭',tr("ui.2f3179584ad1"),tr("ui.08bf78cd622d")),
+   item('kanjiFam','漢',tr("ui.70bba5c4ff4e"),tr("ui.e996d6fecdd5")),
+   item('kanjiRadicals','部',tr("ui.6a252549b197"),tr("ui.e36ffbddde6f")),
+   item('custom','📝',tr("ui.03c77e938a15"),`${(state.customWords||[]).length} ${tr("ui.22c5a1568b9f")}`),
+   item('overrides','✏️',tr("ui.81254b3e1314"),`${ovCount} ${tr("ui.f913df550669", [ovCount===1?'':'en'], [ovCount===1?'':'s'])}`)
+  ].filter(Boolean);
+  const planItems=[
+   item('roadmap','🗺️',tr("ui.4ed415c01f42"),`${tr("ui.f4804d6f8d3f")} ${w} · ${esc(levelLabel(weekInfo(w).phase.level))}`),
+   item('exams','🎯',tr("ui.67df164e43f7"),tr("ui.38d336bd6127", [exDone], [exDone])),
+   item('journal','📝',tr("ui.f8a8f830d27d"),tr("ui.a0f26e6f67a1")),
+   item('mediaHub','📺','YouTube &amp; YouTube Music',tr("ui.e3f920fce422"))
+  ].filter(Boolean);
+  const tutTitle=tr("ui.b0ff60aec4df"),tutSub=tr("ui.9d447583f7b1");
+  const appItems=[
+   item('settings','💾',tr("ui.c2a8a74a264f"),tr("ui.8b56af025897")),
+   match(tutTitle,tutSub)?`<button class="hub-item" id="moreTutorial" type="button"><span class="hub-ico">🎓</span><span class="hub-body"><b>${tutTitle}</b><small>${tutSub}</small></span><span class="hub-arrow">›</span></button>`:''
+  ].filter(Boolean);
+  wrap.innerHTML=grp('ref','📚',tr("ui.b82099c21611"),refItems)+grp('plan','🗺️',tr("ui.01fcd2224237"),planItems)+grp('app','⚙️',tr("ui.940a0d371b7d"),appItems)||`<section class="card empty">${tr("ui.6888fee1e287")}</section>`;
+  wrap.querySelectorAll('details[data-more-group]').forEach(d=>d.addEventListener('toggle',()=>{if(moreFilterQuery.trim())return;if(!state.moreCollapsed||typeof state.moreCollapsed!=='object')state.moreCollapsed={};if(d.open)delete state.moreCollapsed[d.dataset.moreGroup];else state.moreCollapsed[d.dataset.moreGroup]=true;save();const bt=$('#moreToggleAll');if(bt){const ac=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
+  if(wrap.querySelector('#moreTutorial'))wrap.querySelector('#moreTutorial').onclick=()=>openTutorial(0);
+  wrap.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.goTab;render()});
+ };
+ drawMoreGroups();
+ const mf=$('#moreFilter');if(mf)mf.oninput=e=>{moreFilterQuery=e.target.value;drawMoreGroups()};
  const mt=$('#moreToggleAll');if(mt)mt.onclick=()=>{const nowAll=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);state.moreCollapsed={};if(!nowAll)for(const id of mIds)state.moreCollapsed[id]=true;save();renderMoreHub()};
- view.querySelectorAll('details[data-more-group]').forEach(d=>d.addEventListener('toggle',()=>{if(moreFilterQuery.trim())return;if(!state.moreCollapsed||typeof state.moreCollapsed!=='object')state.moreCollapsed={};if(d.open)delete state.moreCollapsed[d.dataset.moreGroup];else state.moreCollapsed[d.dataset.moreGroup]=true;save();const bt=$('#moreToggleAll');if(bt){const ac=mIds.every(id=>state.moreCollapsed&&state.moreCollapsed[id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
- if($('#moreTutorial'))$('#moreTutorial').onclick=()=>openTutorial(0);
- view.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.goTab;render()});
 }
