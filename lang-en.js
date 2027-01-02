@@ -1456,5 +1456,14 @@ Object.assign(window.NIHONGO_I18N_EN, {
   "ui.overrides.count.one": "edit",
   "ui.overrides.count.many": "edits",
   "ui.overrides.label.one": "edit · change or reset",
-  "ui.overrides.label.many": "edits · change or reset"
+  "ui.overrides.label.many": "edits · change or reset",
+  "ui.confirm.title": "Please confirm",
+  "ui.confirm.ok": "Confirm",
+  "ui.confirm.cancel": "Cancel",
+  "ui.speech.err.notAllowed": "Microphone access denied.",
+  "ui.speech.err.audioCapture": "No microphone found.",
+  "ui.speech.err.noSpeech": "No speech detected. Please try again.",
+  "ui.speech.err.network": "Network error (local recognition required).",
+  "ui.speech.err.aborted": "Recording aborted.",
+  "ui.speech.err.unknown": "Speech recognition failed."
 });

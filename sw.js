@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'nihongo-pwa-v132';
+const CACHE_NAME = 'nihongo-pwa-v133';
 const CACHE_PREFIX = 'nihongo-pwa-';
 const ASSETS = [
   './',
@@ -60,8 +60,14 @@ self.addEventListener('install', (event) => {
           await cache.put(asset, res.clone());
         })
       )
-    ).then(() => self.skipWaiting())
+    )
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {

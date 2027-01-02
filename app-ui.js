@@ -1580,7 +1580,7 @@ function renderSettingsTab() {
           notifyUser(tr("ui.04326dd6456d"));
           return
         }
-        if (!confirm(tr("ui.12dbe9111a07"))) return;
+        if (!(await openConfirmModal(tr("ui.12dbe9111a07")))) return;
         await applyImportedData(snap);
         notifyUser(tr("ui.0fe4428883dd"))
       } catch (err) {
@@ -1602,7 +1602,7 @@ function renderSettingsTab() {
       }
     };
     $('#reset').onclick = async () => {
-      if (confirm(tr("ui.374a2b7be91f"))) {
+      if (await openConfirmModal(tr("ui.374a2b7be91f"), { danger: true })) {
         resetActiveViews();
         lastTransferCode = '';
         deckShareCode = '';
@@ -1824,7 +1824,7 @@ async function initApp(){
  if(!Number.isFinite(state.bestStreak)||state.bestStreak<_curSk){state.bestStreak=_curSk;save()}
  if(state.streak>0&&activeStreak()===0){state.streak=0;save()}
  if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');save()}
- if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){notifyUser(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(await openConfirmModal(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){notifyUser(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
  const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();save()}
  selectDailyRareSeasonFx();
  const _logoEl=document.querySelector('header .logo');if(_logoEl){_logoEl.style.cursor='pointer';_logoEl.onclick=()=>{const now=Date.now();window._lgTaps=(window._lgTaps||[]).filter(t=>now-t<2500);window._lgTaps.push(now);if(window._lgTaps.length>=5){window._lgTaps=[];showEePop(`🐱 <span>にゃー！${tr("ui.32d2f3af3322")}</span>`);triggerConfetti('sakura');unlockEasterEgg('maneki',tr("ui.0d93b45ae2bf"),25)}}}
@@ -1833,7 +1833,28 @@ async function initApp(){
   try{const ok=await navigator.storage.persist();storagePersisted=ok?'persisted':'standard'}catch{storagePersisted='unavailable'}
  }else{storagePersisted='unavailable'}
  const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
- if(canSW){navigator.serviceWorker.register('./sw.js').then(reg=>{if(reg.waiting)showSwToast(tr("ui.30a6dc352659"),tr("ui.8446fb19d383"),()=>location.reload(),0,true,true);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'){if(navigator.serviceWorker.controller)showSwToast(tr("ui.30a6dc352659"),tr("ui.8446fb19d383"),()=>location.reload(),0,true,true);else showSwToast(tr("ui.f5c43b60562c"),null,null,3500,true)}})})}).catch(()=>{})}
+ if(canSW){
+  let swRefreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swRefreshing)return;swRefreshing=true;location.reload()});
+  const promptSwUpdate=worker=>{
+   showSwToast(tr("ui.30a6dc352659"),tr("ui.8446fb19d383"),()=>{
+    if(worker&&worker.state!=='redundant'){try{worker.postMessage({type:'SKIP_WAITING'})}catch{location.reload()}}
+    else location.reload();
+   },0,true,true);
+  };
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+   if(reg.waiting)promptSwUpdate(reg.waiting);
+   reg.addEventListener('updatefound',()=>{
+    const nw=reg.installing;if(!nw)return;
+    nw.addEventListener('statechange',()=>{
+     if(nw.state==='installed'){
+      if(navigator.serviceWorker.controller)promptSwUpdate(reg.waiting||nw);
+      else showSwToast(tr("ui.f5c43b60562c"),null,null,3500,true);
+     }
+    });
+   });
+  }).catch(()=>{});
+ }
  initStorageChannel();
  render();
  if(loadFailed)notifyPersistenceBlocked(null,tr("ui.be435483859b"));

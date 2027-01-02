@@ -908,5 +908,14 @@ Object.assign(window.NIHONGO_I18N_DE, {
   "de.i74.256b5f6228ec": "Erweiterter Wortschatz",
   "de.i74.f3ca9b04a70c": "Stadtleben",
   "de.i74.de905de54b3f": "Alltagshandlungen",
-  "de.i74.74e1268a812c": "Hochfrequenter Alltagswortschatz"
+  "de.i74.74e1268a812c": "Hochfrequenter Alltagswortschatz",
+  "ui.confirm.title": "Bitte bestätigen",
+  "ui.confirm.ok": "Bestätigen",
+  "ui.confirm.cancel": "Abbrechen",
+  "ui.speech.err.notAllowed": "Mikrofonzugriff verweigert.",
+  "ui.speech.err.audioCapture": "Kein Mikrofon gefunden.",
+  "ui.speech.err.noSpeech": "Keine Sprache erkannt. Bitte erneut versuchen.",
+  "ui.speech.err.network": "Netzwerkfehler (lokale Erkennung erforderlich).",
+  "ui.speech.err.aborted": "Aufnahme abgebrochen.",
+  "ui.speech.err.unknown": "Spracherkennung fehlgeschlagen."
 });
