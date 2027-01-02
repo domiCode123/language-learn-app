@@ -88,9 +88,7 @@ UI_LOCALE_CODES = {
 
 
 def direct_language_pairs(name, src):
-    """Reject literal DE/EN UI choices that should use locale catalogs."""
-    if name not in UI_BLOCKS:
-        return []
+    """Reject literal DE/EN UI choices across all JS modules that should use locale catalogs."""
     hits = []
     for match in UI_LANG_PAIR_RE.finditer(src):
         a, b = match.group(2).strip(), match.group(4).strip()
@@ -98,6 +96,39 @@ def direct_language_pairs(name, src):
             continue
         if is_hard_ui_text(a) or is_hard_ui_text(b):
             hits.append((match.start(2), f"{a!r} / {b!r}"))
+    return hits
+
+
+INLINE_EN_MAP_RE = re.compile(r"""\bconst\s+([A-Z][A-Z0-9_]*_EN)\s*=\s*[\{\[]""")
+
+
+def direct_en_maps(name, src):
+    """Reject inline *_EN translation maps/arrays in app code (must live in en-content1.js / lang-en.js)."""
+    return [(m.start(1), f"Inline-EN-Tabelle {m.group(1)} gehoert in en-content1.js / lang-en.js") for m in INLINE_EN_MAP_RE.finditer(src)]
+
+
+LOCALE_KV_RE = re.compile(r"""(['"])((?:ui|shell)\.[^'"]+)\1\s*:\s*(['"])((?:\\.|(?!\3)[^\\])*)\3""")
+
+
+def locale_catalog_checks(locale_files, js_sources):
+    """Verify DE/EN ui.* key parity, placeholder parity, and zero unused ui.* keys."""
+    hits = []
+    kv = {lang: {m.group(2): m.group(4) for m in LOCALE_KV_RE.finditer(src)} for lang, src in locale_files.items()}
+    de_keys, en_keys = set(kv["de"]), set(kv["en"])
+    for key in sorted(de_keys - en_keys):
+        hits.append(f"lang-en.js: UI-Schluessel {key!r} fehlt (in lang-de.js vorhanden)")
+    for key in sorted(en_keys - de_keys):
+        hits.append(f"lang-de.js: UI-Schluessel {key!r} fehlt (in lang-en.js vorhanden)")
+    for key in sorted(de_keys & en_keys):
+        p_de = sorted(set(re.findall(r"\{\d+\}", kv["de"][key])))
+        p_en = sorted(set(re.findall(r"\{\d+\}", kv["en"][key])))
+        if p_de != p_en:
+            hits.append(f"lang-de/en.js: Platzhalter-Abweichung fuer {key!r} (DE={p_de}, EN={p_en})")
+    combined_refs = "\n".join(js_sources) + "\n" + locale_files["de"]
+    used_keys = set(re.findall(r"""['"]((?:ui|shell)\.[^'"]+)['"]""", "\n".join(js_sources)))
+    used_keys |= set(re.findall(r"""\[\[((?:ui|shell)\.[^\]\s]+)\]\]""", combined_refs))
+    for key in sorted((de_keys | en_keys) - used_keys):
+        hits.append(f"lang-de/en.js: ungenutzter UI-Schluessel {key!r}")
     return hits
 
 
@@ -285,8 +316,10 @@ def static_check():
         lang: set(re.findall(r"""['"]((?:ui|de|en|shell)\.[^'"]+)['"]""", src))
         for lang, src in locale_files.items()
     }
+    js_sources = []
     for name in JS:
         src = (ROOT / name).read_text(encoding="utf-8-sig")
+        js_sources.append(src)
         if re.search(r"\bL\s*\(", src):
             hits.append(f"{name}: veralteter Inline-i18n-Aufruf L(...)")
         for helper, expected_langs in (("tr", ("de", "en")), ("deText", ("de",)), ("enText", ("en",))):
@@ -306,6 +339,8 @@ def static_check():
         for pos, text, ok in literals(src):
             if ok or not is_german(text):
                 continue
+            if text == "zu" and re.search(r"[ずづズヅ]\s*:\s*$", src[max(0, pos - 8):pos]):
+                continue
             line = src.count("\n", 0, pos)
             hits.append(f"{name}:{line + 1}: {text.strip()[:90]!r}")
         for pos, text in direct_ui_literals(src):
@@ -314,9 +349,13 @@ def static_check():
         for pos, text in direct_language_pairs(name, src):
             line = src.count("\n", 0, pos)
             hits.append(f"{name}:{line + 1}: harte Inline-Sprachwahl {text[:100]!r}")
+        for pos, text in direct_en_maps(name, src):
+            line = src.count("\n", 0, pos)
+            hits.append(f"{name}:{line + 1}: {text[:100]}")
         for pos, text in direct_ui_data_literals(name, src):
             line = src.count("\n", 0, pos)
             hits.append(f"{name}:{line + 1}: harte UI-Metadaten {text[:100]!r}")
+    hits.extend(locale_catalog_checks(locale_files, js_sources))
     for lang, required in (("de", ("shell.title",)), ("en", ("shell.title",))):
         for key in required:
             if key not in locale_keys[lang]:
@@ -361,6 +400,17 @@ DATA_JS = r"""() => {
   if(typeof RARE_BG_FX!=='undefined')RARE_BG_FX.forEach(x=>{if(!x[1]||!has(w.NIHONGO_I18N_EN,x[1]))add('RARE_BG_FX',x[0])});
   if(typeof MEDIA_TIPS!=='undefined')MEDIA_TIPS.forEach(x=>{if(!x.tipEn)add('MEDIA_TIPS',x.title)});
   if(typeof exampleMap!=='undefined')for(const k of exampleMap.keys()){if(!has(w.NIHONGO_EN_EXAMPLES,k))add('Beispielsaetze',k)}
+  if(typeof TRAVEL_PHRASES!=='undefined'){
+    const tc=w.NIHONGO_EN_TRAVEL_CATS||{}, tp=w.NIHONGO_EN_TRAVEL_PHRASES||{};
+    TRAVEL_PHRASES.forEach(p=>{if(!has(tc,p[0]))add('Travel-Kategorien',p[0]);if(!has(tp,p[1]))add('Travel-Phrasen',p[1])});
+  }
+  if(typeof JP_SIGNS!=='undefined'){
+    const sg=w.NIHONGO_EN_SIGNS||{};
+    JP_SIGNS.forEach(s=>{if(!Array.isArray(sg[s[0]])||!sg[s[0]][0]||!sg[s[0]][1])add('Schilder',s[0])});
+  }
+  if(typeof KANA_CONF_CHARS!=='undefined'&&(!Array.isArray(w.NIHONGO_EN_KANA_CONF)||w.NIHONGO_EN_KANA_CONF.length<KANA_CONF_CHARS.length))add('Kana-Conf','count');
+  if(typeof KANA_LEN_PAIRS!=='undefined'&&(!Array.isArray(w.NIHONGO_EN_KANA_LEN)||w.NIHONGO_EN_KANA_LEN.length<KANA_LEN_PAIRS.length))add('Kana-Len','count');
+  if(typeof PARSER_PARTICLES!=='undefined')Object.keys(PARSER_PARTICLES).forEach(k=>{if(!has(w.NIHONGO_EN_PARSER_PARTICLES,k))add('Parser-Partikel',k)});
   return miss;
 }"""
 
@@ -422,6 +472,7 @@ def runtime_check():
                 fresh()
                 page.evaluate(js)
                 page.wait_for_timeout(100)
+                page.evaluate("() => document.querySelectorAll('#view details:not([open])').forEach(d => { d.open = true; })")
                 collect_text(where, page.evaluate(TEXT_JS))
                 visited += 1
                 # erste Antwort anklicken, damit auch Feedback-Texte erscheinen

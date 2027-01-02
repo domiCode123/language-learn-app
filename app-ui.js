@@ -916,8 +916,7 @@ function renderCurrentTab(hol) {
 }
 function renderHomeTab(hol) {
     const tp = todayProgress(),
-      dueN = dueKeys().length,
-      enH = (EN().holidays) || {};
+      dueN = dueKeys().length;
     const learnPathHtml = `<section class="card"><h2>${tr("ui.d0be7ef050e1")}</h2><p class="muted">${tr("ui.65c61571643a", [UNIT_CATEGORIES.length, enabledUnits().length], [UNIT_CATEGORIES.length, enabledUnits().length])}</p>${UNIT_CATEGORIES.map(c=>{const cu=enabledUnits().filter(u=>categoryForUnit(u)===c.id);if(!cu.length)return'';const dn=cu.reduce((n,u)=>{const ds=new Set(state.done[u.id]||[]);return n+enabledItemIndices(u).filter(i=>ds.has(u.items[i][0])).length},0),tt=cu.reduce((n,u)=>n+enabledItemIndices(u).length,0);return `<button type="button" data-home-cat="${c.id}" style="all:unset;box-sizing:border-box;width:100%;display:block;cursor:pointer;padding:9px 0;border-bottom:1px solid #a79aa81c"><div class="row" style="margin-bottom:4px"><span>${c.icon} ${esc(tr(c.titleKey))} <small class="muted">(${cu.length})</small></span><b>${dn}/${tt}</b></div>${progress(dn,tt)}</button>`}).join('')}</section>`;
     const homeExtraInner = `${renderWotdCardHtml()}${renderFactOfDayCardHtml()}${learnPathHtml}`;
     const homeExtraHtml = state.homeCompact ? `<details id="homeExtraDetails" class="card home-extra"><summary class="prac-group-sum"><span>📚 <b>${tr("ui.64d1e1689b61")}</b></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="home-extra-body">${homeExtraInner}</div></details>` : homeExtraInner;

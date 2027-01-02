@@ -319,7 +319,14 @@ def run_control_audit(page, where: str) -> None:
 
 def run_static_checks() -> str | None:
     print("\n=== Teil 1: Statische PWA- & Inhalts-Checks ===", flush=True)
-    from check_i18n import direct_language_pairs, direct_ui_data_literals, direct_ui_literals, is_german
+    from check_i18n import (
+        direct_en_maps,
+        direct_language_pairs,
+        direct_ui_data_literals,
+        direct_ui_literals,
+        is_german,
+        locale_catalog_checks,
+    )
 
     synthetic_tutorial = """const TUTORIAL_STEPS=[
       {tab:'home',badge:'Start',points:[['🎯','Harter Titel','Beschreibung']]}
@@ -354,6 +361,10 @@ def run_static_checks() -> str | None:
         and bool(direct_ui_data_literals("app-practice.js", synthetic_prompt))
         and bool(direct_ui_data_literals("app-practice.js", synthetic_listening))
         and bool(direct_language_pairs("app-ui.js", "const x=isEn()?'English label':'Deutsches Label'"))
+        and bool(direct_language_pairs("app-practice.js", "const x=isEn()?'English label':'Deutsches Label'"))
+        and bool(direct_en_maps("app-practice.js", "const PRACTICE_EN = { 'a': 'b' };"))
+        and bool(locale_catalog_checks({"de": '"ui.onlyDe":"Hallo {0}"', "en": '"ui.onlyEn":"Hi"'}, ['tr("ui.onlyDe")', 'tr("ui.onlyEn")']))
+        and bool(locale_catalog_checks({"de": '"ui.ph":"Hallo {0}"', "en": '"ui.ph":"Hi {0} {1}"'}, ['tr("ui.ph")']))
         and bool(direct_ui_literals("const x='<svg><text>Hard SVG label</text></svg>'"))
     )
     check(
