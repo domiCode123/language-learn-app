@@ -2344,7 +2344,7 @@ function normalizeReminderTime(value){
 function downloadReminderIcs(hhmm){
  const [hh,mm]=normalizeReminderTime(hhmm).split(':');
  const d=today().replace(/-/g,'');
- const prodLang=isEn()?'EN':'DE';
+ const prodLang=(state.uiLang||'de').toUpperCase();
  const ics=['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//Nihongo PWA//${prodLang}`,'BEGIN:VEVENT',`UID:nihongo-daily-${d}@local`,`DTSTAMP:${d}T000000Z`,`DTSTART:${d}T${hh}${mm}00`,'RRULE:FREQ=DAILY',tr("ui.f6d8e185cad9"),tr("ui.331754000a02"),'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY',tr("ui.4570815a463d"),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=tr("ui.ics.filename");a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
