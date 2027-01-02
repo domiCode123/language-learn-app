@@ -191,76 +191,76 @@ function iceCubeSvg(active=true,extraClass=''){
  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon class="ice-top" points="12,2.2 20.5,7.1 12,12 3.5,7.1"/><polygon class="ice-left" points="3.5,7.1 12,12 12,21.8 3.5,16.9"/><polygon class="ice-right" points="12,12 20.5,7.1 20.5,16.9 12,21.8"/><path class="ice-shine" d="M6.2 7.4L12 4.1l5.8 3.3M12 12v8.4" fill="none" stroke-width="1.15" stroke-linecap="round"/></svg>`;
 }
 const TUTORIAL_STEPS=[
- {tab:'home',grp:'home',badge:tr("ui.tutorial.badge.home"),title:deText("de.b9110632458e"),intro:deText("de.82ee54d37600"),points:[
-  ['🎯',tr("ui.tutorial.home.goal"),deText("de.d50c58ce8d80")],
-  ['🧊',tr("ui.tutorial.home.streak"),deText("de.97df300bbbe7")],
+ {tab:'home',grp:'home',badge:()=>tr("ui.tutorial.badge.home"),title:deText("de.b9110632458e"),intro:deText("de.82ee54d37600"),points:[
+  ['🎯',()=>tr("ui.tutorial.home.goal"),deText("de.d50c58ce8d80")],
+  ['🧊',()=>tr("ui.tutorial.home.streak"),deText("de.97df300bbbe7")],
   ['🎯',deText("de.411549da7c30"),deText("de.291eb226c42f")],
-  ['✨',tr("ui.tutorial.home.compact"),deText("de.7097695ea0eb")],
+  ['✨',()=>tr("ui.tutorial.home.compact"),deText("de.7097695ea0eb")],
   ['🌸',deText("de.5d42dde0aae3"),deText("de.b36a0091bb38")],
   ['🗓️',deText("de.315fd695e80b"),deText("de.a768821c527e")],
-  ['💡',tr("ui.tutorial.home.fact"),deText("de.60a27a9f4524")]
+  ['💡',()=>tr("ui.tutorial.home.fact"),deText("de.60a27a9f4524")]
  ],tip:deText("de.362f22354158"),goLabel:deText("de.0b2b13935241"),svg:'<svg viewBox="0 0 280 124" aria-hidden="true"><rect x="6" y="6" width="268" height="112" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/><rect x="18" y="18" width="76" height="18" rx="9" fill="var(--accent-soft)"/><text x="56" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">[[ui.tutorial.svg.level]]</text><rect x="18" y="44" width="74" height="34" rx="10" fill="var(--surface-soft)"/><text x="55" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">120</text><text x="55" y="72" text-anchor="middle" font-size="8" fill="var(--muted)">XP</text><rect x="103" y="44" width="74" height="34" rx="10" fill="var(--surface-soft)"/><text x="140" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">5 🔥</text><text x="140" y="72" text-anchor="middle" font-size="8" fill="var(--muted)">[[ui.tutorial.svg.studyDays]]</text><rect x="188" y="44" width="74" height="34" rx="10" fill="var(--surface-soft)"/><text x="225" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">12/20</text><text x="225" y="72" text-anchor="middle" font-size="8" fill="var(--muted)">[[ui.tutorial.svg.dailyGoal]]</text><rect x="18" y="88" width="244" height="10" rx="5" fill="var(--border)"/><rect x="18" y="88" width="152" height="10" rx="5" fill="var(--accent)"/><rect x="18" y="103" width="90" height="8" rx="4" fill="var(--accent-2)" opacity=".55"/></svg>'},
- {tab:'learn',grp:'learn',badge:tr("ui.tutorial.badge.learn"),title:tr("ui.tutorial.learn.title"),intro:deText("de.73d557e2e4d6"),points:[
+ {tab:'learn',grp:'learn',badge:()=>tr("ui.tutorial.badge.learn"),title:()=>tr("ui.tutorial.learn.title"),intro:deText("de.73d557e2e4d6"),points:[
   ['📚',deText("de.015adcbefe77"),deText("de.8ac942afa4dd")],
-  ['🈶',tr("ui.tutorial.learn.kanji"),deText("de.1add1ffc626c")],
-  ['🔍',tr("ui.tutorial.learn.search"),deText("de.011f01c91586")],
-  ['✏️',tr("ui.tutorial.learn.edits"),deText("de.e38aee43aeea")]
+  ['🈶',()=>tr("ui.tutorial.learn.kanji"),deText("de.1add1ffc626c")],
+  ['🔍',()=>tr("ui.tutorial.learn.search"),deText("de.011f01c91586")],
+  ['✏️',()=>tr("ui.tutorial.learn.edits"),deText("de.e38aee43aeea")]
  ],tip:deText("de.589a65a51565"),goLabel:deText("de.99f1fa4ebb43"),svg:'<svg viewBox="0 0 280 124" aria-hidden="true"><rect x="6" y="6" width="268" height="112" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/><rect x="18" y="18" width="52" height="22" rx="11" fill="var(--accent)"/><text x="44" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">A1 · N5</text><rect x="78" y="18" width="52" height="22" rx="11" fill="var(--accent-soft)"/><text x="104" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">A2 · N4</text><rect x="138" y="18" width="52" height="22" rx="11" fill="var(--accent-soft)"/><text x="164" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">B1 · N3</text><rect x="198" y="18" width="52" height="22" rx="11" fill="var(--accent-soft)"/><text x="224" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">B2 · N2</text><rect x="18" y="50" width="118" height="56" rx="12" fill="var(--surface-soft)" stroke="var(--border)"/><text x="32" y="74" font-size="16">🌸</text><text x="56" y="71" font-size="10" font-weight="700" fill="var(--text)">Hiragana</text><text x="56" y="84" font-size="8" fill="var(--muted)">[[ui.tutorial.svg.kana]]</text><rect x="32" y="92" width="90" height="5" rx="2.5" fill="var(--accent)" opacity=".7"/><rect x="144" y="50" width="118" height="56" rx="12" fill="var(--surface-soft)" stroke="var(--border)"/><text x="158" y="74" font-size="16">🍜</text><text x="182" y="71" font-size="10" font-weight="700" fill="var(--text)">[[ui.tutorial.svg.dailyTravel]]</text><text x="182" y="84" font-size="8" fill="var(--muted)">[[ui.tutorial.svg.noKanji]]</text><rect x="158" y="92" width="60" height="5" rx="2.5" fill="var(--accent-2)" opacity=".8"/></svg>'},
- {tab:'review',grp:'review',badge:deText("de.2d2e9a0660f3"),title:tr("ui.tutorial.review.title"),intro:deText("de.a8fca7a70dcc"),points:[
-  ['🃏',tr("ui.tutorial.review.flashcards"),deText("de.8d997eaf9417")],
+ {tab:'review',grp:'review',badge:deText("de.2d2e9a0660f3"),title:()=>tr("ui.tutorial.review.title"),intro:deText("de.a8fca7a70dcc"),points:[
+  ['🃏',()=>tr("ui.tutorial.review.flashcards"),deText("de.8d997eaf9417")],
   ['🔁',deText("de.6b9c9c9d7c3d"),deText("de.fa1df280624f")],
   ['🎯',deText("de.96149eca8cb0"),deText("de.19bbc350024b")],
   ['📊',deText("de.9babfd2130b3"),deText("de.a0686c622b99")]
  ],tip:deText("de.896984130b49"),goLabel:deText("de.1b70c968d13c"),svg:deText("de.1083ecf1e217")},
- {tab:'practice',grp:'practice',badge:tr("ui.tutorial.badge.practice"),title:deText("de.b50fbb352324"),intro:deText("de.782e387c86cb"),points:[
-  ['🛒',tr("ui.tutorial.practice.scenarios"),deText("de.a27478009125")],
-  ['💬',tr("ui.tutorial.practice.dialogues"),deText("de.5470ab787aae")],
+ {tab:'practice',grp:'practice',badge:()=>tr("ui.tutorial.badge.practice"),title:deText("de.b50fbb352324"),intro:deText("de.782e387c86cb"),points:[
+  ['🛒',()=>tr("ui.tutorial.practice.scenarios"),deText("de.a27478009125")],
+  ['💬',()=>tr("ui.tutorial.practice.dialogues"),deText("de.5470ab787aae")],
   ['🎧',deText("de.c4dffb84e553"),deText("de.8613911d9e60")],
-  ['🚇',tr("ui.tutorial.practice.commuter"),deText("de.c2c842244863")],
-  ['🎤',tr("ui.tutorial.practice.karaoke"),deText("de.9c24c0897191")],
-  ['🏪',tr("ui.tutorial.practice.simulators"),deText("de.9b9b52f4abd9")],
-  ['✨',tr("ui.tutorial.practice.focus"),deText("de.3fee8a904cf5")],
-  ['⭐',tr("ui.tutorial.practice.groups"),deText("de.8ef6343447ec")]
+  ['🚇',()=>tr("ui.tutorial.practice.commuter"),deText("de.c2c842244863")],
+  ['🎤',()=>tr("ui.tutorial.practice.karaoke"),deText("de.9c24c0897191")],
+  ['🏪',()=>tr("ui.tutorial.practice.simulators"),deText("de.9b9b52f4abd9")],
+  ['✨',()=>tr("ui.tutorial.practice.focus"),deText("de.3fee8a904cf5")],
+  ['⭐',()=>tr("ui.tutorial.practice.groups"),deText("de.8ef6343447ec")]
  ],tip:deText("de.c253ed2acb45"),goLabel:deText("de.7ff9f2d2b7da"),svg:'<svg viewBox="0 0 280 124" aria-hidden="true"><rect x="6" y="6" width="268" height="112" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/><rect x="18" y="18" width="150" height="34" rx="12" fill="var(--accent-soft)"/><text x="30" y="39" font-size="11" font-weight="700" fill="var(--accent)">いらっしゃいませ！</text><rect x="86" y="58" width="176" height="28" rx="12" fill="var(--surface-soft)" stroke="var(--border)"/><text x="98" y="76" font-size="10.5" font-weight="600" fill="var(--text)">らーめんを ください 🙏</text><g fill="var(--accent)"><rect x="24" y="96" width="5" height="8" rx="2.5"/><rect x="33" y="92" width="5" height="14" rx="2.5"/><rect x="42" y="89" width="5" height="18" rx="2.5"/><rect x="51" y="93" width="5" height="12" rx="2.5"/><rect x="60" y="96" width="5" height="8" rx="2.5"/></g><text x="76" y="103" font-size="9" fill="var(--muted)">[[ui.tutorial.svg.commuterAudio]]</text><circle cx="242" cy="35" r="16" fill="var(--accent)" opacity=".15"/><text x="242" y="40" text-anchor="middle" font-size="15">🎧</text></svg>'},
  {tab:'numListen',grp:'practice',badge:deText("de.3ab912a73194"),title:deText("de.317afb1d5d0f"),intro:deText("de.7222b1a7ced4"),points:[
   ['💴',deText("de.b4f6e4052778"),deText("de.85450391abc6")],
-  ['🪧',tr("ui.tutorial.listen.signs"),deText("de.6f35beb35bf2")],
-  ['⚡',tr("ui.tutorial.listen.blitz"),deText("de.61cf420acb0a")],
-  ['🎮',tr("ui.tutorial.listen.games"),deText("de.b27184c769fc")],
-  ['🔤',tr("ui.tutorial.listen.ime"),tr("ui.tutorial.listen.imeDesc")]
+  ['🪧',()=>tr("ui.tutorial.listen.signs"),deText("de.6f35beb35bf2")],
+  ['⚡',()=>tr("ui.tutorial.listen.blitz"),deText("de.61cf420acb0a")],
+  ['🎮',()=>tr("ui.tutorial.listen.games"),deText("de.b27184c769fc")],
+  ['🔤',()=>tr("ui.tutorial.listen.ime"),()=>tr("ui.tutorial.listen.imeDesc")]
  ],tip:deText("de.e3089bc64548"),goLabel:deText("de.94f67e3da2e9"),svg:deText("de.6c197ee084cd")},
- {tab:'reading',grp:'practice',badge:tr("ui.tutorial.badge.reading"),title:tr("ui.tutorial.reading.title"),intro:deText("de.ea0969531730"),points:[
-  ['📖',tr("ui.tutorial.reading.texts"),deText("de.fa56d75f6546")],
-  ['✍️',tr("ui.tutorial.reading.writing"),deText("de.f89814031246")],
+ {tab:'reading',grp:'practice',badge:()=>tr("ui.tutorial.badge.reading"),title:()=>tr("ui.tutorial.reading.title"),intro:deText("de.ea0969531730"),points:[
+  ['📖',()=>tr("ui.tutorial.reading.texts"),deText("de.fa56d75f6546")],
+  ['✍️',()=>tr("ui.tutorial.reading.writing"),deText("de.f89814031246")],
   ['🧩',deText("de.84905a8453a1"),deText("de.2b875130ab8e")],
-  ['🎯',tr("ui.tutorial.reading.drills"),deText("de.170de6eab2c3")],
-  ['🧩',tr("ui.tutorial.reading.parser"),deText("de.437ef947dfc4")]
+  ['🎯',()=>tr("ui.tutorial.reading.drills"),deText("de.170de6eab2c3")],
+  ['🧩',()=>tr("ui.tutorial.reading.parser"),deText("de.437ef947dfc4")]
  ],tip:deText("de.97e42b2f765a"),goLabel:deText("de.a3e3084e99d2"),svg:'<svg viewBox="0 0 280 124" aria-hidden="true"><rect x="6" y="6" width="268" height="112" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/><rect x="18" y="18" width="144" height="88" rx="12" fill="var(--surface-soft)" stroke="var(--border)"/><text x="30" y="36" font-size="9" font-weight="700" fill="var(--accent)">[[ui.tutorial.svg.readingA1]]</text><rect x="30" y="45" width="116" height="7" rx="3.5" fill="var(--text)" opacity=".7"/><rect x="30" y="59" width="98" height="7" rx="3.5" fill="var(--muted)" opacity=".45"/><rect x="30" y="73" width="108" height="7" rx="3.5" fill="var(--muted)" opacity=".35"/><rect x="30" y="88" width="52" height="10" rx="5" fill="var(--accent-soft)"/><text x="56" y="96" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--accent)">[[ui.tutorial.svg.vocabHelp]]</text><rect x="174" y="18" width="88" height="24" rx="8" fill="var(--accent)"/><text x="218" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">は · が · を</text><rect x="174" y="49" width="88" height="24" rx="8" fill="var(--accent-soft)"/><text x="218" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">[[ui.tutorial.svg.conjugation]]</text><rect x="174" y="80" width="88" height="26" rx="8" fill="var(--surface-soft)" stroke="var(--border)"/><path d="M188 97 H204 V88 H228 V97 H248" fill="none" stroke="var(--accent-2)" stroke-width="2.5" stroke-linecap="round"/><text x="218" y="103" text-anchor="middle" font-size="7" fill="var(--muted)">[[ui.tutorial.svg.pitch]]</text></svg>'},
- {tab:'canvas',grp:'practice',badge:tr("ui.tutorial.badge.writing"),title:deText("de.eed8f77a3086"),intro:deText("de.0f14c31444fc"),points:[
+ {tab:'canvas',grp:'practice',badge:()=>tr("ui.tutorial.badge.writing"),title:deText("de.eed8f77a3086"),intro:deText("de.0f14c31444fc"),points:[
   ['🖌️',deText("de.be014649ee88"),deText("de.f39ff845bc3e")],
-  ['🔢',tr("ui.tutorial.writing.stroke"),deText("de.dd7adf9ea02c")],
-  ['漢',tr("ui.tutorial.writing.families"),deText("de.6ec60d8be103")],
-  ['部',tr("ui.tutorial.writing.radicals"),deText("de.9c2239598fd9")]
+  ['🔢',()=>tr("ui.tutorial.writing.stroke"),deText("de.dd7adf9ea02c")],
+  ['漢',()=>tr("ui.tutorial.writing.families"),deText("de.6ec60d8be103")],
+  ['部',()=>tr("ui.tutorial.writing.radicals"),deText("de.9c2239598fd9")]
  ],tip:deText("de.d2c3e00d9bd5"),goLabel:deText("de.dc9d5169860f"),svg:deText("de.39a1afbb94bf")},
  {tab:'exams',grp:'more',badge:deText("de.06e3dbb45bb5"),title:deText("de.7cf6499f3ce4"),intro:deText("de.e17f02267099"),points:[
   ['🎯',deText("de.bfe28f340e18"),deText("de.5daff59c3dd8")],
-  ['⏱️',tr("ui.tutorial.exam.timer"),deText("de.f6a4a1cbb441")],
+  ['⏱️',()=>tr("ui.tutorial.exam.timer"),deText("de.f6a4a1cbb441")],
   ['🧭',deText("de.08800b107980"),deText("de.656ad2679326")],
-  ['📝',tr("ui.tutorial.exam.journal"),deText("de.2efd5835086a")]
+  ['📝',()=>tr("ui.tutorial.exam.journal"),deText("de.2efd5835086a")]
  ],tip:deText("de.cc65973261e1"),goLabel:deText("de.f5371e95e226"),svg:deText("de.4175653c68a8")},
- {tab:'travelGuide',grp:'more',badge:deText("de.854ebe81f5da"),title:tr("ui.tutorial.travel.title"),intro:deText("de.554ee2aa582b"),points:[
+ {tab:'travelGuide',grp:'more',badge:deText("de.854ebe81f5da"),title:()=>tr("ui.tutorial.travel.title"),intro:deText("de.554ee2aa582b"),points:[
   ['🧭',deText("de.bad0b61350d5"),deText("de.bc0a94ea2320")],
   ['📐',deText("de.fdfb346f409a"),deText("de.2d91acafed72")],
-  ['📁',tr("ui.tutorial.travel.decks"),deText("de.faf55a2cc114")],
-  ['📺',tr("ui.tutorial.travel.media"),deText("de.83936949d020")]
+  ['📁',()=>tr("ui.tutorial.travel.decks"),deText("de.faf55a2cc114")],
+  ['📺',()=>tr("ui.tutorial.travel.media"),deText("de.83936949d020")]
  ],tip:deText("de.49a5969bdf41"),goLabel:deText("de.832e49b8b57e"),svg:deText("de.f661630263d9")},
- {tab:'settings',grp:'more',badge:tr("ui.tutorial.badge.settings"),title:tr("ui.tutorial.settings.title"),intro:deText("de.0b220942b4ca"),points:[
-  ['📦',tr("ui.tutorial.settings.local"),deText("de.a29741d3da62")],
-  ['💾',tr("ui.tutorial.settings.backup"),deText("de.33deb4cb5926")],
-  ['📲',tr("ui.tutorial.settings.install"),deText("de.9a09a2fa4301")],
-  ['🎨',tr("ui.tutorial.settings.themes"),deText("de.c86d68385509")],
-  ['⌨️',tr("ui.tutorial.settings.shortcuts"),deText("de.d41840d1e188")],
-  ['🎯',tr("ui.tutorial.settings.levels"),deText("de.97e15f3bfcf7")]
+ {tab:'settings',grp:'more',badge:()=>tr("ui.tutorial.badge.settings"),title:()=>tr("ui.tutorial.settings.title"),intro:deText("de.0b220942b4ca"),points:[
+  ['📦',()=>tr("ui.tutorial.settings.local"),deText("de.a29741d3da62")],
+  ['💾',()=>tr("ui.tutorial.settings.backup"),deText("de.33deb4cb5926")],
+  ['📲',()=>tr("ui.tutorial.settings.install"),deText("de.9a09a2fa4301")],
+  ['🎨',()=>tr("ui.tutorial.settings.themes"),deText("de.c86d68385509")],
+  ['⌨️',()=>tr("ui.tutorial.settings.shortcuts"),deText("de.d41840d1e188")],
+  ['🎯',()=>tr("ui.tutorial.settings.levels"),deText("de.97e15f3bfcf7")]
  ],tip:deText("de.5ba030d84726"),goLabel:deText("de.d7587804ae82"),svg:deText("de.7a6d95f02ec4")}
 ];
 function renderHomeTutorialBanner(){
@@ -280,7 +280,7 @@ function openTutorial(startIdx=0){
   closeManagedModal(wrap);
   if(markSeen){state.tutorialSeen=true;save();const bn=$('#tutorialBanner');if(bn)bn.remove()}
  };
- const stepData=i=>{const base=TUTORIAL_STEPS[i];return(isEn()&&enTut[i])?{...base,...enTut[i]}:base};
+ const resTut=v=>typeof v==='function'?v():v;const stepData=i=>{const b=TUTORIAL_STEPS[i],base={...b,badge:resTut(b.badge),title:resTut(b.title),intro:resTut(b.intro),tip:resTut(b.tip),goLabel:resTut(b.goLabel),points:b.points.map(([ic,n,d])=>[ic,resTut(n),resTut(d)])};return(isEn()&&enTut[i])?{...base,...enTut[i]}:base};
  const localizeTutSvg=svg=>{
   let out=svg.replace(/\[\[(ui\.[^\]]+)\]\]/g,(_,key)=>tr(key));
   if(!isEn())return out;

@@ -1,24 +1,24 @@
 'use strict';const KEY='nihongo_v2';const units=[
 {id:'hira',icon:'🌸',title:deText("de.i74.63a7a6c8a734"),desc:deText("de.i74.28a19ab8d90d"),items:[['あ','a','a'],['い','i','i'],['う','u','u'],['え','e','e'],['お','o','o'],['か','ka','ka'],['き','ki','ki'],['く','ku','ku'],['け','ke','ke'],['こ','ko','ko'],['さ','sa','sa'],['し','shi','shi'],['す','su','su'],['せ','se','se'],['そ','so','so']]},
 {id:'kata',icon:'🔤',title:deText("de.i74.ff92aee95ad0"),desc:deText("de.i74.1789a130ce3f"),items:[['ア','a','a'],['イ','i','i'],['ウ','u','u'],['エ','e','e'],['オ','o','o'],['カ','ka','ka'],['キ','ki','ki'],['ク','ku','ku'],['ケ','ke','ke'],['コ','ko','ko'],['サ','sa','sa'],['シ','shi','shi']]},
-{id:'words',icon:'🍡',title:deText("de.i74.5416eb6e19e8"),desc:deText("de.251033518678"),items:[['ねこ','Katze','neko'],['いぬ','Hund','inu'],['みず',deText("de.f9d96ea6c488"),'mizu'],['おちゃ','Tee','ocha'],['ほん','Buch','hon'],['やま',deText("de.c77f8b3a7afa"),'yama'],['そら','Himmel','sora'],['ともだち','Freund / Freundin','tomodachi'],['ありがとう','Danke','arigatou'],['はい','Ja','hai'],['いいえ','Nein','iie'],['おはよう','Guten Morgen','ohayou']]},
-{id:'sentences',icon:'💬',title:deText("de.89299b8644c9"),desc:deText("de.i74.b09a893f1a87"),items:[['こんにちは',deText("de.37006b8816cc"),'konnichiwa'],['こんばんは','Guten Abend','konbanwa'],['おやすみなさい','Gute Nacht','oyasuminasai'],['おげんきですか','Wie geht es dir?','ogenki desu ka'],['げんきです','Mir geht es gut','genki desu'],['すみません','Entschuldigung','sumimasen'],['おねがいします',deText("de.82116f0232ab"),'onegaishimasu'],['またね','Bis bald','mata ne'],['わかりません',deText("de.b61cfbdab5e5"),'wakarimasen'],['だいじょうぶです',deText("de.67221b2350bd"),'daijoubu desu']]},
+{id:'words',icon:'🍡',title:deText("de.i74.5416eb6e19e8"),desc:deText("de.251033518678"),items:[['ねこ',deText("de.p0.8c3d19e4e024"),'neko'],['いぬ',deText("de.p0.0e80fd31dfbc"),'inu'],['みず',deText("de.f9d96ea6c488"),'mizu'],['おちゃ',deText("de.p0.7ba792adcbec"),'ocha'],['ほん',deText("de.p0.d3645cfcf470"),'hon'],['やま',deText("de.c77f8b3a7afa"),'yama'],['そら',deText("de.p0.a3d8e72bcc32"),'sora'],['ともだち',deText("de.p0.46a090c4517d"),'tomodachi'],['ありがとう',deText("de.p0.888d82266f67"),'arigatou'],['はい',deText("de.p0.283c735c8901"),'hai'],['いいえ',deText("de.p0.70bb813787b6"),'iie'],['おはよう',deText("de.p0.f81b664457ac"),'ohayou']]},
+{id:'sentences',icon:'💬',title:deText("de.89299b8644c9"),desc:deText("de.i74.b09a893f1a87"),items:[['こんにちは',deText("de.37006b8816cc"),'konnichiwa'],['こんばんは',deText("de.p0.791ebe8827ec"),'konbanwa'],['おやすみなさい',deText("de.p0.ff2690828061"),'oyasuminasai'],['おげんきですか',deText("de.p0.bd84e35a34a1"),'ogenki desu ka'],['げんきです',deText("de.p0.136c2d248af0"),'genki desu'],['すみません',deText("de.p0.f56c05bad16b"),'sumimasen'],['おねがいします',deText("de.82116f0232ab"),'onegaishimasu'],['またね',deText("de.p0.7eb8d72e2a12"),'mata ne'],['わかりません',deText("de.b61cfbdab5e5"),'wakarimasen'],['だいじょうぶです',deText("de.67221b2350bd"),'daijoubu desu']]},
 {id:'grammar',icon:'🧩',title:deText("de.i74.654a9f4b9d98"),desc:deText("de.i74.8ca03d582776"),items:[['わたしは がくせいです',deText("de.680e04f40da6"),'watashi wa gakusei desu'],['これは ほんです',deText("de.53ebfb0edbc0"),'kore wa hon desu'],['これは なんですか',deText("de.282f58758533"),'kore wa nan desu ka'],['ねこが います',deText("de.6d9c6bbccd50"),'neko ga imasu'],['みずを のみます',deText("de.185208b1ad34"),'mizu o nomimasu'],['にほんごを べんきょうします',deText("de.4eb39667498f"),'nihongo o benkyou shimasu'],['これは わたしの ほんです',deText("de.bf3a1640f8d6"),'kore wa watashi no hon desu'],['おちゃが すきです',deText("de.ca5fee47a05f"),'ocha ga suki desu']]}];
 // Erweiterte Lernsammlung: bestehende Indizes bleiben erhalten.
 const kanaRows=[['たちつてと','ta chi tsu te to'],['なにぬねの','na ni nu ne no'],['はひふへほ','ha hi fu he ho'],['まみむめも','ma mi mu me mo'],['やゆよ','ya yu yo'],['らりるれろ','ra ri ru re ro'],['わをん','wa wo n']];
 const kataRows=[['スセソ','su se so'],['タチツテト','ta chi tsu te to'],['ナニヌネノ','na ni nu ne no'],['ハヒフヘホ','ha hi fu he ho'],['マミムメモ','ma mi mu me mo'],['ヤユヨ','ya yu yo'],['ラリルレロ','ra ri ru re ro'],['ワヲン','wa wo n']];
 for(const [u,rows] of [[units[0],kanaRows],[units[1],kataRows]])for(const [chars,readings] of rows){const symbols=Array.from(chars),rom=readings.split(' ');symbols.forEach((symbol,i)=>u.items.push([symbol,rom[i],rom[i]]))}
-const moreWords=[['りんご','Apfel','ringo'],['みかん','Mandarine','mikan'],['ごはん','Reis / Mahlzeit','gohan'],['さかな','Fisch','sakana'],['にく','Fleisch','niku'],['たまご','Ei','tamago'],['やさい',deText("de.2b60c89c2948"),'yasai'],['くだもの','Obst','kudamono'],['ぎゅうにゅう','Milch','gyuunyuu'],['くるま','Auto','kuruma'],['でんしゃ','Zug','densha'],['えき','Bahnhof','eki'],['いえ','Haus','ie'],['へや','Zimmer','heya'],['がっこう','Schule','gakkou'],['せんせい','Lehrkraft','sensei'],['がくせい',deText("de.9332ba67845b"),'gakusei'],['かぞく','Familie','kazoku'],['はは','(meine) Mutter','haha'],['ちち','(mein) Vater','chichi'],['あに',deText("de.eab16b91cb16"),'ani'],['あね',deText("de.e717de4428a3"),'ane'],['おとうと',deText("de.01819eef2a4c"),'otouto'],['いもうと',deText("de.6cbff6ab544f"),'imouto'],['あさ','Morgen (Tageszeit)','asa'],['ひる','Mittag','hiru'],['よる','Abend / Nacht','yoru'],['きょう',deText("de.4039fd1ec270"),'kyou'],['あした',deText("de.9e8de56b2d95"),'ashita'],['きのう','gestern','kinou'],['いま',deText("de.a7e45d6daa63"),'ima'],['とけい','Uhr','tokei'],['あか','Rot','aka'],['あお','Blau','ao'],['しろ',deText("de.a1e4f98386d1"),'shiro'],['くろ','Schwarz','kuro'],['おおきい',deText("de.e088b812980a"),'ookii'],['ちいさい','klein','chiisai'],['あたらしい',deText("de.1a8bb4a1e4a2"),'atarashii'],['ふるい','alt (Gegenstand)','furui'],['たかい','teuer / hoch','takai'],['やすい',deText("de.5aed1e03fb2c"),'yasui'],['あつい',deText("de.611899e12d0e"),'atsui'],['さむい','kalt (Wetter)','samui'],['おいしい','lecker','oishii'],['はやい',deText("de.a868b87de30e"),'hayai'],['おそい',deText("de.4e279b9e13aa"),'osoi'],['たべる','essen','taberu'],['のむ','trinken','nomu'],['みる','sehen','miru'],['きく',deText("de.63010cc9b2bd"),'kiku'],['よむ','lesen','yomu'],['かく','schreiben','kaku'],['はなす','sprechen','hanasu'],['いく','gehen','iku'],['くる','kommen','kuru'],['かえる',deText("de.7568444764fb"),'kaeru'],['ねる','schlafen','neru'],['おきる','aufstehen','okiru'],['かう','kaufen','kau'],['あるく',deText("de.6c3751f2f0c5"),'aruku'],['はしる','rennen','hashiru'],['あそぶ','spielen','asobu'],['べんきょうする','lernen','benkyou suru'],['しごと','Arbeit','shigoto'],['やすみ','Pause / Urlaub','yasumi'],['てんき','Wetter','tenki'],['あめ','Regen','ame'],['ゆき','Schnee','yuki'],['かぜ','Wind','kaze'],['はな','Blume','hana'],['き','Baum','ki'],['うみ','Meer','umi'],['かわ','Fluss','kawa'],['みち',deText("de.ee5a7573a751"),'michi'],['まち','Stadt','machi'],['みせ','Laden','mise'],['びょういん','Krankenhaus','byouin'],['くすり','Medikament','kusuri'],['からだ',deText("de.98ecafabf322"),'karada'],['あたま','Kopf','atama'],['め','Auge','me'],['みみ','Ohr','mimi'],['て','Hand','te'],['あし',deText("de.6651d701a836"),'ashi'],['なまえ','Name','namae'],['ことば',deText("de.bcad23d69ee7"),'kotoba'],['にほん','Japan','nihon'],['にほんご','Japanisch','nihongo'],['えいご','Englisch','eigo'],['すうじ','Zahl','suuji'],['ひと','Mensch / Person','hito'],['こども','Kind','kodomo'],['おとな','Erwachsene/r','otona'],['おかね','Geld','okane'],['かばん','Tasche','kaban'],['くつ','Schuhe','kutsu'],['ふく','Kleidung','fuku'],['かさ','Regenschirm','kasa'],['でんわ','Telefon','denwa'],['しゃしん','Foto','shashin'],['おんがく','Musik','ongaku'],['えいが','Film','eiga']];
+const moreWords=[['りんご',deText("de.p0.df589122eac0"),'ringo'],['みかん',deText("de.p0.5a98722ef6a5"),'mikan'],['ごはん',deText("de.p0.3894fa248c61"),'gohan'],['さかな',deText("de.p0.5e2f26b18255"),'sakana'],['にく',deText("de.p0.a47b81f5324c"),'niku'],['たまご',deText("de.p0.bf1f13143286"),'tamago'],['やさい',deText("de.2b60c89c2948"),'yasai'],['くだもの',deText("de.p0.d92c177c93df"),'kudamono'],['ぎゅうにゅう',deText("de.p0.80d09f8f95e2"),'gyuunyuu'],['くるま',deText("de.p0.c614ba7c453c"),'kuruma'],['でんしゃ',deText("de.p0.795d5b1c673b"),'densha'],['えき',deText("de.p0.9d1a1e4c7128"),'eki'],['いえ',deText("de.p0.22b78e2d5e88"),'ie'],['へや',deText("de.p0.b044143bebaf"),'heya'],['がっこう',deText("de.p0.9ac4bb0469fe"),'gakkou'],['せんせい',deText("de.p0.0c06825a8ae7"),'sensei'],['がくせい',deText("de.9332ba67845b"),'gakusei'],['かぞく',deText("de.p0.674e9d39f3b0"),'kazoku'],['はは',deText("de.p0.6ee7a40a27c1"),'haha'],['ちち',deText("de.p0.98bb217df4be"),'chichi'],['あに',deText("de.eab16b91cb16"),'ani'],['あね',deText("de.e717de4428a3"),'ane'],['おとうと',deText("de.01819eef2a4c"),'otouto'],['いもうと',deText("de.6cbff6ab544f"),'imouto'],['あさ',deText("de.p0.789c42c4f96c"),'asa'],['ひる',deText("de.p0.67d6e59c2985"),'hiru'],['よる',deText("de.p0.7898087a7ae3"),'yoru'],['きょう',deText("de.4039fd1ec270"),'kyou'],['あした',deText("de.9e8de56b2d95"),'ashita'],['きのう',deText("de.p0.919025eab667"),'kinou'],['いま',deText("de.a7e45d6daa63"),'ima'],['とけい',deText("de.p0.1c78be3b65a1"),'tokei'],['あか',deText("de.p0.ab9513c76404"),'aka'],['あお',deText("de.p0.c2ca4aa6bbc1"),'ao'],['しろ',deText("de.a1e4f98386d1"),'shiro'],['くろ',deText("de.p0.4b436dc5eb76"),'kuro'],['おおきい',deText("de.e088b812980a"),'ookii'],['ちいさい',deText("de.p0.ac1ad65ace4f"),'chiisai'],['あたらしい',deText("de.1a8bb4a1e4a2"),'atarashii'],['ふるい',deText("de.p0.e974d5c675d0"),'furui'],['たかい',deText("de.p0.cf89a62a4851"),'takai'],['やすい',deText("de.5aed1e03fb2c"),'yasui'],['あつい',deText("de.611899e12d0e"),'atsui'],['さむい',deText("de.p0.6af77b9a8bb2"),'samui'],['おいしい',deText("de.p0.b5a9cf0528ed"),'oishii'],['はやい',deText("de.a868b87de30e"),'hayai'],['おそい',deText("de.4e279b9e13aa"),'osoi'],['たべる',deText("de.p0.1c3c8bc4c1fb"),'taberu'],['のむ',deText("de.p0.a78ac8354353"),'nomu'],['みる',deText("de.p0.0bccbb543188"),'miru'],['きく',deText("de.63010cc9b2bd"),'kiku'],['よむ',deText("de.p0.0e2670291e40"),'yomu'],['かく',deText("de.p0.c777453da965"),'kaku'],['はなす',deText("de.p0.6f43892e78f0"),'hanasu'],['いく',deText("de.p0.fb8a7fa5198a"),'iku'],['くる',deText("de.p0.a71908c3c2c9"),'kuru'],['かえる',deText("de.7568444764fb"),'kaeru'],['ねる',deText("de.p0.dde402c7bcf8"),'neru'],['おきる',deText("de.p0.f201e4ca5948"),'okiru'],['かう',deText("de.p0.9da27e5a5539"),'kau'],['あるく',deText("de.6c3751f2f0c5"),'aruku'],['はしる',deText("de.p0.98fcdaf35841"),'hashiru'],['あそぶ',deText("de.p0.83b699c50c92"),'asobu'],['べんきょうする',deText("de.p0.195aec5bf794"),'benkyou suru'],['しごと',deText("de.p0.5b8dd05c2cb3"),'shigoto'],['やすみ',deText("de.p0.b452499f5710"),'yasumi'],['てんき',deText("de.p0.72a9fa326d00"),'tenki'],['あめ',deText("de.p0.eb5c821caab9"),'ame'],['ゆき',deText("de.p0.056098dc63cd"),'yuki'],['かぜ',deText("de.p0.142b5758f344"),'kaze'],['はな',deText("de.p0.846bb45bc11b"),'hana'],['き',deText("de.p0.ea5e682de8b7"),'ki'],['うみ',deText("de.p0.be9491a982a7"),'umi'],['かわ',deText("de.p0.200b8c04671b"),'kawa'],['みち',deText("de.ee5a7573a751"),'michi'],['まち',deText("de.p0.0d10947f2d7d"),'machi'],['みせ',deText("de.p0.32ee84b13ece"),'mise'],['びょういん',deText("de.p0.be4ed69095ab"),'byouin'],['くすり',deText("de.p0.ab048c233b0e"),'kusuri'],['からだ',deText("de.98ecafabf322"),'karada'],['あたま',deText("de.p0.4a6cc5c8849c"),'atama'],['め',deText("de.p0.1625165224db"),'me'],['みみ',deText("de.p0.adda27da6dc1"),'mimi'],['て',deText("de.p0.c65d489c9e64"),'te'],['あし',deText("de.6651d701a836"),'ashi'],['なまえ',deText("de.p0.709a23220f2c"),'namae'],['ことば',deText("de.bcad23d69ee7"),'kotoba'],['にほん',deText("de.p0.fcf29f6cad32"),'nihon'],['にほんご',deText("de.p0.70c8c3c9835f"),'nihongo'],['えいご',deText("de.p0.edd873d673cf"),'eigo'],['すうじ',deText("de.p0.081285c835a2"),'suuji'],['ひと',deText("de.p0.7bc52b80e157"),'hito'],['こども',deText("de.p0.e00ac23f2ac2"),'kodomo'],['おとな',deText("de.p0.0d7b6822f1ba"),'otona'],['おかね',deText("de.p0.c44f0dd74368"),'okane'],['かばん',deText("de.p0.dc55c2ea41b2"),'kaban'],['くつ',deText("de.p0.1ed9597826b5"),'kutsu'],['ふく',deText("de.p0.8c2b5951c6cb"),'fuku'],['かさ',deText("de.p0.51f8c4c8e1af"),'kasa'],['でんわ',deText("de.p0.40314f882822"),'denwa'],['しゃしん',deText("de.p0.0f5e4f087245"),'shashin'],['おんがく',deText("de.p0.287efbb2acea"),'ongaku'],['えいが',deText("de.p0.b9aec1112810"),'eiga']];
 units[2].items.push(...moreWords);
-units[3].items.push(...[['おなまえは なんですか',deText("de.4693bacd9d8d"),'onamae wa nan desu ka'],['わたしは げんきです',deText("de.401bc87703b8"),'watashi wa genki desu'],['これは いくらですか',deText("de.9d2203d79476"),'kore wa ikura desu ka'],['えきは どこですか',deText("de.cbbbb57ebbcf"),'eki wa doko desu ka'],['もういちど おねがいします',deText("de.f231c8cd62b4"),'mou ichido onegaishimasu'],['ゆっくり はなしてください',deText("de.5fc1cd16213d"),'yukkuri hanashite kudasai'],['にほんごは すこし わかります',deText("de.e0dfb4479229"),'nihongo wa sukoshi wakarimasu'],['これを ください',deText("de.42ed502aaf6d"),'kore o kudasai'],['みずを ください',deText("de.23f9f3533dcc"),'mizu o kudasai'],['おてあらいは どこですか',deText("de.0d9a1bdcb381"),'otearai wa doko desu ka'],['いってきます',deText("de.2f3ada49a0ea"),'ittekimasu'],['いってらっしゃい',deText("de.0a4623901fb6"),'itterasshai'],['ただいま',deText("de.de7d2d7222c1"),'tadaima'],['おかえりなさい',deText("de.8094ae79b7a6"),'okaerinasai'],['いただきます',deText("de.4d166a9375e3"),'itadakimasu'],['ごちそうさまでした',deText("de.d14233ae60cd"),'gochisousama deshita'],['はじめまして','Freut mich, dich kennenzulernen','hajimemashite'],['よろしく おねがいします',deText("de.7ca90ce10eec"),'yoroshiku onegaishimasu'],['おつかれさまです',deText("de.667c999aa057"),'otsukaresama desu'],['ちょっと まってください',deText("de.fa15aabc3e6f"),'chotto matte kudasai']]);
-units[4].items.push(...[['わたしは みずを のみます',deText("de.4291d09b8143"),'watashi wa mizu o nomimasu'],['きょうは あついです',deText("de.64905cad43e9"),'kyou wa atsui desu'],['あした がっこうへ いきます',deText("de.55b943904e01"),'ashita gakkou e ikimasu'],['きのう えいがを みました',deText("de.9817aa20d9b1"),'kinou eiga o mimashita'],['ねこは かわいいです',deText("de.e44fb5e90af3"),'neko wa kawaii desu'],['この ほんは おもしろいです',deText("de.47c5172de310"),'kono hon wa omoshiroi desu'],['あの ひとは せんせいです',deText("de.cc794e36d230"),'ano hito wa sensei desu'],['わたしも いきます',deText("de.063ed06ef655"),'watashi mo ikimasu'],['おちゃと みず',deText("de.d0c36915829e"),'ocha to mizu'],['ここに いぬが います',deText("de.08720d099efd"),'koko ni inu ga imasu'],['つくえの うえに ほんが あります',deText("de.762c331553e2"),'tsukue no ue ni hon ga arimasu'],['まいにち にほんごを べんきょうします',deText("de.8afdc7da516c"),'mainichi nihongo o benkyou shimasu'],['なにを たべますか',deText("de.5fc1cfc024f4"),'nani o tabemasu ka'],['どこへ いきますか',deText("de.93767484f6d3"),'doko e ikimasu ka'],['なんじですか',deText("de.6c41cc8f6a93"),'nanji desu ka'],['いっしょに いきませんか','Wollen wir zusammen gehen?','issho ni ikimasen ka'],['わたしは いきません',deText("de.c35706791058"),'watashi wa ikimasen'],['おいしかったです','Es war lecker','oishikatta desu'],['きょうは さむくないです',deText("de.d0da156f4aa0"),'kyou wa samukunai desu'],['えいがを みたいです',deText("de.f35b22218fd9"),'eiga o mitai desu']]);
+units[3].items.push(...[['おなまえは なんですか',deText("de.4693bacd9d8d"),'onamae wa nan desu ka'],['わたしは げんきです',deText("de.401bc87703b8"),'watashi wa genki desu'],['これは いくらですか',deText("de.9d2203d79476"),'kore wa ikura desu ka'],['えきは どこですか',deText("de.cbbbb57ebbcf"),'eki wa doko desu ka'],['もういちど おねがいします',deText("de.f231c8cd62b4"),'mou ichido onegaishimasu'],['ゆっくり はなしてください',deText("de.5fc1cd16213d"),'yukkuri hanashite kudasai'],['にほんごは すこし わかります',deText("de.e0dfb4479229"),'nihongo wa sukoshi wakarimasu'],['これを ください',deText("de.42ed502aaf6d"),'kore o kudasai'],['みずを ください',deText("de.23f9f3533dcc"),'mizu o kudasai'],['おてあらいは どこですか',deText("de.0d9a1bdcb381"),'otearai wa doko desu ka'],['いってきます',deText("de.2f3ada49a0ea"),'ittekimasu'],['いってらっしゃい',deText("de.0a4623901fb6"),'itterasshai'],['ただいま',deText("de.de7d2d7222c1"),'tadaima'],['おかえりなさい',deText("de.8094ae79b7a6"),'okaerinasai'],['いただきます',deText("de.4d166a9375e3"),'itadakimasu'],['ごちそうさまでした',deText("de.d14233ae60cd"),'gochisousama deshita'],['はじめまして',deText("de.p0.940665f336ce"),'hajimemashite'],['よろしく おねがいします',deText("de.7ca90ce10eec"),'yoroshiku onegaishimasu'],['おつかれさまです',deText("de.667c999aa057"),'otsukaresama desu'],['ちょっと まってください',deText("de.fa15aabc3e6f"),'chotto matte kudasai']]);
+units[4].items.push(...[['わたしは みずを のみます',deText("de.4291d09b8143"),'watashi wa mizu o nomimasu'],['きょうは あついです',deText("de.64905cad43e9"),'kyou wa atsui desu'],['あした がっこうへ いきます',deText("de.55b943904e01"),'ashita gakkou e ikimasu'],['きのう えいがを みました',deText("de.9817aa20d9b1"),'kinou eiga o mimashita'],['ねこは かわいいです',deText("de.e44fb5e90af3"),'neko wa kawaii desu'],['この ほんは おもしろいです',deText("de.47c5172de310"),'kono hon wa omoshiroi desu'],['あの ひとは せんせいです',deText("de.cc794e36d230"),'ano hito wa sensei desu'],['わたしも いきます',deText("de.063ed06ef655"),'watashi mo ikimasu'],['おちゃと みず',deText("de.d0c36915829e"),'ocha to mizu'],['ここに いぬが います',deText("de.08720d099efd"),'koko ni inu ga imasu'],['つくえの うえに ほんが あります',deText("de.762c331553e2"),'tsukue no ue ni hon ga arimasu'],['まいにち にほんごを べんきょうします',deText("de.8afdc7da516c"),'mainichi nihongo o benkyou shimasu'],['なにを たべますか',deText("de.5fc1cfc024f4"),'nani o tabemasu ka'],['どこへ いきますか',deText("de.93767484f6d3"),'doko e ikimasu ka'],['なんじですか',deText("de.6c41cc8f6a93"),'nanji desu ka'],['いっしょに いきませんか',deText("de.p0.a8e8984e10d2"),'issho ni ikimasen ka'],['わたしは いきません',deText("de.c35706791058"),'watashi wa ikimasen'],['おいしかったです',deText("de.p0.f1ce7f7341ca"),'oishikatta desu'],['きょうは さむくないです',deText("de.d0da156f4aa0"),'kyou wa samukunai desu'],['えいがを みたいです',deText("de.f35b22218fd9"),'eiga o mitai desu']]);
 // Zusätzliche Themenpakete ohne Kanji
 units.push(
-{id:'numbers',icon:'🔢',title:deText("de.i74.2d4018f1a610"),desc:deText("de.d9107f1840f2"),items:[['いち','eins','ichi'],['に','zwei','ni'],['さん','drei','san'],['よん','vier','yon'],['ご',deText("de.4c4ef475ecb8"),'go'],['ろく','sechs','roku'],['なな','sieben','nana'],['はち','acht','hachi'],['きゅう','neun','kyuu'],['じゅう','zehn','juu'],['じゅういち','elf','juuichi'],['じゅうに',deText("de.3272a05be649"),'juuni'],['にじゅう','zwanzig','nijuu'],['さんじゅう',deText("de.c118625a7dfe"),'sanjuu'],['ひゃく','hundert','hyaku'],['せん','tausend','sen'],['いちじ',deText("de.8566e4828666"),'ichiji'],['にじ','zwei Uhr','niji'],['さんじ','drei Uhr','sanji'],['よじ','vier Uhr','yoji'],['ごじ',deText("de.dc34f767f525"),'goji'],['ろくじ','sechs Uhr','rokuji'],['しちじ','sieben Uhr','shichiji'],['はちじ','acht Uhr','hachiji'],['くじ','neun Uhr','kuji'],['じゅうじ','zehn Uhr','juuji'],['いちがつ','Januar','ichigatsu'],['にがつ','Februar','nigatsu'],['さんがつ',deText("de.9e2836762278"),'sangatsu'],['しがつ','April','shigatsu'],['ごがつ','Mai','gogatsu'],['ろくがつ','Juni','rokugatsu'],['しちがつ','Juli','shichigatsu'],['はちがつ','August','hachigatsu'],['くがつ','September','kugatsu'],['じゅうがつ','Oktober','juugatsu'],['じゅういちがつ','November','juuichigatsu'],['じゅうにがつ','Dezember','juunigatsu']]},
-{id:'travel',icon:'🚆',title:deText("de.i74.b6cdae2e9274"),desc:deText("de.84214686f98e"),items:[['ひこうき','Flugzeug','hikouki'],['くうこう','Flughafen','kuukou'],['ちかてつ','U-Bahn','chikatetsu'],['じてんしゃ','Fahrrad','jitensha'],['きっぷ','Fahrkarte','kippu'],['ちず','Karte (Landkarte)','chizu'],['みぎ','rechts','migi'],['ひだり','links','hidari'],['まっすぐ','geradeaus','massugu'],['ここ','hier','koko'],['そこ','dort (bei dir)','soko'],['あそこ',deText("de.46ee0f4c23a7"),'asoko'],['どこ','wo','doko'],['ちかい','nah','chikai'],['とおい','weit entfernt','tooi'],['はやく',deText("de.87b71f745d0e"),'hayaku'],['ゆっくり','langsam','yukkuri'],['とまる','anhalten','tomaru'],['のる','einsteigen / fahren','noru'],['おりる','aussteigen','oriru'],['りょこう','Reise','ryokou'],['りょかん','japanisches Gasthaus','ryokan'],['ほてる','Hotel','hoteru'],['よやく','Reservierung','yoyaku'],['にもつ',deText("de.1c0f7c78f9eb"),'nimotsu']]},
-{id:'food',icon:'🍜',title:deText("de.i74.8189f98bce74"),desc:deText("de.cf6cde346042"),items:[['あさごはん',deText("de.d3bf46c476be"),'asagohan'],['ひるごはん','Mittagessen','hirugohan'],['ばんごはん','Abendessen','bangohan'],['りょうり',deText("de.7717bd22cdb2"),'ryouri'],['すし','Sushi','sushi'],['らーめん','Ramen','raamen'],['うどん','Udon','udon'],['そば','Soba-Nudeln','soba'],['みそしる','Misosuppe','misoshiru'],['とうふ','Tofu','toufu'],['とりにく',deText("de.4791659701d4"),'toriniku'],['ぶたにく','Schweinefleisch','butaniku'],['ぎゅうにく','Rindfleisch','gyuuniku'],['しお','Salz','shio'],['さとう','Zucker','satou'],['しょうゆ',deText("de.5bc330fa7eea"),'shouyu'],['からい','scharf','karai'],['あまい',deText("de.c91668b9317a"),'amai'],['すっぱい','sauer','suppai'],['にがい','bitter','nigai'],['おなか','Bauch','onaka'],['おなかが すきました',deText("de.eb14ecc42fa6"),'onaka ga sukimashita'],['のどが かわきました',deText("de.9f7269550065"),'nodo ga kawakimashita'],['おいしいです','Es schmeckt gut','oishii desu'],['おかいけい おねがいします',deText("de.16d51bcd9642"),'okaikei onegaishimasu']]},
-{id:'daily',icon:'🏡',title:deText("de.i74.e3bab2dc1f66"),desc:deText("de.e2d8f8e12cf4"),items:[['あらう','waschen','arau'],['そうじする','putzen','souji suru'],['りょうりする','kochen','ryouri suru'],['はたらく','arbeiten','hataraku'],['やすむ','sich ausruhen','yasumu'],['あける',deText("de.0fb51f5b765e"),'akeru'],['しめる',deText("de.b32ff7f620fa"),'shimeru'],['つける','einschalten','tsukeru'],['けす','ausschalten','kesu'],['すわる','sich setzen','suwaru'],['たつ','sich hinstellen / aufstehen','tatsu'],['まつ','warten','matsu'],['つかう','benutzen','tsukau'],['つくる','herstellen / machen','tsukuru'],['おしえる',deText("de.0affc64de3e1"),'oshieru'],['ならう',deText("de.e63910627b7a"),'narau'],['わすれる','vergessen','wasureru'],['おぼえる','sich merken','oboeru'],['しる','wissen / erfahren','shiru'],['わかる','verstehen','wakaru'],['すき',deText("de.2a07539918d4"),'suki'],['きらい',deText("de.3506ce51eeeb"),'kirai'],['じょうず','geschickt / gut darin','jouzu'],['へた','ungeschickt / schlecht darin','heta'],['たいへん','anstrengend / schwierig','taihen']]});
-const grammarNotes=[['は (wa)',deText("de.5332160563d2"),'わたしは がくせいです',deText("de.bf4679f23ead")],['です',deText("de.1962f09df8f4"),'これは ほんです',deText("de.2f87ee1c8acb")],['か',deText("de.6c4d8550b5b9"),'これは なんですか',deText("de.282f58758533")],['の',deText("de.172591d3ae45"),'わたしの ほん','Mein Buch.'],['を (o)',deText("de.c922c6402ca5"),'みずを のみます',deText("de.67fb7f1b4f3d")],['に',deText("de.3f6fb10cb45f"),'ここに います',deText("de.d89e2d9b341c")],['で',deText("de.20040a4a613c"),'いえで べんきょうします',deText("de.e6f202baa8d4")],['が',deText("de.747d297f63b2"),'ねこが います',deText("de.b6467afd4057")],['も','Bedeutet „auch“.','わたしも いきます',deText("de.c4997c15c503")],['と',deText("de.9185cb332262"),'おちゃと みず',deText("de.9a953e6b2bc6")],['ます / ません',deText("de.e1e49855e0c5"),'いきます / いきません',deText("de.c9f813db12be")],['ました',deText("de.eb741c75a231"),'えいがを みました',deText("de.e9e3555b6158")],['たい',deText("de.6e1a06c85523"),'みずを のみたいです',deText("de.53862af3d25c")],['い-Adjektive',deText("de.1078f5967aae"),'あたらしい ほん',deText("de.7402cea745b4")],['ありません / いません',deText("de.5fbfc6bbf1ae"),'ねこは いません',deText("de.1f25cdbb7d25")]];
+{id:'numbers',icon:'🔢',title:deText("de.i74.2d4018f1a610"),desc:deText("de.d9107f1840f2"),items:[['いち',deText("de.p0.d79914a27101"),'ichi'],['に',deText("de.p0.89f7b2e913c4"),'ni'],['さん',deText("de.p0.7782517f7a79"),'san'],['よん',deText("de.p0.76549157ec67"),'yon'],['ご',deText("de.4c4ef475ecb8"),'go'],['ろく',deText("de.p0.4dea3e5f654b"),'roku'],['なな',deText("de.p0.7f3e71cc099e"),'nana'],['はち',deText("de.p0.a673c13c9670"),'hachi'],['きゅう',deText("de.p0.dab3bab179ec"),'kyuu'],['じゅう',deText("de.p0.b884c2537d55"),'juu'],['じゅういち',deText("de.p0.0761330c0681"),'juuichi'],['じゅうに',deText("de.3272a05be649"),'juuni'],['にじゅう',deText("de.p0.1b3d70eda83d"),'nijuu'],['さんじゅう',deText("de.c118625a7dfe"),'sanjuu'],['ひゃく',deText("de.p0.21fdc3f8d358"),'hyaku'],['せん',deText("de.p0.9a8a3441fc6b"),'sen'],['いちじ',deText("de.8566e4828666"),'ichiji'],['にじ',deText("de.p0.a0969259c408"),'niji'],['さんじ',deText("de.p0.84cfcbe0a5aa"),'sanji'],['よじ',deText("de.p0.cdf65c6f21d9"),'yoji'],['ごじ',deText("de.dc34f767f525"),'goji'],['ろくじ',deText("de.p0.4e0ce9cdaa17"),'rokuji'],['しちじ',deText("de.p0.33b5b08cb261"),'shichiji'],['はちじ',deText("de.p0.7145d6d2a7cc"),'hachiji'],['くじ',deText("de.p0.f5a643a2953d"),'kuji'],['じゅうじ',deText("de.p0.f0ea297121d4"),'juuji'],['いちがつ',deText("de.p0.626267415e7c"),'ichigatsu'],['にがつ',deText("de.p0.9aaceea74e57"),'nigatsu'],['さんがつ',deText("de.9e2836762278"),'sangatsu'],['しがつ',deText("de.p0.a0393902db1f"),'shigatsu'],['ごがつ',deText("de.p0.afe526a6c998"),'gogatsu'],['ろくがつ',deText("de.p0.7e1115bd02bb"),'rokugatsu'],['しちがつ',deText("de.p0.aeb2d1b92e62"),'shichigatsu'],['はちがつ',deText("de.p0.69d97c5797dc"),'hachigatsu'],['くがつ',deText("de.p0.1c542e79c9b4"),'kugatsu'],['じゅうがつ',deText("de.p0.ef2a59835205"),'juugatsu'],['じゅういちがつ',deText("de.p0.3c5bf776f5ef"),'juuichigatsu'],['じゅうにがつ',deText("de.p0.dbaab22b8b0f"),'juunigatsu']]},
+{id:'travel',icon:'🚆',title:deText("de.i74.b6cdae2e9274"),desc:deText("de.84214686f98e"),items:[['ひこうき',deText("de.p0.c1c0db553619"),'hikouki'],['くうこう',deText("de.p0.a20a6aeb0445"),'kuukou'],['ちかてつ',deText("de.p0.107b0dbabb0e"),'chikatetsu'],['じてんしゃ',deText("de.p0.380e219dbb6b"),'jitensha'],['きっぷ',deText("de.p0.abc1d11dd2c2"),'kippu'],['ちず',deText("de.p0.5480e7386772"),'chizu'],['みぎ',deText("de.p0.73d6715126ba"),'migi'],['ひだり',deText("de.p0.379e75c850e1"),'hidari'],['まっすぐ',deText("de.p0.949176169f5b"),'massugu'],['ここ',deText("de.p0.00cc01ace9aa"),'koko'],['そこ',deText("de.p0.2be1c2a3e2a4"),'soko'],['あそこ',deText("de.46ee0f4c23a7"),'asoko'],['どこ',deText("de.p0.d29f180f1bb0"),'doko'],['ちかい',deText("de.p0.0157b83892ba"),'chikai'],['とおい',deText("de.p0.d3ea0c412330"),'tooi'],['はやく',deText("de.87b71f745d0e"),'hayaku'],['ゆっくり',deText("de.p0.bb7537501a43"),'yukkuri'],['とまる',deText("de.p0.8e76f60a07cd"),'tomaru'],['のる',deText("de.p0.bbbb792315e5"),'noru'],['おりる',deText("de.p0.71b19485e2e2"),'oriru'],['りょこう',deText("de.p0.e1094abb8b80"),'ryokou'],['りょかん',deText("de.p0.6b6814ee4341"),'ryokan'],['ほてる',deText("de.p0.9c4ba7d047eb"),'hoteru'],['よやく',deText("de.p0.46f86ee22775"),'yoyaku'],['にもつ',deText("de.1c0f7c78f9eb"),'nimotsu']]},
+{id:'food',icon:'🍜',title:deText("de.i74.8189f98bce74"),desc:deText("de.cf6cde346042"),items:[['あさごはん',deText("de.d3bf46c476be"),'asagohan'],['ひるごはん',deText("de.p0.15ffe28cea58"),'hirugohan'],['ばんごはん',deText("de.p0.61e38e15aadc"),'bangohan'],['りょうり',deText("de.7717bd22cdb2"),'ryouri'],['すし',deText("de.p0.25e2d663550b"),'sushi'],['らーめん',deText("de.p0.a742dcdcd0fc"),'raamen'],['うどん',deText("de.p0.5c4cb2480cfc"),'udon'],['そば',deText("de.p0.11b1b5ba8a85"),'soba'],['みそしる',deText("de.p0.2becc9646b2b"),'misoshiru'],['とうふ',deText("de.p0.99333209a5ff"),'toufu'],['とりにく',deText("de.4791659701d4"),'toriniku'],['ぶたにく',deText("de.p0.3dfe7a5c4bcc"),'butaniku'],['ぎゅうにく',deText("de.p0.2927f04edd0e"),'gyuuniku'],['しお',deText("de.p0.8b8e6ad9087d"),'shio'],['さとう',deText("de.p0.bddd43cc4b97"),'satou'],['しょうゆ',deText("de.5bc330fa7eea"),'shouyu'],['からい',deText("de.p0.7c86b4996371"),'karai'],['あまい',deText("de.c91668b9317a"),'amai'],['すっぱい',deText("de.p0.5faa2222a40d"),'suppai'],['にがい',deText("de.p0.23fda791fa87"),'nigai'],['おなか',deText("de.p0.fdd748ee5c4f"),'onaka'],['おなかが すきました',deText("de.eb14ecc42fa6"),'onaka ga sukimashita'],['のどが かわきました',deText("de.9f7269550065"),'nodo ga kawakimashita'],['おいしいです',deText("de.p0.f664fef8ab1e"),'oishii desu'],['おかいけい おねがいします',deText("de.16d51bcd9642"),'okaikei onegaishimasu']]},
+{id:'daily',icon:'🏡',title:deText("de.i74.e3bab2dc1f66"),desc:deText("de.e2d8f8e12cf4"),items:[['あらう',deText("de.p0.220e9052e13f"),'arau'],['そうじする',deText("de.p0.dbb52052ec3d"),'souji suru'],['りょうりする',deText("de.p0.6f01d637412e"),'ryouri suru'],['はたらく',deText("de.p0.a4d48f1fb2cb"),'hataraku'],['やすむ',deText("de.p0.7e2a81809efb"),'yasumu'],['あける',deText("de.0fb51f5b765e"),'akeru'],['しめる',deText("de.b32ff7f620fa"),'shimeru'],['つける',deText("de.p0.023aad10e5ae"),'tsukeru'],['けす',deText("de.p0.b92477d914c9"),'kesu'],['すわる',deText("de.p0.fe67421cb086"),'suwaru'],['たつ',deText("de.p0.0b61bb89a89b"),'tatsu'],['まつ',deText("de.p0.56d375d11250"),'matsu'],['つかう',deText("de.p0.f17e5adf24c4"),'tsukau'],['つくる',deText("de.p0.573db070f469"),'tsukuru'],['おしえる',deText("de.0affc64de3e1"),'oshieru'],['ならう',deText("de.e63910627b7a"),'narau'],['わすれる',deText("de.p0.195a3bad1546"),'wasureru'],['おぼえる',deText("de.p0.4d008abe8e7d"),'oboeru'],['しる',deText("de.p0.dda39b56b5fe"),'shiru'],['わかる',deText("de.p0.08197a884924"),'wakaru'],['すき',deText("de.2a07539918d4"),'suki'],['きらい',deText("de.3506ce51eeeb"),'kirai'],['じょうず',deText("de.p0.1d199f970cd2"),'jouzu'],['へた',deText("de.p0.7ded2e8cb5f4"),'heta'],['たいへん',deText("de.p0.ad86f8e922f3"),'taihen']]});
+const grammarNotes=[['は (wa)',deText("de.5332160563d2"),'わたしは がくせいです',deText("de.bf4679f23ead")],['です',deText("de.1962f09df8f4"),'これは ほんです',deText("de.2f87ee1c8acb")],['か',deText("de.6c4d8550b5b9"),'これは なんですか',deText("de.282f58758533")],['の',deText("de.172591d3ae45"),'わたしの ほん',deText("de.p0.4d0624114ee0")],['を (o)',deText("de.c922c6402ca5"),'みずを のみます',deText("de.67fb7f1b4f3d")],['に',deText("de.3f6fb10cb45f"),'ここに います',deText("de.d89e2d9b341c")],['で',deText("de.20040a4a613c"),'いえで べんきょうします',deText("de.e6f202baa8d4")],['が',deText("de.747d297f63b2"),'ねこが います',deText("de.b6467afd4057")],['も',deText("de.p0.1d6f3a02abb3"),'わたしも いきます',deText("de.c4997c15c503")],['と',deText("de.9185cb332262"),'おちゃと みず',deText("de.9a953e6b2bc6")],['ます / ません',deText("de.e1e49855e0c5"),'いきます / いきません',deText("de.c9f813db12be")],['ました',deText("de.eb741c75a231"),'えいがを みました',deText("de.e9e3555b6158")],['たい',deText("de.6e1a06c85523"),'みずを のみたいです',deText("de.53862af3d25c")],['い-Adjektive',deText("de.1078f5967aae"),'あたらしい ほん',deText("de.7402cea745b4")],['ありません / いません',deText("de.5fbfc6bbf1ae"),'ねこは いません',deText("de.1f25cdbb7d25")]];
 grammarNotes.push(
 ['から',deText("de.9487858f44bd"),'あめですから、いきません',deText("de.cb5ab58c30ba")],
 ['けど / けれど',deText("de.f2ee7a280c75"),'むずかしいけど、たのしいです',deText("de.7778a1ce98cd")],
@@ -31,7 +31,7 @@ grammarNotes.push(
 ['なければなりません',deText("de.1af908c76ef0"),'べんきょうしなければなりません',deText("de.a3f6ed37cf39")],
 ['ことができます',deText("de.1fc283935151"),'にほんごを はなすことができます',deText("de.1d53b09c10b0")],
 ['ようにする',deText("de.5c8c0756e3c6"),'まいにち あるくようにしています',deText("de.716e90bc20c0")],
-['かもしれません',deText("de.fe78e3229263"),'あした あめかもしれません','Vielleicht regnet es morgen.'],
+['かもしれません',deText("de.fe78e3229263"),'あした あめかもしれません',deText("de.p0.8b3a2963712e")],
 ['と おもいます',deText("de.17b6119bf01d"),'いいと おもいます',deText("de.59d6eeea9547")],
 ['いっぽうで',deText("de.e7e868c8b572"),'べんりです。いっぽうで、たかいです',deText("de.37a63412b578")],
 ['によって',deText("de.8b9894994583"),'ひとに よって ちがいます',deText("de.f0482a7ec78c")]
@@ -56,7 +56,7 @@ grammarNotes.push(
 ['てから',deText("de.593f2ba9be49"),'しごとが おわってから、かえります',deText("de.f58bd63003e2")],
 ['まえに',deText("de.2a7449cf0075"),'ねるまえに、はを みがきます',deText("de.d53b56781dcd")],
 ['あとで',deText("de.e13e11b71f8b"),'かえったあとで、でんわします',deText("de.e8a2ada9c487")],
-['ながら','Verbindet zwei Handlungen, die gleichzeitig stattfinden.','おんがくを ききながら、べんきょうします',deText("de.10b1587dacf7")],
+['ながら',deText("de.p0.b4ddb816355c"),'おんがくを ききながら、べんきょうします',deText("de.10b1587dacf7")],
 ['たら',deText("de.ba4423236963"),'ひまが あったら、えいがを みます',deText("de.70c99c24e7d2")],
 ['なら',deText("de.6f704c711f61"),'にほんへ いくなら、はるが いいです',deText("de.0150bf75369d")],
 [deText("de.0a8397656cdf"),deText("de.e23c4099eb92"),'はるに なると、さくらが さきます',deText("de.1e036d248acb")],
@@ -70,7 +70,7 @@ grammarNotes.push(
 ['くらい',deText("de.432187c36dbe"),'あと すこしぐらい まってください',deText("de.9ac64fb06a97")],
 ['について',deText("de.ea44568f7810"),'この ことばについて せつめいします',deText("de.4e2ab4319467")],
 [deText("de.01f9bc0ff661"),deText("de.4ee969e1d900"),'この けっかは けいけんによるものです',deText("de.6a086f70d7b3")],
-['として',deText("de.96bf23d7abce"),'かれは いしゃとして はたらいています','Er arbeitet als Arzt.'],
+['として',deText("de.96bf23d7abce"),'かれは いしゃとして はたらいています',deText("de.p0.2b6b083f163a")],
 ['にとって',deText("de.c6ac32c33953"),'わたしにとって、かぞくが いちばん たいせつです',deText("de.68909d49fb3a")],
 [deText("de.4ce05e3ceb45"),deText("de.528b7cd44ce8"),'この みせは やすいし、おいしいです',deText("de.ec8008c9c89a")],
 ['ために: Zweck',deText("de.fbddc34d8992"),'まちを しるために、ちずを みます',deText("de.3273e30a246c")],
@@ -84,8 +84,8 @@ grammarNotes.push(
 ['せいで',deText("de.feedeb67e775"),'みちが こんでいたせいで、おくれました',deText("de.1ed67ec327e9")],
 ['という',deText("de.4b57f032ba0a"),'「まつり」という ことばを しっていますか',deText("de.e246dc4ead09")],
 ['みたい',deText("de.2dbeb88d1def"),'この くつは かるいみたいです',deText("de.89db0e299f3e")],
-[deText("de.c6a316553b87"),deText("de.eabf268c67ec"),'あしたは あめらしいです','Anscheinend soll es morgen regnen.'],
-['そう: sichtbarer Eindruck',deText("de.d65035ce80cd"),'この りんごは おいしそうです','Dieser Apfel sieht lecker aus.'],
+[deText("de.c6a316553b87"),deText("de.eabf268c67ec"),'あしたは あめらしいです',deText("de.p0.290f813988d3")],
+['そう: sichtbarer Eindruck',deText("de.d65035ce80cd"),'この りんごは おいしそうです',deText("de.p0.063cc83a46c7")],
 ['はず',deText("de.1b63e18f09af"),'もう ついたはずです',deText("de.cf59d9b59c19")]
 );
 grammarNotes.push(
@@ -99,7 +99,7 @@ grammarNotes.push(
 ['にくわえて',deText("de.f7bdf7171e47"),'あめに くわえて、かぜも つよくなりました',deText("de.c43d423838fb")],
 ['をはじめ',deText("de.18e93ff55c60"),'せんせいを はじめ、みんなが てつだいました',deText("de.b2d458d167f9")],
 ['からして: Schluss aus einem Hinweis',deText("de.d4912804060f"),'この けっかからして、じゅんびが たりません',deText("de.d63a46c1a2a2")],
-['にかぎって','Betont, dass etwas ausgerechnet in einem bestimmten Fall geschieht.','いそがしい ひに かぎって、でんしゃが おくれます',deText("de.7251d4edaa08")],
+['にかぎって',deText("de.p0.517918be02f4"),'いそがしい ひに かぎって、でんしゃが おくれます',deText("de.7251d4edaa08")],
 ['にかぎり',deText("de.f87671df007e"),'きょうに かぎり、にゅうじょうりょうは いりません',deText("de.a3c91a985679")],
 ['をとわず',deText("de.c5b5565cc77e"),'けいけんを とわず、もうしこめます',deText("de.aab2d298763b")],
 ['をちゅうしんに',deText("de.cdb5d8132d10"),'えきの まわりを ちゅうしんに、まちが ひろがりました',deText("de.133f84615eca")],
@@ -122,11 +122,11 @@ grammarNotes.push(
 ['B1 · わけがない',deText("de.17699ec77c31"),'そんな かんたんな もんだいを まちがえる わけがありません。',deText("de.2e42c3676ca1")],
 ['B1 · とは限らない',deText("de.ad53ab335b03"),'たかいものが いつも いいとは かぎりません。',deText("de.1e96d687b473")],
 ['B1 · にすぎない',deText("de.b221c2764bc3"),'これは ひとつの れいに すぎません。',deText("de.8dca909045c8")],
-['B1 · ざるを得ない','ざるをえない bedeutet, dass man etwas trotz Widerwillens tun muss.','じょうきょうを せつめいせざるを えません。',deText("de.c5793259906c")],
+['B1 · ざるを得ない',deText("de.p0.d1b91958289e"),'じょうきょうを せつめいせざるを えません。',deText("de.c5793259906c")],
 ['B1 · にほかならない',deText("de.82adb02df909"),'この せいこうは みんなの どりょくに ほかなりません。',deText("de.079e31ab57f8")],
 ['B1 · にしては',deText("de.b13ab24820f8"),'はじめてにしては、とても じょうずです。',deText("de.bbfd173845a1")],
 ['B1 · に先立って',deText("de.2968653bb19a"),'かいぎに さきだって、しりょうを くばりました。',deText("de.8f1e9142e10b")],
-['B1 · とたんに','た-Form plus とたんに beschreibt, was unmittelbar nach einer Handlung geschah.','そとに でたとたんに、あめが ふりはじめました。',deText("de.2d2f0c649394")],
+['B1 · とたんに',deText("de.p0.aaa4ddb04440"),'そとに でたとたんに、あめが ふりはじめました。',deText("de.2d2f0c649394")],
 ['B1 · 末に',deText("de.83aa3ca0f089"),'なんども かんがえた すえに、けっしんしました。',deText("de.2c7a14f5d8cd")],
 ['B1 · 最中に',deText("de.da60d82c4fb4"),'しょくじの さいちゅうに、でんわが なりました。',deText("de.d1b1f1a80b92")],
 ['B1 · からといって',deText("de.6389d0d0b6ee"),'やすいからといって、すぐに かう ひつようは ありません。',deText("de.01e92b24f9e7")],
@@ -183,13 +183,13 @@ grammarNotes.push(
 ['B1 · ところが',deText("de.893b5166f041"),'はやく でました。ところが、でんしゃは もう いませんでした。',deText("de.9d1a15810251")],
 ['B1 · ところで',deText("de.213674d34354"),'ところで、らいしゅうの よていは どうですか。',deText("de.7a0ce81df71b")],
 ['B1 · によれば',deText("de.73a5b2c14ae0"),'しりょうに よれば、りようしゃは ふえています。',deText("de.9dd4d7aa04c6")],
-['B1 · によると',deText("de.1c510ee95b11"),'てんきよほうに よると、あしたは はれるそうです。','Laut Wetterbericht soll es morgen aufklaren.'],
+['B1 · によると',deText("de.1c510ee95b11"),'てんきよほうに よると、あしたは はれるそうです。',deText("de.p0.685c23eec96e")],
 ['B1 · ということだ',deText("de.958173fdb039"),'でんしゃが とまった。つまり、ちこくするということです。',deText("de.b4c4783de3df")],
 ['B1 · とのことだ',deText("de.1e21b0a8116e"),'ぶちょうは ごごに もどるとのことです。',deText("de.5595e226ce89")],
 ['B1 · と見られる',deText("de.51211baa87bf"),'こんごも じんこうは ふえると みられています。',deText("de.2ae40f086341")],
-['B1 · かと思うと','かとおもうと beschreibt, dass unmittelbar danach etwas anderes geschieht.','あかちゃんは ないたかと おもうと、すぐ ねました。',deText("de.d655b1f0944c")],
+['B1 · かと思うと',deText("de.p0.edea727a50d6"),'あかちゃんは ないたかと おもうと、すぐ ねました。',deText("de.d655b1f0944c")],
 ['B1 · かと思ったら',deText("de.7f9e5e04d4c9"),'そらが くらくなったかと おもったら、あめが ふりだしました。',deText("de.bbf67936829c")],
-['B1 · そばから','そばから beschreibt, dass etwas immer wieder direkt nach einer Handlung geschieht.','ならった そばから、あたらしい ことばを わすれてしまいます。',deText("de.f20fedb16ce9")],
+['B1 · そばから',deText("de.p0.80f6a6a25042"),'ならった そばから、あたらしい ことばを わすれてしまいます。',deText("de.f20fedb16ce9")],
 ['B1 · ながらに',deText("de.fe729f0deabb"),'かれは うまれながらに おんがくの さいのうが ありました。',deText("de.5fa024ed467a")],
 ['B1 · ものを',deText("de.b14f764d1fac"),'はやく そうだんすれば よかったものを、ひとりで なやみました。',deText("de.5e0acae97487")],
 ['B1 · ことに',deText("de.62df28d70619"),'うれしいことに、しけんに ごうかくしました。',deText("de.5f7613a946a4")],
@@ -219,28 +219,28 @@ grammarNotes.push(
 );
 // Wochenplan ohne festen Zeitraum, vier Lernphasen; CEFR-Stufen sind Lernziele, keine Zertifizierung.
 const phases=[
- {level:'A1',focus:['Hiragana & Katakana',deText("de.8ec57d9bc91a"),deText("de.cd9eb2e7ab78"),deText("de.cf869b4aa818"),deText("de.95f9e678a24e"),deText("de.a35262b9619e"),deText("de.a5e312da5a7f"),deText("de.41c9e76fc161")],focusEn:['Hiragana & Katakana','Greetings and introductions','Numbers and time','Family and daily life','Food and shopping','Places and directions','Verbs and polite forms','Review and self-test']},
- {level:'A2',focus:[deText("de.d6dcd1b8ccc0"),deText("de.83afec8b3199"),deText("de.66f81cf73774"),deText("de.b6b8b9a681ac"),deText("de.75a1f6686c4e"),deText("de.b0e59de8f70d"),'Einfache Geschichten',deText("de.41c9e76fc161")],focusEn:['Past and plans','Travel and reservations','Wishes and preferences','Requests and permission','Comparisons and descriptions','Reasons and opinions','Simple stories','Review and self-test']},
- {level:deText("de.6fe47403b272"),focus:[deText("de.e8a90262f033"),deText("de.29ec384ef131"),deText("de.6f303f12c12f"),deText("de.a619233294d0"),deText("de.9eefba44420d"),'Nachrichten zusammenfassen',deText("de.be987b5d5a01"),deText("de.41c9e76fc161")],focusEn:['Talking about experiences','Solving everyday problems','Feelings and intentions','Keeping conversations going','Giving reasons','Summarising news','Levels of politeness','Review and self-test']},
- {level:deText("de.2b5b9b1b49df"),focus:['Standpunkte vergleichen',deText("de.87042a56222c"),deText("de.7a99ab1ce46a"),'Hypothetische Situationen',deText("de.a5a6f331d75c"),deText("de.4ac350b2c378"),deText("de.d63297a08dea"),deText("de.41c9e76fc161")],focusEn:['Comparing viewpoints','Weighing pros and cons','More complex reasoning','Hypothetical situations','Coherent reporting','Conversation strategies','Writing longer texts','Review and self-test']}
+ {level:'A1',focus:[deText("de.p0.a19d1e5869be"),deText("de.8ec57d9bc91a"),deText("de.cd9eb2e7ab78"),deText("de.cf869b4aa818"),deText("de.95f9e678a24e"),deText("de.a35262b9619e"),deText("de.a5e312da5a7f"),deText("de.41c9e76fc161")],focusEn:[enText("en.p0.a19d1e5869be"),enText("en.p0.5fd6e51e858c"),enText("en.p0.2804ff8dc919"),enText("en.p0.f042bd36af9c"),enText("en.p0.18f713d92575"),enText("en.p0.aaec4d15f4fa"),enText("en.p0.3f7b703d66a3"),enText("en.p0.c6712579869d")]},
+ {level:'A2',focus:[deText("de.d6dcd1b8ccc0"),deText("de.83afec8b3199"),deText("de.66f81cf73774"),deText("de.b6b8b9a681ac"),deText("de.75a1f6686c4e"),deText("de.b0e59de8f70d"),deText("de.p0.5d16b32dec32"),deText("de.41c9e76fc161")],focusEn:[enText("en.p0.3a947c61039d"),enText("en.p0.1da48584e4c3"),enText("en.p0.af423ae7bd43"),enText("en.p0.c0ff1dc78b78"),enText("en.p0.8f6bc00cc0e3"),enText("en.p0.f4838d9447ca"),enText("en.p0.05de4051419d"),enText("en.p0.c6712579869d")]},
+ {level:deText("de.6fe47403b272"),focus:[deText("de.e8a90262f033"),deText("de.29ec384ef131"),deText("de.6f303f12c12f"),deText("de.a619233294d0"),deText("de.9eefba44420d"),deText("de.p0.3c40d65d2bea"),deText("de.be987b5d5a01"),deText("de.41c9e76fc161")],focusEn:[enText("en.p0.e0e5fe3fcd3e"),enText("en.p0.e43d51d208e8"),enText("en.p0.3f5cf5b69da7"),enText("en.p0.0dfb4826ae39"),enText("en.p0.734347d4da30"),enText("en.p0.2c9b1561ddc9"),enText("en.p0.7f814d01a779"),enText("en.p0.c6712579869d")]},
+ {level:deText("de.2b5b9b1b49df"),focus:[deText("de.p0.1adb7abbe7d1"),deText("de.87042a56222c"),deText("de.7a99ab1ce46a"),deText("de.p0.9ab799ae0414"),deText("de.a5a6f331d75c"),deText("de.4ac350b2c378"),deText("de.d63297a08dea"),deText("de.41c9e76fc161")],focusEn:[enText("en.p0.18848d8a73be"),enText("en.p0.5896c89c76e9"),enText("en.p0.95626c696ccf"),enText("en.p0.9a3ead3db016"),enText("en.p0.7f933bf9e42c"),enText("en.p0.06afef5a2f3d"),enText("en.p0.efaf83e90eb0"),enText("en.p0.c6712579869d")]}
 ];
 const writingPrompts=[
- ['Stelle dich vor: Name, Herkunft, Hobbys.','Introduce yourself: name, origin, hobbies.'],
- [deText("de.ee6bde2dc5a1"),'Describe your daily routine in at least five sentences.'],
- [deText("de.149a2b849c3f"),'Write a short restaurant dialogue.'],
- [deText("de.9aa0e3d3286e"),'Explain the way to the station.'],
- [deText("de.9370686a2d5c"),'Report what you did yesterday.'],
- [deText("de.96738833bddb"),'Describe your plans for next week.'],
- [deText("de.970e2e10e192"),'Compare two places you know.'],
- [deText("de.ad5a51d16825"),'Write a polite message with a request.'],
- [deText("de.0b450e1301f4"),'Tell about an experience and explain your feelings.'],
- [deText("de.2a9809caebb9"),'Explain a difficulty and suggest two solutions.'],
- [deText("de.663083deddb0"),'Give your opinion on a leisure activity and explain why.'],
- [deText("de.5ce8e24b1d42"),'Summarise a short story in your own words.'],
- [deText("de.59e9877007e4"),'Compare two viewpoints with pros and cons.'],
- [deText("de.3cc5a151c671"),'Make a hypothetical proposal.'],
- [deText("de.3de04272d2b1"),'Write a structured opinion with an introduction and conclusion.'],
- [deText("de.60c8677787dd"),'Write a longer report about an experience using several tenses.']
+ [deText("de.p0.69b30e1b641b"),enText("en.p0.685c4ed9f7d9")],
+ [deText("de.ee6bde2dc5a1"),enText("en.p0.1fe75a79569d")],
+ [deText("de.149a2b849c3f"),enText("en.p0.09756dd2292a")],
+ [deText("de.9aa0e3d3286e"),enText("en.p0.da1d9fdce638")],
+ [deText("de.9370686a2d5c"),enText("en.p0.765eff8c09eb")],
+ [deText("de.96738833bddb"),enText("en.p0.b497317ee8c8")],
+ [deText("de.970e2e10e192"),enText("en.p0.5f781f633d4d")],
+ [deText("de.ad5a51d16825"),enText("en.p0.901a02fd218e")],
+ [deText("de.0b450e1301f4"),enText("en.p0.466ff7be36d8")],
+ [deText("de.2a9809caebb9"),enText("en.p0.c5df62328b32")],
+ [deText("de.663083deddb0"),enText("en.p0.95bbb07d3e14")],
+ [deText("de.5ce8e24b1d42"),enText("en.p0.fd0795565862")],
+ [deText("de.59e9877007e4"),enText("en.p0.f9397b2c9751")],
+ [deText("de.3cc5a151c671"),enText("en.p0.6b4f707191eb")],
+ [deText("de.3de04272d2b1"),enText("en.p0.f50fda0737f7")],
+ [deText("de.60c8677787dd"),enText("en.p0.4fbd18694602")]
 ];
 // Ein Thema pro Woche. Nach dem letzten Thema wiederholen sich die B2-Themen.
 function weekInfo(w){const all=phases.flatMap(p=>(isEn()?p.focusEn:p.focus).map(topic=>({phase:p,topic}))),last=phases[phases.length-1].focus.length;return all[w<=all.length?w-1:all.length-last+(w-all.length-1)%last]}
@@ -249,68 +249,68 @@ function weekNumber(){if(!Number.isInteger(state.week)||state.week<1){const star
 function weekProgress(w){return (state.weeks||{})[w]||{}}
 // === Feature: Geführte Lernpläne („Roter Faden“) ===
 const STUDY_PLANS=[
- {id:'travel14',icon:'✈️',titleDe:'14-Tage-Japan-Crashkurs',titleEn:enText("en.5ceeef99dd1d"),descDe:deText("de.b7c9ea027ebd"),descEn:enText("en.c8ff3fa03cd5"),days:[
+ {id:'travel14',icon:'✈️',titleDe:deText("de.p0.2a97a7d8e552"),titleEn:enText("en.5ceeef99dd1d"),descDe:deText("de.b7c9ea027ebd"),descEn:enText("en.c8ff3fa03cd5"),days:[
   {tDe:deText("de.9b96b39aaa32"),tEn:enText("en.86394420fca8"),unit:'everyday_phrases',tab:'travelGuide'},
-  {tDe:'Zahlen & Preise (Yen)',tEn:enText("en.7c544d145e98"),unit:'numbers',tab:'numListen'},
-  {tDe:'Essen & Restaurant',tEn:enText("en.a7f471307aab"),unit:'food',tab:'scenarios'},
+  {tDe:deText("de.p0.134e6bee7b5b"),tEn:enText("en.7c544d145e98"),unit:'numbers',tab:'numListen'},
+  {tDe:deText("de.p0.3751a6bb3853"),tEn:enText("en.a7f471307aab"),unit:'food',tab:'scenarios'},
   {tDe:deText("de.41fb00bd1829"),tEn:enText("en.ebce0b617623"),unit:'everyday_food',tab:'scenarios'},
-  {tDe:'Einkaufen & Konbini',tEn:enText("en.0f7d3195e38c"),unit:'shopping',tab:'signs'},
-  {tDe:'Wege & Richtungen',tEn:enText("en.c5bdb4af46b9"),unit:'travel2',tab:'dialogue'},
-  {tDe:'Bahnhof & Zug fahren',tEn:enText("en.02438eb7b94a"),unit:'transport',tab:'scenarios'},
-  {tDe:'Hotel & Check-in',tEn:enText("en.c3c2601d46ed"),unit:'travel',tab:'scenarios'},
-  {tDe:'Uhrzeit & Tage',tEn:enText("en.50a771cbcad7"),unit:'weekdays',tab:'numListen'},
+  {tDe:deText("de.p0.4c984537ac95"),tEn:enText("en.0f7d3195e38c"),unit:'shopping',tab:'signs'},
+  {tDe:deText("de.p0.ad4484b77269"),tEn:enText("en.c5bdb4af46b9"),unit:'travel2',tab:'dialogue'},
+  {tDe:deText("de.p0.e81f0a18e7b2"),tEn:enText("en.02438eb7b94a"),unit:'transport',tab:'scenarios'},
+  {tDe:deText("de.p0.c3c2601d46ed"),tEn:enText("en.c3c2601d46ed"),unit:'travel',tab:'scenarios'},
+  {tDe:deText("de.p0.3b6bf7ac63e1"),tEn:enText("en.50a771cbcad7"),unit:'weekdays',tab:'numListen'},
   {tDe:deText("de.946c8b3367b0"),tEn:enText("en.89d842628006"),unit:'sent_daily',tab:'grammar'},
   {tDe:deText("de.832e600b5a8c"),tEn:enText("en.3b7d4ff92bbd"),unit:'sent_out',tab:'travelGuide'},
-  {tDe:'Schilder & Speisekarten',tEn:enText("en.b979a95c7341"),unit:'colors',tab:'signs'},
-  {tDe:'Notfall & Apotheke',tEn:enText("en.25cd9d046b8b"),unit:'body',tab:'scenarios'},
+  {tDe:deText("de.p0.5d8400d57aee"),tEn:enText("en.b979a95c7341"),unit:'colors',tab:'signs'},
+  {tDe:deText("de.p0.e35317fdbe3c"),tEn:enText("en.25cd9d046b8b"),unit:'body',tab:'scenarios'},
   {tDe:deText("de.2cc07708a70c"),tEn:enText("en.46af83991add"),unit:'sent_daily',tab:'exams'}
  ]},
- {id:'a1_30',icon:'🌱',titleDe:'A1-Grundlagen in 30 Tagen',titleEn:enText("en.72f9c7f30e99"),descDe:deText("de.61b9eb07e7bd"),descEn:enText("en.a4fd3e4cb889"),days:[
-  {tDe:'Hiragana Teil 1',tEn:enText("en.daed11a5c214"),unit:'hira',tab:'canvas'},
-  {tDe:'Katakana Teil 1',tEn:enText("en.b9ad678fb5e2"),unit:'kata',tab:'canvas'},
+ {id:'a1_30',icon:'🌱',titleDe:deText("de.p0.5fa006bda2cd"),titleEn:enText("en.72f9c7f30e99"),descDe:deText("de.61b9eb07e7bd"),descEn:enText("en.a4fd3e4cb889"),days:[
+  {tDe:deText("de.p0.6455a6f46887"),tEn:enText("en.daed11a5c214"),unit:'hira',tab:'canvas'},
+  {tDe:deText("de.p0.54c31aa1da2b"),tEn:enText("en.b9ad678fb5e2"),unit:'kata',tab:'canvas'},
   {tDe:deText("de.64127e3e18f6"),tEn:enText("en.ceac2062d935"),unit:'everyday_phrases',tab:'flashcards'},
-  {tDe:'Zahlen',tEn:enText("en.7e53821f70ae"),unit:'numbers',tab:'numListen'},
-  {tDe:'Zeit & Datum',tEn:enText("en.c345ff5da025"),unit:'weekdays',tab:'numListen'},
-  {tDe:'Familie & Personen',tEn:enText("en.69779eaa62f0"),unit:'family2',tab:'flashcards'},
-  {tDe:'Essen',tEn:enText("en.35b259290ec3"),unit:'food',tab:'dialogue'},
+  {tDe:deText("de.p0.9217faf3016f"),tEn:enText("en.7e53821f70ae"),unit:'numbers',tab:'numListen'},
+  {tDe:deText("de.p0.1e3648a4fb37"),tEn:enText("en.c345ff5da025"),unit:'weekdays',tab:'numListen'},
+  {tDe:deText("de.p0.7ea41f73655b"),tEn:enText("en.69779eaa62f0"),unit:'family2',tab:'flashcards'},
+  {tDe:deText("de.p0.cbc26356bd47"),tEn:enText("en.35b259290ec3"),unit:'food',tab:'dialogue'},
   {tDe:deText("de.82b848372061"),tEn:enText("en.cd3fe5575c6e"),unit:'everyday_food',tab:'scenarios'},
-  {tDe:'Farben & Formen',tEn:enText("en.672ccac78c95"),unit:'colors',tab:'flashcards'},
+  {tDe:deText("de.p0.662b2b21d5ea"),tEn:enText("en.672ccac78c95"),unit:'colors',tab:'flashcards'},
   {tDe:deText("de.8d8897087c68"),tEn:enText("en.6428c22518b3"),unit:'travel2',tab:'dialogue'},
-  {tDe:'Alltagsverben',tEn:enText("en.426e9fb73698"),unit:'verbs2',tab:'conjugator'},
-  {tDe:'Adjektive',tEn:enText("en.5e03a746fc02"),unit:'feelings',tab:'conjugator'},
-  {tDe:'Kleidung',tEn:enText("en.d31d367bc5c7"),unit:'clothing',tab:'flashcards'},
-  {tDe:'Verkehr & Wege',tEn:enText("en.752ce15145e4"),unit:'transport',tab:'scenarios'},
-  {tDe:'Hobbys & Sport',tEn:enText("en.7c0da98e6c67"),unit:'hobbies',tab:'reading'},
-  {tDe:'Einkaufen & Geld',tEn:enText("en.8974b071cb17"),unit:'shopping',tab:'signs'},
-  {tDe:'Wetter',tEn:enText("en.284af3e8882b"),unit:'weather2',tab:'dialogue'},
-  {tDe:'Haus & Zimmer',tEn:enText("en.cc9fe5175bda"),unit:'home',tab:'flashcards'},
+  {tDe:deText("de.p0.197eae242e62"),tEn:enText("en.426e9fb73698"),unit:'verbs2',tab:'conjugator'},
+  {tDe:deText("de.p0.2e6656c5a43e"),tEn:enText("en.5e03a746fc02"),unit:'feelings',tab:'conjugator'},
+  {tDe:deText("de.p0.8c2b5951c6cb"),tEn:enText("en.d31d367bc5c7"),unit:'clothing',tab:'flashcards'},
+  {tDe:deText("de.p0.a95e1c564974"),tEn:enText("en.752ce15145e4"),unit:'transport',tab:'scenarios'},
+  {tDe:deText("de.p0.56f2ff446f2f"),tEn:enText("en.7c0da98e6c67"),unit:'hobbies',tab:'reading'},
+  {tDe:deText("de.p0.9624ad7640e3"),tEn:enText("en.8974b071cb17"),unit:'shopping',tab:'signs'},
+  {tDe:deText("de.p0.72a9fa326d00"),tEn:enText("en.284af3e8882b"),unit:'weather2',tab:'dialogue'},
+  {tDe:deText("de.p0.5c312467f6a4"),tEn:enText("en.cc9fe5175bda"),unit:'home',tab:'flashcards'},
   {tDe:deText("de.20b340354afb"),tEn:enText("en.e1108ad43cff"),unit:'body',tab:'scenarios'},
-  {tDe:'Schule & Lernen',tEn:enText("en.6fd3c19b711c"),unit:'school2',tab:'reading'},
+  {tDe:deText("de.p0.6776d094cfa1"),tEn:enText("en.6fd3c19b711c"),unit:'school2',tab:'reading'},
   {tDe:deText("de.57a64880d104"),tEn:enText("en.e832e5ab70a7"),unit:'sent_daily',tab:'grammar'},
   {tDe:deText("de.401f89ed5cbe"),tEn:enText("en.0484b8fd49c4"),unit:'sent_out',tab:'grammar'},
-  {tDe:'Reise & Urlaub',tEn:enText("en.724b56fc8d1c"),unit:'travel',tab:'travelGuide'},
-  {tDe:'Schilder lesen',tEn:enText("en.85b4724ef356"),unit:'food',tab:'signs'},
+  {tDe:deText("de.p0.acb7d17f0690"),tEn:enText("en.724b56fc8d1c"),unit:'travel',tab:'travelGuide'},
+  {tDe:deText("de.p0.12f850a9e354"),tEn:enText("en.85b4724ef356"),unit:'food',tab:'signs'},
   {tDe:deText("de.fb547e8a90b3"),tEn:enText("en.fc630617e21b"),unit:'sent_daily',tab:'drills'},
   {tDe:deText("de.bea40ec0047d"),tEn:enText("en.5496803bd7a5"),unit:'everyday_phrases',tab:'dialogue'},
   {tDe:deText("de.38bc1210f660"),tEn:enText("en.4eb87fd73c4c"),unit:'sent_out',tab:'reading'},
   {tDe:deText("de.fcf22a9ba521"),tEn:enText("en.39938f1fbf50"),unit:'verbs2',tab:'dictation'},
-  {tDe:'Mini-Games Wiederholung',tEn:enText("en.f9d3422dc7fb"),unit:'feelings',tab:'games'},
+  {tDe:deText("de.p0.75405b7877d7"),tEn:enText("en.f9d3422dc7fb"),unit:'feelings',tab:'games'},
   {tDe:deText("de.8467a2c2bfdb"),tEn:enText("en.6faa1cc7fd0a"),unit:'sent_daily',tab:'exams'}
  ]},
- {id:'n5_sprint',icon:'🏁',titleDe:'JLPT N5 / A1–A2 Sprint',titleEn:enText("en.73de4dea8d2c"),descDe:deText("de.6a49eb16a373"),descEn:enText("en.30ecb4272a65"),days:[
-  {tDe:'Verben & Konjugation',tEn:enText("en.0370a088c3d8"),unit:'verbs2',tab:'conjugator'},
-  {tDe:'Adjektive & Formen',tEn:enText("en.b6a0d450d659"),unit:'feelings',tab:'drills'},
-  {tDe:'Zahlen, Preise & Daten',tEn:enText("en.94b1a03e2d58"),unit:'numbers',tab:'numListen'},
+ {id:'n5_sprint',icon:'🏁',titleDe:deText("de.p0.73de4dea8d2c"),titleEn:enText("en.73de4dea8d2c"),descDe:deText("de.6a49eb16a373"),descEn:enText("en.30ecb4272a65"),days:[
+  {tDe:deText("de.p0.0470285875df"),tEn:enText("en.0370a088c3d8"),unit:'verbs2',tab:'conjugator'},
+  {tDe:deText("de.p0.963b1659e102"),tEn:enText("en.b6a0d450d659"),unit:'feelings',tab:'drills'},
+  {tDe:deText("de.p0.2bc81aa8370e"),tEn:enText("en.94b1a03e2d58"),unit:'numbers',tab:'numListen'},
   {tDe:deText("de.7e2a8365bd55"),tEn:enText("en.3f6924d34049"),unit:'sent_opinions',tab:'grammar'},
   {tDe:deText("de.34c126a83a27"),tEn:enText("en.c44c9deb4716"),unit:'sent_daily',tab:'flashcards'},
-  {tDe:'Satzbau-Training',tEn:enText("en.746f1bde1c15"),unit:'sent_out',tab:'grammar'},
-  {tDe:'Schilder & Katakana',tEn:enText("en.1cab63f8bdc9"),unit:'shopping',tab:'signs'},
-  {tDe:'Dialoge (A1–A2)',tEn:enText("en.793bac18fe2b"),unit:'travel',tab:'dialogue'},
-  {tDe:'Lesetexte (A1–A2)',tEn:enText("en.a5ee4d566e56"),unit:'travel2',tab:'reading'},
+  {tDe:deText("de.p0.0bbed2dc0479"),tEn:enText("en.746f1bde1c15"),unit:'sent_out',tab:'grammar'},
+  {tDe:deText("de.p0.9821f566717d"),tEn:enText("en.1cab63f8bdc9"),unit:'shopping',tab:'signs'},
+  {tDe:deText("de.p0.bf1517f9e92b"),tEn:enText("en.793bac18fe2b"),unit:'travel',tab:'dialogue'},
+  {tDe:deText("de.p0.b87860626eb4"),tEn:enText("en.a5ee4d566e56"),unit:'travel2',tab:'reading'},
   {tDe:deText("de.bf95c1e9fa46"),tEn:enText("en.beb1b8fc1608"),unit:'transport',tab:'dictation'},
-  {tDe:'Schreibstudio A1/A2',tEn:enText("en.71c9f92a3425"),unit:'sent_daily',tab:'writing'},
-  {tDe:'Pendler-Audio-Loop',tEn:enText("en.08b9301065bf"),unit:'sent_out',tab:'commuter'},
-  {tDe:'60s-Blitz & Mini-Games',tEn:enText("en.983f9f750db4"),unit:'verbs2',tab:'blitz'},
+  {tDe:deText("de.p0.2ae65277bc18"),tEn:enText("en.71c9f92a3425"),unit:'sent_daily',tab:'writing'},
+  {tDe:deText("de.p0.2ea9dcc206b6"),tEn:enText("en.08b9301065bf"),unit:'sent_out',tab:'commuter'},
+  {tDe:deText("de.p0.8f4096e4958c"),tEn:enText("en.983f9f750db4"),unit:'verbs2',tab:'blitz'},
   {tDe:deText("de.a89abc6b6c79"),tEn:enText("en.dc3cb5237efe"),unit:'sent_opinions',tab:'exams'}
  ]}
 ];
@@ -440,7 +440,7 @@ function renderWriting(){
  if($('#wSampleSpeak'))$('#wSampleSpeak').onclick=()=>speakJapanese(task.sample);
 }
 let journalWeek=null,journalSearch='',journalFeedback=null;
-const MOODS=[['gut','😊 Gut','😊 Good'],['knifflig','🤔 Knifflig','🤔 Tricky'],['motiviert','🔥 Motiviert','🔥 Motivated'],['muede',deText("de.92d210e641b9"),'😴 Tired']];
+const MOODS=[['gut',deText("de.p0.f9b0e52de54e"),enText("en.p0.aad7f498ede1")],['knifflig',deText("de.p0.007fee67b4b8"),enText("en.p0.08ed06e08506")],['motiviert',deText("de.p0.fc807d520675"),enText("en.p0.cb1ca05ec4a5")],['muede',deText("de.92d210e641b9"),enText("en.p0.46edcd77cdd0")]];
 function renderJournal(){
  const curW=weekNumber();
  if(!Number.isInteger(journalWeek)||journalWeek<1)journalWeek=curW;
@@ -471,15 +471,15 @@ function renderJournal(){
 
 // Didaktischer Lektionenmotor: Einführung -> Lernkarten -> Abruf -> Ergebnis.
 const lessonNotes={
- hira:['Hiragana',deText("de.07ae275df928"),'あ','a','Hiragana','Hiragana is the basic Japanese syllabary. Each character usually stands for one syllable. Say each syllable out loud.','a'],
- kata:['Katakana',deText("de.42518215e13b"),'ア','a','Katakana','Katakana is often used for loanwords and names. The sounds match hiragana, but the characters look different.','a'],
- words:[deText("de.2eb1f0a05ca5"),deText("de.fb815931e921"),'ねこ','Katze','Words in context','Learn the meaning first, listen to the pronunciation and say the word without help. Romaji is only a support.','cat'],
- sentences:['Alltagssprache',deText("de.a516fbd585f7"),'こんにちは',deText("de.37006b8816cc"),'Everyday language','Many expressions are set phrases. Practise whole sentences, not just single words. Politeness matters in Japanese.','Hello'],
- grammar:['Satzbau',deText("de.8801e9e3c2ab"),'みずを のみます',deText("de.185208b1ad34"),'Sentence structure','In Japanese the verb often comes at the end. は marks the topic, を often the object, and か turns a polite sentence into a question.','I drink water'],
- numbers:[deText("de.cd9eb2e7ab78"),deText("de.b1c85f3916bf"),'じゅうに',deText("de.3272a05be649"),'Numbers and time','Learn numbers as building blocks: じゅう means ten, じゅうに means twelve. Clock times have some special readings.','twelve'],
- travel:['Unterwegs sprechen',deText("de.baebf71e5e03"),'みぎ','rechts','Getting around','Learn words such as みぎ (right) and ひだり (left). Repeat them aloud and make up your own directions.','right'],
- food:['Essen bestellen',deText("de.0d649b32d729"),'みずを ください',deText("de.23f9f3533dcc"),'Ordering food','Useful words for food and restaurant visits. ください is a polite way to ask for something.','water, please'],
- daily:['Alltagsverben',deText("de.6f8503038522"),'のむ','trinken','Everyday verbs','Japanese verbs have a dictionary form and a polite form, for example のむ (to drink) and のみます (drink, polite).','to drink']
+ hira:[deText("de.p0.ba1d0a643c81"),deText("de.07ae275df928"),'あ',deText("de.p0.86f7e437faa5"),enText("en.vocabFacts.460.meaning"),enText("en.p0.39d3d023ee12"),enText("en.p0.86f7e437faa5")],
+ kata:[deText("de.p0.6842e5a77888"),deText("de.42518215e13b"),'ア',deText("de.p0.86f7e437faa5"),enText("en.vocabFacts.461.meaning"),enText("en.p0.32f5d4512a6e"),enText("en.p0.86f7e437faa5")],
+ words:[deText("de.2eb1f0a05ca5"),deText("de.fb815931e921"),'ねこ',deText("de.p0.8c3d19e4e024"),enText("en.p0.70d079d0e98c"),enText("en.p0.223bdb6a5f01"),enText("en.p0.9d989e8d27dc")],
+ sentences:[deText("de.p0.4720c21d10e2"),deText("de.a516fbd585f7"),'こんにちは',deText("de.37006b8816cc"),enText("en.p0.e7bdf5f09791"),enText("en.p0.4c651cbc3cf7"),enText("en.p0.f7ff9e8b7bb2")],
+ grammar:[deText("de.p0.0cafa9035ed7"),deText("de.8801e9e3c2ab"),'みずを のみます',deText("de.185208b1ad34"),enText("en.p0.53ebd9ff30e1"),enText("en.p0.91bb8d014901"),enText("en.p0.11c18a6caabb")],
+ numbers:[deText("de.cd9eb2e7ab78"),deText("de.b1c85f3916bf"),'じゅうに',deText("de.3272a05be649"),enText("en.p0.2804ff8dc919"),enText("en.p0.f4e0172ebce4"),enText("en.p0.b521f9394fab")],
+ travel:[deText("de.p0.bb36694bdee1"),deText("de.baebf71e5e03"),'みぎ',deText("de.p0.73d6715126ba"),enText("en.p0.77195551022e"),enText("en.p0.8a2e9d15f8c8"),enText("en.p0.d27a1f117712")],
+ food:[deText("de.p0.7db0c2c1767e"),deText("de.0d649b32d729"),'みずを ください',deText("de.23f9f3533dcc"),enText("en.p0.45b1fbc6acea"),enText("en.p0.a491ce9e801a"),enText("en.p0.7d6b30a89532")],
+ daily:[deText("de.p0.197eae242e62"),deText("de.6f8503038522"),'のむ',deText("de.p0.a78ac8354353"),enText("en.p0.857bcc7ef3e6"),enText("en.p0.3f13cd21fa7a"),enText("en.p0.aa685ddf9939")]
 };
 let lesson=null;
 function lessonCount(u){return Math.ceil(u.items.length/5)}
@@ -565,31 +565,31 @@ function extractStoryVocab(text){
  return hits
 }
 const PARTICLE_INFO=[
- ['かもしれません',deText("de.690e389e8053"),'Perhaps / possibility'],
- ['ませんでした',deText("de.bf8287296e49"),'Polite negative past'],
- ['ましょうか','Wollen wir ...?','Shall we ...?'],
- ['ください',deText("de.312262ebb27d"),'Please (request)'],
- ['ています','Laufende Handlung / Zustand','Ongoing action / state'],
- ['たいです',deText("de.cb4e586a91e0"),'Want to ...'],
- ['でした',deText("de.6e870e9e41b3"),'Polite past of です'],
- ['ません',deText("de.c6fa1ffb1255"),'Polite negative'],
- ['ました',deText("de.bdefdca1fb0d"),'Polite past'],
- ['です',deText("de.f808b991a2f3"),'Polite copula'],
- ['ます',deText("de.654f32f13856"),'Polite verb form'],
- ['ので','weil / da (weich)','because / since (softer)'],
- ['から','weil / ab','because / from'],
- ['まで','bis','until / as far as'],
- ['けど','aber / obwohl','but / although'],
- ['は','Thema','Topic marker'],
- ['が','Subjekt','Subject marker'],
- ['を','Objekt','Object marker'],
- ['に',deText("de.a66f926bbe5f"),'Location / time / destination'],
- ['で','Ort / Mittel','Location / means'],
- ['へ','Richtung','Direction'],
- ['と',deText("de.d6eaa9f303b0"),'and / quotation'],
- ['も','auch','also / too'],
- ['の',deText("de.448539ba04df"),'Possession / attribution'],
- ['か','Frage','Question marker']
+ ['かもしれません',deText("de.690e389e8053"),enText("en.p0.ef9e30d84275")],
+ ['ませんでした',deText("de.bf8287296e49"),enText("en.p0.fc1c5d68fb3d")],
+ ['ましょうか',deText("de.p0.313be9ab8ff4"),enText("en.p0.d5ec49c8a76a")],
+ ['ください',deText("de.312262ebb27d"),enText("en.p0.f275f75d05cd")],
+ ['ています',deText("de.p0.2b7ab8d119ee"),enText("en.p0.011313c238b6")],
+ ['たいです',deText("de.cb4e586a91e0"),enText("en.p0.dbd3b24ccebd")],
+ ['でした',deText("de.6e870e9e41b3"),enText("en.p0.611a74b80b66")],
+ ['ません',deText("de.c6fa1ffb1255"),enText("en.p0.13b33bae192e")],
+ ['ました',deText("de.bdefdca1fb0d"),enText("en.p0.daa8cdcf9cb9")],
+ ['です',deText("de.f808b991a2f3"),enText("en.p0.0541b51f7672")],
+ ['ます',deText("de.654f32f13856"),enText("en.p0.70289f6b7a1c")],
+ ['ので',deText("de.p0.e721996ec3f3"),enText("en.p0.c88339f005cd")],
+ ['から',deText("de.p0.c42ce182b71a"),enText("en.p0.d3c282265f77")],
+ ['まで',deText("de.p0.1094cd06521b"),enText("en.p0.928aa6f1edaf")],
+ ['けど',deText("de.p0.b84d36c84a69"),enText("en.p0.bd7d154d3b8f")],
+ ['は',deText("de.p0.b2f1380a1e86"),enText("en.p0.04335d35ecc4")],
+ ['が',deText("de.p0.ae6137d38601"),enText("en.p0.5dd46ff93920")],
+ ['を',deText("de.p0.41b05720e1ae"),enText("en.p0.2f7b73007e5f")],
+ ['に',deText("de.a66f926bbe5f"),enText("en.p0.5b9a23a86bfa")],
+ ['で',deText("de.p0.13a8caa1a1e0"),enText("en.p0.a7a286483a9c")],
+ ['へ',deText("de.p0.6f7cc3046371"),enText("en.p0.fd8e45bac7d3")],
+ ['と',deText("de.d6eaa9f303b0"),enText("en.p0.bd110dca7538")],
+ ['も',deText("de.p0.3ae54a2721b4"),enText("en.p0.8c36509bca41")],
+ ['の',deText("de.448539ba04df"),enText("en.p0.0a735b5fb64c")],
+ ['か',deText("de.p0.2e4bccb00f59"),enText("en.p0.b89d0f67ece9")]
 ];
 function vocabHelpMeaning(entry){
  return isEn()?(entry.en||tr("ui.7be13e9a5d6e")):entry.de
@@ -1077,63 +1077,63 @@ function renderExam(){
 
 // Erweiterte thematische Wortschatzlektionen. Format: Japanisch | Deutsch | Romaji.
 const vocabularyPacks=[
-['nature','🌿','Natur & Wetter',deText("de.9eb769a44879")],
+['nature','🌿',deText("de.p0.688e79b28322"),deText("de.9eb769a44879")],
 ['home','🛋️',deText("de.030a70d9ca01"),deText("de.4f5d0c4fc99d")],
 ['body','🩺',deText("de.20b340354afb"),deText("de.d511cf7a55a0")],
 ['feelings','💭',deText("de.ec2535585570"),deText("de.7f6d382d8b67")],
-['society','🏙️','Stadt & Gesellschaft',deText("de.6be9196052ff")],
-['work','💼','Beruf & Lernen',deText("de.6a4f8e6d4b45")],
-['media','📱','Medien & Technik',deText("de.6b0ad568a142")],
-['thinking','🧠','Denken & Diskussion',deText("de.3e6842d5dbba")],
-['relationships','🤝','Beziehungen & Kommunikation',deText("de.f747be50e061")],
-['abstract','🧭','Abstrakte Begriffe',deText("de.c575b822bb7b")]
+['society','🏙️',deText("de.p0.e3339d4367ff"),deText("de.6be9196052ff")],
+['work','💼',deText("de.p0.efeecae85a7b"),deText("de.6a4f8e6d4b45")],
+['media','📱',deText("de.p0.fcea0856f44c"),deText("de.6b0ad568a142")],
+['thinking','🧠',deText("de.p0.2761eb110007"),deText("de.3e6842d5dbba")],
+['relationships','🤝',deText("de.p0.d3e96135cbc8"),deText("de.f747be50e061")],
+['abstract','🧭',deText("de.p0.75f94f30b252"),deText("de.c575b822bb7b")]
 ];
 for(const [id,icon,title,raw] of vocabularyPacks){const items=raw.split(';').map(row=>row.split('|'));units.push({id,icon,title,desc:deText("de.i74.5e5d4496d279"),items})}
 
 // Interaktive Gesprächssimulationen. Jede Szene enthält drei Gesprächsschritte.
 const conversations=[
 ['A1',deText("de.6ba51535efd7"),[
-['いらっしゃいませ。なにに しますか。','Willkommen! Was darf es sein?',['おちゃを ください。','いえに かえります。','あしたは あめです。'],0,deText("de.16a7acc5f80d")],
+['いらっしゃいませ。なにに しますか。',deText("de.p0.23d833a257c9"),['おちゃを ください。','いえに かえります。','あしたは あめです。'],0,deText("de.16a7acc5f80d")],
 ['あたたかい おちゃですか。つめたい おちゃですか。',deText("de.bed43af89621"),['つめたい おちゃを おねがいします。','でんしゃに のります。','ほんを よみます。'],0,deText("de.ed963a8fe07a")],
-['ほかに なにか ありますか。',deText("de.eadf6e451e5d"),['いいえ、だいじょうぶです。','きのうは げつようびです。','わたしは ねこです。'],0,'Nein, danke.']]],
-['A1','Kennenlernen',[
+['ほかに なにか ありますか。',deText("de.eadf6e451e5d"),['いいえ、だいじょうぶです。','きのうは げつようびです。','わたしは ねこです。'],0,deText("de.p0.76cd2a961cc8")]]],
+['A1',deText("de.p0.cbcbbd69f417"),[
 ['はじめまして。おなまえは なんですか。',deText("de.03d0b6ba4c06"),['わたしは まりです。','みずを のみます。','ここは えきです。'],0,deText("de.268606825263")],
 ['どこから きましたか。',deText("de.bc31909236f9"),['どいつから きました。','あおい くるまです。','いぬが います。'],0,deText("de.9b52b68997fe")],
-['よろしく おねがいします。',deText("de.b1e21b24c37c"),['こちらこそ、よろしく おねがいします。','いいえ、たべません。','みぎに まがります。'],0,'Ganz meinerseits.']]],
+['よろしく おねがいします。',deText("de.b1e21b24c37c"),['こちらこそ、よろしく おねがいします。','いいえ、たべません。','みぎに まがります。'],0,deText("de.p0.9d0cd3b0b0cb")]]],
 ['A1',deText("de.bfd303b98257"),[
-['すみません。えきは どこですか。',deText("de.197cb6e5e2cd"),['まっすぐ いってください。','おいしいです。','ねこが すきです。'],0,'Gehen Sie geradeaus.'],
+['すみません。えきは どこですか。',deText("de.197cb6e5e2cd"),['まっすぐ いってください。','おいしいです。','ねこが すきです。'],0,deText("de.p0.b2891107bbd3")],
 ['ここから とおいですか。',deText("de.ccc664629a91"),['いいえ、ちかいです。','わたしは がくせいです。','きのう たべました。'],0,deText("de.71385a8eab12")],
-['ありがとうございます。','Vielen Dank.',['どういたしまして。','じゅうにがつです。','あした いきますか。'],0,'Gern geschehen.']]],
-['A2','Hotelreservierung',[
+['ありがとうございます。',deText("de.p0.2f74ab25bac2"),['どういたしまして。','じゅうにがつです。','あした いきますか。'],0,deText("de.p0.a6f3aa585a5c")]]],
+['A2',deText("de.p0.436d68286ccc"),[
 ['ごよやくは ありますか。',deText("de.e4da75e207ee"),['はい、よやくしました。','きょうは さむいです。','これは りんごです。'],0,deText("de.b769918cc540")],
-['おなまえを おねがいします。',deText("de.4ee50cbb61a7"),['たなかです。','にほんごを よみます。','あさごはんを たべます。'],0,'Tanaka.'],
-['こちらが おへやの かぎです。',deText("de.e0041ac8069c"),['ありがとうございます。','みぎに まがってください。','いくらですか。'],0,'Vielen Dank.']]],
+['おなまえを おねがいします。',deText("de.4ee50cbb61a7"),['たなかです。','にほんごを よみます。','あさごはんを たべます。'],0,deText("de.p0.ddcc3fb1fc1a")],
+['こちらが おへやの かぎです。',deText("de.e0041ac8069c"),['ありがとうございます。','みぎに まがってください。','いくらですか。'],0,deText("de.p0.2f74ab25bac2")]]],
 ['A2',deText("de.39c028ac6d78"),[
-['どうしましたか。','Was fehlt Ihnen?',['あたまが いたいです。','この ほんは あかいです。','えいがが すきです。'],0,deText("de.08bfeb94bb54")],
-['いつから いたいですか。','Seit wann haben Sie Schmerzen?',['きのうからです。','あした いきます。','みずを ください。'],0,'Seit gestern.'],
+['どうしましたか。',deText("de.p0.637b018962ee"),['あたまが いたいです。','この ほんは あかいです。','えいがが すきです。'],0,deText("de.08bfeb94bb54")],
+['いつから いたいですか。',deText("de.p0.ad2c40461085"),['きのうからです。','あした いきます。','みずを ください。'],0,deText("de.p0.d1a9d20c828c")],
 ['ゆっくり やすんでください。',deText("de.7fee6740b6a7"),['はい、そうします。','でんしゃは どこですか。','それは いぬです。'],0,deText("de.a80569638f4e")]]],
-['A2','Einladung',[
-['どようびに いっしょに えいがを みませんか。',deText("de.332e07da3be8"),['いいですね。','みぎです。','あめが ふります。'],0,'Gute Idee!'],
-['なんじが いいですか。','Welche Uhrzeit passt?',['さんじは どうですか。','みずが すきです。','ほんが あります。'],0,deText("de.d7ba17544f0d")],
-['じゃあ、さんじに あいましょう。','Dann treffen wir uns um drei.',['たのしみに しています。','きのうは たべました。','これは いくらですか。'],0,deText("de.e6aa90e05cda")]]],
+['A2',deText("de.p0.47070f7e46a5"),[
+['どようびに いっしょに えいがを みませんか。',deText("de.332e07da3be8"),['いいですね。','みぎです。','あめが ふります。'],0,deText("de.p0.b8f30e31c0b4")],
+['なんじが いいですか。',deText("de.p0.db082ac94df3"),['さんじは どうですか。','みずが すきです。','ほんが あります。'],0,deText("de.d7ba17544f0d")],
+['じゃあ、さんじに あいましょう。',deText("de.p0.e29fd59c339e"),['たのしみに しています。','きのうは たべました。','これは いくらですか。'],0,deText("de.e6aa90e05cda")]]],
 [deText("de.6fe47403b272"),deText("de.33aa5ff34067"),[
 ['この しごとは いつまでに できますか。',deText("de.c7e69b23de16"),['あしたまでに できると おもいます。','おちゃを ください。','きょうは いい てんきです。'],0,deText("de.aa8a8770f22d")],
-['なにか もんだいが ありますか。','Gibt es irgendwelche Probleme?',['じかんが たりないかもしれません。','ここに ねこが います。','あさごはんを たべます。'],0,deText("de.d6e1f5765a81")],
-['どうしたら いいと おもいますか。','Was sollten wir deiner Meinung nach tun?',['まず ゆうせんじゅんいを きめましょう。','あしたは にちようびです。','みぎに まがります。'],0,deText("de.063db1910482")]]],
+['なにか もんだいが ありますか。',deText("de.p0.c71c9e83b759"),['じかんが たりないかもしれません。','ここに ねこが います。','あさごはんを たべます。'],0,deText("de.d6e1f5765a81")],
+['どうしたら いいと おもいますか。',deText("de.p0.39019b711f9b"),['まず ゆうせんじゅんいを きめましょう。','あしたは にちようびです。','みぎに まがります。'],0,deText("de.063db1910482")]]],
 [deText("de.6fe47403b272"),deText("de.1c0492f4dc72"),[
 ['いえで はたらくことを どう おもいますか。',deText("de.9675451b3c71"),['じかんを せつやくできると おもいます。','おかねを ください。','ここは としょかんです。'],0,deText("de.b0ab348bc43b")],
 ['でも、もんだいも ありますよね。',deText("de.b52fe2f4833c"),['はい、ひとと はなす きかいが へります。','はい、ねこが います。','はい、あめです。'],0,deText("de.5fee64408502")],
 ['どうすれば いいでしょうか。',deText("de.4b60c6f10f0f"),['ときどき みんなで あうと いいでしょう。','りんごを たべましょう。','えきに いきましょう。'],0,deText("de.2027f948c5f2")]]],
 [deText("de.6fe47403b272"),deText("de.6fe8a772c09d"),[
 ['でんしゃが おくれています。',deText("de.95468ce414fa"),['ほかの いきかたを しらべましょう。','おちゃが すきです。','きょうは げつようびです。'],0,deText("de.13994b14e0e5")],
-['ばすも ありません。','Es gibt auch keinen Bus.',['たくしーを つかうのは どうですか。','ほんを よみます。','にほんごは むずかしいです。'],0,deText("de.37689abdd909")],
-['それは たかすぎるかもしれません。',deText("de.3964f681f324"),['では、すこし まちましょう。','あかい りんごです。','わたしは がくせいです。'],0,'Dann warten wir etwas.']]],
+['ばすも ありません。',deText("de.p0.8fc618e22c9c"),['たくしーを つかうのは どうですか。','ほんを よみます。','にほんごは むずかしいです。'],0,deText("de.37689abdd909")],
+['それは たかすぎるかもしれません。',deText("de.3964f681f324"),['では、すこし まちましょう。','あかい りんごです。','わたしは がくせいです。'],0,deText("de.p0.d34491694ab6")]]],
 [deText("de.2b5b9b1b49df"),deText("de.b05c34815b5d"),[
-['あたらしい ぎじゅつは せいかつを よくすると おもいますか。',deText("de.e5700f0d9fcf"),['べんりに なる いっぽうで、もんだいも あります。','きのう えいがを みました。','おちゃを のみます。'],0,'Sie bringt Vorteile, aber auch Probleme.'],
-['どんな もんだいが ありますか。','Welche Probleme gibt es?',['じょうほうの あんぜんを かんがえる ひつようが あります。','ねこは かわいいです。','えきは みぎです。'],0,deText("de.2bc79cb39dcb")],
-['では、どう つかうべきでしょうか。','Wie sollte man sie also nutzen?',['りてんと けってんを くらべて きめるべきです。','あさごはんを たべます。','にほんごを べんきょうします。'],0,deText("de.ce31ea26899b")]]],
+['あたらしい ぎじゅつは せいかつを よくすると おもいますか。',deText("de.e5700f0d9fcf"),['べんりに なる いっぽうで、もんだいも あります。','きのう えいがを みました。','おちゃを のみます。'],0,deText("de.p0.c05608beb7e5")],
+['どんな もんだいが ありますか。',deText("de.p0.a093826e22f7"),['じょうほうの あんぜんを かんがえる ひつようが あります。','ねこは かわいいです。','えきは みぎです。'],0,deText("de.2bc79cb39dcb")],
+['では、どう つかうべきでしょうか。',deText("de.p0.80aab315ffb1"),['りてんと けってんを くらべて きめるべきです。','あさごはんを たべます。','にほんごを べんきょうします。'],0,deText("de.ce31ea26899b")]]],
 [deText("de.2b5b9b1b49df"),deText("de.50f7334f6d05"),[
-['かんきょうの ために なにが できるでしょうか。',deText("de.b0ae06f2aed6"),['まず むだを へらすことが たいせつです。','みずを ください。','きょうは さむいです。'],0,'Zuerst sollte man Verschwendung reduzieren.'],
+['かんきょうの ために なにが できるでしょうか。',deText("de.b0ae06f2aed6"),['まず むだを へらすことが たいせつです。','みずを ください。','きょうは さむいです。'],0,deText("de.p0.8882a697295f")],
 ['ひとりの こうどうに いみが ありますか。',deText("de.a7799c9fc324"),['ちいさな こうどうでも、つづければ いみが あります。','ねこが すきです。','えきは どこですか。'],0,deText("de.b9ce1cabafef")],
 ['ほかに どんな ほうほうが ありますか。',deText("de.561cec37613b"),['ものを ながく つかうことも ひとつの ほうほうです。','あしたは かようびです。','この ほんは おもしろいです。'],0,deText("de.cb4df0016391")]]],
 [deText("de.2b5b9b1b49df"),deText("de.d8549fcbf89d"),[

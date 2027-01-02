@@ -1,45 +1,45 @@
 'use strict';
 const nextPacks=[
-['colors','🎨','Farben & Formen',deText("de.a77202bdb3e2")],
-['clothing','👕','Kleidung & Mode',deText("de.9222cd713792")],
-['transport','🚦','Verkehr & Bewegung',deText("de.1b17d4e9f278")],
-['hobbies','🎸','Hobbys & Sport',deText("de.d0fc03db04f6")],
-['shopping','🛒','Einkaufen & Geld',deText("de.7990c24380f2")],
+['colors','🎨',deText("de.p0.662b2b21d5ea"),deText("de.a77202bdb3e2")],
+['clothing','👕',deText("de.p0.2bd3a65ab9d1"),deText("de.9222cd713792")],
+['transport','🚦',deText("de.p0.eb7f96e785ce"),deText("de.1b17d4e9f278")],
+['hobbies','🎸',deText("de.p0.56f2ff446f2f"),deText("de.d0fc03db04f6")],
+['shopping','🛒',deText("de.p0.9624ad7640e3"),deText("de.7990c24380f2")],
 ['time2','⏰',deText("de.a0507e55868d"),deText("de.288e70dd0fdf")],
-['verbs2','⚡','Weitere Verben',deText("de.c9bc9c00de18")],
-['adverbs','🔀','Adverbien & Verbindungen',deText("de.fc4db282f04a")],
+['verbs2','⚡',deText("de.p0.53db05b8735e"),deText("de.c9bc9c00de18")],
+['adverbs','🔀',deText("de.p0.95d8bda5ad01"),deText("de.fc4db282f04a")],
 ['school2','🎒',deText("de.56de22b15cec"),deText("de.34b66679c201")],
-['geography','🗺️','Geografie & Orte',deText("de.67db4bd00e5f")]
+['geography','🗺️',deText("de.p0.0b4e9056f015"),deText("de.67db4bd00e5f")]
 ];
 for(const [id,icon,title,raw] of nextPacks){units.push({id,icon,title,desc:deText("de.10de6c8861df"),items:raw.split(';').map(x=>x.split('|'))})}
 
 const extraPacks=[
-['weekdays','📆','Wochentage & Kalender',deText("de.3e7abcbfe045")],
+['weekdays','📆',deText("de.p0.27adeabb9638"),deText("de.3e7abcbfe045")],
 ['quantities','🔢',deText("de.a7b99f88135b"),deText("de.93c9e42296f9")],
-['kitchen2','🥕','Weitere Lebensmittel',deText("de.8ed290c560e0")],
+['kitchen2','🥕',deText("de.p0.cf7edcec8d4c"),deText("de.8ed290c560e0")],
 ['cooking','🍳',deText("de.3d2187bd71c0"),deText("de.1f36fb1b18b0")],
-['jobs','🧑‍💼','Berufe',deText("de.140769779984")],
+['jobs','🧑‍💼',deText("de.p0.981d4ebdc6a5"),deText("de.140769779984")],
 ['office','📎',deText("de.faaf91e16028"),deText("de.3fccdb79b1e2")],
 ['emotions2','❤️',deText("de.87c9dd5c4f8a"),deText("de.3d94425ca354")],
-['environment2','♻️','Umwelt & Nachhaltigkeit',deText("de.dfdcc92f0b0f")],
-['communication2','🗨️','Kommunikation & Debatte',deText("de.2b0902065999")],
-['technology2','🖥️','Digitale Welt',deText("de.f299111d45ac")]
+['environment2','♻️',deText("de.p0.70883e27795e"),deText("de.dfdcc92f0b0f")],
+['communication2','🗨️',deText("de.p0.9e4f6287491d"),deText("de.2b0902065999")],
+['technology2','🖥️',deText("de.p0.f88e05e4f853"),deText("de.f299111d45ac")]
 ];
 for(const [id,icon,title,raw] of extraPacks)units.push({id,icon,title,desc:deText("de.i74.5894b05fc56c"),items:raw.split(';').map(x=>x.split('|'))});
 
 const milestonePacks=[
-['animals2','🐾','Weitere Tiere',deText("de.3594795d0373")],
-['plants','🌺','Pflanzen & Garten',deText("de.f8de6f76dbdf")],
-['housework','🧹','Hausarbeit',deText("de.7cda68243825")],
-['family2','👨‍👩‍👧','Familie & Lebensphasen',deText("de.132518a68a2a")],
-['health2','🏥','Medizin & Pflege',deText("de.02aaba2b0da0")],
-['economy2','💹','Wirtschaft & Finanzen',deText("de.05505204ab3d")],
-['arts','🎭','Kunst & Kultur',deText("de.f6911f0c6dde")],
-['science2','🔬','Wissenschaft & Forschung',deText("de.aea382eae7b2")],
-['politics2','🏛️','Politik & Verwaltung',deText("de.0191863f665b")],
-['weather2','🌧️','Wetterberichte',deText("de.6db069c67943")],
-['travel2','🧳','Reisen & Unterkunft',deText("de.9708fc09f2e9")],
-['language2','📝','Sprache & Lernen',deText("de.bd54f744521f")]
+['animals2','🐾',deText("de.p0.45f03d353e6f"),deText("de.3594795d0373")],
+['plants','🌺',deText("de.p0.810ba851c56d"),deText("de.f8de6f76dbdf")],
+['housework','🧹',deText("de.p0.34769c871243"),deText("de.7cda68243825")],
+['family2','👨‍👩‍👧',deText("de.p0.85411146aa1e"),deText("de.132518a68a2a")],
+['health2','🏥',deText("de.p0.bd66c4cb8b28"),deText("de.02aaba2b0da0")],
+['economy2','💹',deText("de.p0.4a67ce469b0b"),deText("de.05505204ab3d")],
+['arts','🎭',deText("de.p0.a4b81ea146e8"),deText("de.f6911f0c6dde")],
+['science2','🔬',deText("de.p0.3851c7400a06"),deText("de.aea382eae7b2")],
+['politics2','🏛️',deText("de.p0.b29f0c9d7fe6"),deText("de.0191863f665b")],
+['weather2','🌧️',deText("de.p0.d237e98bad4b"),deText("de.6db069c67943")],
+['travel2','🧳',deText("de.p0.0aa5ec925a37"),deText("de.9708fc09f2e9")],
+['language2','📝',deText("de.p0.080f2b354730"),deText("de.bd54f744521f")]
 ];
 for(const [id,icon,title,raw] of milestonePacks)units.push({id,icon,title,desc:deText("de.4f92487bed25"),items:raw.split(';').map(x=>x.split('|'))});
 
@@ -50,25 +50,25 @@ units.push(
 // Stage 2: curated thematic expansion; existing indices remain unchanged.
 const advancedPacks=[
 ['legal','⚖️',deText("de.bdab18b03fdd"),deText("de.53c5a55d1164")],
-['psychology','🧠','Psychologie & Verhalten',deText("de.cfafc80db48e")],
+['psychology','🧠',deText("de.p0.9c63bc4f1122"),deText("de.cfafc80db48e")],
 ['business','📊',deText("de.b15fce8a477b"),deText("de.20e7188a2ae9")],
 ['emergency','🚨',deText("de.ea3a60ef5a70"),deText("de.fcbc8a497708")],
-['architecture','🏗️','Bau & Architektur',deText("de.1379b9e0311a")],
-['agriculture','🌾','Landwirtschaft',deText("de.add9d0ef4d4d")],
-['education3','🎓','Bildung & Forschung',deText("de.b41777423b61")],
-['relationships3','🤲','Soziale Beziehungen',deText("de.9a3ace13639e")],
-['literature','📚','Literatur & Sprache',deText("de.10a43a618310")],
- ['logic','🧩','Argumentation & Logik',deText("de.c5ec190e86b5")]
+['architecture','🏗️',deText("de.p0.91b240573a68"),deText("de.1379b9e0311a")],
+['agriculture','🌾',deText("de.p0.979ab0842f06"),deText("de.add9d0ef4d4d")],
+['education3','🎓',deText("de.p0.cf7b62240911"),deText("de.b41777423b61")],
+['relationships3','🤲',deText("de.p0.f312c0a10007"),deText("de.9a3ace13639e")],
+['literature','📚',deText("de.p0.b9684ec9a50e"),deText("de.10a43a618310")],
+ ['logic','🧩',deText("de.p0.5012acac15b1"),deText("de.c5ec190e86b5")]
 ];
 advancedPacks.push(
  ['appliances3','🔌',deText("de.d9ad01eb301a"),deText("de.b8d913fc0e99")],
  ['cityservices3','🏢',deText("de.f49cd5a2e911"),deText("de.23751609907c")],
  ['digital3','💻',deText("de.5d35417aa84c"),deText("de.60a42538d206")],
- ['materials3','🧱',deText("de.44aec18b2473"),`きんぞく|Metall|kinzoku;てつ|Eisen|tetsu;どう|Kupfer|dou;ぎん|Silber|gin;きん|Gold|kin;あるみ|Aluminium|arumi;すてんれす|Edelstahl|sutenresu;がらす|Glas|garasu;ぷらすちっく|Kunststoff|purasuchikku;ごむ|Gummi|gomu;かわ|Leder|kawa;ぬの|Stoff|nuno;もめん|Baumwolle|momen;うーる|Wolle|uuru;しるく|Seide|shiruku;かみ|Papier|kami;だんぼーる|Pappe|danbooru;いた|Brett|ita;いたがね|Blech|itagane;せっこう|Gips|sekkou;れんが|Ziegel|renga;せめんと|Zement|semento;すな|Sand|suna;いし|Stein|ishi;ねんど|Ton|nendo`]
+ ['materials3','🧱',deText("de.44aec18b2473"),deText("de.p0.3142f8f1c4ed")]
 );
 advancedPacks.push(
  ['crafttools3','🛠️',deText("de.47ec8c0d529a"),deText("de.d42d92d98e02")],
- ['farming3','🚜','Landwirtschaftliche Arbeit',deText("de.0976831f6ff7")],
+ ['farming3','🚜',deText("de.p0.3c8c206489af"),deText("de.0976831f6ff7")],
  ['postal3','📮',deText("de.32e96ca6aa5a"),deText("de.4de3f34ea27d")],
  ['weatherobs3','🌡️',deText("de.e26898c36932"),deText("de.a7a0627aef50")]
 );
@@ -321,58 +321,58 @@ const vocabFinalB2Titles=[deText("de.72be15952737"),'Diplomatie',deText("de.af1b
 for(let i=0;i<vocabFinalB2Items.length;i+=25){const n=i/25|0,part=vocabFinalB2Items.slice(i,i+25);units.push({id:'b2final'+String(n+1).padStart(2,'0'),icon:'📗',title:vocabFinalB2Titles[n]||'B2 Fachwortschatz',desc:deText("de.6f283a560edf"),items:part.map(([jp,de])=>[jp,de,vocabB2Romaji(jp)])})}
 // Alltags-Ausgleichspaket: 27 hochfrequente Alltagsthemen (reines Kana)
 const everydayPacks=[
- ['everyday_food','🍜','Restaurant & Café',deText("de.937fe34ef972")],
- ['everyday_digital','📱','Smartphone & Internet',deText("de.1128e31a62fb")],
+ ['everyday_food','🍜',deText("de.p0.f2d577495292"),deText("de.937fe34ef972")],
+ ['everyday_digital','📱',deText("de.p0.330315065fd2"),deText("de.1128e31a62fb")],
  ['everyday_smalltalk','💬',deText("de.4775a88a2309"),deText("de.d7e60957115d")],
- ['everyday_verbs','🏃','Wichtige Alltagsverben',deText("de.62a8b73a61b9")],
- ['everyday_health','🩺','Apotheke & Befinden',deText("de.bc1d63c3309c")],
- ['everyday_leisure','⚽','Sport, Freizeit & Kultur',deText("de.ad121cd32419")],
- ['everyday_home','🛒','Konbini & Haushalt',deText("de.5bb4c669846e")],
- ['everyday_travel','🚄','Bahn, Reisen & Hotel',deText("de.51bf0396b66b")],
- ['everyday_anime','🎬','Anime & Manga',deText("de.6ab59e647990")],
- ['everyday_gaming','🎮','Gaming & Esports',deText("de.23bd9a69be89")],
+ ['everyday_verbs','🏃',deText("de.p0.ab8179e15ffe"),deText("de.62a8b73a61b9")],
+ ['everyday_health','🩺',deText("de.p0.87b01f40487a"),deText("de.bc1d63c3309c")],
+ ['everyday_leisure','⚽',deText("de.p0.35d4e2ac7dc5"),deText("de.ad121cd32419")],
+ ['everyday_home','🛒',deText("de.p0.e15bb9b05e10"),deText("de.5bb4c669846e")],
+ ['everyday_travel','🚄',deText("de.p0.2689028d5908"),deText("de.51bf0396b66b")],
+ ['everyday_anime','🎬',deText("de.p0.4047a42aa99c"),deText("de.6ab59e647990")],
+ ['everyday_gaming','🎮',deText("de.p0.c623067a8692"),deText("de.23bd9a69be89")],
  ['everyday_friends','🤝',deText("de.76a7344e6ca0"),deText("de.4857726d5423")],
- ['everyday_weather','🌦️','Wetter, Natur & Jahreszeiten',deText("de.bdd508deaaa6")],
- ['everyday_jp_culture','⛩️','Japan-Urlaub & Kultur',deText("de.b16965d9fe3e")],
- ['everyday_airport','✈️','Flughafen, Flug & Mietwagen',deText("de.d67ef3c38ee9")],
- ['everyday_cooking','🍳','Kochen, Zutaten & Supermarkt',deText("de.e4e1d66259ac")],
- ['everyday_style','💈','Mode, Aussehen & Friseur',deText("de.38286a373b6b")],
- ['everyday_work_uni','💻','Moderner Arbeits- & Uni-Alltag',deText("de.350cd89cb078")],
+ ['everyday_weather','🌦️',deText("de.p0.30b9c19af2c2"),deText("de.bdd508deaaa6")],
+ ['everyday_jp_culture','⛩️',deText("de.p0.a0836f5dc50c"),deText("de.b16965d9fe3e")],
+ ['everyday_airport','✈️',deText("de.p0.2c8ef218fc43"),deText("de.d67ef3c38ee9")],
+ ['everyday_cooking','🍳',deText("de.p0.830d34fbdc4d"),deText("de.e4e1d66259ac")],
+ ['everyday_style','💈',deText("de.p0.8d7491da4126"),deText("de.38286a373b6b")],
+ ['everyday_work_uni','💻',deText("de.p0.e83a4ada46fe"),deText("de.350cd89cb078")],
  ['everyday_connectors','🔗',deText("de.c4e9ae5c9afc"),deText("de.f6d2457332db")],
- ['everyday_adjectives','✨','Wichtige Alltags-Adjektive',deText("de.f40eeb733aec")],
+ ['everyday_adjectives','✨',deText("de.p0.2583c2a83263"),deText("de.f40eeb733aec")],
  ['everyday_time_freq','⏰',deText("de.81b0498edb95"),deText("de.e06200b08666")],
  ['everyday_city_help','🏙️',deText("de.3023bdf99763"),deText("de.5c7df74e2a43")],
- ['everyday_money_shop','💳','Geld, Bezahlen & Online-Shopping',deText("de.04f5706a07e3")],
- ['everyday_phrases','🗣️','Alltags-Redewendungen & Satzbausteine',deText("de.2f7b7c1de400")],
- ['everyday_family_pets','🏠','Familie, Nachbarn & Haustiere',deText("de.296926a884ce")],
+ ['everyday_money_shop','💳',deText("de.p0.66472642c718"),deText("de.04f5706a07e3")],
+ ['everyday_phrases','🗣️',deText("de.p0.a0e2f9a3ad9b"),deText("de.2f7b7c1de400")],
+ ['everyday_family_pets','🏠',deText("de.p0.8f39e4c26fbf"),deText("de.296926a884ce")],
  ['everyday_body_routine','🪥',deText("de.a7a6dc6b0d98"),deText("de.adf3aca67de9")],
- ['everyday_music_media','🎧','Musik, Streaming & Social Media',deText("de.60c99fe9a0cd")],
- ['everyday_hobbies_diy','🎨','Hobbys, Kreatives & Heimwerken',deText("de.d2441c9b9ce4")],
+ ['everyday_music_media','🎧',deText("de.p0.5c8537f719ce"),deText("de.60c99fe9a0cd")],
+ ['everyday_hobbies_diy','🎨',deText("de.p0.a5abeb7e2c81"),deText("de.d2441c9b9ce4")],
  ['everyday_pronouns','👆',deText("de.c48c296b92be"),deText("de.bb84da232e5a")],
- ['everyday_core_verbs','⚡','Kernverben',deText("de.556afc325e82")],
- ['everyday_core_adj','✨','Kernadjektive',deText("de.af332fad835a")],
+ ['everyday_core_verbs','⚡',deText("de.p0.396eae32a12a"),deText("de.556afc325e82")],
+ ['everyday_core_adj','✨',deText("de.p0.00962abdea4d"),deText("de.af332fad835a")],
  ['everyday_core_time','⏰',deText("de.deca233dd97c"),deText("de.c30cd0d43f2f")],
- ['everyday_core_conn','🔗','Kern-Adverbien & Konjunktionen',deText("de.5b9ae10b59dd")],
- ['everyday_core_family_home','🏠','Kern-Familie & Alltag',deText("de.88b39f5b8e65")],
- ['everyday_core_nouns2','📌','Abstrakte Kern-Nomen',deText("de.b9fa699e24f4")],
- ['everyday_core_verbs2','⚡','Weitere Kernverben (N4/N3)',deText("de.321ccac964b1")],
+ ['everyday_core_conn','🔗',deText("de.p0.218f6b68bbc9"),deText("de.5b9ae10b59dd")],
+ ['everyday_core_family_home','🏠',deText("de.p0.7536d0362c37"),deText("de.88b39f5b8e65")],
+ ['everyday_core_nouns2','📌',deText("de.p0.ebfaa94c109c"),deText("de.b9fa699e24f4")],
+ ['everyday_core_verbs2','⚡',deText("de.p0.ebdc1938d8a6"),deText("de.321ccac964b1")],
  ['everyday_core_places2','🏬',deText("de.ad8513227e9c"),deText("de.f1bd38b4d3cf")],
  ['everyday_core_adj2','✨',deText("de.c5e4ddd2be34"),deText("de.f805129ccc68")],
- ['everyday_core_home2','🛋️',deText("de.200a0557ee83"),`そふぁ|Sofa / Couch|sofa;てーぶる|Tisch|teeburu;じゅうたん|Teppich|juutan;かれんだー|Kalender|karendaa;けとる|Wasserkocher|ketoru`],
- ['everyday_core_cloth2','🧥','Weitere Kleidung',`すーつ|Anzug|suutsu;まふらー|Schal|mafuraa;さんだる|Sandalen|sandaru;かっぱ|Regenmantel|kappa`],
- ['everyday_core_basics3','🌐','Weitere Basics',deText("de.daf967ed7fce")],
- ['everyday_core_food3','🧃',deText("de.380071285c98"),`じゅーす|Saft|juusu;おさけ|Alkohol / Sake|osake;わいん|Wein|wain;めん|Nudeln|men`],
+ ['everyday_core_home2','🛋️',deText("de.200a0557ee83"),deText("de.p0.b5100b359913")],
+ ['everyday_core_cloth2','🧥',deText("de.p0.1ed0a9b01169"),deText("de.p0.bae8b790130a")],
+ ['everyday_core_basics3','🌐',deText("de.p0.bcd689e3d64c"),deText("de.daf967ed7fce")],
+ ['everyday_core_food3','🧃',deText("de.380071285c98"),deText("de.p0.1c2c6c1ffe97")],
  ['everyday_core_colors3','🎨',deText("de.ee4878ad861f"),deText("de.7200fff5c5c7")],
  ['everyday_core_soc4','🤝',deText("de.d7302be7fd0e"),deText("de.ea7348566a59")],
- ['everyday_core_sport4','🏀','Weitere Sportarten',`ばすけ|Basketball|basuke;ごるふ|Golf|gorufu`],
- ['everyday_core_travel5','🚌','Weitere Verkehrsmittel & Unterkunft',`ばす|Bus|basu;たくしー|Taxi|takushii;みんしゅく|japanische Privatpension|minshuku`],
- ['everyday_core_char5','💭','Weitere Charaktereigenschaften',deText("de.289574ff083f")],
+ ['everyday_core_sport4','🏀',deText("de.p0.d3e50773a7ba"),deText("de.p0.f7aff0d8fdec")],
+ ['everyday_core_travel5','🚌',deText("de.p0.a1fbf2737a39"),deText("de.p0.cc029f168849")],
+ ['everyday_core_char5','💭',deText("de.p0.e8f93ea5f9c6"),deText("de.289574ff083f")],
  ['everyday_core_kitchen5','🍳',deText("de.6c4f56a3ec57"),deText("de.4d07520907f2")],
- ['everyday_core_geo5','🏞️','Weitere Landschaftsformen',deText("de.0a97737a07ed")],
+ ['everyday_core_geo5','🏞️',deText("de.p0.eff371c1d427"),deText("de.0a97737a07ed")],
  ['everyday_core_off5','📎',deText("de.92dc494799f3"),deText("de.d7eac1cce1d3")],
  ['everyday_core_food6','🍣',deText("de.c7c7ad3d5b07"),deText("de.1deec0995839")],
- ['everyday_core_tech6','📺','Weitere Technik',`てれび|Fernseher|terebi;るーたー|Router|ruutaa;ぶるーとぅーす|Bluetooth|buruutuusu;ゆーえすびー|USB|yuuesubii`],
- ['everyday_core_bag6','👜','Weitere Taschen',`はんどばっぐ|Handtasche|handobaggu;とーとばっぐ|Tragetasche / Tote Bag|tootobaggu;ぽーち|Beutel / Kosmetiktasche|poochi`]
+ ['everyday_core_tech6','📺',deText("de.p0.d630b5829de5"),deText("de.p0.2bdfb0b5278c")],
+ ['everyday_core_bag6','👜',deText("de.p0.bd425706cb0f"),deText("de.p0.1c23bf9b1aa2")]
 ];
 for(const [id,icon,title,raw] of everydayPacks){
  const cleaned=raw.split(';').map(r=>{const p=r.split('|');p[0]=p[0].replace(/^[^→]+→/,'');return p});

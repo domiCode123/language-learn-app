@@ -233,9 +233,13 @@ def direct_ui_data_literals(name, src):
             if is_hard_ui_text(match.group(2)):
                 hits.append((match.start(2), f"drillState.title={match.group(2)!r}"))
         inspect_fields("sentenceExercises", ("prompt", "promptEn"))
-        inspect_fields("_JP_WEEKDAYS", ("de",))
+        inspect_fields("_JP_WEEKDAYS", ("de", "en"))
         inspect_fields("MINI_SCENARIOS", ("title", "desc", "de"))
-        inspect_fields("SPEECH_PROMPTS", ("de",))
+        inspect_fields("SPEECH_PROMPTS", ("de", "en"))
+        inspect_fields("REAL_SIMULATORS", ("titleDe", "titleEn", "descDe", "descEn", "headDe", "headEn", "goalDe", "goalEn", "expDe", "expEn"))
+        inspect_fields("REGISTER_SETS", ("de", "en"))
+        inspect_fields("KANJI_RADICALS", ("nameDe", "nameEn"))
+        inspect_fields("RADICAL_COMBOS", ("de", "en"))
         for var_name in ("CONJ_VERBS", "CONJ_ADJS"):
             cblock = re.search(rf"const\s+{var_name}\s*=\s*\[(.*?)\n\s*\];", src, re.S)
             if cblock:
@@ -264,7 +268,7 @@ def direct_ui_data_literals(name, src):
                 hits.append((offset + pos, value))
             blocks.append((block_src, offset))
     if name in ("data-core.js", "data-vocab.js"):
-        for match in re.finditer(r"""\b(title|desc)\s*:\s*(['"])([^'"\n]+)\2""", src):
+        for match in re.finditer(r"""\b(title|desc|titleDe|titleEn|descDe|descEn|tDe|tEn|prompt|promptEn)\s*:\s*(['"])([^'"\n]+)\2""", src):
             if is_hard_ui_text(match.group(3)):
                 hits.append((match.start(3), f"{match.group(1)}={match.group(3)!r}"))
     for block_src, offset in blocks:
@@ -468,6 +472,25 @@ DATA_JS = r"""() => {
   if(typeof KANA_CONF_CHARS!=='undefined'&&(!Array.isArray(w.NIHONGO_EN_KANA_CONF)||w.NIHONGO_EN_KANA_CONF.length<KANA_CONF_CHARS.length))add('Kana-Conf','count');
   if(typeof KANA_LEN_PAIRS!=='undefined'&&(!Array.isArray(w.NIHONGO_EN_KANA_LEN)||w.NIHONGO_EN_KANA_LEN.length<KANA_LEN_PAIRS.length))add('Kana-Len','count');
   if(typeof PARSER_PARTICLES!=='undefined')Object.keys(PARSER_PARTICLES).forEach(k=>{if(!has(w.NIHONGO_EN_PARSER_PARTICLES,k))add('Parser-Partikel',k)});
+  const pr=w.NIHONGO_EN_PRACTICE||{};
+  if(typeof CONJ_VERBS!=='undefined')CONJ_VERBS.forEach(v=>{if(!has(pr,v[2]))add('CONJ_VERBS',v[0])});
+  if(typeof CONJ_ADJS!=='undefined')CONJ_ADJS.forEach(v=>{if(!has(pr,v[2]))add('CONJ_ADJS',v[0])});
+  if(typeof VERB_FORMS!=='undefined')VERB_FORMS.forEach(v=>{if(!has(pr,v[1]))add('VERB_FORMS',v[0])});
+  if(typeof ADJ_FORMS!=='undefined')ADJ_FORMS.forEach(v=>{if(!has(pr,v[1]))add('ADJ_FORMS',v[0])});
+  if(typeof TRANS_PAIRS!=='undefined')TRANS_PAIRS.forEach((v,i)=>{if(!has(pr,v[2])||!has(pr,v[5]))add('TRANS_PAIRS',String(i))});
+  if(typeof ONOM_LIST!=='undefined')ONOM_LIST.forEach(v=>{if(!has(pr,v[1]))add('ONOM_LIST',v[0])});
+  if(typeof PITCH_PAIRS!=='undefined')PITCH_PAIRS.forEach((v,i)=>{if(!has(pr,v[2])||!has(pr,v[5])||!has(pr,v[6]))add('PITCH_PAIRS',String(i))});
+  if(typeof KANJI_MNEMONICS!=='undefined')Object.entries(KANJI_MNEMONICS).forEach(([k,v])=>{if(!has(pr,v))add('KANJI_MNEMONICS',k)});
+  if(typeof PARTICLE_TASKS!=='undefined')PARTICLE_TASKS.forEach((v,i)=>{if(!has(pr,v[4]))add('PARTICLE_TASKS',String(i))});
+  if(typeof COUNTER_TASKS!=='undefined')COUNTER_TASKS.forEach((v,i)=>{if((v[0]!=='Yen'&&!has(pr,v[0]))||!has(pr,v[1])||!has(pr,v[4]))add('COUNTER_TASKS',String(i))});
+  if(typeof KEIGO_SETS!=='undefined')KEIGO_SETS.forEach((v,i)=>{if(!has(pr,v[0])||!has(pr,v[4]))add('KEIGO_SETS',String(i))});
+  if(typeof REAL_SIMULATORS!=='undefined')REAL_SIMULATORS.forEach(s=>{if(!s.titleEn||!s.descEn)add('REAL_SIMULATORS',s.id);(s.steps||[]).forEach((st,i)=>{if(!st.headEn||!st.goalEn||!st.expEn)add('REAL_SIMULATORS',s.id+':'+i)})});
+  if(typeof REGISTER_SETS!=='undefined')REGISTER_SETS.forEach((r,i)=>{if(!r.en)add('REGISTER_SETS',String(i))});
+  if(typeof KANJI_RADICALS!=='undefined')KANJI_RADICALS.forEach(r=>{if(!r.nameEn)add('KANJI_RADICALS',r.r);(r.items||[]).forEach((it,i)=>{if(!it[3])add('KANJI_RADICALS',r.r+':'+i)})});
+  if(typeof RADICAL_COMBOS!=='undefined')RADICAL_COMBOS.forEach((c,i)=>{if(!c.en)add('RADICAL_COMBOS',String(i))});
+  if(typeof SPEECH_PROMPTS!=='undefined')SPEECH_PROMPTS.forEach((p,i)=>{if(!p.en)add('SPEECH_PROMPTS',String(i))});
+  if(typeof STUDY_PLANS!=='undefined')STUDY_PLANS.forEach(p=>{if(!p.titleEn||!p.descEn)add('STUDY_PLANS',p.id);(p.days||[]).forEach((d,i)=>{if(!d.tEn)add('STUDY_PLANS',p.id+':'+i)})});
+  if(typeof VOCAB_FACTS!=='undefined')VOCAB_FACTS.forEach((f,i)=>{if(!f[3]||!f[5])add('VOCAB_FACTS',String(i))});
   return miss;
 }"""
 
