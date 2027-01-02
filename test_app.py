@@ -322,6 +322,12 @@ def run_static_checks() -> str | None:
     synthetic_game = """const gCards=[
       ['goTest','🎮','Hard title','Hard description',`score`]
      ];"""
+    synthetic_forced_language = """const gCards=[
+      ['goFall','🌧️',deText("de.test.title"),deText("de.test.desc"),`score`]
+     ];
+     const GAME_GROUPS=[
+      {id:'speed',ico:'⚡',de:'Tempo & Arcade',en:enText("en.test.group")}
+     ];"""
     synthetic_theme = """const COLOR_THEMES=[
       {id:'test',name:'Aizome',sub:'Hard subtitle'}
      ];"""
@@ -337,6 +343,7 @@ def run_static_checks() -> str | None:
     checker_catches_samples = (
         bool(direct_ui_data_literals("app-ui.js", synthetic_tutorial))
         and bool(direct_ui_data_literals("app-games.js", synthetic_game))
+        and bool(direct_ui_data_literals("app-games.js", synthetic_forced_language))
         and bool(direct_ui_data_literals("app-ui.js", synthetic_theme))
         and bool(direct_ui_data_literals("app-games.js", synthetic_quest))
         and bool(direct_ui_data_literals("app-practice.js", synthetic_prompt))
@@ -345,7 +352,7 @@ def run_static_checks() -> str | None:
         and bool(direct_ui_literals("const x='<svg><text>Hard SVG label</text></svg>'"))
     )
     check(
-        "i18n-Checker erkennt harte Tutorial-, Game-, Sprach- und SVG-Literale",
+        "i18n-Checker erkennt harte UI-Metadaten und erzwungene Sprachquellen",
         checker_catches_samples,
         str(checker_catches_samples),
     )

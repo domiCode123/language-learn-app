@@ -2686,10 +2686,10 @@ function bindSubModeBar(onSwitch){
  view.querySelectorAll('[data-sub-mode]').forEach(b=>b.onclick=()=>{const dest=b.dataset.subMode;if(onSwitch)onSwitch();stopMic();tab=dest;render()});
 }
 const PRACTICE_GROUPS=[
- {id:'speakListen',ico:'🎧',de:deText("de.06e8a68bb76e"),en:enText("en.0573aaec92be"),ids:['dialogue','listeningComp','numListen','shadowing','commuter','dictation']},
- {id:'readWrite',ico:'📖',de:'Lesen, Schreiben & Grammatik',en:enText("en.e291afb83c49"),ids:['reading','grammar','writing','canvas','parser','flickTrainer']},
- {id:'everyday',ico:'🏮',de:'Alltag & Kultur',en:enText("en.941e53cc5411"),ids:['scenarios','signs','register']},
- {id:'gamesSpeed',ico:'🎮',de:'Drills, Tempo & Spiele',en:enText("en.6959e767b585"),ids:['drills','games','focusTimer']}
+ {id:'speakListen',ico:'🎧',labelKey:'ui.practice.group.speakListen',ids:['dialogue','listeningComp','numListen','shadowing','commuter','dictation']},
+ {id:'readWrite',ico:'📖',labelKey:'ui.practice.group.readWrite',ids:['reading','grammar','writing','canvas','parser','flickTrainer']},
+ {id:'everyday',ico:'🏮',labelKey:'ui.practice.group.everyday',ids:['scenarios','signs','register']},
+ {id:'gamesSpeed',ico:'🎮',labelKey:'ui.practice.group.gamesSpeed',ids:['drills','games','focusTimer']}
 ];
 let practiceFilterQuery='';
 function trackPracticeRecent(id){
@@ -2748,7 +2748,7 @@ function renderPracticeHub(){
   const items=g.ids.map(id=>toolMap.get(id)).filter(t=>t&&(!q||(t.title+' '+t.sub).toLowerCase().includes(q)));
   if(!items.length)return'';
   const isOpen=q?true:!col[g.id];
-  return `<details class="card prac-group" data-prac-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(localePair(g.de,g.en))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(t=>{const fav=favIds.includes(t.id);return `<div class="hub-row"><button class="hub-item" data-go-tab="${t.id}"><span class="hub-ico">${t.ico}</span><span class="hub-body"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span><span class="hub-arrow">›</span></button><button type="button" class="hub-fav${fav?' on':''}" data-fav-tab="${t.id}" aria-pressed="${fav}" aria-label="${esc(fav?tr("ui.b93b795a14be"):tr("ui.4ea8fd154165"))}" title="${esc(tr("ui.eeec7a531756"))}">${fav?'⭐':'☆'}</button></div>`}).join('')}</div></details>`;
+  return `<details class="card prac-group" data-prac-group="${g.id}" ${isOpen?'open':''}><summary class="prac-group-sum"><span>${g.ico} <b>${esc(tr(g.labelKey))}</b> <small class="muted">(${items.length})</small></span><span class="prac-chev" aria-hidden="true">▾</span></summary><div class="hub-list prac-group-list">${items.map(t=>{const fav=favIds.includes(t.id);return `<div class="hub-row"><button class="hub-item" data-go-tab="${t.id}"><span class="hub-ico">${t.ico}</span><span class="hub-body"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span><span class="hub-arrow">›</span></button><button type="button" class="hub-fav${fav?' on':''}" data-fav-tab="${t.id}" aria-pressed="${fav}" aria-label="${esc(fav?tr("ui.b93b795a14be"):tr("ui.4ea8fd154165"))}" title="${esc(tr("ui.eeec7a531756"))}">${fav?'⭐':'☆'}</button></div>`}).join('')}</div></details>`;
  }).join('')||`<section class="card empty">${tr("ui.31eaea1c926c")}</section>`;
  view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tools.length} Tools</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap">${groupsHtml}</div>`;
  const bindItems=root=>{
