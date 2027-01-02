@@ -587,8 +587,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
 
         # --- Inhalts-Zahlen auf der echten UI prüfen ---
         home_text = page.inner_text("#view")
-        m_total = re.search(r"(\d+)\s*/\s*(\d+)", home_text)
-        total_items = int(m_total.group(2)) if m_total else 0
+        m_total = re.search(r"([\d.,]+)\s*/\s*([\d.,]+)", home_text)
+        total_items = int(re.sub(r"[.,]", "", m_total.group(2))) if m_total else 0
         check("Umfang Lerninhalte >= 5000 (Start-Anzeige)", total_items >= 5000, f"{total_items} Eintraege")
 
         first_start = page.evaluate(
@@ -4116,8 +4116,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.wait_for_timeout(80)
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('home')")
             lv_pill = tp.inner_text("#homeActiveLevelsPill") if tp.locator("#homeActiveLevelsPill").count() else ""
-            m_lv_tot = re.search(r"(\d+)\s*/\s*(\d+)", tp.inner_text("#view"))
-            lv_tot = int(m_lv_tot.group(2)) if m_lv_tot else 9999
+            m_lv_tot = re.search(r"([\d.,]+)\s*/\s*([\d.,]+)", tp.inner_text("#view"))
+            lv_tot = int(re.sub(r"[.,]", "", m_lv_tot.group(2))) if m_lv_tot else 9999
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('learn')")
             lv_no_b = tp.locator('[data-level="B1"]').count() == 0 and tp.locator('[data-level="B2"]').count() == 0 and tp.locator('details[data-cat="advanced"]').count() == 0
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('exams')")
@@ -4135,8 +4135,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             tp.click('[data-level-preset="all"]')
             tp.wait_for_timeout(120)
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('home')")
-            m_all_tot = re.search(r"(\d+)\s*/\s*(\d+)", tp.inner_text("#view"))
-            all_tot = int(m_all_tot.group(2)) if m_all_tot else 0
+            m_all_tot = re.search(r"([\d.,]+)\s*/\s*([\d.,]+)", tp.inner_text("#view"))
+            all_tot = int(re.sub(r"[.,]", "", m_all_tot.group(2))) if m_all_tot else 0
             full_total = tp.evaluate("() => totalItems()")
             tp.evaluate("() => window.__NIHONGO_DEV__.goTab('exams')")
             all_ex = tp.locator("button[data-exam]").count()
@@ -5090,6 +5090,49 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 str(ime_stable),
             )
 
+            # === Issue #39: Konsistente DE/EN Zahlen-, Datums-, Anfuehrungszeichen- & ICS-Formatierung ===
+            res39 = tp.evaluate("""() => {
+                state.uiLang = 'de'; syncStaticChromeLang(); tab = 'home'; render();
+                const deHome = document.querySelector('#view').innerText;
+                const deDate = fmtDateDayMonth(5, 3);
+                const deQuote = fmtQuote('Test');
+                const deKanaTask = buildKanaConfTasks('len')[0].prompt;
+                const deIcsName = tr('ui.ics.filename');
+                state.uiLang = 'en'; syncStaticChromeLang(); tab = 'home'; render();
+                const enHome = document.querySelector('#view').innerText;
+                const enDate = fmtDateDayMonth(5, 3);
+                const enDateNorm = normNumAnswer('date', '3/5');
+                const enQuote = fmtQuote('Test');
+                const enKanaTask = buildKanaConfTasks('len')[0].prompt;
+                const enIcsName = tr('ui.ics.filename');
+                openGlobalSearch();
+                const inp = document.querySelector('#globalSearchInput');
+                inp.value = 'zzzznotfound39';
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                const enGsEmpty = document.querySelector('#gsResults').innerText;
+                document.querySelector('#gsClose').click();
+                state.uiLang = 'de'; syncStaticChromeLang(); tab = 'home'; render();
+                return {
+                    deNum: deHome.includes('5.479'),
+                    enNum: enHome.includes('5,479'),
+                    deDate, enDate, enDateNorm,
+                    deQuote, enQuote,
+                    deKanaQuote: deKanaTask.startsWith('„') && deKanaTask.endsWith('“'),
+                    enKanaQuote: enKanaTask.startsWith('“') && enKanaTask.endsWith('”'),
+                    enGsQuote: enGsEmpty.includes('“zzzznotfound39”') && !enGsEmpty.includes('„'),
+                    deIcsName, enIcsName,
+                };
+            }""")
+            check(
+                "Issue #39: Konsistente DE/EN Formatierung (Zahlen, Datum, Anfuehrungszeichen, ICS)",
+                res39["deNum"] and res39["enNum"]
+                and res39["deDate"] == "5.3." and res39["enDate"] == "3/5" and res39["enDateNorm"] == "5.3"
+                and res39["deQuote"] == "„Test“" and res39["enQuote"] == "“Test”"
+                and res39["deKanaQuote"] and res39["enKanaQuote"] and res39["enGsQuote"]
+                and res39["deIcsName"] == "nihongo-erinnerung.ics" and res39["enIcsName"] == "nihongo-reminder.ics",
+                str(res39),
+            )
+
             tc.close()
         finally:
             tm_ctx.close()
@@ -5112,8 +5155,8 @@ def run_dist_smoke_test(dist_url: str) -> None:
             page.goto(dist_url + "?test=1", wait_until="networkidle")
             page.wait_for_selector("#view .hero")
             home_text = page.inner_text("#view")
-            m_total = re.search(r"(\d+)\s*/\s*(\d+)", home_text)
-            dist_total = int(m_total.group(2)) if m_total else 0
+            m_total = re.search(r"([\d.,]+)\s*/\s*([\d.,]+)", home_text)
+            dist_total = int(re.sub(r"[.,]", "", m_total.group(2))) if m_total else 0
             no_dev = page.evaluate("() => typeof window.__NIHONGO_DEV__ === 'undefined'") and page.locator("#devTestToggle").count() == 0
             overflows = []
             for tab_name in ["home", "learn", "practice", "review", "more"]:

@@ -577,6 +577,9 @@ function findItem(k){
 function vocabOverride(key){return(state.vocabOverrides&&state.vocabOverrides[key])||null}
 function hasVocabOverride(key){const o=vocabOverride(key);return!!(o&&(o.de||o.en||o.rom))}
 function isEn(){return state.uiLang==='en'}
+function fmtNum(n){const v=Number(n);return Number.isFinite(v)?v.toLocaleString(isEn()?'en-US':'de-DE'):String(n??'')}
+function fmtDateDayMonth(day,month){return isEn()?`${month}/${day}`:`${day}.${month}.`}
+function fmtQuote(s){return isEn()?`“${s}”`:`„${s}“`}
 function localePair(de,en){return isEn()&&en!=null?en:de}
 function EN(){return window.NIHONGO_EN||{}}
 function syncStaticChromeLang(){
