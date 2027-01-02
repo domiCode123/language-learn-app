@@ -456,10 +456,14 @@ def run_static_checks() -> str | None:
     if m_assets:
         assets = re.findall(r"['\"]([^'\"]+)['\"]", m_assets.group(1))
         missing_assets = [a for a in assets if a != "./" and not (ROOT / a.lstrip("./")).is_file()]
+        icons_expected = sorted(f"./icons/{p.name}" for p in (ROOT / "icons").iterdir() if p.is_file())
+        missing_icon_precache = [a for a in icons_expected if a not in assets]
         check(
-            "sw.js ASSETS alle vorhanden",
-            not missing_assets,
-            f"{len(assets)} Eintraege" + (f", fehlen: {missing_assets}" if missing_assets else ""),
+            "sw.js ASSETS alle vorhanden (inkl. aller Preset-Icons & -Manifeste)",
+            not missing_assets and not missing_icon_precache,
+            f"{len(assets)} Eintraege"
+            + (f", fehlen: {missing_assets}" if missing_assets else "")
+            + (f", nicht geprecacht: {missing_icon_precache}" if missing_icon_precache else ""),
         )
     else:
         check("sw.js ASSETS alle vorhanden", False, "ASSETS-Array nicht gefunden")
@@ -2913,6 +2917,31 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         page.wait_for_selector("#view .hero")
         offline_text = page.inner_text("#netStatus")
         check("Echter Offline-Reload funktioniert", "Offline" in offline_text, f"Status='{offline_text}'")
+        # Issue #40: Alle 7 App-Icon-Presets (Manifeste + 180/192/512 PNGs) offline aus dem SW-Cache pruefen
+        offline_icons = page.evaluate(
+            """async () => {
+                const presets = ['lavender', 'matcha', 'midnight', 'pastelPink', 'peach', 'sakura', 'sky'];
+                const failed = [];
+                for (const id of presets) {
+                    const urls = [
+                        `./icons/manifest-${id}.webmanifest`,
+                        `./icons/icon-${id}-180.png`,
+                        `./icons/icon-${id}-192.png`,
+                        `./icons/icon-${id}-512.png`,
+                    ];
+                    for (const u of urls) {
+                        const r = await fetch(u);
+                        if (!r.ok || r.status !== 200) failed.push(`${u}:${r.status}`);
+                    }
+                }
+                return { total: presets.length * 4, failed };
+            }"""
+        )
+        check(
+            "Issue #40: Alle 28 Preset-Icons & -Manifeste sind offline aus dem SW-Cache ladbar",
+            offline_icons["total"] == 28 and not offline_icons["failed"],
+            str(offline_icons),
+        )
         context.set_offline(False)
 
         # --- Fehlerfreiheit ---
