@@ -1192,7 +1192,7 @@ function startPitchDrill(){
   const target=first?[w1,p1,d1]:[w2,p2,d2];
   const patLabel=target[1].map(x=>x?'H':tr("ui.drill.pitch.low")).join('-');
   const answer=tx(target[2]),pool=rand([tx(d1),tx(d2),tr("ui.77e86eb70cab"),tr("ui.0207bb8f87f5"),tr("ui.443df3c232ed")]).filter((v,i,a)=>v!==answer&&a.indexOf(v)===i).slice(0,3);
-  return {tag:'Pitch-Accent',prompt:`${target[0]} (${patLabel})`,promptHtml:`${renderPitchWord(target[0],target[1])}<div class="muted" style="font-size:13px;margin-top:4px">(${esc(patLabel)})</div>`,sub:tr("ui.8c0aedfb7ace"),answer,options:rand([answer,...pool]),audio:target[0],note:tx(note)};
+  return {tag:tr("ui.drill.pitch.badge"),prompt:`${target[0]} (${patLabel})`,promptHtml:`${renderPitchWord(target[0],target[1])}<div class="muted" style="font-size:13px;margin-top:4px">(${esc(patLabel)})</div>`,sub:tr("ui.8c0aedfb7ace"),answer,options:rand([answer,...pool]),audio:target[0],note:tx(note)};
  });
  drillState={kind:'pitch',title:tr("ui.drill.pitch.title"),items,pos:0,score:0,selected:null};
  renderDrillsHub();
@@ -1386,7 +1386,7 @@ function renderDrillsHub(){
   if(d.pos>=d.items.length){
    const bonus=d.score>=Math.ceil(d.items.length*0.75)?20:0;
    if(bonus&&!d.awarded){d.awarded=true;state.xp+=bonus;recordActivity('answers',0,bonus);save()}
-   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">🎯 ${esc(d.title)}</span>${conjBar}<div style="font-size:48px;margin:12px">${d.score>=Math.ceil(d.items.length*0.75)?'🏆':'💪'}</div><h2>${d.score} ${tr("ui.575747298c8d")} ${d.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>Bonus: +${bonus} XP!</p>`:''}<button id="drillAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="drillBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.3c91894a3628")}</button></section>`;
+   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">🎯 ${esc(d.title)}</span>${conjBar}<div style="font-size:48px;margin:12px">${d.score>=Math.ceil(d.items.length*0.75)?'🏆':'💪'}</div><h2>${d.score} ${tr("ui.575747298c8d")} ${d.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>${tr("ui.bonus.xpBang",[bonus],[bonus])}</p>`:''}<button id="drillAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="drillBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.3c91894a3628")}</button></section>`;
    view.querySelectorAll('[data-conj-mode]').forEach(b=>b.onclick=()=>startConjDrill(b.dataset.conjMode));view.querySelectorAll('[data-kc-mode]').forEach(b=>b.onclick=()=>startKanaConfDrill(b.dataset.kcMode));
    $('#drillAgain').onclick=()=>{if(d.kind==='conj')startConjDrill(conjMode);else if(d.kind==='particle')startParticleDrill();else if(d.kind==='counter')startCounterDrill(counterCat);else if(d.kind==='trans')startTransDrill();else if(d.kind==='onom')startOnomDrill();else if(d.kind==='pitch')startPitchDrill();else if(d.kind==='kanaConf')startKanaConfDrill(kanaConfMode);else startKeigoDrill()};
    $('#drillBack').onclick=()=>{drillState=null;renderDrillsHub()};
@@ -1636,7 +1636,7 @@ function renderKanjiFam(){
   if(q.pos>=q.items.length){
    const bonus=q.score>=6?20:0;
    if(bonus&&!q.awarded){q.awarded=true;state.xp+=bonus;recordActivity('answers',0,bonus);save()}
-   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.2596942f2b73")}</span><div style="font-size:48px;margin:12px">${q.score>=6?'🏆':'💪'}</div><h2>${q.score} ${tr("ui.575747298c8d")} ${q.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>Bonus: +${bonus} XP!</p>`:''}<button id="kqAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="kqBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.882711bed4b0")}</button></section>`;
+   view.innerHTML=`<section class="card hero" style="text-align:center"><span class="pill">${tr("ui.2596942f2b73")}</span><div style="font-size:48px;margin:12px">${q.score>=6?'🏆':'💪'}</div><h2>${q.score} ${tr("ui.575747298c8d")} ${q.items.length} ${tr("ui.98a56f9235e8")}</h2>${bonus?`<p>${tr("ui.bonus.xpBang",[bonus],[bonus])}</p>`:''}<button id="kqAgain" class="btn wide">${tr("ui.6bb050b2836d")}</button><button id="kqBack" class="btn secondary wide" style="margin-top:10px">${tr("ui.882711bed4b0")}</button></section>`;
    $('#kqAgain').onclick=startKanjiQuiz;$('#kqBack').onclick=()=>{kanjiQuizState=null;renderKanjiFam()};return;
   }
   const cur=q.items[q.pos],ans=`${cur.sample.jp} (${cur.sample.de})`;
@@ -1849,7 +1849,7 @@ let customDeckFilter='',customQuizState=null;
 function csvEscape(s){const t=String(s??'');return /[",\t\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
 function exportWordsFile(kind,sep=','){
  let rows=[];
- if(kind==='custom')rows=(state.customWords||[]).map(w=>[w.jp,w.de,w.rom||'',w.deck||'Eigene']);
+ if(kind==='custom')rows=(state.customWords||[]).map(w=>[w.jp,w.de,w.rom||'',w.deck||tr("ui.csv.defaultDeck")]);
  else if(kind==='bm')rows=bookmarkedKeys().map(findItem).filter(Boolean).map(p=>[p.unit.items[p.index][0],wordMeaning(p.unit,p.index),wordRomaji(p.unit,p.index)||'',p.unit.title]);
  else rows=problemKeys().map(findItem).filter(Boolean).map(p=>[p.unit.items[p.index][0],wordMeaning(p.unit,p.index),wordRomaji(p.unit,p.index)||'',p.unit.title]);
  if(!rows.length){notifyUser(tr("ui.7ab38b64bd1b"));return}
@@ -1991,7 +1991,7 @@ function renderCustom(){
    q.options=rand([cur.de,...rand(distPool).slice(0,3)]);
   }
   const ok=q.selected===cur.de;
-  view.innerHTML=`<section class="card"><div class="row"><span class="pill">📝 Deck: ${esc(deckLbl(cur.deck))}</span><span class="muted">${q.pos+1}/${q.items.length}</span></div>${progress(q.pos,q.items.length)}<div class="question" lang="ja">${esc(cur.jp)}</div><div style="text-align:center;margin-bottom:8px"><button id="speak" class="btn secondary">${tr("ui.ddf514d231f1")}</button></div><div class="answers">${q.options.map((opt,i)=>`<button class="answer ${q.selected!==null?(opt===cur.de?'correct':opt===q.selected?'wrong':''):''}" data-cq-ans="${i}" ${q.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${q.selected!==null?`<div class="feedback" role="status">${ok?tr("ui.46d4842a80c4"):tr("ui.10bffa423a29")+esc(cur.de)}${cur.rom?`<br><small>${esc(cur.rom)}</small>`:''}</div><button id="drillNext" class="btn wide">${q.pos===q.items.length-1?tr("ui.f755105bdeae"):tr("ui.db6316e9f815")}</button>`:''}<button id="cqExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;
+  view.innerHTML=`<section class="card"><div class="row"><span class="pill">${tr("ui.deck.pill",[esc(deckLbl(cur.deck))],[esc(deckLbl(cur.deck))])}</span><span class="muted">${q.pos+1}/${q.items.length}</span></div>${progress(q.pos,q.items.length)}<div class="question" lang="ja">${esc(cur.jp)}</div><div style="text-align:center;margin-bottom:8px"><button id="speak" class="btn secondary">${tr("ui.ddf514d231f1")}</button></div><div class="answers">${q.options.map((opt,i)=>`<button class="answer ${q.selected!==null?(opt===cur.de?'correct':opt===q.selected?'wrong':''):''}" data-cq-ans="${i}" ${q.selected!==null?'disabled':''}>${esc(opt)}</button>`).join('')}</div>${q.selected!==null?`<div class="feedback" role="status">${ok?tr("ui.46d4842a80c4"):tr("ui.10bffa423a29")+esc(cur.de)}${cur.rom?`<br><small>${esc(cur.rom)}</small>`:''}</div><button id="drillNext" class="btn wide">${q.pos===q.items.length-1?tr("ui.f755105bdeae"):tr("ui.db6316e9f815")}</button>`:''}<button id="cqExit" class="btn secondary wide" style="margin-top:10px">${tr("ui.af7d2125f33a")}</button></section>`;
   $('#speak').onclick=()=>speakJapanese(cur.jp);
   view.querySelectorAll('[data-cq-ans]').forEach(b=>b.onclick=()=>{if(q.selected!==null)return;q.selected=q.options[Number(b.dataset.cqAns)];const isOk=q.selected===cur.de;state.total++;if(isOk){state.correct++;state.xp+=10;q.score++;recordActivity('answers',1,10)}else recordActivity('answers',1,0);scheduleReview('cw->'+cur.id,isOk);playFeedback(isOk);streak();save();renderCustom();scheduleAutoNext(isOk,'#drillNext')});
   if($('#drillNext'))$('#drillNext').onclick=()=>{q.pos++;q.selected=null;q.options=null;renderCustom()};
@@ -2105,7 +2105,7 @@ function renderBlitz(ended){
  state.blitzBest=state.blitzBest||{};
  const best=state.blitzBest[blitzCat]||0;
  if(ended){
-  view.innerHTML=`${subBackBtn('games')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.1612dc5e0d25")} (${esc(blitzCat)})</span><div style="font-size:48px;margin:12px">⏱️</div><h2>${blitzScore} ${tr("ui.ec91020766ce")}</h2><p>${tr("ui.4b85a70c43e1")} <b>${best}</b> · Bonus: +${Math.min(50,blitzScore*2)} XP</p><button id="bzRestart" class="btn wide">${tr("ui.137dd8a902b0")}</button></section>`;
+  view.innerHTML=`${subBackBtn('games')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.1612dc5e0d25")} (${esc(blitzCat)})</span><div style="font-size:48px;margin:12px">⏱️</div><h2>${blitzScore} ${tr("ui.ec91020766ce")}</h2><p>${tr("ui.4b85a70c43e1")} <b>${best}</b> · ${tr("ui.bonus.xp",[Math.min(50,blitzScore*2)],[Math.min(50,blitzScore*2)])}</p><button id="bzRestart" class="btn wide">${tr("ui.137dd8a902b0")}</button></section>`;
   $('#bzRestart').onclick=()=>startBlitz(blitzCat);
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopBlitz();tab=b.dataset.hubBack;render()});return;
  }
@@ -2448,7 +2448,7 @@ function renderPracticeHub(){
  const col=state.practiceCollapsed&&typeof state.practiceCollapsed==='object'?state.practiceCollapsed:{};
  const allCollapsed=PRACTICE_GROUPS.every(g=>!!col[g.id]);
  const quickHtml=(favIds.length||recIds.length)?`<section class="card prac-quick">${favIds.length?`<div class="prac-quick-lbl">⭐ ${tr("ui.e3a001012cb9")}</div><div class="quick-chips">${favIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}${recIds.length?`<div class="prac-quick-lbl" style="${favIds.length?'margin-top:8px':''}">🕒 ${tr("ui.e2ca802d5f3e")}</div><div class="quick-chips">${recIds.map(id=>{const t=toolMap.get(id);return `<button type="button" class="quick-chip" data-quick-tab="${t.id}">${t.ico} ${esc(t.title.split(' (')[0])}</button>`}).join('')}</div>`:''}</section>`:'';
- view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tools.length} Tools</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:44px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap"></div>`;
+ view.innerHTML=`<section class="card hero"><span class="pill">${tr("ui.3fe8d9bdd93a")} · ${tr("ui.practice.toolsCount",[tools.length],[tools.length])}</span><h2 style="margin-top:10px">${tr("ui.167e2773806a")}</h2><p class="muted" style="margin-bottom:10px">${tr("ui.7eadd5e8ae58")}</p><div class="prac-toolbar"><input id="practiceFilter" class="cat-search" type="search" value="${esc(practiceFilterQuery)}" placeholder="${tr("ui.81d9280b43f3")}" style="margin:0;flex:1"><button id="practiceToggleAll" type="button" class="btn secondary" style="min-height:44px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section>${quickHtml}<div id="practiceGroupsWrap"></div>`;
  const bindItems=root=>{
   root.querySelectorAll('[data-go-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.goTab;trackPracticeRecent(dest);tab=dest;render()});
   root.querySelectorAll('[data-quick-tab]').forEach(b=>b.onclick=()=>{const dest=b.dataset.quickTab;trackPracticeRecent(dest);tab=dest;render()});

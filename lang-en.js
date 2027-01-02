@@ -1593,5 +1593,12 @@ Object.assign(window.NIHONGO_I18N_EN, {
   "en.p0.fd8e45bac7d3": "Direction"
 });
 Object.assign(window.NIHONGO_I18N_EN, {
-  "ui.focus.min": "{0} min"
+  "ui.focus.min": "{0} min",
+  "ui.csv.defaultDeck": "Custom",
+  "ui.drill.pitch.badge": "Pitch Accent",
+  "ui.bonus.xpBang": "Bonus: +{0} XP!",
+  "ui.bonus.xp": "Bonus: +{0} XP",
+  "ui.deck.pill": "📝 Deck: {0}",
+  "ui.practice.toolsCount": "{0} tools",
+  "ui.home.levelPill": "✨ Level {0}"
 });
