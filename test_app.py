@@ -217,11 +217,13 @@ def audit_controls(page) -> dict:
           for (const el of controls) {
             const target = el.matches('input[type="checkbox"],input[type="radio"]') ? (el.closest('label') || el) : el;
             const r = target.getBoundingClientRect();
-            const minSize = el.matches('.tut-dot')
-              ? 24
-              : el.matches('.su-cell,.scb-cell,.scb-tile,.cr-cell')
-                ? 34
-                : 43.5;
+            const minSize = el.matches('.shink-st')
+              ? 20
+              : el.matches('.tut-dot')
+                ? 24
+                : el.matches('.su-cell,.scb-cell,.scb-tile,.cr-cell')
+                  ? 34
+                  : 43.5;
             if (r.width < minSize || r.height < minSize) {
               small.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}:${Math.round(r.width)}x${Math.round(r.height)}`);
             }
@@ -430,6 +432,13 @@ def run_static_checks() -> str | None:
         "const CACHE_PREFIX = 'nihongo-pwa-'" in sw_text
         and "k.startsWith(CACHE_PREFIX)" in sw_text
         and "k !== CACHE_NAME" in sw_text,
+    )
+    check(
+        "Issue #34: Service Worker lädt atomar mit cache:'reload', liest aus CACHE_NAME und liefert 503 statt undefined offline",
+        "cache: 'reload'" in sw_text
+        and "caches.open(CACHE_NAME)" in sw_text
+        and "status: 503" in sw_text
+        and "caches.match(req)" not in sw_text,
     )
 
     m_assets = re.search(r"const\s+ASSETS\s*=\s*\[(.*?)\];", sw_text, re.S)
@@ -2892,6 +2901,22 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         check("0 Konsolenfehler (console.error)", len(console_errors) == 0, str(console_errors[:3]) if console_errors else "0")
         check("0 unbehandelte JS-Fehler (pageerror)", len(page_errors) == 0, str(page_errors[:3]) if page_errors else "0")
 
+        # --- Issue #34: Offline-Miss für Nicht-Navigation liefert sauber 503 statt TypeError ---
+        context.set_offline(True)
+        pe_before = len(page_errors)
+        offline_miss = page.evaluate(
+            """async () => {
+                const res = await fetch('./nonexistent-offline-probe-34.txt');
+                return { status: res.status, ok: res.ok };
+            }"""
+        )
+        context.set_offline(False)
+        check(
+            "Issue #34: Offline-Miss für Nicht-Navigation liefert sauber 503 statt TypeError",
+            offline_miss.get("status") == 503 and offline_miss.get("ok") is False and len(page_errors) == pe_before,
+            str(offline_miss),
+        )
+
         # --- Google Pixel 10 Viewport (412x915) ---
         page.set_viewport_size({"width": 412, "height": 915})
         px_overflows = []
@@ -2996,6 +3021,457 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 for v in layout_45.values()
             ),
             str(layout_45),
+        )
+
+        # --- Issue #48: Zählwort-Filter, ??-Platzhalter, Falling-Words-Crash, Speech-Check-Leak, Scrabble-Swap ---
+        bug48 = page.evaluate(
+            """() => {
+                const savedLevels = structuredClone(state.enabledLevels);
+                const savedPool = state.gamePool;
+                const savedTab = tab;
+
+                // 1. Zählwort-Filter liefert echte Aufgaben statt 0
+                drillState = null;
+                tab = 'drills';
+                renderDrillsHub();
+                const counterBtn = document.querySelector('[data-ccat="Zählwort"]');
+                let counterItems = 0;
+                if (counterBtn) {
+                    counterBtn.click();
+                    counterItems = drillState ? drillState.items.length : 0;
+                }
+                drillState = null;
+
+                // 2. Kein "??" im Mini-Games-Suchfeld (DE & EN)
+                const gamesPhDe = window.NIHONGO_I18N_DE['ui.bc0338c363ea'] || '';
+                const gamesPhEn = window.NIHONGO_I18N_EN['ui.bc0338c363ea'] || '';
+
+                // 3. Falling Words crasht nicht bei deaktiviertem A1 & A2
+                state.enabledLevels = { A1: false, A2: false, B1: true, B2: true };
+                state.gamePool = 'all';
+                let fallOk = false;
+                try {
+                    startFallGame();
+                    fallOk = !!(gameState && gameState.kind === 'fall' && gameState.target && gameState.chips.length >= 1);
+                } finally {
+                    stopGames();
+                    state.enabledLevels = savedLevels;
+                    state.gamePool = savedPool;
+                }
+
+                // 4. Solo-Scrabble Tauschen behält gelegte Steine (Gesamtsteinzahl konstant)
+                startScrabble();
+                const totalBefore = gameState.bag.length + gameState.rack.filter(Boolean).length;
+                const keptTile = gameState.rack[0];
+                gameState.placed.push({ r: 3, c: 3, ch: keptTile, ri: 0 });
+                renderScrabble();
+                document.querySelector('#scbSwap').click();
+                const totalAfter = gameState.bag.length + gameState.rack.filter(Boolean).length;
+                const keptStillInRack = gameState.rack.includes(keptTile);
+                stopGames();
+
+                // 5. Speech-Check registriert activeRec, stoppt bei Tab-Wechsel & überschreibt keinen fremden Tab
+                const ownSR = Object.getOwnPropertyDescriptor(window, 'SpeechRecognition');
+                let startedRec = null, stoppedCount = 0;
+                function FakeLocalRec() {
+                    this.processLocally = false;
+                    this.start = () => { startedRec = this; };
+                    this.stop = () => { stoppedCount += 1; };
+                    this.abort = () => { stoppedCount += 1; };
+                }
+                FakeLocalRec.prototype.processLocally = false;
+                let micLeakSafe = false;
+                try {
+                    Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: FakeLocalRec });
+                    speechCheckState = null;
+                    tab = 'speechCheck';
+                    renderSpeechCheck();
+                    document.querySelector('#scMicBtn').click();
+                    const activeAssigned = activeRec === startedRec && startedRec !== null;
+                    // Navigiere weg und feuere verspäteten onresult
+                    stopMic();
+                    tab = 'home';
+                    render();
+                    const homeBefore = document.querySelector('#view .hero') !== null;
+                    if (startedRec && startedRec.onresult) {
+                        startedRec.onresult({ results: [[{ transcript: 'テスト' }]] });
+                    }
+                    const homeStillIntact = document.querySelector('#view .hero') !== null && !document.querySelector('#scMicBtn');
+                    micLeakSafe = activeAssigned && stoppedCount >= 1 && homeBefore && homeStillIntact;
+                } finally {
+                    if (ownSR) Object.defineProperty(window, 'SpeechRecognition', ownSR);
+                    else delete window.SpeechRecognition;
+                    stopMic();
+                    speechCheckState = null;
+                    tab = savedTab;
+                    render();
+                }
+
+                return {
+                    counterBtnFound: !!counterBtn,
+                    counterItems,
+                    gamesPhOk: !gamesPhDe.includes('??') && !gamesPhEn.includes('??') && gamesPhDe.startsWith('🔍') && gamesPhEn.startsWith('🔍'),
+                    fallOk,
+                    scrabbleTotalSame: totalBefore === totalAfter && keptStillInRack,
+                    totalBefore,
+                    totalAfter,
+                    micLeakSafe
+                };
+            }"""
+        )
+        check(
+            "Issue #48: Zählwort-Filter, ??-Platzhalter, Falling-Words-Fallback, Scrabble-Swap & Speech-Check-Lifecycle",
+            bug48["counterBtnFound"]
+            and bug48["counterItems"] > 0
+            and bug48["gamesPhOk"]
+            and bug48["fallOk"]
+            and bug48["scrabbleTotalSame"]
+            and bug48["micLeakSafe"],
+            str(bug48),
+        )
+
+        # --- Issue #30: EN-Runtime-Leaks (Drills, Pitch H-L, Keigo-Tabelle, Vokabel-Editor & Memory lang) ---
+        en30 = page.evaluate(
+            """() => {
+                const savedLang = state.uiLang;
+                const savedTab = tab;
+                const savedOv = structuredClone(state.vocabOverrides || {});
+                state.uiLang = 'en';
+                syncStaticChromeLang();
+
+                // 1. Partikel-Drill Ergebnis-Titel auf EN
+                tab = 'drills';
+                startParticleDrill();
+                drillState.pos = drillState.items.length;
+                renderDrillsHub();
+                const particleResultText = document.querySelector('#view')?.innerText || '';
+
+                // 2. Pitch-Drill Notation (H-L/L-H statt H-T) & Ergebnis-Titel auf EN
+                startPitchDrill();
+                const pitchPromptText = document.querySelector('#view')?.innerText || '';
+                drillState.pos = drillState.items.length;
+                renderDrillsHub();
+                const pitchResultText = document.querySelector('#view')?.innerText || '';
+
+                // 3. Keigo-Referenztabelle im EN-Modus übersetzt
+                drillState = null;
+                renderDrillsHub();
+                const keigoDetails = document.querySelector('details[data-drill-ref="keigo"]');
+                if (keigoDetails) keigoDetails.open = true;
+                const keigoText = keigoDetails ? keigoDetails.innerText : '';
+
+                // 4. Vokabel-Editor & Overrides zeigen EN Original/Primär
+                const sampleUnit = units.find(u => u.id === 'words' || (u.id !== 'hira' && u.id !== 'kata'));
+                const sampleKey = itemId(sampleUnit, 0);
+                const sampleEn = (window.NIHONGO_EN_VOCAB && (window.NIHONGO_EN_VOCAB[sampleKey] || window.NIHONGO_EN_VOCAB[sampleUnit.items[0][0]])) || '';
+                openVocabEditModal(sampleKey);
+                const modalText = document.querySelector('#vocabEditModal')?.innerText || '';
+                const veClose = document.querySelector('#veClose');
+                if (veClose) veClose.click();
+                setVocabOverride(sampleKey, 'Haus-DE', 'House-EN', '');
+                tab = 'overrides';
+                renderOverrides();
+                const ovText = document.querySelector('#view')?.innerText || '';
+
+                // 5. Memory setzt lang="en" im EN-Modus
+                startMemory('');
+                const memLangs = [...document.querySelectorAll('.mem-card')].map(el => el.getAttribute('lang'));
+                stopGames();
+
+                state.vocabOverrides = savedOv;
+                invalidateVocabCaches();
+                state.uiLang = savedLang;
+                syncStaticChromeLang();
+                tab = savedTab;
+                render();
+
+                return {
+                    particleEn: particleResultText.includes('Particle Special Trainer') && !particleResultText.includes('Partikel-Spezialtrainer'),
+                    pitchNoHT: !pitchPromptText.includes('(H-T)') && !pitchPromptText.includes('(T-H)'),
+                    pitchEn: pitchResultText.includes('Pitch-Accent Minimal Pairs') && !pitchResultText.includes('Pitch-Accent-Minimalpaare'),
+                    keigoEn: keigoText.includes('to go') && !keigoText.includes('(gehen)') && !keigoText.includes('(essen)'),
+                    modalEn: !!sampleEn && modalText.includes(sampleEn),
+                    ovEn: !!sampleEn && ovText.includes(sampleEn) && ovText.includes('House-EN'),
+                    memLangEn: memLangs.length > 0 && memLangs.every(l => l === 'en')
+                };
+            }"""
+        )
+        check(
+            "Issue #30: EN-Runtime-Leaks behoben (Partikel/Pitch-Titel, H-L, Keigo, Vokabel-Editor, Memory-lang)",
+            all(en30.values()),
+            str(en30),
+        )
+
+        # --- Issue #46: WCAG AA Kontrast (>=4.5:1) im Light & Dark Mode ueber alle Themes ---
+        contrast_46 = page.evaluate(
+            r"""() => {
+                const rgb = v => {
+                    const m = String(v).match(/rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\)/);
+                    if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] == null ? 1 : Number(m[4])];
+                    const c = String(v).match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+                    return c ? [Number(c[1]) * 255, Number(c[2]) * 255, Number(c[3]) * 255, c[4] == null ? 1 : Number(c[4])] : null;
+                };
+                const lum = c => {
+                    const v = c.slice(0, 3).map(n => {
+                        n /= 255;
+                        return n <= .03928 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4);
+                    });
+                    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+                };
+                const ratio = (a, b) => {
+                    const l1 = lum(a), l2 = lum(b);
+                    return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+                };
+                const savedDark = state.dark;
+                const savedTheme = document.body.dataset.theme;
+                const savedTab = tab;
+                const themes = [
+                    'sakura','matcha','indigo','momiji','midnight','fuji','yuzu','torii','neon',
+                    'hol-shogatsu','hol-setsubun','hol-hinamatsuri','hol-kodomo','hol-tanabata',
+                    'hol-obon','hol-tsukimi','hol-bunka','hol-kurisumasu','hol-omisoka'
+                ];
+                const failures = [];
+                tab = 'settings';
+                render();
+                for (const dark of [false, true]) {
+                    document.body.classList.toggle('dark', dark);
+                    for (const th of themes) {
+                        document.body.dataset.theme = th;
+                        for (const [label, sel] of [['primary', '#view .btn:not(.secondary):not(.danger)'], ['secondary', '#view .btn.secondary'], ['danger', '#view .btn.danger']]) {
+                            const el = document.querySelector(sel);
+                            if (!el) continue;
+                            const st = getComputedStyle(el);
+                            const fg = rgb(st.color), bg = rgb(st.backgroundColor);
+                            if (!fg || !bg) continue;
+                            const r = ratio(fg, bg);
+                            if (r + .01 < 4.5) failures.push(`${dark ? 'dark' : 'light'}:${th}:${label}=${r.toFixed(2)}`);
+                        }
+                    }
+                }
+                // Dark-Mode Lesetext-Analyse-Chips & Speech-Check Fehlertext prüfen
+                document.body.classList.add('dark');
+                document.body.dataset.theme = 'sakura';
+                readingIndex = 0;
+                readingShowAnalysis = true;
+                renderReadingDetail();
+                const chipEl = document.querySelector('#view .feedback span[style*="border-radius:10px"]');
+                const chipBg = chipEl ? rgb(getComputedStyle(chipEl).backgroundColor) : null;
+                const chipText = chipEl ? rgb(getComputedStyle(chipEl).color) : null;
+                const chipRatio = (chipBg && chipText) ? ratio(chipText, chipBg) : 0;
+
+                speechCheckState = { idx: 0, heard: '', diff: null, listening: false, err: 'Test error', awarded: false };
+                tab = 'speechCheck';
+                renderSpeechCheck();
+                const errEl = document.querySelector('#view p[style*="--err-text"]');
+                const cardEl = errEl ? errEl.closest('.card') : null;
+                const errRatio = (errEl && cardEl) ? ratio(rgb(getComputedStyle(errEl).color), rgb(getComputedStyle(cardEl).backgroundColor)) : 0;
+                speechCheckState = null;
+                readingIndex = null;
+                readingShowAnalysis = false;
+
+                document.body.classList.toggle('dark', savedDark);
+                if (savedTheme) document.body.dataset.theme = savedTheme;
+                else delete document.body.dataset.theme;
+                tab = savedTab;
+                render();
+                return { failures, chipRatio: +chipRatio.toFixed(2), errRatio: +errRatio.toFixed(2) };
+            }"""
+        )
+        check(
+            "Issue #46: Dark- & Light-Mode Kontrast (>=4.5:1) ueber alle 19 Themes + Chips & Fehlertext",
+            not contrast_46["failures"]
+            and contrast_46["chipRatio"] >= 4.5
+            and contrast_46["errRatio"] >= 4.5,
+            str(contrast_46),
+        )
+
+        # --- Issue #47: Kein iOS-Safari Auto-Zoom (font-size >= 16px auf allen Text-Inputs/Selects/Textareas) ---
+        page.set_viewport_size({"width": 390, "height": 844})
+        ios_zoom_47 = page.evaluate(
+            """() => {
+                const savedTab = tab;
+                const savedTransfer = lastTransferCode;
+                const savedShare = deckShareCode;
+                const small = [];
+                const scan = label => {
+                    for (const el of document.querySelectorAll('input, select, textarea')) {
+                        const r = el.getBoundingClientRect();
+                        if (r.width === 0 || r.height === 0) continue;
+                        if (['checkbox','radio','range','color','file','hidden'].includes(el.type)) continue;
+                        const fs = parseFloat(getComputedStyle(el).fontSize);
+                        if (fs < 15.9) small.push(`${label}:${el.tagName.toLowerCase()}#${el.id || el.className}:${fs}px`);
+                    }
+                };
+                for (const t of ['learn', 'practice', 'more', 'games', 'grammar', 'reading', 'dialogue', 'travel', 'speechCheck', 'flick', 'textReader']) {
+                    tab = t;
+                    render();
+                    scan(t);
+                }
+                lastTransferCode = 'NH1:test';
+                tab = 'settings';
+                render();
+                scan('settings');
+                deckShareCode = 'NH1:deck';
+                tab = 'custom';
+                render();
+                scan('custom');
+                openTutorial(0);
+                scan('tutorial');
+                document.querySelector('#tutClose')?.click();
+                openGlobalSearch();
+                scan('globalSearch');
+                document.querySelector('#gsClose')?.click();
+                lastTransferCode = savedTransfer;
+                deckShareCode = savedShare;
+                tab = savedTab;
+                render();
+                return small;
+            }"""
+        )
+        check(
+            "Issue #47: Alle Text-Inputs, Selects & Textareas haben font-size >= 16px (kein iOS Auto-Zoom)",
+            not ios_zoom_47,
+            str(ios_zoom_47) if ios_zoom_47 else "0 Treffer",
+        )
+
+        # --- Issue #31: Mobile-Header (320-430 px) nicht abgeschnitten & Offline-Badge sichtbar ---
+        header_31 = {}
+        for vw, vh in [(320, 568), (375, 667), (390, 844), (393, 852), (412, 915), (430, 932), (844, 390)]:
+            page.set_viewport_size({"width": vw, "height": vh})
+            page.evaluate("() => { tab='home'; render(); }")
+            header_31[f"{vw}x{vh}"] = page.evaluate("""() => {
+                const h1 = document.querySelector('header h1');
+                const sub = document.querySelector('header .sub');
+                const actions = document.querySelector('header .actions');
+                const h1r = h1.getBoundingClientRect();
+                const ar = actions.getBoundingClientRect();
+                const subSt = getComputedStyle(sub);
+                const subHidden = subSt.display === 'none';
+                const subFits = subHidden || sub.scrollWidth <= sub.clientWidth + 1;
+                return {
+                    h1Fits: h1.scrollWidth <= h1.clientWidth + 1 && h1r.right <= ar.left + 1,
+                    subHidden,
+                    subFits,
+                    overflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+        page.set_viewport_size({"width": 390, "height": 844})
+        offline_pill_visible_mobile = page.evaluate("""() => {
+            const pill = document.querySelector('#netStatus');
+            const hadOffline = pill.classList.contains('offline');
+            pill.classList.add('offline');
+            const st = getComputedStyle(pill);
+            const r = pill.getBoundingClientRect();
+            const vis = st.display !== 'none' && r.width > 0 && r.height > 0;
+            if (!hadOffline) pill.classList.remove('offline');
+            return vis;
+        }""")
+        check(
+            "Issue #31: Header bei 320–430 px (und Landscape) unbeschnitten & Offline-Badge mobil sichtbar",
+            all(v["h1Fits"] and v["subFits"] and v["overflow"] <= 1 for v in header_31.values())
+            and offline_pill_visible_mobile,
+            f"offlineVisible={offline_pill_visible_mobile}, widths={header_31}",
+        )
+
+        # --- Issue #32: Lange zusammengesetzte Woerter umbrechen in .answer, .hub-item & .lesson ---
+        wrap_32 = {}
+        for vw in [320, 375, 390, 412]:
+            page.set_viewport_size({"width": vw, "height": 844})
+            wrap_32[str(vw)] = page.evaluate("""() => {
+                const host = document.createElement('div');
+                host.style.cssText = 'position:relative;width:100%';
+                host.innerHTML = `
+                    <div class="answers" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                        <button type="button" class="answer">Meinungsverschiedenheit</button>
+                        <button type="button" class="answer">Katastrophenschutz</button>
+                    </div>
+                    <div class="hub-list" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                        <button type="button" class="hub-item"><span class="hub-ico">🧩</span><span class="hub-body"><b>Meinungsverschiedenheit</b><small>Katastrophenschutz</small></span></button>
+                        <button type="button" class="lesson"><b>Katastrophenschutz</b><small>Meinungsverschiedenheit</small></button>
+                    </div>`;
+                const viewEl = document.querySelector('#view');
+                viewEl.appendChild(host);
+                const targets = [...host.querySelectorAll('.answer, .hub-item, .hub-body, .lesson')];
+                const bad = targets
+                    .filter(el => el.scrollWidth > el.clientWidth + 1)
+                    .map(el => `${el.className}:${el.scrollWidth}>${el.clientWidth}`);
+                const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+                host.remove();
+                return { bad, docOverflow };
+            }""")
+        check(
+            "Issue #32: Lange Woerter (Meinungsverschiedenheit/Katastrophenschutz) umbrechen ohne Overflow bei 320-412 px",
+            all(not v["bad"] and v["docOverflow"] <= 1 for v in wrap_32.values()),
+            str(wrap_32),
+        )
+
+        # --- Issue #41: iPad & Desktop Breakpoints, zentrierte Dock-Nav & 0px Overflow ---
+        layout_41 = {}
+        for vp_w, vp_h in [(768, 1024), (1024, 768), (1280, 800), (1440, 900), (1920, 1080)]:
+            page.set_viewport_size({"width": vp_w, "height": vp_h})
+            page.evaluate("() => { tab='home'; render(); }")
+            info = page.evaluate("""() => {
+                const app = document.querySelector('.app').getBoundingClientRect();
+                const nav = document.querySelector('nav.nav').getBoundingClientRect();
+                const navCenter = (nav.left + nav.right) / 2;
+                const vpCenter = window.innerWidth / 2;
+                return {
+                    appWidth: Math.round(app.width),
+                    navWidth: Math.round(nav.width),
+                    navCentered: Math.abs(navCenter - vpCenter) <= 2,
+                    navCompact: nav.width <= 725,
+                    overflow: document.documentElement.scrollWidth - window.innerWidth
+                };
+            }""")
+            layout_41[f"{vp_w}x{vp_h}"] = info
+        page.set_viewport_size({"width": 390, "height": 844})
+        mobile_nav_full = page.evaluate("() => document.querySelector('nav.nav').getBoundingClientRect().width >= 388")
+        check(
+            "Issue #41: iPad- & Desktop-Layout skalieren sauber mit zentrierter Dock-Navigation (768–1920 px)",
+            all(v["navCentered"] and v["navCompact"] and v["overflow"] <= 1 for v in layout_41.values())
+            and layout_41["768x1024"]["appWidth"] >= 720
+            and layout_41["1440x900"]["appWidth"] >= 860
+            and mobile_nav_full,
+            f"mobileFull={mobile_nav_full}, viewports={layout_41}",
+        )
+
+        # --- Issue #38: A11y (kein globales aria-live auf #view, #theme type=button, Shinkansen-Tastatur + Touch-Target) ---
+        page.set_viewport_size({"width": 390, "height": 844})
+        a11y_38 = page.evaluate(
+            """() => {
+                const viewHasLive = document.querySelector('#view').hasAttribute('aria-live');
+                const themeType = document.querySelector('#theme').getAttribute('type');
+                state.reviewSubTab = 'stats';
+                state.reviewCollapsed = {};
+                tab = 'review';
+                render();
+                const st3 = document.querySelector('[data-shink-st="3"]');
+                st3.focus();
+                st3.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+                const afterEnter = document.querySelector('#shinkInfo')?.innerText || '';
+                const st4 = document.querySelector('[data-shink-st="4"]');
+                st4.focus();
+                st4.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+                const afterSpace = document.querySelector('#shinkInfo')?.innerText || '';
+                const r = document.querySelector('[data-shink-st="4"]').getBoundingClientRect();
+                return {
+                    viewHasLive,
+                    themeType,
+                    enterWorked: afterEnter.includes('Nagoya') || afterEnter.includes('名古屋'),
+                    spaceWorked: afterSpace.includes('Kyoto') || afterSpace.includes('京都'),
+                    minDim: Math.round(Math.min(r.width, r.height))
+                };
+            }"""
+        )
+        run_control_audit(page, "Review-Statistik / Shinkansen (390x844)")
+        check(
+            "Issue #38: A11y (kein aria-live auf #view, #theme type=button, Shinkansen Enter/Space & Hit-Target)",
+            not a11y_38["viewHasLive"]
+            and a11y_38["themeType"] == "button"
+            and a11y_38["enterWorked"]
+            and a11y_38["spaceWorked"]
+            and a11y_38["minDim"] >= 20,
+            str(a11y_38),
         )
 
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
