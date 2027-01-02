@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'nihongo-pwa-v114';
+const CACHE_NAME = 'nihongo-pwa-v122';
 const CACHE_PREFIX = 'nihongo-pwa-';
 const ASSETS = [
   './',
@@ -23,9 +23,16 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS.map(async (asset) => {
+          const req = new Request(asset, { cache: 'reload' });
+          const res = await fetch(req);
+          if (!res || !res.ok) throw new Error(`Precache failed for ${asset}: ${res ? res.status : 'no response'}`);
+          await cache.put(asset, res.clone());
+        })
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -44,15 +51,22 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
         if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          cache.put(req, res.clone()).catch(() => {});
         }
         return res;
-      }).catch(() => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
-      return cached || fetchPromise;
+      } catch {
+        if (req.mode === 'navigate') {
+          const fallback = await cache.match('./index.html') || await cache.match('./');
+          if (fallback) return fallback;
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
+      }
     })
   );
 });
