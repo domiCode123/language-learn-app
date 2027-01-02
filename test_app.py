@@ -5798,6 +5798,69 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 )
             finally:
                 p0_ctx.close()
+
+            # === P1-Regressionstests: Issues #76 & #77 ===
+            css_src_76 = (ROOT / "styles.css").read_text(encoding="utf-8-sig")
+            m768 = re.search(r"@media\(min-width:768px\)\{(.*?)\n\}", css_src_76, re.S)
+            m1024 = re.search(r"@media\(min-width:1024px\)\{(.*?)\n\}", css_src_76, re.S)
+            b768 = m768.group(1) if m768 else ""
+            b1024 = m1024.group(1) if m1024 else ""
+            safe_area_76_ok = (
+                "env(safe-area-inset-left)" in b768
+                and "env(safe-area-inset-right)" in b768
+                and "env(safe-area-inset-bottom)" in b768
+                and "env(safe-area-inset-left)" in b1024
+                and "env(safe-area-inset-right)" in b1024
+            )
+            check(
+                "Issue #76: Safe-Area-Insets bleiben ab 768px & 1024px (iPad & Smartphone-Landscape) erhalten",
+                safe_area_76_ok,
+                f"768={bool(m768)}, 1024={bool(m1024)}",
+            )
+
+            p77_ctx = tm_ctx.new_context(viewport={"width": 390, "height": 844})
+            try:
+                p77 = p77_ctx.new_page()
+                p77.set_default_timeout(15000)
+                p77.goto(url, wait_until="networkidle")
+                p77.wait_for_selector("nav.nav button.selected")
+                nav_contrast_77 = p77.evaluate("""() => {
+                    const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1;
+                    const ctx = cv.getContext('2d', { willReadFrequently: true });
+                    const toRgba = c => { ctx.clearRect(0,0,1,1); ctx.fillStyle='rgba(0,0,0,0)'; ctx.fillStyle=c; ctx.fillRect(0,0,1,1); const d=ctx.getImageData(0,0,1,1).data; return [d[0],d[1],d[2],d[3]/255]; };
+                    const blend = (f, b) => [Math.round(f[0]*f[3]+b[0]*(1-f[3])), Math.round(f[1]*f[3]+b[1]*(1-f[3])), Math.round(f[2]*f[3]+b[2]*(1-f[3])), 1];
+                    const effBg = el => { const st=[]; for(let c=el;c&&c!==document.documentElement;c=c.parentElement) st.push(toRgba(getComputedStyle(c).backgroundColor)); let acc=[255,255,255,1]; for(let i=st.length-1;i>=0;i--) if(st[i][3]>0) acc=blend(st[i],acc); return acc; };
+                    const lum = ([r,g,b]) => { const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
+                    const ratio = (a,b) => (Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05);
+                    const themes = ['fuji','sakura','matcha','indigo','momiji','midnight','yuzu','torii','neon',
+                        'hol-shogatsu','hol-setsubun','hol-hinamatsuri','hol-kodomo','hol-tanabata',
+                        'hol-obon','hol-tsukimi','hol-bunka','hol-kurisumasu','hol-omisoka'];
+                    const fails = [];
+                    const btn = document.querySelector('nav.nav button.selected');
+                    const prevT = document.body.dataset.theme, prevD = document.body.classList.contains('dark'), prevH = document.body.classList.contains('hc');
+                    for (const th of themes) {
+                        for (const dark of [false, true]) {
+                            for (const hc of [false, true]) {
+                                document.body.dataset.theme = th;
+                                document.body.classList.toggle('dark', dark);
+                                document.body.classList.toggle('hc', hc);
+                                const bg = effBg(btn), fg = blend(toRgba(getComputedStyle(btn).color), bg), cr = ratio(fg, bg);
+                                if (cr < 4.5) fails.push(`${th}(d=${dark?1:0},hc=${hc?1:0}):${cr.toFixed(2)}`);
+                            }
+                        }
+                    }
+                    document.body.dataset.theme = prevT || '';
+                    document.body.classList.toggle('dark', prevD);
+                    document.body.classList.toggle('hc', prevH);
+                    return { checked: themes.length * 4, fails };
+                }""")
+                check(
+                    "Issue #77: Aktiver Bottom-Nav-Tab erreicht WCAG AA (>= 4.5:1) in allen 76 Theme/Dark/HC-Kombinationen",
+                    not nav_contrast_77["fails"],
+                    f"checked={nav_contrast_77['checked']}, fails={nav_contrast_77['fails'][:6]}",
+                )
+            finally:
+                p77_ctx.close()
         finally:
             tm_ctx.close()
 
