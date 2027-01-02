@@ -431,6 +431,13 @@ def run_static_checks() -> str | None:
         and "k.startsWith(CACHE_PREFIX)" in sw_text
         and "k !== CACHE_NAME" in sw_text,
     )
+    check(
+        "Issue #34: Service Worker lädt atomar mit cache:'reload', liest aus CACHE_NAME und liefert 503 statt undefined offline",
+        "cache: 'reload'" in sw_text
+        and "caches.open(CACHE_NAME)" in sw_text
+        and "status: 503" in sw_text
+        and "caches.match(req)" not in sw_text,
+    )
 
     m_assets = re.search(r"const\s+ASSETS\s*=\s*\[(.*?)\];", sw_text, re.S)
     if m_assets:
@@ -2891,6 +2898,22 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         # --- Fehlerfreiheit ---
         check("0 Konsolenfehler (console.error)", len(console_errors) == 0, str(console_errors[:3]) if console_errors else "0")
         check("0 unbehandelte JS-Fehler (pageerror)", len(page_errors) == 0, str(page_errors[:3]) if page_errors else "0")
+
+        # --- Issue #34: Offline-Miss für Nicht-Navigation liefert sauber 503 statt TypeError ---
+        context.set_offline(True)
+        pe_before = len(page_errors)
+        offline_miss = page.evaluate(
+            """async () => {
+                const res = await fetch('./nonexistent-offline-probe-34.txt');
+                return { status: res.status, ok: res.ok };
+            }"""
+        )
+        context.set_offline(False)
+        check(
+            "Issue #34: Offline-Miss für Nicht-Navigation liefert sauber 503 statt TypeError",
+            offline_miss.get("status") == 503 and offline_miss.get("ok") is False and len(page_errors) == pe_before,
+            str(offline_miss),
+        )
 
         # --- Google Pixel 10 Viewport (412x915) ---
         page.set_viewport_size({"width": 412, "height": 915})
