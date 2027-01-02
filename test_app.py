@@ -153,7 +153,7 @@ def run_dev_server_abort_test() -> None:
         if ready:
             client = socket.create_connection(("localhost", port), timeout=3)
             client.settimeout(3)
-            client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh", 1, 0))
+            client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if os.name == "nt" else "ii", 1, 0))
             client.sendall(b"GET /app-ui.js HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
             client.close()
             time.sleep(0.25)
