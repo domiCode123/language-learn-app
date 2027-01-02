@@ -1470,6 +1470,94 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 and import_safety["persistenceFailureVisible"],
                 str(import_safety),
             )
+            xss_guard = page.evaluate(
+                """async () => {
+                    window.__x = 0;
+                    const saved = structuredClone(state);
+                    const savedTab = tab;
+                    const payloadName = '<img src=x onerror="window.__x=1">';
+                    const badId = 'dk_bad" onmouseover="window.__x=2';
+                    const sampleKey = itemId(units.find(u => u.id !== 'hira' && u.id !== 'kata'), 0);
+                    await applyImportedData({
+                        ...saved,
+                        customDecks: [
+                            { id: badId, name: 'Bad ID Deck', keys: [sampleKey] },
+                            { id: 'dk_xss_safe', name: payloadName, keys: [sampleKey] }
+                        ],
+                        vocabOverrides: {
+                            [sampleKey]: { de: '<img src=x onerror="window.__x=3">', en: '<img src=x onerror="window.__x=4">' }
+                        },
+                        practiceCollapsed: { constructor: true, prototype: true, core: true },
+                        moreCollapsed: { constructor: true, learn: true },
+                        reviewCollapsed: { prototype: true, journey: true },
+                        learnCollapsed: { constructor: true, basics: true }
+                    });
+                    const badIdRejected = !(state.customDecks || []).some(d => d.id === badId);
+                    const safeDeckKept = (state.customDecks || []).some(d => d.id === 'dk_xss_safe');
+                    const collapsedSafe =
+                        !Object.prototype.hasOwnProperty.call(state.practiceCollapsed, 'constructor')
+                        && !Object.prototype.hasOwnProperty.call(state.practiceCollapsed, 'prototype')
+                        && state.practiceCollapsed.core === true
+                        && !Object.prototype.hasOwnProperty.call(state.moreCollapsed, 'constructor')
+                        && !Object.prototype.hasOwnProperty.call(state.reviewCollapsed, 'prototype')
+                        && !Object.prototype.hasOwnProperty.call(state.learnCollapsed, 'constructor');
+
+                    tab = 'games';
+                    gameState = null;
+                    renderGamesHub();
+                    const gamesImgs = document.querySelectorAll('#gamePoolBar img').length;
+                    const gamesTextSafe = (document.querySelector('#gamePoolBar')?.textContent || '').includes(payloadName);
+
+                    // Attribute escaping in Flashcards even if a malicious ID somehow exists in memory
+                    state.customDecks.push({ id: badId, name: payloadName, keys: [sampleKey] });
+                    tab = 'flashcards';
+                    startFlashcards('mix');
+                    const fcImgs = document.querySelectorAll('#view img').length;
+                    const fcAttrInjected = document.querySelectorAll('#view [onmouseover]').length;
+
+                    // Audio-Memory matched card escaping for vocabOverrides
+                    startAudioMem();
+                    gameState.cards[0].jp = '<img src=x onerror="window.__x=5">';
+                    gameState.cards[0].de = '<img src=x onerror="window.__x=6">';
+                    gameState.cards[0].done = true;
+                    renderAudioMem();
+                    const amImgs = document.querySelectorAll('#view img').length;
+                    const amTextSafe = (document.querySelector('.am-card.ok')?.textContent || '').includes('<img');
+
+                    // NH1 transfer deck import with XSS deck name
+                    await applyTransferPayload({ v: 1, m: 'deck', cd: [[payloadName, [sampleKey]]] });
+                    stopGames();
+                    tab = 'games';
+                    renderGamesHub();
+                    const nhImgs = document.querySelectorAll('#gamePoolBar img').length;
+
+                    const xssTriggered = window.__x;
+                    delete window.__x;
+                    await applyImportedData(saved);
+                    tab = savedTab;
+                    render();
+                    return {
+                        badIdRejected, safeDeckKept, collapsedSafe,
+                        gamesImgs, gamesTextSafe, fcImgs, fcAttrInjected,
+                        amImgs, amTextSafe, nhImgs, xssTriggered
+                    };
+                }"""
+            )
+            check(
+                "Issue #44: XSS-Schutz in Mini-Games, Karteikarten, Audio-Memory & Import-Sanitizing",
+                xss_guard["badIdRejected"]
+                and xss_guard["safeDeckKept"]
+                and xss_guard["collapsedSafe"]
+                and xss_guard["gamesImgs"] == 0
+                and xss_guard["gamesTextSafe"]
+                and xss_guard["fcImgs"] == 0
+                and xss_guard["fcAttrInjected"] == 0
+                and xss_guard["amImgs"] == 0
+                and xss_guard["amTextSafe"]
+                and xss_guard["nhImgs"] == 0
+                and xss_guard["xssTriggered"] == 0,
+                str(xss_guard),
+            )
             page.select_option("#colorTheme", "sakura")
             page.select_option("#seasonFx", "auto")
             page.wait_for_timeout(150)

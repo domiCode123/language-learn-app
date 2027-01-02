@@ -176,6 +176,9 @@ function safeImportedKey(key,maxLength=160){
  return typeof key==='string'&&key.length>0&&key.length<=maxLength&&
   !['__proto__','prototype','constructor'].includes(key)
 }
+function safeImportedId(key,maxLength=80){
+ return safeImportedKey(key,maxLength)&&/^[A-Za-z0-9_:-]+$/.test(key)
+}
 function importedNumber(value,min=0,max=1000000,fallback=null){
  return Number.isFinite(value)?Math.max(min,Math.min(max,Math.floor(value))):fallback
 }
@@ -357,7 +360,7 @@ function sanitizeImportedCustomWords(value) {
    const de=word.de.trim().slice(0,IMPORT_LIMITS.customWordMeaning);
    if(!jp||!de)continue;
    const pair=jp+'\0'+de;
-   let id=safeImportedKey(word.id,80)?word.id:'cw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+   let id=safeImportedId(word.id,80)?word.id:'cw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
    if(seenIds.has(id))id='cw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
    if(seenPairs.has(pair))continue;
    words.push({
@@ -526,7 +529,7 @@ function applyImportedData(data) {
   next.soundFx = data.soundFx !== false;
   next.haptics = data.haptics !== false;
   next.scenarioDone = sanitizeImportedBooleanMap(data.scenarioDone);
-  next.customDecks = Array.isArray(data.customDecks) ? data.customDecks.filter(d => d && safeImportedKey(d.id,80) && typeof d.name === 'string' && d.name.trim()).slice(0, IMPORT_LIMITS.decks).map(d => ({
+  next.customDecks = Array.isArray(data.customDecks) ? data.customDecks.filter(d => d && safeImportedId(d.id,80) && typeof d.name === 'string' && d.name.trim()).slice(0, IMPORT_LIMITS.decks).map(d => ({
     id: d.id,
     name: d.name.trim().slice(0, 40),
     keys: Array.isArray(d.keys) ? [...new Set(d.keys.filter(k => safeImportedKey(k,120)))].slice(0, IMPORT_LIMITS.deckKeys) : []
@@ -545,7 +548,7 @@ function applyImportedData(data) {
   next.studyPlans = {};
   if (data.studyPlans && typeof data.studyPlans === 'object') {
     for (const [pid, pv] of Object.entries(importedRecord(data.studyPlans)).slice(0,20)) {
-      if (safeImportedKey(pid,80) && pv && typeof pv === 'object' && !Array.isArray(pv)) {
+      if (safeImportedId(pid,80) && pv && typeof pv === 'object' && !Array.isArray(pv)) {
         next.studyPlans[pid] = {
           startedAt: isValidDateKey(pv.startedAt) ? pv.startedAt : today(),
           doneDays: Array.isArray(pv.doneDays) ? [...new Set(pv.doneDays.filter(n => Number.isInteger(n) && n >= 1 && n <= 60))].slice(0,60) : []
@@ -563,27 +566,27 @@ function applyImportedData(data) {
   next.homeCompact = data.homeCompact !== false;
   next.autoNext = !!data.autoNext;
   next.reviewSubTab = 'practice';
-  next.practiceFavs = Array.isArray(data.practiceFavs) ? [...new Set(data.practiceFavs.filter(x => typeof x === 'string' && x.length > 0 && x.length < 32))].slice(0, 25) : [];
-  next.practiceRecent = Array.isArray(data.practiceRecent) ? [...new Set(data.practiceRecent.filter(x => typeof x === 'string' && x.length > 0 && x.length < 32))].slice(0, 6) : [];
+  next.practiceFavs = Array.isArray(data.practiceFavs) ? [...new Set(data.practiceFavs.filter(x => safeImportedId(x, 31)))].slice(0, 25) : [];
+  next.practiceRecent = Array.isArray(data.practiceRecent) ? [...new Set(data.practiceRecent.filter(x => safeImportedId(x, 31)))].slice(0, 6) : [];
   next.practiceCollapsed = {};
   if (data.practiceCollapsed && typeof data.practiceCollapsed === 'object') {
     for (const [k, v] of Object.entries(data.practiceCollapsed))
-      if (v && typeof k === 'string' && k.length < 32) next.practiceCollapsed[k] = true
+      if (v && safeImportedId(k, 31)) next.practiceCollapsed[k] = true
   }
   next.moreCollapsed = {};
   if (data.moreCollapsed && typeof data.moreCollapsed === 'object') {
     for (const [k, v] of Object.entries(data.moreCollapsed))
-      if (v && typeof k === 'string' && k.length < 32) next.moreCollapsed[k] = true
+      if (v && safeImportedId(k, 31)) next.moreCollapsed[k] = true
   }
   next.reviewCollapsed = {};
   if (data.reviewCollapsed && typeof data.reviewCollapsed === 'object') {
     for (const [k, v] of Object.entries(data.reviewCollapsed))
-      if (v && typeof k === 'string' && k.length < 32) next.reviewCollapsed[k] = true
+      if (v && safeImportedId(k, 31)) next.reviewCollapsed[k] = true
   }
   next.learnCollapsed = {};
   if (data.learnCollapsed && typeof data.learnCollapsed === 'object') {
     for (const [k, v] of Object.entries(data.learnCollapsed))
-      if (typeof v === 'boolean' && typeof k === 'string' && k.length < 32) next.learnCollapsed[k] = v
+      if (typeof v === 'boolean' && safeImportedId(k, 31)) next.learnCollapsed[k] = v
   }
   next.total = importedNumber(data.total,0,1000000000,0);
   next.correct = Number.isFinite(data.correct) ? Math.max(0, Math.min(next.total, Math.floor(data.correct))) : 0;
@@ -3378,7 +3381,7 @@ function startFlashcards(source){
 function renderFlashcards(){
  if(!fcState){startFlashcards();return}
  const f=fcState;
- const pills=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${fcSources().map(([v,l])=>`<button type="button" class="btn ${f.source===v?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-fc-src="${v}">${esc(l)}</button>`).join('')}</div>`;
+ const pills=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${fcSources().map(([v,l])=>`<button type="button" class="btn ${f.source===v?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-fc-src="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
  const bindCommon=()=>{
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{fcState=null;tab=b.dataset.hubBack;render()});
   view.querySelectorAll('[data-fc-src]').forEach(b=>b.onclick=()=>startFlashcards(b.dataset.fcSrc));
