@@ -803,8 +803,13 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: fakeSynth });
                     Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: CloudRecognition });
                     const cloudRecognitionBlocked = localSpeechRecognizer() === null;
+                    _localVoiceWarned = false;
+                    const oldToast = document.querySelector('#swToast');
+                    if (oldToast) oldToast.remove();
                     speakJapanese('にほん');
-                    const remoteVoiceBlocked = speaks === 0 && alerts === 1;
+                    const toastAfterFirst = !!document.querySelector('#swToast');
+                    speakJapanese('にほん');
+                    const remoteVoiceBlocked = speaks === 0 && alerts === 0 && toastAfterFirst && _localVoiceWarned === true;
                     Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: LocalRecognition });
                     const localRec = localSpeechRecognizer();
                     const localRecognitionConfigured = !!localRec && localRec.processLocally === true;
@@ -1049,9 +1054,11 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             """() => ({ matches: extractStoryVocab('べんきょうしています').map(v => v.jp) })"""
         )
         page.click("#toggleAnalysis")
-        page.evaluate("() => { window.__issue13Prompt = window.prompt; window.prompt = () => 'My name is Mari.'; }")
         page.locator('[data-mine-needs-meaning="1"]').first.click()
-        page.evaluate("() => { window.prompt = window.__issue13Prompt; delete window.__issue13Prompt; }")
+        page.wait_for_selector("#mineMeaningModal #mmInput")
+        page.fill("#mmInput", "My name is Mari.")
+        page.click("#mmSave")
+        page.wait_for_selector("#mineMeaningModal", state="detached")
         mined_reading = page.evaluate(
             """() => {
                 const words = state.customWords || [];
@@ -5016,6 +5023,60 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     res49["cwClean"], res49["poolReset"],
                 ]),
                 str(res49),
+            )
+
+            # === Issue #50: Nicht-blockierende Hinweise & IME-stabile Live-Suche ===
+            tp.evaluate("""() => {
+                state.vocabOverrides = state.vocabOverrides || {};
+                state.vocabOverrides[itemId(units[2], 0)] = { de: 'Katze50', en: 'Cat50', rom: 'neko' };
+                state.journal = state.journal || {};
+                state.journal[1] = 'テスト日記五十';
+            }""")
+            ime_views = [
+                ("games", "#gamesFilter", "mem"),
+                ("more", "#moreFilter", "dic"),
+                ("practice", "#practiceFilter", "dia"),
+                ("grammar", "#grammarSearch", "から"),
+                ("dict", "#dictSearch", "ねこ"),
+                ("travelGuide", "#travelSearch", "みち"),
+                ("reading", "#readingSearch", "あさ"),
+                ("dialogue", "#dialogSearch", "ca"),
+                ("journal", "#jSearch", "テスト"),
+                ("overrides", "#ovSearch", "Katze"),
+                ("kanjiFam", "#kfSearch", "日"),
+            ]
+            ime_stable = {}
+            for vtab, sel, val in ime_views:
+                tp.evaluate(f"() => {{ readingIndex=null; conversation=null; grammarPractice=null; kanjiQuizState=null; showCardPhrase=null; tab='{vtab}'; render(); }}")
+                tp.wait_for_selector(sel)
+                same_node = tp.evaluate(
+                    """([sel, val]) => {
+                        const el1 = document.querySelector(sel);
+                        if (!el1) return false;
+                        el1.focus();
+                        el1.value = val.slice(0, 1);
+                        el1.dispatchEvent(new Event('input', { bubbles: true }));
+                        const el2 = document.querySelector(sel);
+                        el2.value = val;
+                        el2.dispatchEvent(new Event('input', { bubbles: true }));
+                        const el3 = document.querySelector(sel);
+                        return el1 === el2 && el2 === el3 && document.activeElement === el1;
+                    }""",
+                    [sel, val],
+                )
+                ime_stable[vtab] = same_node
+            tp.evaluate("""() => {
+                gamesFilterQuery = ''; moreFilterQuery = ''; practiceFilterQuery = '';
+                grammarQuery = ''; dictQuery = ''; travelQuery = ''; readingQuery = '';
+                dialogQuery = ''; journalSearch = ''; ovQuery = ''; kanjiFamQuery = '';
+                delete state.vocabOverrides[itemId(units[2], 0)];
+                delete state.journal[1];
+                tab = 'home'; render();
+            }""")
+            check(
+                "Issue #50: Alle 11 Live-Suchfelder behalten ihre DOM-Node-Identitaet (IME-stabil)",
+                all(ime_stable.values()),
+                str(ime_stable),
             )
 
             tc.close()
