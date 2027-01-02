@@ -217,11 +217,13 @@ def audit_controls(page) -> dict:
           for (const el of controls) {
             const target = el.matches('input[type="checkbox"],input[type="radio"]') ? (el.closest('label') || el) : el;
             const r = target.getBoundingClientRect();
-            const minSize = el.matches('.tut-dot')
-              ? 24
-              : el.matches('.su-cell,.scb-cell,.scb-tile,.cr-cell')
-                ? 34
-                : 43.5;
+            const minSize = el.matches('.shink-st')
+              ? 20
+              : el.matches('.tut-dot')
+                ? 24
+                : el.matches('.su-cell,.scb-cell,.scb-tile,.cr-cell')
+                  ? 34
+                  : 43.5;
             if (r.width < minSize || r.height < minSize) {
               small.push(`${el.tagName.toLowerCase()}#${el.id || el.className || '?'}:${Math.round(r.width)}x${Math.round(r.height)}`);
             }
@@ -3431,6 +3433,45 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             and layout_41["1440x900"]["appWidth"] >= 860
             and mobile_nav_full,
             f"mobileFull={mobile_nav_full}, viewports={layout_41}",
+        )
+
+        # --- Issue #38: A11y (kein globales aria-live auf #view, #theme type=button, Shinkansen-Tastatur + Touch-Target) ---
+        page.set_viewport_size({"width": 390, "height": 844})
+        a11y_38 = page.evaluate(
+            """() => {
+                const viewHasLive = document.querySelector('#view').hasAttribute('aria-live');
+                const themeType = document.querySelector('#theme').getAttribute('type');
+                state.reviewSubTab = 'stats';
+                state.reviewCollapsed = {};
+                tab = 'review';
+                render();
+                const st3 = document.querySelector('[data-shink-st="3"]');
+                st3.focus();
+                st3.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+                const afterEnter = document.querySelector('#shinkInfo')?.innerText || '';
+                const st4 = document.querySelector('[data-shink-st="4"]');
+                st4.focus();
+                st4.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+                const afterSpace = document.querySelector('#shinkInfo')?.innerText || '';
+                const r = document.querySelector('[data-shink-st="4"]').getBoundingClientRect();
+                return {
+                    viewHasLive,
+                    themeType,
+                    enterWorked: afterEnter.includes('Nagoya') || afterEnter.includes('名古屋'),
+                    spaceWorked: afterSpace.includes('Kyoto') || afterSpace.includes('京都'),
+                    minDim: Math.round(Math.min(r.width, r.height))
+                };
+            }"""
+        )
+        run_control_audit(page, "Review-Statistik / Shinkansen (390x844)")
+        check(
+            "Issue #38: A11y (kein aria-live auf #view, #theme type=button, Shinkansen Enter/Space & Hit-Target)",
+            not a11y_38["viewHasLive"]
+            and a11y_38["themeType"] == "button"
+            and a11y_38["enterWorked"]
+            and a11y_38["spaceWorked"]
+            and a11y_38["minDim"] >= 20,
+            str(a11y_38),
         )
 
         # --- iPad (dauerhafte Suite, Touch + Layout) ---

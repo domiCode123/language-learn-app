@@ -56,7 +56,7 @@ function renderShinkansenMapHtml(){
  const pathAll=SHINKANSEN_STATIONS.map((s,i)=>(i?'L':'M')+s.x+' '+s.y).join(' ');
  const pathDone=SHINKANSEN_STATIONS.slice(0,curIdx+1).map((s,i)=>(i?'L':'M')+s.x+' '+s.y).join(' ');
  const curSt=SHINKANSEN_STATIONS[curIdx];
- return `<section class="card" id="shinkansenCard"><div class="row"><h2 style="margin:0">${tr("ui.8d6d1ab3a419")}</h2><span class="pill">${curIdx+1}/${SHINKANSEN_STATIONS.length}</span></div><p class="muted" style="font-size:13px;margin:4px 0 8px">${nextSt?tr("ui.235deb817c63", [nextSt.name, nextSt.threshold, nextSt.threshold-score], [nextSt.name, nextSt.threshold, nextSt.threshold-score]):tr("ui.7bb66e056f1e")}</p><div class="shink-wrap"><svg viewBox="0 0 360 182" width="100%" role="img" aria-label="${tr("ui.b8385df209c3")}"><path d="M262 18 L314 14 L328 38 L296 52 L272 48 Z" fill="var(--border)" opacity=".35"/><path d="M258 58 L282 72 L274 114 L248 138 L212 146 L168 144 L118 140 L84 142 L78 132 L116 122 L166 118 L208 122 L236 110 L248 76 Z" fill="var(--border)" opacity=".35"/><path d="M38 132 L78 136 L74 166 L44 168 Z" fill="var(--border)" opacity=".35"/><path d="${pathAll}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/><path d="${pathDone}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>${SHINKANSEN_STATIONS.map((s,i)=>{const reached=i<=curIdx,sel=i===showIdx;return `<g class="shink-st" data-shink-st="${i}" tabindex="0" role="button" aria-label="${esc(s.name)} (${s.threshold} XP)"><circle cx="${s.x}" cy="${s.y}" r="${sel?9:6.5}" fill="${reached?'var(--accent)':'var(--surface)'}" stroke="${sel?'var(--text)':'var(--accent)'}" stroke-width="${sel?2.5:2}"/></g>`}).join('')}<text x="${curSt.x}" y="${curSt.y-13}" text-anchor="middle" font-size="16">🚅</text></svg></div><div class="feedback" id="shinkInfo" style="margin:6px 0 0;padding:10px"><div class="row"><b>${esc(st.name)} <span lang="ja" class="muted">(${esc(st.jp)})</span></b><span class="pill" style="font-size:11px">${score>=st.threshold?tr("ui.47ab8ea707d7"):st.threshold+' XP'}</span></div><p style="margin:4px 0 0;font-size:13px">${esc(isEn()?st.factEn:st.factDe)}</p></div></section>`;
+ return `<section class="card" id="shinkansenCard"><div class="row"><h2 style="margin:0">${tr("ui.8d6d1ab3a419")}</h2><span class="pill">${curIdx+1}/${SHINKANSEN_STATIONS.length}</span></div><p class="muted" style="font-size:13px;margin:4px 0 8px">${nextSt?tr("ui.235deb817c63", [nextSt.name, nextSt.threshold, nextSt.threshold-score], [nextSt.name, nextSt.threshold, nextSt.threshold-score]):tr("ui.7bb66e056f1e")}</p><div class="shink-wrap"><svg viewBox="0 0 360 182" width="100%" role="img" aria-label="${tr("ui.b8385df209c3")}"><path d="M262 18 L314 14 L328 38 L296 52 L272 48 Z" fill="var(--border)" opacity=".35"/><path d="M258 58 L282 72 L274 114 L248 138 L212 146 L168 144 L118 140 L84 142 L78 132 L116 122 L166 118 L208 122 L236 110 L248 76 Z" fill="var(--border)" opacity=".35"/><path d="M38 132 L78 136 L74 166 L44 168 Z" fill="var(--border)" opacity=".35"/><path d="${pathAll}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/><path d="${pathDone}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>${SHINKANSEN_STATIONS.map((s,i)=>{const reached=i<=curIdx,sel=i===showIdx;return `<g class="shink-st" data-shink-st="${i}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(s.name)} (${s.threshold} XP)"><circle cx="${s.x}" cy="${s.y}" r="12" fill="transparent"/><circle cx="${s.x}" cy="${s.y}" r="${sel?9:6.5}" fill="${reached?'var(--accent)':'var(--surface)'}" stroke="${sel?'var(--text)':'var(--accent)'}" stroke-width="${sel?2.5:2}"/></g>`}).join('')}<text x="${curSt.x}" y="${curSt.y-13}" text-anchor="middle" font-size="16">🚅</text></svg></div><div class="feedback" id="shinkInfo" style="margin:6px 0 0;padding:10px"><div class="row"><b>${esc(st.name)} <span lang="ja" class="muted">(${esc(st.jp)})</span></b><span class="pill" style="font-size:11px">${score>=st.threshold?tr("ui.47ab8ea707d7"):st.threshold+' XP'}</span></div><p style="margin:4px 0 0;font-size:13px">${esc(isEn()?st.factEn:st.factDe)}</p></div></section>`;
 }
 function renderWeaknessRadarHtml(){
  const rows=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
@@ -1283,9 +1283,20 @@ function renderReviewTab() {
     if ($('#probStart')) $('#probStart').onclick = () => startProblemReview();
     if ($('#focusWeakBtn')) $('#focusWeakBtn').onclick = () => startWeaknessFocus();
     if ($('#confusionDrillBtn')) $('#confusionDrillBtn').onclick = () => startConfusionDrill();
-    view.querySelectorAll('[data-shink-st]').forEach(g => g.onclick = () => {
-      selectedShinkIdx = Number(g.dataset.shinkSt);
-      render()
+    view.querySelectorAll('[data-shink-st]').forEach(g => {
+      const pick = () => {
+        selectedShinkIdx = Number(g.dataset.shinkSt);
+        render();
+        const next = view.querySelector(`[data-shink-st="${selectedShinkIdx}"]`);
+        if (next) next.focus();
+      };
+      g.onclick = pick;
+      g.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pick();
+        }
+      };
     });
     if ($('#openReport')) $('#openReport').onclick = () => {
       tab = 'report';
