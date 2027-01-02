@@ -1024,7 +1024,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
         mic_denied = (
             page.locator("#scManualIn").is_enabled()
             and len(page.locator("#view").inner_text()) > 80
-            and "not-allowed" in page.locator("#view").inner_text()
+            and "Mikrofonzugriff verweigert" in page.locator("#view").inner_text()
+            and "not-allowed" not in page.locator("#view").inner_text()
         )
         page.evaluate(
             """() => {
@@ -1397,6 +1398,8 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             check("Manueller Backup-Download Dateiname & gueltiges JSON", name_ok and has_keys, dl_name)
 
             page.click("#reset")
+            page.wait_for_selector("#confirmModal")
+            page.click("#confirmOk")
             page.wait_for_timeout(300)
             after_reset = read_idb_state(page)
             snapshot_after_reset = read_idb_snapshot(page)
@@ -6145,6 +6148,64 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                     "Issue #80: Modal Body-Scroll-Lock aktiv/freigegeben & Z-Index-Hierarchie sauber (#seasonBg < header < nav < ee < modals)",
                     lock_on and lock_off and z_80["ok"],
                     f"lock={lock_on}/{lock_off}, z={z_80}",
+                )
+
+                # Issue #81: Keine nativen confirm()-Aufrufe mehr; In-App-Confirm-Modal funktioniert (Cancel + Escape + OK)
+                app_js_src = "\n".join((ROOT / fn).read_text(encoding="utf-8-sig") for fn in ("app-ui.js", "app-practice.js", "app-games.js"))
+                no_native_confirm = not re.search(r"\bconfirm\s*\(", app_js_src)
+                c81 = p79.evaluate("""async () => {
+                    const p1 = openConfirmModal('Test Cancel', { danger: true });
+                    const m1 = document.querySelector('#confirmModal[role="dialog"][aria-modal="true"]');
+                    const escEv = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+                    document.dispatchEvent(escEv);
+                    const r1 = await p1;
+                    const p2 = openConfirmModal('Test OK');
+                    const okBtn = document.querySelector('#confirmOk');
+                    if (okBtn) okBtn.click();
+                    const r2 = await p2;
+                    return { hadModal: !!m1, cancelRes: r1, okRes: r2, closed: !document.querySelector('#confirmModal') };
+                }""")
+                check(
+                    "Issue #81: Blockierende window.confirm()-Dialoge durch zugaengliches In-App-Modal ersetzt",
+                    no_native_confirm and c81["hadModal"] and c81["cancelRes"] is False and c81["okRes"] is True and c81["closed"],
+                    f"noNative={no_native_confirm}, modal={c81}",
+                )
+
+                # Issue #82: SW-Update aktiviert erst per SKIP_WAITING postMessage + controllerchange
+                sw_src_82 = (ROOT / "sw.js").read_text(encoding="utf-8-sig")
+                ui_src_82 = (ROOT / "app-ui.js").read_text(encoding="utf-8-sig")
+                sw_82_ok = (
+                    "addEventListener('message'" in sw_src_82
+                    and "SKIP_WAITING" in sw_src_82
+                    and ".then(() => self.skipWaiting())" not in sw_src_82
+                    and "postMessage({type:'SKIP_WAITING'})" in ui_src_82
+                    and "controllerchange" in ui_src_82
+                )
+                check(
+                    "Issue #82: Service-Worker nutzt kontrolliertes SKIP_WAITING per postMessage & controllerchange",
+                    sw_82_ok,
+                    str(sw_82_ok),
+                )
+
+                # Issue #83: Web-Speech-Fehlercodes in DE & EN lokalisiert + keine manuellen toLocaleString-Zahlen
+                sp_83 = p79.evaluate("""() => {
+                    state.uiLang = 'de';
+                    const deDenied = localizedSpeechError('not-allowed');
+                    const deNoSpeech = localizedSpeechError('no-speech');
+                    state.uiLang = 'en';
+                    const enDenied = localizedSpeechError('not-allowed');
+                    const enNoSpeech = localizedSpeechError('no-speech');
+                    state.uiLang = 'de';
+                    return {
+                        deOk: deDenied.includes('Mikrofonzugriff') && !deDenied.includes('not-allowed') && deNoSpeech.includes('Sprache'),
+                        enOk: enDenied.includes('Microphone') && !enDenied.includes('not-allowed') && enNoSpeech.includes('No speech'),
+                    };
+                }""")
+                no_manual_num_locale = "totalItems().toLocaleString(" not in app_js_src
+                check(
+                    "Issue #83: SpeechCheck-Fehlercodes in DE & EN lokalisiert & konsistente fmtNum()-Nutzung",
+                    sp_83["deOk"] and sp_83["enOk"] and no_manual_num_locale,
+                    f"speech={sp_83}, noManualLocale={no_manual_num_locale}",
                 )
             finally:
                 p79_ctx.close()

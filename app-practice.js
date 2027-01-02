@@ -70,6 +70,22 @@ function bindModalA11y(root,{initialFocus='',onClose,onKey}={}){
  setTimeout(()=>{if(!closed&&root.isConnected&&!root.contains(document.activeElement))focus()},20);
  return controller;
 }
+function openConfirmModal(message,{title=tr("ui.confirm.title"),confirmLabel=tr("ui.confirm.ok"),cancelLabel=tr("ui.confirm.cancel"),danger=false}={}){
+ return new Promise(resolve=>{
+  const old=$('#confirmModal');if(old)closeManagedModal(old,false);
+  const wrap=document.createElement('div');
+  wrap.id='confirmModal';wrap.className='deck-modal-bg';
+  wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','confirmModalTitle');
+  wrap.innerHTML=`<div class="deck-modal"><h3 id="confirmModalTitle" style="margin:0 0 8px">${esc(title)}</h3><p class="muted" style="margin:0 0 14px;line-height:1.5">${esc(message)}</p><div class="row" style="gap:8px"><button id="confirmCancel" type="button" class="btn secondary" style="flex:1">${esc(cancelLabel)}</button><button id="confirmOk" type="button" class="btn${danger?' danger':''}" style="flex:1">${esc(confirmLabel)}</button></div></div>`;
+  let settled=false;
+  const finish=ok=>{if(settled)return;settled=true;closeManagedModal(wrap);resolve(ok)};
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click',e=>{if(e.target===wrap)finish(false)});
+  wrap.querySelector('#confirmCancel').onclick=()=>finish(false);
+  wrap.querySelector('#confirmOk').onclick=()=>finish(true);
+  bindModalA11y(wrap,{initialFocus:danger?'#confirmCancel':'#confirmOk',onClose:()=>finish(false)});
+ });
+}
 function assertImportSize(value,label=tr("ui.4c88b81e4991")){
  const text=typeof value==='string'?value:JSON.stringify(value);
  if(typeof TextEncoder!=='undefined'&&new TextEncoder().encode(text||'').length>IMPORT_LIMITS.bytes){
@@ -3840,6 +3856,17 @@ function _computeJaDiff(target,actual){
  const html=t.map((ch,i)=>{const ok=a[i]===ch;if(ok)hits++;return`<span class="${ok?'sc-ch-ok':'sc-ch-bad'}">${esc(ch)}</span>`}).join('');
  return{pct:t.length?Math.round(100*hits/t.length):0,html};
 }
+function localizedSpeechError(code){
+ const map={
+  'not-allowed':'ui.speech.err.notAllowed',
+  'service-not-allowed':'ui.speech.err.notAllowed',
+  'audio-capture':'ui.speech.err.audioCapture',
+  'no-speech':'ui.speech.err.noSpeech',
+  'network':'ui.speech.err.network',
+  'aborted':'ui.speech.err.aborted'
+ };
+ return tr(map[String(code||'').toLowerCase()]||'ui.speech.err.unknown');
+}
 function renderSpeechCheck(){
  const pool=SPEECH_PROMPTS.filter(p=>isLevelEnabled(p.level));
  const list=pool.length?pool:SPEECH_PROMPTS;
@@ -3865,7 +3892,7 @@ function renderSpeechCheck(){
    activeRec=rec;
    sc.listening=true;sc.err='';renderSpeechCheck();
    rec.onresult=e=>{if(activeRec!==rec)return;activeRec=null;sc.listening=false;if(tab!=='speechCheck'||speechCheckState!==sc)return;runCheck((e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'')};
-   rec.onerror=e=>{if(activeRec!==rec)return;activeRec=null;sc.listening=false;if(tab!=='speechCheck'||speechCheckState!==sc)return;sc.err=tr("ui.b7956a4c6077")+(e.error||'error');renderSpeechCheck()};
+   rec.onerror=e=>{if(activeRec!==rec)return;activeRec=null;sc.listening=false;if(tab!=='speechCheck'||speechCheckState!==sc)return;sc.err=tr("ui.b7956a4c6077")+localizedSpeechError(e&&e.error);renderSpeechCheck()};
    rec.onend=()=>{if(activeRec!==rec)return;activeRec=null;if(sc.listening){sc.listening=false;if(tab==='speechCheck'&&speechCheckState===sc)renderSpeechCheck()}};
    rec.start();
   }catch(err){activeRec=null;sc.listening=false;sc.err=String(err.message||err);renderSpeechCheck()}
