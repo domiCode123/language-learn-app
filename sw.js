@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'nihongo-pwa-v114';
+const CACHE_NAME = 'nihongo-pwa-v128';
 const CACHE_PREFIX = 'nihongo-pwa-';
 const ASSETS = [
   './',
@@ -18,7 +18,35 @@ const ASSETS = [
   './icon.svg',
   './icon-180.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icons/manifest-lavender.webmanifest',
+  './icons/manifest-matcha.webmanifest',
+  './icons/manifest-midnight.webmanifest',
+  './icons/manifest-pastelPink.webmanifest',
+  './icons/manifest-peach.webmanifest',
+  './icons/manifest-sakura.webmanifest',
+  './icons/manifest-sky.webmanifest',
+  './icons/icon-lavender-180.png',
+  './icons/icon-lavender-192.png',
+  './icons/icon-lavender-512.png',
+  './icons/icon-matcha-180.png',
+  './icons/icon-matcha-192.png',
+  './icons/icon-matcha-512.png',
+  './icons/icon-midnight-180.png',
+  './icons/icon-midnight-192.png',
+  './icons/icon-midnight-512.png',
+  './icons/icon-pastelPink-180.png',
+  './icons/icon-pastelPink-192.png',
+  './icons/icon-pastelPink-512.png',
+  './icons/icon-peach-180.png',
+  './icons/icon-peach-192.png',
+  './icons/icon-peach-512.png',
+  './icons/icon-sakura-180.png',
+  './icons/icon-sakura-192.png',
+  './icons/icon-sakura-512.png',
+  './icons/icon-sky-180.png',
+  './icons/icon-sky-192.png',
+  './icons/icon-sky-512.png'
 ];
 
 self.addEventListener('install', (event) => {
