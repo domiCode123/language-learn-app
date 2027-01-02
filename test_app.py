@@ -2998,6 +2998,89 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(layout_45),
         )
 
+        # --- Issue #46: WCAG AA Kontrast (>=4.5:1) im Light & Dark Mode ueber alle Themes ---
+        contrast_46 = page.evaluate(
+            r"""() => {
+                const rgb = v => {
+                    const m = String(v).match(/rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\)/);
+                    if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] == null ? 1 : Number(m[4])];
+                    const c = String(v).match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+                    return c ? [Number(c[1]) * 255, Number(c[2]) * 255, Number(c[3]) * 255, c[4] == null ? 1 : Number(c[4])] : null;
+                };
+                const lum = c => {
+                    const v = c.slice(0, 3).map(n => {
+                        n /= 255;
+                        return n <= .03928 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4);
+                    });
+                    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+                };
+                const ratio = (a, b) => {
+                    const l1 = lum(a), l2 = lum(b);
+                    return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+                };
+                const savedDark = state.dark;
+                const savedTheme = document.body.dataset.theme;
+                const savedTab = tab;
+                const themes = [
+                    'sakura','matcha','indigo','momiji','midnight','fuji','yuzu','torii','neon',
+                    'hol-shogatsu','hol-setsubun','hol-hinamatsuri','hol-kodomo','hol-tanabata',
+                    'hol-obon','hol-tsukimi','hol-bunka','hol-kurisumasu','hol-omisoka'
+                ];
+                const failures = [];
+                tab = 'settings';
+                render();
+                for (const dark of [false, true]) {
+                    document.body.classList.toggle('dark', dark);
+                    for (const th of themes) {
+                        document.body.dataset.theme = th;
+                        for (const [label, sel] of [['primary', '#view .btn:not(.secondary):not(.danger)'], ['secondary', '#view .btn.secondary'], ['danger', '#view .btn.danger']]) {
+                            const el = document.querySelector(sel);
+                            if (!el) continue;
+                            const st = getComputedStyle(el);
+                            const fg = rgb(st.color), bg = rgb(st.backgroundColor);
+                            if (!fg || !bg) continue;
+                            const r = ratio(fg, bg);
+                            if (r + .01 < 4.5) failures.push(`${dark ? 'dark' : 'light'}:${th}:${label}=${r.toFixed(2)}`);
+                        }
+                    }
+                }
+                // Dark-Mode Lesetext-Analyse-Chips & Speech-Check Fehlertext prüfen
+                document.body.classList.add('dark');
+                document.body.dataset.theme = 'sakura';
+                readingIndex = 0;
+                readingShowAnalysis = true;
+                renderReadingDetail();
+                const chipEl = document.querySelector('#view .feedback span[style*="border-radius:10px"]');
+                const chipBg = chipEl ? rgb(getComputedStyle(chipEl).backgroundColor) : null;
+                const chipText = chipEl ? rgb(getComputedStyle(chipEl).color) : null;
+                const chipRatio = (chipBg && chipText) ? ratio(chipText, chipBg) : 0;
+
+                speechCheckState = { idx: 0, heard: '', diff: null, listening: false, err: 'Test error', awarded: false };
+                tab = 'speechCheck';
+                renderSpeechCheck();
+                const errEl = document.querySelector('#view p[style*="--err-text"]');
+                const cardEl = errEl ? errEl.closest('.card') : null;
+                const errRatio = (errEl && cardEl) ? ratio(rgb(getComputedStyle(errEl).color), rgb(getComputedStyle(cardEl).backgroundColor)) : 0;
+                speechCheckState = null;
+                readingIndex = null;
+                readingShowAnalysis = false;
+
+                document.body.classList.toggle('dark', savedDark);
+                if (savedTheme) document.body.dataset.theme = savedTheme;
+                else delete document.body.dataset.theme;
+                tab = savedTab;
+                render();
+                return { failures, chipRatio: +chipRatio.toFixed(2), errRatio: +errRatio.toFixed(2) };
+            }"""
+        )
+        check(
+            "Issue #46: Dark- & Light-Mode Kontrast (>=4.5:1) ueber alle 19 Themes + Chips & Fehlertext",
+            not contrast_46["failures"]
+            and contrast_46["chipRatio"] >= 4.5
+            and contrast_46["errRatio"] >= 4.5,
+            str(contrast_46),
+        )
+
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
         ipad_overflows = []
