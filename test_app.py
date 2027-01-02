@@ -2998,6 +2998,55 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(layout_45),
         )
 
+        # --- Issue #47: Kein iOS-Safari Auto-Zoom (font-size >= 16px auf allen Text-Inputs/Selects/Textareas) ---
+        page.set_viewport_size({"width": 390, "height": 844})
+        ios_zoom_47 = page.evaluate(
+            """() => {
+                const savedTab = tab;
+                const savedTransfer = lastTransferCode;
+                const savedShare = deckShareCode;
+                const small = [];
+                const scan = label => {
+                    for (const el of document.querySelectorAll('input, select, textarea')) {
+                        const r = el.getBoundingClientRect();
+                        if (r.width === 0 || r.height === 0) continue;
+                        if (['checkbox','radio','range','color','file','hidden'].includes(el.type)) continue;
+                        const fs = parseFloat(getComputedStyle(el).fontSize);
+                        if (fs < 15.9) small.push(`${label}:${el.tagName.toLowerCase()}#${el.id || el.className}:${fs}px`);
+                    }
+                };
+                for (const t of ['learn', 'practice', 'more', 'games', 'grammar', 'reading', 'dialogue', 'travel', 'speechCheck', 'flick', 'textReader']) {
+                    tab = t;
+                    render();
+                    scan(t);
+                }
+                lastTransferCode = 'NH1:test';
+                tab = 'settings';
+                render();
+                scan('settings');
+                deckShareCode = 'NH1:deck';
+                tab = 'custom';
+                render();
+                scan('custom');
+                openTutorial(0);
+                scan('tutorial');
+                document.querySelector('#tutClose')?.click();
+                openGlobalSearch();
+                scan('globalSearch');
+                document.querySelector('#gsClose')?.click();
+                lastTransferCode = savedTransfer;
+                deckShareCode = savedShare;
+                tab = savedTab;
+                render();
+                return small;
+            }"""
+        )
+        check(
+            "Issue #47: Alle Text-Inputs, Selects & Textareas haben font-size >= 16px (kein iOS Auto-Zoom)",
+            not ios_zoom_47,
+            str(ios_zoom_47) if ios_zoom_47 else "0 Treffer",
+        )
+
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
         ipad_overflows = []
