@@ -2,15 +2,16 @@
 // === Feature: Verwechslungs-Radar & Shinkansen-Reisekarte ===
 const CLASSIC_CONFUSIONS=[['まつ','もつ'],['きく','かく'],['あめ','あね'],['みる','いる'],['ねる','なる'],['かう','かく']];
 function getTopConfusions(){
- const entries=Object.entries(state.confusions||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const entries=Object.entries(state.confusions||{}).sort((a,b)=>b[1]-a[1]);
  const out=[];
  for(const [pk,cnt] of entries){
+  if(out.length>=5)break;
   const [k1,k2]=pk.split('|');
   const p1=findItem(k1),p2=findItem(k2);
-  if(p1&&p2)out.push({p1,p2,k1,k2,cnt,personal:true});
+  if(p1&&p2&&isLevelEnabled(wordLevel(p1.unit,p1.index))&&isLevelEnabled(wordLevel(p2.unit,p2.index)))out.push({p1,p2,k1,k2,cnt,personal:true});
  }
  if(out.length)return out;
- const idx=dictIndex();
+ const idx=dictIndex().filter(x=>isLevelEnabled(x.lvl));
  for(const [w1,w2] of CLASSIC_CONFUSIONS){
   const f1=idx.find(x=>x.jp===w1),f2=idx.find(x=>x.jp===w2);
   if(f1&&f2)out.push({p1:{unit:f1.u,index:f1.i},p2:{unit:f2.u,index:f2.i},k1:f1.key,k2:f2.key,cnt:0,personal:false});
@@ -56,24 +57,26 @@ function renderShinkansenMapHtml(){
  const pathAll=SHINKANSEN_STATIONS.map((s,i)=>(i?'L':'M')+s.x+' '+s.y).join(' ');
  const pathDone=SHINKANSEN_STATIONS.slice(0,curIdx+1).map((s,i)=>(i?'L':'M')+s.x+' '+s.y).join(' ');
  const curSt=SHINKANSEN_STATIONS[curIdx];
- return `<section class="card" id="shinkansenCard"><div class="row"><h2 style="margin:0">${tr("ui.8d6d1ab3a419")}</h2><span class="pill">${curIdx+1}/${SHINKANSEN_STATIONS.length}</span></div><p class="muted" style="font-size:13px;margin:4px 0 8px">${nextSt?tr("ui.235deb817c63", [nextSt.name, nextSt.threshold, nextSt.threshold-score], [nextSt.name, nextSt.threshold, nextSt.threshold-score]):tr("ui.7bb66e056f1e")}</p><div class="shink-wrap"><svg viewBox="0 0 360 182" width="100%" role="img" aria-label="${tr("ui.b8385df209c3")}"><path d="M262 18 L314 14 L328 38 L296 52 L272 48 Z" fill="var(--border)" opacity=".35"/><path d="M258 58 L282 72 L274 114 L248 138 L212 146 L168 144 L118 140 L84 142 L78 132 L116 122 L166 118 L208 122 L236 110 L248 76 Z" fill="var(--border)" opacity=".35"/><path d="M38 132 L78 136 L74 166 L44 168 Z" fill="var(--border)" opacity=".35"/><path d="${pathAll}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/><path d="${pathDone}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>${SHINKANSEN_STATIONS.map((s,i)=>{const reached=i<=curIdx,sel=i===showIdx;return `<g class="shink-st" data-shink-st="${i}" tabindex="0" role="button" aria-label="${esc(s.name)} (${s.threshold} XP)"><circle cx="${s.x}" cy="${s.y}" r="${sel?9:6.5}" fill="${reached?'var(--accent)':'var(--surface)'}" stroke="${sel?'var(--text)':'var(--accent)'}" stroke-width="${sel?2.5:2}"/></g>`}).join('')}<text x="${curSt.x}" y="${curSt.y-13}" text-anchor="middle" font-size="16">🚅</text></svg></div><div class="feedback" id="shinkInfo" style="margin:6px 0 0;padding:10px"><div class="row"><b>${esc(st.name)} <span lang="ja" class="muted">(${esc(st.jp)})</span></b><span class="pill" style="font-size:11px">${score>=st.threshold?tr("ui.47ab8ea707d7"):st.threshold+' XP'}</span></div><p style="margin:4px 0 0;font-size:13px">${esc(isEn()?st.factEn:st.factDe)}</p></div></section>`;
+ return `<section class="card" id="shinkansenCard"><div class="row"><h2 style="margin:0">${tr("ui.8d6d1ab3a419")}</h2><span class="pill">${curIdx+1}/${SHINKANSEN_STATIONS.length}</span></div><p class="muted" style="font-size:13px;margin:4px 0 8px">${nextSt?tr("ui.235deb817c63", [nextSt.name, nextSt.threshold, nextSt.threshold-score], [nextSt.name, nextSt.threshold, nextSt.threshold-score]):tr("ui.7bb66e056f1e")}</p><div class="shink-wrap"><svg viewBox="0 0 360 182" width="100%" role="img" aria-label="${tr("ui.b8385df209c3")}"><path d="M262 18 L314 14 L328 38 L296 52 L272 48 Z" fill="var(--border)" opacity=".35"/><path d="M258 58 L282 72 L274 114 L248 138 L212 146 L168 144 L118 140 L84 142 L78 132 L116 122 L166 118 L208 122 L236 110 L248 76 Z" fill="var(--border)" opacity=".35"/><path d="M38 132 L78 136 L74 166 L44 168 Z" fill="var(--border)" opacity=".35"/><path d="${pathAll}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/><path d="${pathDone}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>${SHINKANSEN_STATIONS.map((s,i)=>{const reached=i<=curIdx,sel=i===showIdx;return `<g class="shink-st" data-shink-st="${i}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(s.name)} (${s.threshold} XP)"><circle cx="${s.x}" cy="${s.y}" r="12" fill="transparent"/><circle cx="${s.x}" cy="${s.y}" r="${sel?9:6.5}" fill="${reached?'var(--accent)':'var(--surface)'}" stroke="${sel?'var(--text)':'var(--accent)'}" stroke-width="${sel?2.5:2}"/></g>`}).join('')}<text x="${curSt.x}" y="${curSt.y-13}" text-anchor="middle" font-size="16">🚅</text></svg></div><div class="feedback" id="shinkInfo" style="margin:6px 0 0;padding:10px"><div class="row"><b>${esc(st.name)} <span lang="ja" class="muted">(${esc(st.jp)})</span></b><span class="pill" style="font-size:11px">${score>=st.threshold?tr("ui.47ab8ea707d7"):st.threshold+' XP'}</span></div><p style="margin:4px 0 0;font-size:13px">${esc(isEn()?st.factEn:st.factDe)}</p></div></section>`;
 }
 function renderWeaknessRadarHtml(){
- const rows=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
-  const done=(state.done[u.id]||[]).length,tot=u.items.length;
-  const misses=Object.entries(state.miss||{}).filter(([k])=>k.startsWith(u.id+'->')).reduce((s,[,v])=>s+v,0);
+ const rows=enabledUnits().filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
+  const enIdx=enabledItemIndices(u),ds=new Set(state.done[u.id]||[]);
+  const done=enIdx.filter(i=>ds.has(u.items[i][0])).length,tot=enIdx.length;
+  const misses=enIdx.reduce((s,i)=>s+((state.miss||{})[itemId(u,i)]||0),0);
   const pct=tot?done/tot:1;
   return {u,done,tot,misses,score:misses*3+(1-pct)};
  }).sort((a,b)=>b.score-a.score).slice(0,3);
  return `<section class="card"><h2>${tr("ui.d6c653dd9f81")}</h2><p class="muted" style="font-size:13px">${tr("ui.79477589d286")}</p>${rows.map(r=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #a79aa822"><span>${r.u.icon} <b>${esc(unitTitle(r.u))}</b></span><small class="muted">${r.done}/${r.tot} · ${r.misses} ${tr("ui.d9ad074f8aed")}</small></div>`).join('')}<button id="focusWeakBtn" class="btn secondary wide" style="margin-top:10px">${tr("ui.1ad1e1742db5")}</button></section>`;
 }
 function startWeaknessFocus(){
- const ranked=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
-  const done=(state.done[u.id]||[]).length,misses=Object.entries(state.miss||{}).filter(([k])=>k.startsWith(u.id+'->')).reduce((s,[,v])=>s+v,0);
-  return {u,score:misses*3+(1-done/Math.max(1,u.items.length))};
+ const ranked=enabledUnits().filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
+  const enIdx=enabledItemIndices(u),ds=new Set(state.done[u.id]||[]);
+  const done=enIdx.filter(i=>ds.has(u.items[i][0])).length,misses=enIdx.reduce((s,i)=>s+((state.miss||{})[itemId(u,i)]||0),0);
+  return {u,enIdx,score:misses*3+(1-done/Math.max(1,enIdx.length))};
  }).sort((a,b)=>b.score-a.score).slice(0,3);
  const pairs=[];
- for(const r of ranked){const idxs=rand(r.u.items.map((_,i)=>i)).slice(0,4);for(const index of idxs)pairs.push({unit:r.u,index})}
+ for(const r of ranked){const idxs=rand(r.enIdx).slice(0,4);for(const index of idxs)pairs.push({unit:r.u,index})}
  if(!pairs.length)return;
  session={pairs:rand(pairs).slice(0,10),pos:0,score:0,selected:null,review:true,mode:state.mode==='mixed'?['normal','reverse','listening'][Math.floor(Math.random()*3)]:state.mode};quiz();
 }
@@ -128,7 +131,7 @@ function renderLearnCatList(container,onToggle){
 }
 function isStandaloneMode(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
 function detectInstallEnv(){const ua=navigator.userAgent||'';const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const isAndroid=/Android/i.test(ua);const isIOSSafari=isIOS&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);return{isIOS,isAndroid,isIOSSafari,isIOSOther:isIOS&&!isIOSSafari}}
-async function copyAppLink(btn){const url=location.href;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url)}else{throw Error('no-clip')}}catch{prompt(tr("ui.6beea9abf9d6"),url);return}if(btn){const old=btn.textContent;btn.textContent=tr("ui.09599ce6f35a");setTimeout(()=>{btn.textContent=old},2200)}}
+async function copyAppLink(btn){const url=location.href;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url)}else{throw Error('no-clip')}}catch{notifyUser(tr("ui.6beea9abf9d6")+' '+url,5000);return}if(btn){const old=btn.textContent;btn.textContent=tr("ui.09599ce6f35a");setTimeout(()=>{btn.textContent=old},2200)}}
 function openInstallSheet(mode='ios'){
  const old=$('#installSheet');if(old)closeManagedModal(old,false);
  const shareSvg='<svg class="ios-share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
@@ -305,7 +308,7 @@ function openTutorial(startIdx=0){
   wrap.querySelector('#tutClose').onclick=()=>closeTutorial(true);
   wrap.querySelector('#tutPrev').onclick=()=>{if(idx>0){idx--;draw()}};
   wrap.querySelector('#tutNext').onclick=()=>{if(isLast)closeTutorial(true);else{idx++;draw()}};
-  wrap.querySelector('#tutJump').onclick=()=>{const dest=st.tab;closeTutorial(true);stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;tab=dest;render()};
+  wrap.querySelector('#tutJump').onclick=()=>{const dest=st.tab;closeTutorial(true);resetActiveViews();tab=dest;render()};
   wrap.querySelectorAll('[data-tut-dot]').forEach(b=>b.onclick=()=>{idx=Number(b.dataset.tutDot);draw()});
   if(modalController)setTimeout(modalController.focus,0);
  };
@@ -339,6 +342,10 @@ function displaySwToast({msg,actionLabel,onAction,autoHideMs},persistent=false){
   else document.body.classList.remove('has-sw-toast');
  },autoHideMs);
  return true;
+}
+function notifyUser(msg,durationMs=3400){
+ if(!msg)return;
+ showSwToast(String(msg),null,null,durationMs);
 }
 function showSwToast(msg,actionLabel,onAction,autoHideMs=0,preferHomeNotice=false,defer=false){
  const toast={msg,actionLabel,onAction,autoHideMs};
@@ -884,7 +891,13 @@ function renderActiveFlow() {
   return false
 }
 let lastRenderedRouteTab=null,lastRenderedRouteFlow=null;
-function activeNavigationFlow(){return lesson||selectedUnit||session||todayMixState||null}
+function resetActiveViews(keepUnit=null){
+ if(shadowingPractice&&typeof revokeShadowUrl==='function')revokeShadowUrl(shadowingPractice);
+ if(typeof closeTravelShowCard==='function'&&(showCardPhrase||showCardKeyHandler))closeTravelShowCard(false);
+ stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();
+ fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=keepUnit;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;customQuizState=null;
+}
+function activeNavigationFlow(){return lesson||selectedUnit||session||todayMixState||exam||conversation||(readingIndex!==null?'reading:'+readingIndex:null)||writingId||gameState||drillState||listeningComp||shadowingPractice||grammarPractice||sentencePractice||clozePractice||typingPractice||listeningPractice||null}
 function finishNavigationRender(routeChanged,focusWasInView){
  lastRenderedRouteTab=tab;
  lastRenderedRouteFlow=activeNavigationFlow();
@@ -1282,9 +1295,20 @@ function renderReviewTab() {
     if ($('#probStart')) $('#probStart').onclick = () => startProblemReview();
     if ($('#focusWeakBtn')) $('#focusWeakBtn').onclick = () => startWeaknessFocus();
     if ($('#confusionDrillBtn')) $('#confusionDrillBtn').onclick = () => startConfusionDrill();
-    view.querySelectorAll('[data-shink-st]').forEach(g => g.onclick = () => {
-      selectedShinkIdx = Number(g.dataset.shinkSt);
-      render()
+    view.querySelectorAll('[data-shink-st]').forEach(g => {
+      const pick = () => {
+        selectedShinkIdx = Number(g.dataset.shinkSt);
+        render();
+        const next = view.querySelector(`[data-shink-st="${selectedShinkIdx}"]`);
+        if (next) next.focus();
+      };
+      g.onclick = pick;
+      g.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pick();
+        }
+      };
     });
     if ($('#openReport')) $('#openReport').onclick = () => {
       tab = 'report';
@@ -1295,7 +1319,7 @@ function renderSettingsTab() {
     const vs = jaVoices(),
       isStandalone = isStandaloneMode(),
       spTxt = storagePersisted === 'persisted' ? tr("ui.5f34513a2e11") : storagePersisted === 'standard' ? tr("ui.e76cd9090b5d") : storagePersisted === 'unavailable' ? tr("ui.240c478ec9e3") : tr("ui.f61da00090db");
-    view.innerHTML = `${subBackBtn('more')}<section class="card"><h2>${tr("ui.c0733d487cfa")}</h2>${isStandalone?`<p class="muted">${tr("ui.77d372db5e2f")}</p>`:`${deferredInstallPrompt?`<button id="pwaInstall" class="btn wide" style="margin-bottom:10px">${tr("ui.7129f95fcf73")}</button>`:''}<div class="grid" style="margin-bottom:10px"><button id="openIosGuide" type="button" class="btn secondary">${tr("ui.5e20223f517c")}</button><button id="copyAppUrl" type="button" class="btn secondary">${tr("ui.58f3e24d3e2d")}</button></div><p class="muted">${tr("ui.dc83e1c50986")}</p><p class="muted" style="font-size:12px">${tr("ui.66c1562596b0")}</p><div id="qrBox" class="qr-box"><div class="qr-wrap">${renderQrSvg(location.href,176)}</div><p class="muted" style="font-size:12px;margin:8px 0 0;word-break:break-all">${esc(location.href)}<br>${tr("ui.ba45b92c6716")}</p></div>${state.installDismissed?`<button id="showInstallBanner" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.fcbf7637b964")}</button>`:''}`}</section><section class="card"><h2>${tr("ui.124cb570aa57")}</h2><label>${tr("ui.27256a319fdd")}<br><select id="uiLang"><option value="de">${tr("ui.audit.language.german")}</option><option value="en">${tr("ui.audit.language.english")}</option></select></label><div id="levelToggleBox" class="feedback" style="margin:10px 0;padding:12px"><b style="display:block;margin-bottom:4px">🎯 ${tr("ui.763a09ecb972")}</b><p class="muted" style="font-size:12px;margin:0 0 8px">${tr("ui.6375fd16ad10")}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${ALL_LEVELS.map(lv=>{const on=enabledLevelsMap()[lv];return `<button type="button" class="btn ${on?'':'secondary'}" style="min-height:36px;padding:5px 10px;font-size:12.5px" data-toggle-level="${lv}" aria-pressed="${on}">${esc(levelWithJlpt(lv))}</button>`}).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ${!isAllLevelsEnabled()&&enabledLevelList().join(',')==='A1,A2'?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-level-preset="a1a2">🌱 ${tr("ui.2b4180907b44")}</button><button type="button" class="btn ${isAllLevelsEnabled()?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-level-preset="all">🌐 ${tr("ui.e4ccc3ecd84e")}</button></div></div><label><input id="romaji" type="checkbox" ${state.romaji?'checked':''}> ${tr("ui.1c33deccb31d")}</label><label>${tr("ui.41014317ae3c")}<br><select id="difficulty"><option value="easy">${tr("ui.c174339b8260")}</option><option value="normal">${tr("ui.f89aa11fd40b")}</option><option value="hard">${tr("ui.69ea67403ed7")}</option></select></label><label><input id="adaptiveDiff" type="checkbox" ${state.adaptiveDifficulty!==false?'checked':''}> ${tr("ui.ceffac8a6547")}</label><label>${tr("ui.52fdbf1ff781")}<br><select id="dailyGoal"><option value="10">${tr("ui.d69354d6f4a7")}</option><option value="20">${tr("ui.e50cbc45faab")}</option><option value="30">${tr("ui.f749c388dd1e")}</option><option value="50">${tr("ui.5b9d4b5694e2")}</option></select></label><label>${tr("ui.ce41b3a12d65")}<br><select id="mode"><option value="mixed">${tr("ui.2392c5d371a8")}</option><option value="normal">${tr("ui.ae353dc83852")}</option><option value="reverse">${tr("ui.c34b3d23abf7")}</option><option value="listening">${tr("ui.09d7728d0846")}</option></select></label><label>${tr("ui.3daa2660c9a9")}<br><select id="speed"><option value="0.7">${tr("ui.0eb8bdd30979")}</option><option value="0.85">${tr("ui.77f8b7ff15ca")}</option><option value="1">${tr("ui.58b8f2d5e932")}</option></select></label><label>${tr("ui.1553412fa62c")}<br><select id="voice"><option value="">${tr("ui.2cb2dd4ef396")}</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label><p class="muted" id="speechStatus">${esc(speechStatus())}</p><button id="speechTest" class="btn secondary wide">${tr("ui.ff03f4e7f387")}</button><label><input id="dark" type="checkbox" ${state.dark?'checked':''}> ${tr("ui.audit.darkMode")}</label><label><input id="highContrast" type="checkbox" ${state.highContrast?'checked':''}> ${tr("ui.cc83406c5831")}</label><label><input id="imeSetting" type="checkbox" ${state.imeEnabled?'checked':''}> ${tr("ui.6e89c83171a0")}</label><label><input id="soundFx" type="checkbox" ${state.soundFx!==false?'checked':''}> ${tr("ui.196febee7732")}</label><label><input id="haptics" type="checkbox" ${state.haptics!==false?'checked':''}> ${tr("ui.ad14cfeea45c")}</label><label><input id="autoNext" type="checkbox" ${state.autoNext?'checked':''}> ${tr("ui.2addd122eea5")}</label><label>${tr("ui.4c85934adc48")}<br><select id="colorTheme">${availableColorThemes().map(t=>`<option value="${t.id}">${t.ico} ${esc(t.name)} (${esc(t.sub)})</option>`).join('')}</select></label><div id="themeSwatches" class="theme-grid">${availableColorThemes().map(t=>{const act=(state.colorTheme||'sakura')===t.id;return `<button type="button" class="theme-chip${act?' active':''}" data-pick-theme="${t.id}" aria-pressed="${act}"><span class="theme-dots"><span class="theme-dot" style="background:${t.c1}"></span><span class="theme-dot" style="background:${t.c2}"></span></span><span style="min-width:0;overflow:hidden"><b style="display:block;font-size:13px;line-height:1.15">${t.ico} ${esc(t.name)}</b><small class="muted" style="font-size:11px;display:block">${esc(t.sub)}</small></span></button>`}).join('')}</div><label>${tr("ui.0f660c8b75b7")}</label>${(()=>{const curId=APP_ICON_PRESETS.some(x=>x.id===state.appIcon)?state.appIcon:'default',curHex=/^#[0-9a-f]{6}$/i.test(state.appIconColor||'')?state.appIconColor.toLowerCase():'#f6bfca',curP=APP_ICON_PRESETS.find(x=>x.id===curId)||APP_ICON_PRESETS[0],curName=isEn()?curP.nameEn:curP.nameDe;return `<div class="icon-preview-row"><div id="appIconPreview" class="icon-preview-box">${buildAppIconSvg(curId,curHex,'prev')}</div><div style="flex:1;min-width:0"><b id="appIconName" style="display:block;font-size:14px">${esc(curName)}</b><button id="downloadAppIcon" type="button" class="btn secondary" style="min-height:38px;padding:6px 12px;font-size:13px;margin-top:6px">${tr("ui.a4355e2a8c1d")}</button></div></div><div id="iconSwatches" class="theme-grid">${APP_ICON_PRESETS.map(p=>{const act=curId===p.id,pn=isEn()?p.nameEn:p.nameDe,ps=isEn()?p.subEn:p.subDe;return `<button type="button" class="theme-chip${act?' active':''}" data-pick-icon="${p.id}" aria-pressed="${act}"><span class="icon-chip-ico">${buildAppIconSvg(p.id,curHex,'sw_'+p.id)}</span><span style="min-width:0;overflow:hidden"><b style="display:block;font-size:13px;line-height:1.15">${esc(pn)}</b><small class="muted" style="font-size:11px;display:block">${esc(ps)}</small></span></button>`}).join('')}</div><div class="icon-color-row"><input id="appIconColor" type="color" value="${curHex}" aria-label="${tr("ui.575d22b1aaad")}"><input id="appIconHex" type="text" maxlength="7" value="${curHex}" aria-label="${tr("ui.a3c1b603e1bb")}"></div><div id="appIconCustomHint" class="feedback" style="margin:6px 0 8px;padding:9px 11px;font-size:12px;${curId==='custom'?'':'display:none'}">${tr("ui.740c9f5d5e26")}</div><p class="muted" style="font-size:12px;margin:0 0 10px">${tr("ui.0f31b3321cb7")}</p>`})()}<label>${tr("ui.f9786159c56a")}<br><select id="seasonFx"><option value="auto">${tr("ui.2b1c2ddf124b")}</option><option value="spring">${tr("ui.f2d82aee6315")}</option><option value="summer">${tr("ui.727e85f7252d")}</option><option value="autumn">${tr("ui.65fa2d3e40bd")}</option><option value="winter">${tr("ui.21893df710bc")}</option><option value="off">${tr("ui.7c5743ed49a2")}</option></select></label><label>${tr("ui.fe42dd3b2369")}<br><select id="fontScale"><option value="1">${tr("ui.audit.font.normal")}</option><option value="1.15">${tr("ui.f6063e3d86f3")}</option><option value="1.3">${tr("ui.95d91a2a19dd")}</option></select></label><label><input id="kanjiHelp" type="checkbox" ${state.kanjiHelp?'checked':''}> ${tr("ui.e284f9467ed4")}</label></section><section class="card"><h2>${tr("ui.c0d2f7a0b011")}</h2><div class="feedback" style="font-size:13px"><b>${tr("ui.d82e53923e34")}</b> ${idbAvailable?tr("ui.3462c50015b9"):tr("ui.62638b587ea3")}<br><b>${tr("ui.092de8776c76")}</b> ${esc(spTxt)}<br><span id="backupStatus"><b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}</span><br><span id="manualBackupStatus"><b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}</span></div><label>${tr("ui.66dc0455eb80")}<br><select id="backupRemindDays"><option value="7">${tr("ui.8db9058f127d")}</option><option value="14">${tr("ui.9723a4e3532c")}</option><option value="30">${tr("ui.caf0702f9a64")}</option><option value="0">${tr("ui.7c5743ed49a2")}</option></select></label><label><input id="autoBackup" type="checkbox" ${state.autoBackupOnLeave===true?'checked':''}> ${tr("ui.911ef12d5999")}</label><p class="muted" style="font-size:12px">${tr("ui.e875f08fad95")}</p><button class="btn wide" id="export">${tr("ui.c5efa6b248d8")}</button><button class="btn secondary wide" id="restoreSnap" style="margin-top:10px">${tr("ui.921e410129c9")}</button><label class="btn secondary wide" style="margin-top:10px">${tr("ui.44c886c2fc0b")}<input id="import" type="file" accept=".json,application/json" style="display:none"></label><div class="row" style="gap:8px;margin-top:12px;align-items:center">            <input id="icsTime" type="time" value="19:00" aria-label="${tr("ui.5ea743be5673")}" style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><button class="btn secondary" id="icsDownload" style="flex:1">${tr("ui.29da46ca209e")}</button></div><div id="transferBox" class="feedback" style="margin-top:14px;padding:12px"><h3 style="margin:0 0 6px">${tr("ui.9b057bd2a9dc")}</h3><p class="muted" style="font-size:12px;margin:0 0 8px">${tr("ui.31e901ac75b5")}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="btn ${transferMode==='words'?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-tr-mode="words">${tr("ui.4001c2dca437")}</button><button type="button" class="btn ${transferMode==='full'?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-tr-mode="full">${tr("ui.008daab714c1")}</button></div>${transferMode==='full'?`<p class="muted" style="font-size:11.5px;margin:0 0 8px">${tr("ui.3835969a9ee9")}</p>`:`<p class="muted" style="font-size:11.5px;margin:0 0 8px">    ${tr("ui.b6cfea480762")}</p>`}<button type="button" id="trGen" class="btn secondary wide">${tr("ui.57b359fdf3b4")}</button>${lastTransferCode?`<textarea id="trOut" readonly rows="3" style="width:100%;margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:11px;font-family:monospace">${esc(lastTransferCode)}</textarea><button type="button" id="trCopy" class="btn secondary wide" style="margin-top:6px;min-height:36px">${tr("ui.60a19c28f043")}</button>${(()=>{const qm=buildQrMatrix(lastTransferCode);return qm?`<div class="qr-box" style="margin-top:8px"><div class="qr-wrap">${renderQrSvg(lastTransferCode,164)}</div></div>`:`<p class="muted" style="font-size:11.5px;margin:6px 0 0">${tr("ui.ddf082d6ec71")}</p>`})()}`:''}<div class="row" style="gap:6px;margin-top:10px"><input id="trIn" type="text" placeholder="NH1:…" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:12px"><button type="button" id="trImp" class="btn" style="min-height:38px;padding:6px 12px">${tr("ui.b1bfa0615b5c")}</button></div></div><p style="margin-top:14px"><button class="btn danger wide" id="reset">${tr("ui.3c1c981fc2a7")}</button></p></section>`;
+    view.innerHTML = `${subBackBtn('more')}<section class="card"><h2>${tr("ui.c0733d487cfa")}</h2>${isStandalone?`<p class="muted">${tr("ui.77d372db5e2f")}</p>`:`${deferredInstallPrompt?`<button id="pwaInstall" class="btn wide" style="margin-bottom:10px">${tr("ui.7129f95fcf73")}</button>`:''}<div class="grid" style="margin-bottom:10px"><button id="openIosGuide" type="button" class="btn secondary">${tr("ui.5e20223f517c")}</button><button id="copyAppUrl" type="button" class="btn secondary">${tr("ui.58f3e24d3e2d")}</button></div><p class="muted">${tr("ui.dc83e1c50986")}</p><p class="muted" style="font-size:12px">${tr("ui.66c1562596b0")}</p><div id="qrBox" class="qr-box"><div class="qr-wrap">${renderQrSvg(location.href,176)}</div><p class="muted" style="font-size:12px;margin:8px 0 0"><span style="word-break:break-all">${esc(location.href)}</span><br>${tr("ui.ba45b92c6716")}</p></div>${state.installDismissed?`<button id="showInstallBanner" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.fcbf7637b964")}</button>`:''}`}</section><section class="card"><h2>${tr("ui.124cb570aa57")}</h2><label>${tr("ui.27256a319fdd")}<br><select id="uiLang"><option value="de">${tr("ui.audit.language.german")}</option><option value="en">${tr("ui.audit.language.english")}</option></select></label><div id="levelToggleBox" class="feedback" style="margin:10px 0;padding:12px"><b style="display:block;margin-bottom:4px">🎯 ${tr("ui.763a09ecb972")}</b><p class="muted" style="font-size:12px;margin:0 0 8px">${tr("ui.6375fd16ad10")}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${ALL_LEVELS.map(lv=>{const on=enabledLevelsMap()[lv];return `<button type="button" class="btn ${on?'':'secondary'}" style="min-height:36px;padding:5px 10px;font-size:12.5px" data-toggle-level="${lv}" aria-pressed="${on}">${esc(levelWithJlpt(lv))}</button>`}).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ${!isAllLevelsEnabled()&&enabledLevelList().join(',')==='A1,A2'?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-level-preset="a1a2">🌱 ${tr("ui.2b4180907b44")}</button><button type="button" class="btn ${isAllLevelsEnabled()?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-level-preset="all">🌐 ${tr("ui.e4ccc3ecd84e")}</button></div></div><label><input id="romaji" type="checkbox" ${state.romaji?'checked':''}> ${tr("ui.1c33deccb31d")}</label><label>${tr("ui.41014317ae3c")}<br><select id="difficulty"><option value="easy">${tr("ui.c174339b8260")}</option><option value="normal">${tr("ui.f89aa11fd40b")}</option><option value="hard">${tr("ui.69ea67403ed7")}</option></select></label><label><input id="adaptiveDiff" type="checkbox" ${state.adaptiveDifficulty!==false?'checked':''}> ${tr("ui.ceffac8a6547")}</label><label>${tr("ui.52fdbf1ff781")}<br><select id="dailyGoal"><option value="10">${tr("ui.d69354d6f4a7")}</option><option value="20">${tr("ui.e50cbc45faab")}</option><option value="30">${tr("ui.f749c388dd1e")}</option><option value="50">${tr("ui.5b9d4b5694e2")}</option></select></label><label>${tr("ui.ce41b3a12d65")}<br><select id="mode"><option value="mixed">${tr("ui.2392c5d371a8")}</option><option value="normal">${tr("ui.ae353dc83852")}</option><option value="reverse">${tr("ui.c34b3d23abf7")}</option><option value="listening">${tr("ui.09d7728d0846")}</option></select></label><label>${tr("ui.3daa2660c9a9")}<br><select id="speed"><option value="0.7">${tr("ui.0eb8bdd30979")}</option><option value="0.85">${tr("ui.77f8b7ff15ca")}</option><option value="1">${tr("ui.58b8f2d5e932")}</option></select></label><label>${tr("ui.1553412fa62c")}<br><select id="voice"><option value="">${tr("ui.2cb2dd4ef396")}</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label><p class="muted" id="speechStatus">${esc(speechStatus())}</p><button id="speechTest" class="btn secondary wide">${tr("ui.ff03f4e7f387")}</button><label><input id="dark" type="checkbox" ${state.dark?'checked':''}> ${tr("ui.audit.darkMode")}</label><label><input id="highContrast" type="checkbox" ${state.highContrast?'checked':''}> ${tr("ui.cc83406c5831")}</label><label><input id="imeSetting" type="checkbox" ${state.imeEnabled?'checked':''}> ${tr("ui.6e89c83171a0")}</label><label><input id="soundFx" type="checkbox" ${state.soundFx!==false?'checked':''}> ${tr("ui.196febee7732")}</label><label><input id="haptics" type="checkbox" ${state.haptics!==false?'checked':''}> ${tr("ui.ad14cfeea45c")}</label><label><input id="autoNext" type="checkbox" ${state.autoNext?'checked':''}> ${tr("ui.2addd122eea5")}</label><label>${tr("ui.4c85934adc48")}<br><select id="colorTheme">${availableColorThemes().map(t=>`<option value="${t.id}">${t.ico} ${esc(t.name)} (${esc(t.sub)})</option>`).join('')}</select></label><div id="themeSwatches" class="theme-grid">${availableColorThemes().map(t=>{const act=(state.colorTheme||'sakura')===t.id;return `<button type="button" class="theme-chip${act?' active':''}" data-pick-theme="${t.id}" aria-pressed="${act}"><span class="theme-dots"><span class="theme-dot" style="background:${t.c1}"></span><span class="theme-dot" style="background:${t.c2}"></span></span><span style="min-width:0;overflow:hidden"><b style="display:block;font-size:13px;line-height:1.15">${t.ico} ${esc(t.name)}</b><small class="muted" style="font-size:11px;display:block">${esc(t.sub)}</small></span></button>`}).join('')}</div><label>${tr("ui.0f660c8b75b7")}</label>${(()=>{const curId=APP_ICON_PRESETS.some(x=>x.id===state.appIcon)?state.appIcon:'default',curHex=/^#[0-9a-f]{6}$/i.test(state.appIconColor||'')?state.appIconColor.toLowerCase():'#f6bfca',curP=APP_ICON_PRESETS.find(x=>x.id===curId)||APP_ICON_PRESETS[0],curName=isEn()?curP.nameEn:curP.nameDe;return `<div class="icon-preview-row"><div id="appIconPreview" class="icon-preview-box">${buildAppIconSvg(curId,curHex,'prev')}</div><div style="flex:1;min-width:0"><b id="appIconName" style="display:block;font-size:14px">${esc(curName)}</b><button id="downloadAppIcon" type="button" class="btn secondary" style="min-height:38px;padding:6px 12px;font-size:13px;margin-top:6px">${tr("ui.a4355e2a8c1d")}</button></div></div><div id="iconSwatches" class="theme-grid">${APP_ICON_PRESETS.map(p=>{const act=curId===p.id,pn=isEn()?p.nameEn:p.nameDe,ps=isEn()?p.subEn:p.subDe;return `<button type="button" class="theme-chip${act?' active':''}" data-pick-icon="${p.id}" aria-pressed="${act}"><span class="icon-chip-ico">${buildAppIconSvg(p.id,curHex,'sw_'+p.id)}</span><span style="min-width:0;overflow:hidden"><b style="display:block;font-size:13px;line-height:1.15">${esc(pn)}</b><small class="muted" style="font-size:11px;display:block">${esc(ps)}</small></span></button>`}).join('')}</div><div class="icon-color-row"><input id="appIconColor" type="color" value="${curHex}" aria-label="${tr("ui.575d22b1aaad")}"><input id="appIconHex" type="text" maxlength="7" value="${curHex}" aria-label="${tr("ui.a3c1b603e1bb")}"></div><div id="appIconCustomHint" class="feedback" style="margin:6px 0 8px;padding:9px 11px;font-size:12px;${curId==='custom'?'':'display:none'}">${tr("ui.740c9f5d5e26")}</div><p class="muted" style="font-size:12px;margin:0 0 10px">${tr("ui.0f31b3321cb7")}</p>`})()}<label>${tr("ui.f9786159c56a")}<br><select id="seasonFx"><option value="auto">${tr("ui.2b1c2ddf124b")}</option><option value="spring">${tr("ui.f2d82aee6315")}</option><option value="summer">${tr("ui.727e85f7252d")}</option><option value="autumn">${tr("ui.65fa2d3e40bd")}</option><option value="winter">${tr("ui.21893df710bc")}</option><option value="off">${tr("ui.7c5743ed49a2")}</option></select></label><label>${tr("ui.fe42dd3b2369")}<br><select id="fontScale"><option value="1">${tr("ui.audit.font.normal")}</option><option value="1.15">${tr("ui.f6063e3d86f3")}</option><option value="1.3">${tr("ui.95d91a2a19dd")}</option></select></label><label><input id="kanjiHelp" type="checkbox" ${state.kanjiHelp?'checked':''}> ${tr("ui.e284f9467ed4")}</label></section><section class="card"><h2>${tr("ui.c0d2f7a0b011")}</h2><div class="feedback" style="font-size:13px"><b>${tr("ui.d82e53923e34")}</b> ${idbAvailable?tr("ui.3462c50015b9"):tr("ui.62638b587ea3")}<br><b>${tr("ui.092de8776c76")}</b> ${esc(spTxt)}<br><span id="backupStatus"><b>${tr("ui.20e8bc4ba57b")}</b> ${esc(formatBackupDate(state.lastBackupAt))}</span><br><span id="manualBackupStatus"><b>${tr("ui.d12cbb866f4b")}</b> ${esc(formatBackupDate(state.lastManualBackupAt))}</span></div><label>${tr("ui.66dc0455eb80")}<br><select id="backupRemindDays"><option value="7">${tr("ui.8db9058f127d")}</option><option value="14">${tr("ui.9723a4e3532c")}</option><option value="30">${tr("ui.caf0702f9a64")}</option><option value="0">${tr("ui.7c5743ed49a2")}</option></select></label><label><input id="autoBackup" type="checkbox" ${state.autoBackupOnLeave===true?'checked':''}> ${tr("ui.911ef12d5999")}</label><p class="muted" style="font-size:12px">${tr("ui.e875f08fad95")}</p><button class="btn wide" id="export">${tr("ui.c5efa6b248d8")}</button><button class="btn secondary wide" id="restoreSnap" style="margin-top:10px">${tr("ui.921e410129c9")}</button><label class="btn secondary wide" style="margin-top:10px">${tr("ui.44c886c2fc0b")}<input id="import" type="file" accept=".json,application/json" style="display:none"></label><div class="row" style="gap:8px;margin-top:12px;align-items:center">            <input id="icsTime" type="time" value="19:00" aria-label="${tr("ui.5ea743be5673")}" style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit"><button class="btn secondary" id="icsDownload" style="flex:1">${tr("ui.29da46ca209e")}</button></div><div id="transferBox" class="feedback" style="margin-top:14px;padding:12px"><h3 style="margin:0 0 6px">${tr("ui.9b057bd2a9dc")}</h3><p class="muted" style="font-size:12px;margin:0 0 8px">${tr("ui.31e901ac75b5")}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="btn ${transferMode==='words'?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-tr-mode="words">${tr("ui.4001c2dca437")}</button><button type="button" class="btn ${transferMode==='full'?'':'secondary'}" style="min-height:34px;padding:4px 10px;font-size:12px" data-tr-mode="full">${tr("ui.008daab714c1")}</button></div>${transferMode==='full'?`<p class="muted" style="font-size:11.5px;margin:0 0 8px">${tr("ui.3835969a9ee9")}</p>`:`<p class="muted" style="font-size:11.5px;margin:0 0 8px">    ${tr("ui.b6cfea480762")}</p>`}<button type="button" id="trGen" class="btn secondary wide">${tr("ui.57b359fdf3b4")}</button>${lastTransferCode?`<textarea id="trOut" readonly rows="3" style="width:100%;margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:16px;font-family:monospace">${esc(lastTransferCode)}</textarea><button type="button" id="trCopy" class="btn secondary wide" style="margin-top:6px;min-height:36px">${tr("ui.60a19c28f043")}</button>${(()=>{const qm=buildQrMatrix(lastTransferCode);return qm?`<div class="qr-box" style="margin-top:8px"><div class="qr-wrap">${renderQrSvg(lastTransferCode,164)}</div></div>`:`<p class="muted" style="font-size:11.5px;margin:6px 0 0">${tr("ui.ddf082d6ec71")}</p>`})()}`:''}<div class="row" style="gap:6px;margin-top:10px"><input id="trIn" type="text" placeholder="NH1:…" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font-size:16px"><button type="button" id="trImp" class="btn" style="min-height:38px;padding:6px 12px">${tr("ui.b1bfa0615b5c")}</button></div></div><p style="margin-top:14px"><button class="btn danger wide" id="reset">${tr("ui.3c1c981fc2a7")}</button></p></section>`;
     bindInstallActions(view);
     if ($('#openSetupSettings')) $('#openSetupSettings').onclick = () => {
       tab = 'settings';
@@ -1315,7 +1339,11 @@ function renderSettingsTab() {
       if (levelFilter && !isLevelEnabled(levelFilter)) levelFilter = '';
       if (dialogFilter && !isLevelEnabled(dialogFilter)) dialogFilter = '';
       if (readingFilter && !isLevelEnabled(readingFilter)) readingFilter = '';
-      if (writingFilter && !isLevelEnabled(writingFilter)) writingFilter = ''
+      if (writingFilter && !isLevelEnabled(writingFilter)) writingFilter = '';
+      if (dictLevel && !isLevelEnabled(dictLevel)) dictLevel = '';
+      if (memLevel && !isLevelEnabled(memLevel)) memLevel = '';
+      if (sentenceLevel && !isLevelEnabled(sentenceLevel)) sentenceLevel = '';
+      invalidateVocabCaches()
     };
     view.querySelectorAll('[data-toggle-level]').forEach(b => b.onclick = () => {
       const lv = b.dataset.toggleLevel,
@@ -1540,23 +1568,23 @@ function renderSettingsTab() {
       try {
         const p = decodeTransferPayload($('#trIn').value);
         const res = await applyTransferPayload(p);
-        alert(tr("ui.42f9dcab33b7", [res.addedW, res.addedD], [res.addedW, res.addedD]))
+        notifyUser(tr("ui.42f9dcab33b7", [res.addedW, res.addedD], [res.addedW, res.addedD]))
       } catch (err) {
-        alert(tr("ui.cb793bf5a188") + err.message)
+        notifyUser(tr("ui.cb793bf5a188") + err.message)
       }
     };
     $('#restoreSnap').onclick = async () => {
       try {
         const snap = await idbGet(BACKUP_SNAP_KEY);
         if (!snap) {
-          alert(tr("ui.04326dd6456d"));
+          notifyUser(tr("ui.04326dd6456d"));
           return
         }
         if (!confirm(tr("ui.12dbe9111a07"))) return;
         await applyImportedData(snap);
-        alert(tr("ui.0fe4428883dd"))
+        notifyUser(tr("ui.0fe4428883dd"))
       } catch (err) {
-        alert(tr("ui.98d268c6ae1a") + err.message)
+        notifyUser(tr("ui.98d268c6ae1a") + err.message)
       }
     };
     $('#import').onchange = async e => {
@@ -1566,13 +1594,39 @@ function renderSettingsTab() {
         if (file.size > IMPORT_LIMITS.bytes) throw Error(tr("ui.64a22389e333"));
         const data = JSON.parse(await file.text());
         await applyImportedData(data);
-        alert(tr("ui.b7406d07ded1"))
+        notifyUser(tr("ui.b7406d07ded1"))
       } catch (err) {
-        alert(tr("ui.14055632cda6") + err.message)
+        notifyUser(tr("ui.14055632cda6") + err.message)
+      } finally {
+        e.target.value = ''
       }
     };
     $('#reset').onclick = async () => {
       if (confirm(tr("ui.374a2b7be91f"))) {
+        resetActiveViews();
+        lastTransferCode = '';
+        deckShareCode = '';
+        deckShareName = '';
+        topicQuery = '';
+        dictQuery = '';
+        dictLevel = '';
+        ovQuery = '';
+        gamesFilterQuery = '';
+        moreFilterQuery = '';
+        practiceFilterQuery = '';
+        grammarQuery = '';
+        travelQuery = '';
+        readingQuery = '';
+        dialogQuery = '';
+        kanjiFamQuery = '';
+        kanjiFamSelected = '';
+        levelFilter = '';
+        memLevel = '';
+        sentenceLevel = '';
+        dialogFilter = '';
+        readingFilter = '';
+        writingFilter = '';
+        customDeckFilter = '';
         state = structuredClone(defaults);
         state.startDate = today();
         dirtySinceBackup = false;
@@ -1622,15 +1676,20 @@ function playFeedback(ok){
   try{navigator.vibrate(ok?15:[25,35,25])}catch{}
  }
 }
+let _localVoiceWarned=false;
 function showLocalVoiceUnavailable(){
- alert(tr("ui.security.localVoiceUnavailable"));
+ if(typeof commuterRunning!=='undefined'&&commuterRunning&&typeof stopCommuter==='function')stopCommuter();
+ if(_localVoiceWarned)return false;
+ _localVoiceWarned=true;
+ notifyUser(tr("ui.security.localVoiceUnavailable"),4200);
+ return true;
 }
 function speakJapanese(text,rateOverride,onComplete){
  if(!('speechSynthesis' in window)){showLocalVoiceUnavailable();if(onComplete)onComplete();return false}
  const synth=window.speechSynthesis;
  function play(){const voice=selectedJaVoice();if(!voice){showLocalVoiceUnavailable();if(onComplete)onComplete();return false}const utter=new SpeechSynthesisUtterance(text);utter.lang='ja-JP';utter.rate=Number(rateOverride||state.speed)||0.85;utter.voice=voice;
  utter.onend=()=>{if(onComplete)onComplete()};
- utter.onerror=e=>{const code=e&&e.error||'unknown';if(code==='canceled'||code==='interrupted')return;if(code==='not-allowed'){alert(tr("ui.5608f3db6d76"));return}if(code==='language-unavailable'||code==='voice-unavailable'){showLocalVoiceUnavailable();if(onComplete)onComplete();return}alert(tr("ui.24f9a4573f06")+code+tr("ui.3059bfa85340"))};
+ utter.onerror=e=>{const code=e&&e.error||'unknown';if(code==='canceled'||code==='interrupted')return;if(code==='not-allowed'){notifyUser(tr("ui.5608f3db6d76"));return}if(code==='language-unavailable'||code==='voice-unavailable'){showLocalVoiceUnavailable();if(onComplete)onComplete();return}notifyUser(tr("ui.24f9a4573f06")+code+tr("ui.3059bfa85340"))};
  synth.cancel();if(synth.paused)synth.resume();synth.speak(utter)}
  if(synth.getVoices().length){play();return true}
  let finished=false;const once=()=>{if(finished)return;finished=true;synth.removeEventListener('voiceschanged',once);play()};
@@ -1646,7 +1705,7 @@ function openGlobalSearch(){
  wrap.innerHTML=`<div class="tut-card gs-card"><div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><h3 style="margin:0;font-size:16px">🔍 ${tr("ui.3cd4709c128f")}</h3><button id="gsClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${tr("ui.6922ceef62e5")}">✕</button></div><input id="globalSearchInput" class="cat-search" type="search" style="margin:0 0 10px" placeholder="${tr("ui.78110edabe8a")}"><div id="gsResults" class="gs-results"></div></div>`;
  document.body.appendChild(wrap);
  const close=()=>closeManagedModal(wrap);
- const navTo=(dest,unitObj=null,isPrac=false)=>{close();stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=unitObj;if(isPrac&&typeof trackPracticeRecent==='function')trackPracticeRecent(dest);tab=dest;render()};
+ const navTo=(dest,unitObj=null,isPrac=false)=>{close();resetActiveViews(unitObj);if(isPrac&&typeof trackPracticeRecent==='function')trackPracticeRecent(dest);tab=dest;render()};
  const moreTools=[
   {id:'dict',ico:'🔎',title:tr("ui.b332f8d2c46b"),sub:tr("ui.ef26c75f4867", [totalItems().toLocaleString('de-DE')], [totalItems().toLocaleString('en-US')])},
   {id:'conjugator',ico:'🔄',title:tr("ui.4ec52bfd172b"),sub:tr("ui.d4e4179502ea")},
@@ -1713,7 +1772,7 @@ function openGlobalSearch(){
  renderRes('');
  bindModalA11y(wrap,{initialFocus:'#globalSearchInput',onClose:close});
 }
-$('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;lastHubTab=b.dataset.tab;tab=b.dataset.tab;render();window.scrollTo(0,0)});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
+$('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{resetActiveViews();lastHubTab=b.dataset.tab;tab=b.dataset.tab;render();window.scrollTo(0,0)});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
 // Eigenes Icon für Themen, die sich sonst eines teilen.
 const ICONS={b2final01:'🗳️',b2final02:'🕊️',b2final03:'👮',b2final04:'🪙',b2final05:'💰',b2final06:'🏭',b2final07:'🗂️',b2final08:'🧪',b2final09:'💾',b2final10:'🔋',b2final11:'🌐',b2final12:'💊',b2final13:'🏺',b2final14:'🧮',b2final15:'🫂',b2final16:'🔠',b2final17:'👥',b2final18:'🚇',b2final19:'🏫',b2final20:'🐄',b2final21:'📐',b2final22:'⚙️',b1final01:'⛑️',b1final02:'🫱',b1final03:'👔',b1final04:'📰',b1final05:'🚲',b1final06:'🖌️',b1final07:'🌦️',b1final08:'🗓️',b1final09:'🚂',b1final10:'🧘',b1final11:'🌆',b1final12:'🔎',b1final13:'🌱',b1final14:'👀',b1final15:'📘',logic:'♟️',quantities:'🧷',citylife4:'🚏',psychology:'💡',communitylife4:'🫶',dailyactions4:'🪥'};
 units.forEach(u=>{if(ICONS[u.id])u.icon=ICONS[u.id]});
@@ -1765,7 +1824,7 @@ async function initApp(){
  if(!Number.isFinite(state.bestStreak)||state.bestStreak<_curSk){state.bestStreak=_curSk;save()}
  if(state.streak>0&&activeStreak()===0){state.streak=0;save()}
  if(!state.startDate){state.startDate=new Date().toLocaleDateString('sv-SE');save()}
- if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){alert(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(location.hash&&location.hash.startsWith('#transfer=NH1:')){try{const rawCode=decodeURIComponent(location.hash.slice(10));const p=decodeTransferPayload(rawCode);if(confirm(tr("ui.0469a812f08d")))await applyTransferPayload(p)}catch(err){notifyUser(tr("ui.cb793bf5a188")+err.message)}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
  const _holInit=todayJpHoliday();if(_holInit&&state.holidayAppliedDay!==today()){if(!state.colorTheme||!state.colorTheme.startsWith('hol-')){state.preHolidayTheme=isValidUserTheme(state.colorTheme)?state.colorTheme:'sakura'}state.colorTheme=_holInit.id;state.holidayAppliedDay=today();save()}
  selectDailyRareSeasonFx();
  const _logoEl=document.querySelector('header .logo');if(_logoEl){_logoEl.style.cursor='pointer';_logoEl.onclick=()=>{const now=Date.now();window._lgTaps=(window._lgTaps||[]).filter(t=>now-t<2500);window._lgTaps.push(now);if(window._lgTaps.length>=5){window._lgTaps=[];showEePop(`🐱 <span>にゃー！${tr("ui.32d2f3af3322")}</span>`);triggerConfetti('sakura');unlockEasterEgg('maneki',tr("ui.0d93b45ae2bf"),25)}}}
