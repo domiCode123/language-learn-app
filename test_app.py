@@ -3105,6 +3105,78 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
             str(bug48),
         )
 
+        # --- Issue #30: EN-Runtime-Leaks (Drills, Pitch H-L, Keigo-Tabelle, Vokabel-Editor & Memory lang) ---
+        en30 = page.evaluate(
+            """() => {
+                const savedLang = state.uiLang;
+                const savedTab = tab;
+                const savedOv = structuredClone(state.vocabOverrides || {});
+                state.uiLang = 'en';
+                syncStaticChromeLang();
+
+                // 1. Partikel-Drill Ergebnis-Titel auf EN
+                tab = 'drills';
+                startParticleDrill();
+                drillState.pos = drillState.items.length;
+                renderDrillsHub();
+                const particleResultText = document.querySelector('#view')?.innerText || '';
+
+                // 2. Pitch-Drill Notation (H-L/L-H statt H-T) & Ergebnis-Titel auf EN
+                startPitchDrill();
+                const pitchPromptText = document.querySelector('#view')?.innerText || '';
+                drillState.pos = drillState.items.length;
+                renderDrillsHub();
+                const pitchResultText = document.querySelector('#view')?.innerText || '';
+
+                // 3. Keigo-Referenztabelle im EN-Modus übersetzt
+                drillState = null;
+                renderDrillsHub();
+                const keigoDetails = document.querySelector('details[data-drill-ref="keigo"]');
+                if (keigoDetails) keigoDetails.open = true;
+                const keigoText = keigoDetails ? keigoDetails.innerText : '';
+
+                // 4. Vokabel-Editor & Overrides zeigen EN Original/Primär
+                const sampleUnit = units.find(u => u.id === 'words' || (u.id !== 'hira' && u.id !== 'kata'));
+                const sampleKey = itemId(sampleUnit, 0);
+                const sampleEn = (window.NIHONGO_EN_VOCAB && (window.NIHONGO_EN_VOCAB[sampleKey] || window.NIHONGO_EN_VOCAB[sampleUnit.items[0][0]])) || '';
+                openVocabEditModal(sampleKey);
+                const modalText = document.querySelector('#vocabEditModal')?.innerText || '';
+                const veClose = document.querySelector('#veClose');
+                if (veClose) veClose.click();
+                setVocabOverride(sampleKey, 'Haus-DE', 'House-EN', '');
+                tab = 'overrides';
+                renderOverrides();
+                const ovText = document.querySelector('#view')?.innerText || '';
+
+                // 5. Memory setzt lang="en" im EN-Modus
+                startMemory('');
+                const memLangs = [...document.querySelectorAll('.mem-card')].map(el => el.getAttribute('lang'));
+                stopGames();
+
+                state.vocabOverrides = savedOv;
+                invalidateVocabCaches();
+                state.uiLang = savedLang;
+                syncStaticChromeLang();
+                tab = savedTab;
+                render();
+
+                return {
+                    particleEn: particleResultText.includes('Particle Special Trainer') && !particleResultText.includes('Partikel-Spezialtrainer'),
+                    pitchNoHT: !pitchPromptText.includes('(H-T)') && !pitchPromptText.includes('(T-H)'),
+                    pitchEn: pitchResultText.includes('Pitch-Accent Minimal Pairs') && !pitchResultText.includes('Pitch-Accent-Minimalpaare'),
+                    keigoEn: keigoText.includes('to go') && !keigoText.includes('(gehen)') && !keigoText.includes('(essen)'),
+                    modalEn: !!sampleEn && modalText.includes(sampleEn),
+                    ovEn: !!sampleEn && ovText.includes(sampleEn) && ovText.includes('House-EN'),
+                    memLangEn: memLangs.length > 0 && memLangs.every(l => l === 'en')
+                };
+            }"""
+        )
+        check(
+            "Issue #30: EN-Runtime-Leaks behoben (Partikel/Pitch-Titel, H-L, Keigo, Vokabel-Editor, Memory-lang)",
+            all(en30.values()),
+            str(en30),
+        )
+
         # --- iPad (dauerhafte Suite, Touch + Layout) ---
         page.set_viewport_size({"width": 768, "height": 1024})
         ipad_overflows = []
