@@ -833,14 +833,22 @@ function renderSrsForecastCardHtml(){
 }
 function renderJlptCompassCardHtml(){
  const lb=levelBreakdown(),levels=enabledLevelList();
+ const kanaUnits=units.filter(u=>u.id==='hira'||u.id==='kata');
+ const kanaTotal=kanaUnits.reduce((s,u)=>s+u.items.length,0);
+ const kanaDone=kanaUnits.reduce((s,u)=>s+((state.done&&state.done[u.id])?state.done[u.id].length:0),0);
+ const kanaPct=kanaTotal?Math.round(100*kanaDone/kanaTotal):0;
  const rows=levels.map(lv=>{
   const w=lb[lv]||{done:0,total:0},wPct=w.total?Math.round(100*w.done/w.total):0;
-  const ex=(state.examDetails||{})[lv],exPct=ex?ex.pct:0;
+  const exPlan=examPlans.find(p=>p.code===lv);
+  const exKey=exPlan?exPlan.level:lv;
+  const ex=(state.examDetails||{})[exKey]||(state.examDetails||{})[lv];
+  const exRes=(state.examResults||{})[exKey]??(state.examResults||{})[lv];
+  const exPct=Number.isFinite(ex?.pct)?ex.pct:(Number.isFinite(exRes)?exRes:0);
   const pracConvs=conversations.map((c,i)=>({c,i})).filter(({c})=>normLevelCode(c[0])===lv);
   const pDone=pracConvs.filter(({i})=>(state.dialogDone||{})[i]).length;
   const pPct=pracConvs.length?Math.round(100*pDone/pracConvs.length):0;
-  const kPct=lv==='B1'||lv==='B2'?wPct:100;
-  const overall=Math.round((wPct+pPct+(lv==='B1'||lv==='B2'?kPct:wPct)+exPct)/4);
+  const kPct=lv==='B1'||lv==='B2'?wPct:kanaPct;
+  const overall=Math.round((wPct+pPct+kPct+exPct)/4);
   return{lv,wPct,pPct,exPct,overall,hasKanji:lv==='B1'||lv==='B2',kPct};
  });
  const lowest=rows.reduce((a,b)=>(b.overall<a.overall?b:a),rows[0]);
