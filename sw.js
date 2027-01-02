@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'nihongo-pwa-v118';
+const CACHE_NAME = 'nihongo-pwa-v119';
 const CACHE_PREFIX = 'nihongo-pwa-';
 const ASSETS = [
   './',
