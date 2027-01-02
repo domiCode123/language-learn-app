@@ -4457,6 +4457,91 @@ def run_browser_tests(url: str, cache_name: str | None) -> None:
                 f"back={lc_has_back}, doneBack={lc_done_back_ok}, noBChips={lc_no_b_chips}, lcOnlyA={lc_only_a}, dcOnlyA={dc_only_a}, cmNoB={cm_no_b}, mixOnlyA={mix_only_a}",
             )
 
+            # === Issue #49: Cache-Invalidierung, enabledLevels-Konsistenz & Lifecycle-Cleanup ===
+            res49 = tp.evaluate("""() => {
+                // 1) Cache invalidation covers _kanjiFamIdx & _vocabIdx
+                kanjiFamIndex();
+                vocabIndex();
+                const hadCaches = _kanjiFamIdx !== null && _vocabIdx !== null;
+                invalidateVocabCaches();
+                const clearedCaches = _kanjiFamIdx === null && _vocabIdx === null;
+
+                // 2) enabledLevels = A1+A2 only
+                state.enabledLevels = { A1: true, A2: true, B1: false, B2: false };
+                memLevel = 'B2';
+                tab = 'games';
+                startMemory('B2');
+                const memCards = document.querySelectorAll('.mem-card').length;
+                const memNoB = !document.querySelector('[data-mem-lvl="B1"]') && !document.querySelector('[data-mem-lvl="B2"]');
+
+                const fcSrcs = fcSources().map(x => x[0]);
+                const fcNoB = !fcSrcs.includes('B1') && !fcSrcs.includes('B2');
+                const fcMixOk = buildFcPool('mix').every(p => isLevelEnabled(wordLevel(p.unit, p.index)));
+
+                sentenceLevel = 'B2';
+                tab = 'grammar';
+                startSentencePractice('B2');
+                const sentOnlyA = sentencePractice && sentencePractice.order.length > 0 && sentencePractice.order.every(i => isLevelEnabled(sentenceExercises[i].level || 'A1'));
+                const sentNoB = !document.querySelector('[data-sent-lvl="B1"]') && !document.querySelector('[data-sent-lvl="B2"]');
+                sentencePractice = null;
+
+                dictLevel = 'B2';
+                tab = 'dict';
+                renderDictionary();
+                const dictNoB = !document.querySelector('[data-dlvl="B1"]') && !document.querySelector('[data-dlvl="B2"]') && dictLevel === '';
+
+                startWeaknessFocus();
+                const weakOnlyA = session && session.pairs.length > 0 && session.pairs.every(p => isLevelEnabled(wordLevel(p.unit, p.index)));
+                session = null;
+
+                // 3) activeNavigationFlow & resetActiveViews
+                readingIndex = 0;
+                const flowRead = activeNavigationFlow() === 'reading:0';
+                exam = { level: 'A1' };
+                conversation = { index: 0 };
+                resetActiveViews();
+                const resetOk = exam === null && conversation === null && readingIndex === null && showCardKeyHandler === null;
+
+                // 4) Custom deck & custom word reference cleanup
+                const dk = createCustomDeck('CleanupDeck49');
+                const cwId = 'cw_test49';
+                state.customWords.push({ id: cwId, jp: 'テスト四十九', de: 'Test 49', rom: '', deck: 'Allgemein' });
+                toggleKeyInDeck(dk.id, 'cw->' + cwId);
+                state.reviewSchedule['cw->' + cwId] = { due: today(), interval: 1, ease: 2.2, reps: 0 };
+                state.miss['cw->' + cwId] = 2;
+                state.gamePool = 'deck:' + dk.id;
+                tab = 'custom';
+                renderCustom();
+                const delCwBtn = document.querySelector(`[data-cwdel="${cwId}"]`);
+                if (delCwBtn) delCwBtn.click();
+                const cwClean = !state.customWords.some(w => w.id === cwId)
+                    && !(state.customDecks.find(d => d.id === dk.id)?.keys || []).includes('cw->' + cwId)
+                    && !('cw->' + cwId in (state.reviewSchedule || {}))
+                    && !('cw->' + cwId in (state.miss || {}));
+                deleteCustomDeck(dk.id);
+                const poolReset = state.gamePool === 'all';
+
+                // Restore defaults
+                state.enabledLevels = { A1: true, A2: true, B1: true, B2: true };
+                resetActiveViews();
+                tab = 'home';
+                render();
+                return { hadCaches, clearedCaches, memCards, memNoB, fcNoB, fcMixOk, sentOnlyA, sentNoB, dictNoB, weakOnlyA, flowRead, resetOk, cwClean, poolReset };
+            }""")
+            check(
+                "Issue #49: Caches, enabledLevels, activeNavigationFlow & Cleanup",
+                all([
+                    res49["hadCaches"], res49["clearedCaches"],
+                    res49["memCards"] == 12, res49["memNoB"],
+                    res49["fcNoB"], res49["fcMixOk"],
+                    res49["sentOnlyA"], res49["sentNoB"],
+                    res49["dictNoB"], res49["weakOnlyA"],
+                    res49["flowRead"], res49["resetOk"],
+                    res49["cwClean"], res49["poolReset"],
+                ]),
+                str(res49),
+            )
+
             tc.close()
         finally:
             tm_ctx.close()

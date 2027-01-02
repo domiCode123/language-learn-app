@@ -625,7 +625,7 @@ function wordMeaning(u,i){
 }
 function wordMeaningEn(u,i){const o=vocabOverride(itemId(u,i));return(o&&o.en)||''}
 function wordRomaji(u,i){const o=vocabOverride(itemId(u,i));return(o&&o.rom)||u.items[i][2]}
-function invalidateVocabCaches(){if(typeof _dictIdx!=='undefined')_dictIdx=null;if(typeof _parserIdx!=='undefined')_parserIdx=null;if(typeof _scbDict!=='undefined')_scbDict=null;if(typeof _ladWords!=='undefined')_ladWords=null}
+function invalidateVocabCaches(){if(typeof _dictIdx!=='undefined')_dictIdx=null;if(typeof _parserIdx!=='undefined')_parserIdx=null;if(typeof _scbDict!=='undefined')_scbDict=null;if(typeof _ladWords!=='undefined')_ladWords=null;if(typeof _kanjiFamIdx!=='undefined')_kanjiFamIdx=null;if(typeof _vocabIdx!=='undefined')_vocabIdx=null}
 function setVocabOverride(key,deVal,enVal,romVal){
  const p=findItem(key);if(!p)return;
  const it=p.unit.items[p.index];

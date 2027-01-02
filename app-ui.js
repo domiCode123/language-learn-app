@@ -2,15 +2,16 @@
 // === Feature: Verwechslungs-Radar & Shinkansen-Reisekarte ===
 const CLASSIC_CONFUSIONS=[['まつ','もつ'],['きく','かく'],['あめ','あね'],['みる','いる'],['ねる','なる'],['かう','かく']];
 function getTopConfusions(){
- const entries=Object.entries(state.confusions||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const entries=Object.entries(state.confusions||{}).sort((a,b)=>b[1]-a[1]);
  const out=[];
  for(const [pk,cnt] of entries){
+  if(out.length>=5)break;
   const [k1,k2]=pk.split('|');
   const p1=findItem(k1),p2=findItem(k2);
-  if(p1&&p2)out.push({p1,p2,k1,k2,cnt,personal:true});
+  if(p1&&p2&&isLevelEnabled(wordLevel(p1.unit,p1.index))&&isLevelEnabled(wordLevel(p2.unit,p2.index)))out.push({p1,p2,k1,k2,cnt,personal:true});
  }
  if(out.length)return out;
- const idx=dictIndex();
+ const idx=dictIndex().filter(x=>isLevelEnabled(x.lvl));
  for(const [w1,w2] of CLASSIC_CONFUSIONS){
   const f1=idx.find(x=>x.jp===w1),f2=idx.find(x=>x.jp===w2);
   if(f1&&f2)out.push({p1:{unit:f1.u,index:f1.i},p2:{unit:f2.u,index:f2.i},k1:f1.key,k2:f2.key,cnt:0,personal:false});
@@ -59,21 +60,23 @@ function renderShinkansenMapHtml(){
  return `<section class="card" id="shinkansenCard"><div class="row"><h2 style="margin:0">${tr("ui.8d6d1ab3a419")}</h2><span class="pill">${curIdx+1}/${SHINKANSEN_STATIONS.length}</span></div><p class="muted" style="font-size:13px;margin:4px 0 8px">${nextSt?tr("ui.235deb817c63", [nextSt.name, nextSt.threshold, nextSt.threshold-score], [nextSt.name, nextSt.threshold, nextSt.threshold-score]):tr("ui.7bb66e056f1e")}</p><div class="shink-wrap"><svg viewBox="0 0 360 182" width="100%" role="img" aria-label="${tr("ui.b8385df209c3")}"><path d="M262 18 L314 14 L328 38 L296 52 L272 48 Z" fill="var(--border)" opacity=".35"/><path d="M258 58 L282 72 L274 114 L248 138 L212 146 L168 144 L118 140 L84 142 L78 132 L116 122 L166 118 L208 122 L236 110 L248 76 Z" fill="var(--border)" opacity=".35"/><path d="M38 132 L78 136 L74 166 L44 168 Z" fill="var(--border)" opacity=".35"/><path d="${pathAll}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/><path d="${pathDone}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>${SHINKANSEN_STATIONS.map((s,i)=>{const reached=i<=curIdx,sel=i===showIdx;return `<g class="shink-st" data-shink-st="${i}" tabindex="0" role="button" aria-label="${esc(s.name)} (${s.threshold} XP)"><circle cx="${s.x}" cy="${s.y}" r="${sel?9:6.5}" fill="${reached?'var(--accent)':'var(--surface)'}" stroke="${sel?'var(--text)':'var(--accent)'}" stroke-width="${sel?2.5:2}"/></g>`}).join('')}<text x="${curSt.x}" y="${curSt.y-13}" text-anchor="middle" font-size="16">🚅</text></svg></div><div class="feedback" id="shinkInfo" style="margin:6px 0 0;padding:10px"><div class="row"><b>${esc(st.name)} <span lang="ja" class="muted">(${esc(st.jp)})</span></b><span class="pill" style="font-size:11px">${score>=st.threshold?tr("ui.47ab8ea707d7"):st.threshold+' XP'}</span></div><p style="margin:4px 0 0;font-size:13px">${esc(isEn()?st.factEn:st.factDe)}</p></div></section>`;
 }
 function renderWeaknessRadarHtml(){
- const rows=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
-  const done=(state.done[u.id]||[]).length,tot=u.items.length;
-  const misses=Object.entries(state.miss||{}).filter(([k])=>k.startsWith(u.id+'->')).reduce((s,[,v])=>s+v,0);
+ const rows=enabledUnits().filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
+  const enIdx=enabledItemIndices(u),ds=new Set(state.done[u.id]||[]);
+  const done=enIdx.filter(i=>ds.has(u.items[i][0])).length,tot=enIdx.length;
+  const misses=enIdx.reduce((s,i)=>s+((state.miss||{})[itemId(u,i)]||0),0);
   const pct=tot?done/tot:1;
   return {u,done,tot,misses,score:misses*3+(1-pct)};
  }).sort((a,b)=>b.score-a.score).slice(0,3);
  return `<section class="card"><h2>${tr("ui.d6c653dd9f81")}</h2><p class="muted" style="font-size:13px">${tr("ui.79477589d286")}</p>${rows.map(r=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #a79aa822"><span>${r.u.icon} <b>${esc(unitTitle(r.u))}</b></span><small class="muted">${r.done}/${r.tot} · ${r.misses} ${tr("ui.d9ad074f8aed")}</small></div>`).join('')}<button id="focusWeakBtn" class="btn secondary wide" style="margin-top:10px">${tr("ui.1ad1e1742db5")}</button></section>`;
 }
 function startWeaknessFocus(){
- const ranked=units.filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
-  const done=(state.done[u.id]||[]).length,misses=Object.entries(state.miss||{}).filter(([k])=>k.startsWith(u.id+'->')).reduce((s,[,v])=>s+v,0);
-  return {u,score:misses*3+(1-done/Math.max(1,u.items.length))};
+ const ranked=enabledUnits().filter(u=>u.id!=='hira'&&u.id!=='kata').map(u=>{
+  const enIdx=enabledItemIndices(u),ds=new Set(state.done[u.id]||[]);
+  const done=enIdx.filter(i=>ds.has(u.items[i][0])).length,misses=enIdx.reduce((s,i)=>s+((state.miss||{})[itemId(u,i)]||0),0);
+  return {u,enIdx,score:misses*3+(1-done/Math.max(1,enIdx.length))};
  }).sort((a,b)=>b.score-a.score).slice(0,3);
  const pairs=[];
- for(const r of ranked){const idxs=rand(r.u.items.map((_,i)=>i)).slice(0,4);for(const index of idxs)pairs.push({unit:r.u,index})}
+ for(const r of ranked){const idxs=rand(r.enIdx).slice(0,4);for(const index of idxs)pairs.push({unit:r.u,index})}
  if(!pairs.length)return;
  session={pairs:rand(pairs).slice(0,10),pos:0,score:0,selected:null,review:true,mode:state.mode==='mixed'?['normal','reverse','listening'][Math.floor(Math.random()*3)]:state.mode};quiz();
 }
@@ -305,7 +308,7 @@ function openTutorial(startIdx=0){
   wrap.querySelector('#tutClose').onclick=()=>closeTutorial(true);
   wrap.querySelector('#tutPrev').onclick=()=>{if(idx>0){idx--;draw()}};
   wrap.querySelector('#tutNext').onclick=()=>{if(isLast)closeTutorial(true);else{idx++;draw()}};
-  wrap.querySelector('#tutJump').onclick=()=>{const dest=st.tab;closeTutorial(true);stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;tab=dest;render()};
+  wrap.querySelector('#tutJump').onclick=()=>{const dest=st.tab;closeTutorial(true);resetActiveViews();tab=dest;render()};
   wrap.querySelectorAll('[data-tut-dot]').forEach(b=>b.onclick=()=>{idx=Number(b.dataset.tutDot);draw()});
   if(modalController)setTimeout(modalController.focus,0);
  };
@@ -884,7 +887,13 @@ function renderActiveFlow() {
   return false
 }
 let lastRenderedRouteTab=null,lastRenderedRouteFlow=null;
-function activeNavigationFlow(){return lesson||selectedUnit||session||todayMixState||null}
+function resetActiveViews(keepUnit=null){
+ if(shadowingPractice&&typeof revokeShadowUrl==='function')revokeShadowUrl(shadowingPractice);
+ if(typeof closeTravelShowCard==='function'&&(showCardPhrase||showCardKeyHandler))closeTravelShowCard(false);
+ stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();
+ fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=keepUnit;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;customQuizState=null;
+}
+function activeNavigationFlow(){return lesson||selectedUnit||session||todayMixState||exam||conversation||(readingIndex!==null?'reading:'+readingIndex:null)||writingId||gameState||drillState||listeningComp||shadowingPractice||grammarPractice||sentencePractice||clozePractice||typingPractice||listeningPractice||null}
 function finishNavigationRender(routeChanged,focusWasInView){
  lastRenderedRouteTab=tab;
  lastRenderedRouteFlow=activeNavigationFlow();
@@ -1316,7 +1325,11 @@ function renderSettingsTab() {
       if (levelFilter && !isLevelEnabled(levelFilter)) levelFilter = '';
       if (dialogFilter && !isLevelEnabled(dialogFilter)) dialogFilter = '';
       if (readingFilter && !isLevelEnabled(readingFilter)) readingFilter = '';
-      if (writingFilter && !isLevelEnabled(writingFilter)) writingFilter = ''
+      if (writingFilter && !isLevelEnabled(writingFilter)) writingFilter = '';
+      if (dictLevel && !isLevelEnabled(dictLevel)) dictLevel = '';
+      if (memLevel && !isLevelEnabled(memLevel)) memLevel = '';
+      if (sentenceLevel && !isLevelEnabled(sentenceLevel)) sentenceLevel = '';
+      invalidateVocabCaches()
     };
     view.querySelectorAll('[data-toggle-level]').forEach(b => b.onclick = () => {
       const lv = b.dataset.toggleLevel,
@@ -1570,10 +1583,36 @@ function renderSettingsTab() {
         alert(tr("ui.b7406d07ded1"))
       } catch (err) {
         alert(tr("ui.14055632cda6") + err.message)
+      } finally {
+        e.target.value = ''
       }
     };
     $('#reset').onclick = async () => {
       if (confirm(tr("ui.374a2b7be91f"))) {
+        resetActiveViews();
+        lastTransferCode = '';
+        deckShareCode = '';
+        deckShareName = '';
+        topicQuery = '';
+        dictQuery = '';
+        dictLevel = '';
+        ovQuery = '';
+        gamesFilterQuery = '';
+        moreFilterQuery = '';
+        practiceFilterQuery = '';
+        grammarQuery = '';
+        travelQuery = '';
+        readingQuery = '';
+        dialogQuery = '';
+        kanjiFamQuery = '';
+        kanjiFamSelected = '';
+        levelFilter = '';
+        memLevel = '';
+        sentenceLevel = '';
+        dialogFilter = '';
+        readingFilter = '';
+        writingFilter = '';
+        customDeckFilter = '';
         state = structuredClone(defaults);
         state.startDate = today();
         dirtySinceBackup = false;
@@ -1647,7 +1686,7 @@ function openGlobalSearch(){
  wrap.innerHTML=`<div class="tut-card gs-card"><div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><h3 style="margin:0;font-size:16px">🔍 ${tr("ui.3cd4709c128f")}</h3><button id="gsClose" type="button" class="btn secondary" style="min-height:36px;padding:6px 11px" aria-label="${tr("ui.6922ceef62e5")}">✕</button></div><input id="globalSearchInput" class="cat-search" type="search" style="margin:0 0 10px" placeholder="${tr("ui.78110edabe8a")}"><div id="gsResults" class="gs-results"></div></div>`;
  document.body.appendChild(wrap);
  const close=()=>closeManagedModal(wrap);
- const navTo=(dest,unitObj=null,isPrac=false)=>{close();stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=unitObj;if(isPrac&&typeof trackPracticeRecent==='function')trackPracticeRecent(dest);tab=dest;render()};
+ const navTo=(dest,unitObj=null,isPrac=false)=>{close();resetActiveViews(unitObj);if(isPrac&&typeof trackPracticeRecent==='function')trackPracticeRecent(dest);tab=dest;render()};
  const moreTools=[
   {id:'dict',ico:'🔎',title:tr("ui.b332f8d2c46b"),sub:tr("ui.ef26c75f4867", [totalItems().toLocaleString('de-DE')], [totalItems().toLocaleString('en-US')])},
   {id:'conjugator',ico:'🔄',title:tr("ui.4ec52bfd172b"),sub:tr("ui.d4e4179502ea")},
@@ -1714,7 +1753,7 @@ function openGlobalSearch(){
  renderRes('');
  bindModalA11y(wrap,{initialFocus:'#globalSearchInput',onClose:close});
 }
-$('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stopMic();stopCommuter();stopBlitz();stopExamTimer();stopGames();stopKaraoke();stopFocusTimer();fcState=null;nlState=null;scnState=null;simState=null;flickState=null;registerState=null;radState=null;srsClozeState=null;speechCheckState=null;showCardPhrase=null;drillState=null;kanjiQuizState=null;todayMixState=null;session=null;lesson=null;selectedUnit=null;grammarPractice=null;sentencePractice=null;clozePractice=null;typingPractice=null;listeningPractice=null;listeningComp=null;shadowingPractice=null;readingIndex=null;readingAnswered=null;writingId=null;writingFeedback=null;writingShowSample=false;journalFeedback=null;exam=null;conversation=null;lastHubTab=b.dataset.tab;tab=b.dataset.tab;render();window.scrollTo(0,0)});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
+$('#theme').onclick=()=>{state.dark=!state.dark;save();render()};if($('#openSearch'))$('#openSearch').onclick=()=>openGlobalSearch();if($('#langToggle'))$('#langToggle').onclick=()=>toggleUiLang();if($('#openTutorial'))$('#openTutorial').onclick=()=>openTutorial(0);document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{resetActiveViews();lastHubTab=b.dataset.tab;tab=b.dataset.tab;render();window.scrollTo(0,0)});view.addEventListener('click',e=>{const hb=e.target.closest('[data-hub-back]');if(hb){if(!hb.onclick){tab=hb.dataset.hubBack;render()}return}const l=e.target.closest('[data-level]'),p=e.target.closest('[data-practice]');if(l){levelFilter=l.dataset.level;render()}else if(p)practiceLevel(p.dataset.practice)});
 // Eigenes Icon für Themen, die sich sonst eines teilen.
 const ICONS={b2final01:'🗳️',b2final02:'🕊️',b2final03:'👮',b2final04:'🪙',b2final05:'💰',b2final06:'🏭',b2final07:'🗂️',b2final08:'🧪',b2final09:'💾',b2final10:'🔋',b2final11:'🌐',b2final12:'💊',b2final13:'🏺',b2final14:'🧮',b2final15:'🫂',b2final16:'🔠',b2final17:'👥',b2final18:'🚇',b2final19:'🏫',b2final20:'🐄',b2final21:'📐',b2final22:'⚙️',b1final01:'⛑️',b1final02:'🫱',b1final03:'👔',b1final04:'📰',b1final05:'🚲',b1final06:'🖌️',b1final07:'🌦️',b1final08:'🗓️',b1final09:'🚂',b1final10:'🧘',b1final11:'🌆',b1final12:'🔎',b1final13:'🌱',b1final14:'👀',b1final15:'📘',logic:'♟️',quantities:'🧷',citylife4:'🚏',psychology:'💡',communitylife4:'🫶',dailyactions4:'🪥'};
 units.forEach(u=>{if(ICONS[u.id])u.icon=ICONS[u.id]});

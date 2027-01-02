@@ -62,14 +62,14 @@ function renderShiritori(){
  if(g.over){
   if(!g.qd){g.qd=true;bumpDailyQuest('games',1);save()}view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">🔗 ${tr("ui.audit.shiritori.full")}</span><h2>${tr("ui.4b6292617e92")}</h2><p>${esc(g.reason)}</p><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.e436c522acd5")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div><div class="stat"><strong>+${g.score*5}</strong><small>XP</small></div></div><div class="scn-log">${g.chain.slice(-6).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><button id="shiriAgain" type="button" class="btn wide" style="margin-top:10px">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
   $('#shiriAgain').onclick=startShiritori;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
  }
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🔗 ${tr("ui.audit.shiritori")}</h2><span class="pill">✅ ${g.score} · 🏆 ${hi}</span></div><p class="muted" style="margin:4px 0 8px">${tr("ui.09effa5943dd")} <b lang="ja" style="font-size:16px">「${esc(g.tail)}」</b> ${tr("ui.f8388f926164")} <b lang="ja">「ん」</b>!</p><div class="scn-log">${g.chain.slice(-5).map(m=>`<div class="scn-bubble${m.who==='me'?' user':''}"><b lang="ja">${esc(m.jp)}</b> <small class="muted">(${esc(m.de)})</small></div>`).join('')}</div><div class="feedback" style="text-align:center">${tr("ui.69598c1cc409")} <b lang="ja" style="font-size:26px">${esc(g.tail)}</b></div><div class="answers">${g.choices.map((c,i)=>`<button type="button" class="answer" data-shiri-idx="${i}"><span lang="ja" style="font-size:19px">${esc(c.jp)}</span><br><small class="muted">${esc(c.de)}</small></button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:10px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  view.querySelectorAll('[data-shiri-idx]').forEach(b=>b.onclick=()=>{
   const pick=g.choices[Number(b.dataset.shiriIdx)];if(!pick)return;
@@ -95,7 +95,10 @@ let memLevel='';
 function startMemory(lvl){
  stopGames();
  if(typeof lvl==='string')memLevel=lvl;
- const pool=rand(kanaWordPool(memLevel)).slice(0,6);
+ if(memLevel&&!isLevelEnabled(memLevel))memLevel='';
+ let basePool=kanaWordPool(memLevel);
+ if(basePool.length<6)basePool=kanaWordPool('');
+ const pool=rand(basePool).slice(0,6);
  const cards=[];
  pool.forEach((w,pairId)=>{
   cards.push({id:pairId*2,pairId,lang:'ja',text:w.surf});
@@ -107,7 +110,7 @@ function startMemory(lvl){
 function renderMemory(){
  const g=gameState;if(!g||g.kind!=='memory')return;
  const hi=gameHighs().memory||0;
- const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${['','A1','A2','B1','B2'].map(l=>`<button type="button" class="btn ${memLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mem-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;
+ const lvBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${['',...enabledLevelList()].map(l=>`<button type="button" class="btn ${memLevel===l?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:13px" data-mem-lvl="${l}">${l||tr("ui.2ba206ff3be0")}</button>`).join('')}</div>`;
  const done=g.matched.length===6;
  if(done&&!g.awarded){
   g.awarded=true;state.xp+=20;recordActivity('answers',6,20);bumpDailyQuest('games',1);
@@ -116,7 +119,7 @@ function renderMemory(){
  }
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🃏 ${tr("ui.b73eaff2efef")}</h2><span class="pill">${tr("ui.3c55bd281f77")} ${g.matched.length}/6 · ${tr("ui.c71e9f13400a")} ${g.moves}</span></div>${lvBar}${done?`<div class="feedback" style="text-align:center"><b>🎉 ${tr("ui.404d05693524", [g.moves], [g.moves])}</b><br><small>${tr("ui.a5308b6880e3")} ${gameHighs().memory} ${tr("ui.27a11603b815")}</small></div><button id="memAgain" type="button" class="btn wide" style="margin-bottom:8px">${tr("ui.2f5de282998b")}</button>`:''}<div class="mem-grid">${g.cards.map((c,idx)=>{const isMatched=g.matched.includes(c.pairId),isOpen=isMatched||g.open.includes(idx);return `<button type="button" class="mem-card${isOpen?' open':''}${isMatched?' matched':''}" data-mem-idx="${idx}" ${isMatched||g.lock?'disabled':''} lang="${isOpen&&c.lang==='ja'?'ja':'de'}">${isOpen?esc(c.text):'🌸'}</button>`}).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  view.querySelectorAll('[data-mem-lvl]').forEach(b=>b.onclick=()=>startMemory(b.dataset.memLvl));
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  if($('#memAgain'))$('#memAgain').onclick=()=>startMemory(memLevel);
@@ -175,7 +178,7 @@ function renderFallGame(){
  if(g.over){
   view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">🌧️ ${tr("ui.f1c5dddd6298")}</span><h2>${tr("ui.audit.gameOver")}</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.9e0f0fb73fad")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div></div><button id="fallAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
   $('#fallAgain').onclick=startFallGame;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
@@ -184,7 +187,7 @@ function renderFallGame(){
  const lefts=['2%','35%','68%'];
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">🌧️ ${tr("ui.f1c5dddd6298")}</h2><span class="pill">${hearts} · ${g.score} ${tr("ui.ded28389271a")}</span></div><div class="feedback" style="text-align:center;margin:8px 0"><small class="muted">${tr("ui.92549f5dd36a")}</small><br><b style="font-size:20px">${esc(g.target.de)}</b></div><div class="fall-arena">${g.chips.map((c,i)=>`<button type="button" class="fall-chip" data-fall-idx="${i}" style="left:${lefts[c.lane]};top:${c.y}%" lang="ja">${esc(c.jp)}</button>`).join('')}</div><button id="gameBackHub" type="button" class="btn secondary wide">${tr("ui.67b01466f740")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  view.querySelectorAll('[data-fall-idx]').forEach(b=>b.onclick=()=>{
   const c=g.chips[Number(b.dataset.fallIdx)];if(!c)return;
@@ -229,7 +232,7 @@ function renderTfSprint(){
  if(g.over){
   view.innerHTML=`${subBackBtn('practice')}<section class="card hero" style="text-align:center"><span class="pill">⚡ ${tr("ui.d340a1c9d4e0")}</span><h2>${tr("ui.eb350fc0bccb")}</h2><div class="stats"><div class="stat"><strong>${g.score}</strong><small>${tr("ui.9e0f0fb73fad")}</small></div><div class="stat"><strong>${hi}</strong><small>${tr("ui.1cd5a25a6f4a")}</small></div></div><button id="tfAgain" type="button" class="btn wide">${tr("ui.cc80a5702510")}</button><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:8px">${tr("ui.c00bb4650ff1")}</button></section>`;
   view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
   $('#tfAgain').onclick=startTfSprint;
   $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
   return;
@@ -238,7 +241,7 @@ function renderTfSprint(){
  const hearts='❤️'.repeat(Math.max(0,g.lives))+'🤍'.repeat(Math.max(0,3-g.lives));
  view.innerHTML=`${subBackBtn('practice')}<section class="card"><div class="row"><h2 style="margin:0">⚡ ${tr("ui.a8b5ef7876ec")}</h2><span class="pill">${hearts} · ${g.score} ${tr("ui.ded28389271a")} · ×${mult}</span></div><div class="tf-bar"><div id="tfFill" class="tf-fill" style="width:${Math.max(0,Math.round(100*g.timeLeft/3000))}%"></div></div><div class="question" lang="ja" style="margin:18px 0 8px">${esc(g.card.jp)}</div><p style="text-align:center;font-size:21px;font-weight:700;margin:0 0 18px">= ${esc(g.card.de)}?</p><div class="grid"><button id="tfFalse" type="button" class="btn danger" style="min-height:56px;font-size:17px">${tr("ui.2d0c161fd166")}</button><button id="tfTrue" type="button" class="btn" style="min-height:56px;font-size:17px">${tr("ui.635df6fb82b1")}</button></div><button id="gameBackHub" type="button" class="btn secondary wide" style="margin-top:12px">${tr("ui.67b01466f740")}</button></section>`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  $('#gameBackHub').onclick=()=>{stopGames();renderGamesHub()};
  const answerTf=val=>{
   if(g.over)return;
@@ -1283,7 +1286,7 @@ function renderGamesHub(){
  }).join('')||`<section class="card empty">${tr("ui.9498a80d593b")}</section>`;
  view.innerHTML=`${subBackBtn('practice')}<section class="card hero"><span class="pill">🎮 ${tr("ui.audit.miniGames")}</span><h2 style="margin-top:10px">${tr("ui.c5588f728e6b")}</h2><p class="muted">${tr("ui.7601728c0fa3", [totFmt], [totFmt])}</p><div class="prac-toolbar" style="margin-top:10px"><input id="gamesFilter" class="cat-search" type="search" value="${esc(gamesFilterQuery)}" placeholder="${tr("ui.bc0338c363ea")}" style="margin:0;flex:1"><button id="gamesToggleAll" type="button" class="btn secondary" style="min-height:42px;padding:6px 11px;font-size:12px;white-space:nowrap">${allCollapsed?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}</button></div></section><section id="gamePoolBar" class="card" style="padding:12px 14px"><div class="row" style="margin-bottom:6px"><b style="font-size:13.5px">${tr("ui.70089b706d4c")}</b><span class="pill">${gpN} ${tr("ui.f616b34c54d5")}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${gpOpts.map(([id,lbl])=>`<button type="button" class="btn ${gp===id?'':'secondary'}" style="min-height:34px;padding:5px 10px;font-size:12.5px" data-gpool="${esc(id)}" aria-pressed="${gp===id}">${esc(lbl)}</button>`).join('')}</div>${gpN<20?`<p class="muted" style="font-size:12px;margin:6px 0 0">${tr("ui.97b17e8f970b")}</p>`:''}</section>${groupsHtml}`;
  view.querySelectorAll('[data-hub-back]').forEach(b=>b.onclick=()=>{stopGames();tab=b.dataset.hubBack;render()});
- view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;save();renderGamesHub()});
+ view.querySelectorAll('[data-gpool]').forEach(b=>b.onclick=()=>{state.gamePool=b.dataset.gpool;invalidateVocabCaches();save();renderGamesHub()});
  const gf=$('#gamesFilter');if(gf)gf.oninput=e=>{gamesFilterQuery=e.target.value;const st=gf.selectionStart;renderGamesHub();const nf=$('#gamesFilter');if(nf){nf.focus();try{nf.setSelectionRange(st,st)}catch{}}};
  const gta=$('#gamesToggleAll');if(gta)gta.onclick=()=>{const nowAll=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);state.gamesCollapsed={};if(!nowAll)for(const g of GAME_GROUPS)state.gamesCollapsed[g.id]=true;save();renderGamesHub()};
  view.querySelectorAll('details[data-game-group]').forEach(d=>d.addEventListener('toggle',()=>{if(gamesFilterQuery.trim())return;if(!state.gamesCollapsed||typeof state.gamesCollapsed!=='object')state.gamesCollapsed={};if(d.open)delete state.gamesCollapsed[d.dataset.gameGroup];else state.gamesCollapsed[d.dataset.gameGroup]=true;save();const bt=$('#gamesToggleAll');if(bt){const ac=GAME_GROUPS.every(g=>state.gamesCollapsed&&state.gamesCollapsed[g.id]);bt.textContent=ac?tr("ui.4157ca8c871f"):tr("ui.e54373c67bb3")}}));
