@@ -867,25 +867,22 @@ function levelBreakdown(){
 }
 function getBadges(){
  const learned=countDone(),rs=reviewStats(),dDone=Object.keys(state.dialogDone||{}).filter(k=>state.dialogDone[k]&&conversations[Number(k)]).length,rDone=Object.keys(state.readDone||{}).filter(k=>state.readDone[k]&&stories[Number(k)]).length,wDone=Object.keys(state.writingDone||{}).filter(k=>state.writingDone[k]).length,lDone=Object.keys(state.listenDone||{}).length,tp=todayProgress();
- const enB=(EN().badges)||[];
- const sec=EN().secretBadge||['Secrets','Hidden Easter eggs discovered'];
  const list=[
-  {ico:'🌱',name:'Erster Schritt',desc:deText("de.87a915eabd50"),ok:learned>=10},
-  {ico:'📚',name:deText("de.c15b2f0fd089"),desc:deText("de.ad9c684df292"),ok:learned>=100},
-  {ico:'🌸',name:deText("de.dd9cc76482db"),desc:deText("de.943953dd9e75"),ok:learned>=500},
-  {ico:'🏆',name:deText("de.e80ef1b77c40"),desc:deText("de.aa8f1c1c48ad"),ok:learned>=1000},
-  {ico:'🔥',name:'3-Tage-Serie',desc:deText("de.fa22165cf570"),ok:Math.max(activeStreak(),state.bestStreak||0)>=3},
-  {ico:'⚡',name:'7-Tage-Serie',desc:deText("de.0c0aa8b86e31"),ok:Math.max(activeStreak(),state.bestStreak||0)>=7},
-  {ico:'🗣️',name:'5 Dialoge',desc:deText("de.fe45b363a2f5"),ok:dDone>=5},
-  {ico:'📖',name:'10 Lesetexte',desc:deText("de.bae278723f59"),ok:rDone>=10},
-  {ico:'✍️',name:'3 Schreibtexte',desc:deText("de.aa2221c7a0c4"),ok:wDone>=3},
-  {ico:'🎧',name:deText("de.e4e15f7adb91"),desc:deText("de.83d3b10821d2"),ok:lDone>=5},
-  {ico:'🧠',name:'50 gefestigt',desc:deText("de.2d7827d02015"),ok:rs.mastered>=50},
-  {ico:'🎯',name:'Tagesziel',desc:deText("de.299c77dc0cab"),ok:tp.done}
+  {ico:'🌱',name:tr("ui.badge.firstStep.name"),desc:tr("ui.badge.firstStep.desc"),ok:learned>=10},
+  {ico:'📚',name:tr("ui.badge.words100.name"),desc:tr("ui.badge.words100.desc"),ok:learned>=100},
+  {ico:'🌸',name:tr("ui.badge.words500.name"),desc:tr("ui.badge.words500.desc"),ok:learned>=500},
+  {ico:'🏆',name:tr("ui.badge.words1000.name"),desc:tr("ui.badge.words1000.desc"),ok:learned>=1000},
+  {ico:'🔥',name:tr("ui.badge.streak3.name"),desc:tr("ui.badge.streak3.desc"),ok:Math.max(activeStreak(),state.bestStreak||0)>=3},
+  {ico:'⚡',name:tr("ui.badge.streak7.name"),desc:tr("ui.badge.streak7.desc"),ok:Math.max(activeStreak(),state.bestStreak||0)>=7},
+  {ico:'🗣️',name:tr("ui.badge.dialogs5.name"),desc:tr("ui.badge.dialogs5.desc"),ok:dDone>=5},
+  {ico:'📖',name:tr("ui.badge.reads10.name"),desc:tr("ui.badge.reads10.desc"),ok:rDone>=10},
+  {ico:'✍️',name:tr("ui.badge.writes3.name"),desc:tr("ui.badge.writes3.desc"),ok:wDone>=3},
+  {ico:'🎧',name:tr("ui.badge.listen5.name"),desc:tr("ui.badge.listen5.desc"),ok:lDone>=5},
+  {ico:'🧠',name:tr("ui.badge.mastered50.name"),desc:tr("ui.badge.mastered50.desc"),ok:rs.mastered>=50},
+  {ico:'🎯',name:tr("ui.badge.dailyGoal.name"),desc:tr("ui.badge.dailyGoal.desc"),ok:tp.done}
  ];
- if(isEn())list.forEach((b,i)=>{if(enB[i]){b.name=enB[i][0];b.desc=enB[i][1]}});
  const eeN=Object.keys(state.easterEggs||{}).length;
- if(eeN>0)list.push({ico:'🥚',name:isEn()?`${sec[0]} (${eeN}/6)`:`Geheimnisse (${eeN}/6)`,desc:isEn()?sec[1]:'Versteckte Easter Eggs entdeckt',ok:eeN>=3});
+ if(eeN>0)list.push({ico:'🥚',name:tr("ui.badge.secret.name",[eeN],[eeN]),desc:tr("ui.badge.secret.desc"),ok:eeN>=3});
  return list;
 }
 function effectiveDifficulty(key){
